@@ -1,0 +1,35 @@
+@extends('theme.frontoffice.layouts.public')
+
+@section('title')
+
+@section('head')
+@endsection
+
+@section('content')
+<div class="section">
+  <div class="container">
+        <div class="row">
+            <div class="col s12 m12">
+                <div class="card">
+                    <div class="card-content">
+                        <span class="card-title"></span>
+                        <h3><i class="material-icons">error</i> Error 403 - Acceso no autorizado FrontOffice</h3>
+                        <div class="row">
+                            <div class="col s6 m6">
+                                <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
+                            </div>
+
+                            <div class="col s6 m6">
+                                <p><a href="javascript:history.back(1)">Regresar a la página anterior</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('foot')
+@endsection

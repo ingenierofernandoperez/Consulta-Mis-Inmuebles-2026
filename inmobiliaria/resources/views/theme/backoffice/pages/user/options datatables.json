@@ -1,0 +1,30 @@
+$(function () {
+    $('#page-length-option').DataTable({
+        "responsive": true,
+        //"displayLength": 5,
+        //"scrollY": 200,
+        //"scrollX": true,
+        "ordering": true,
+        "paging": true,
+        "searching": true,
+        //"targets": [0, 8, 9],
+        "info": true,
+        "buttons": [
+            'copy', 'csv', 'excel', 'pdf', 'print'
+        ],
+        "language": {
+          "url": "https://cdn.datatables.net/plug-ins/1.10.25/i18n/Spanish.json"
+        },
+        /*"lengthMenu": [
+            [10, 20, 20, -1],
+            [10, 20, 20, "All"]
+        ],
+        "columnDefs": [{
+            "visible": true,
+            "targets": 1
+        }],*/
+        "order": [
+            [2, 'asc']
+        ]
+    });
+});

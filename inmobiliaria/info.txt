@@ -1,0 +1,14 @@
+Cuenta FTP
+----------
+ftp.consultamisinmuebles.com
+u559013996.InmobiliariaCMI2025
+Directorio: /home/u559013996/domains/consultamisinmuebles.com/public_html/inmobiliaria
+Usuario: InmobiliariaCMI2025
+Clave: Cmi2025*.*
+
+Base de Datos
+-------------
+bd: u559013996_inmobiliaria
+usuario: u559013996_crm
+clave: Crm2025*.*Cmi
+

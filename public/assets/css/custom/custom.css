@@ -1,0 +1,143 @@
+/*================================================================================
+	Item Name: Materialize - Material Design Admin Template
+	Version: 5.0
+	Author: PIXINVENT
+	Author URL: https://themeforest.net/user/pixinvent/portfolio
+================================================================================
+
+NOTE:
+------
+PLACE HERE YOUR OWN CSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
+WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
+.btn {
+	background-color: #000000 !important;
+}
+
+.module-app {
+	color: #000000 !important;
+}
+
+#header {
+	background-color: #ffffff !important;
+}
+
+.page-topbar {
+	background-color: #ffffff !important;
+}
+
+.dropdown-content {
+	background-color: #ffffff !important;
+}
+
+.dropdown1 {
+	background-color: #ffffff !important;
+}
+
+.card-default {
+	background-color: #ffffff !important;
+}
+
+.eliminar {
+	color: red !important;
+}
+
+.acciones {
+	color: black !important;
+}
+
+.text-green {
+    color: #6EB04F !important;
+}
+
+.text-black {
+    color: #000000 !important;
+}
+
+/* Contenedor principal del slider (mismo código) */
+.custom-slider-wrapper {
+    width: 100%;
+    position: relative;
+    background-color: #f5f5f5; /* Fondo neutral mientras carga */
+}
+
+/* Altura dinámica para los slides: ¡AQUÍ ESTÁ EL AJUSTE! */
+.custom-slide-height {
+    width: 100%;
+    height: 80vh !important; /* <--- Aumenta este valor (ej. de 70vh a 80vh) para que sea más alto */
+    min-height: 400px !important; /* En celulares pequeños, nunca medirá menos de 400px */
+    max-height: 900px !important; /* <--- Aumenta este valor (ej. de 750px a 900px) para pantallas gigantes */
+    position: relative;
+    overflow: hidden;
+}
+
+/* Comportamiento de las imágenes para que no se deformen (mismo código) */
+.custom-img-fit {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important; /* <--- ¡Esta es la propiedad clave que evita la distorsión! */
+    object-position: center center !important; /* Centra la parte más importante de la imagen */
+    display: block;
+}
+
+/* =========================================================================
+   LA SOLUCIÓN DEFINITIVA PARA QUE NO SE ESTIREN LAS IMÁGENES EN CELULAR
+   Reemplaza el código anterior de @media (max-width: 767px) por este:
+   ========================================================================= */
+@media (max-width: 767px) {
+
+    /* 1. ELIMINAR ALTURA FORZADA DEL CONTENEDOR */
+    .custom-slide-height {
+        /* ¡IMPORTANTE! Dejamos que la imagen defina el alto automáticamente */
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important; /* Permitir que los textos fluyan si son largos */
+    }
+
+    /* 2. ELIMINAR ALTURA FORZADA DE LA IMAGEN (ESTO CORRIGE EL ESTIRADO) */
+    .custom-img-fit {
+        /* Devolvemos la imagen a su comportamiento natural proporcional */
+        height: auto !important;
+        width: 100% !important;
+        /* Ya no necesitamos object-fit porque la imagen no se recorta */
+        object-fit: contain !important;
+        object-position: top !important; /* Mejor para banners con texto arriba */
+        display: block;
+    }
+
+    /* 3. AJUSTES DE LOS TEXTOS (Estilos ya optimizados anteriormente) */
+    .slide .overlay {
+        padding: 10px !important;
+        /* Oscurecemos el fondo para que el texto sea legible sobre la imagen más corta */
+        background: rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .slide .info h3 {
+        font-size: 18px !important; /* Un poco más pequeña */
+        line-height: 1.1 !important;
+        margin-bottom: 5px !important;
+        font-weight: 700;
+    }
+
+    .slide .info figure {
+        font-size: 12px !important; /* Un poco más pequeña */
+        line-height: 1.3 !important;
+        margin-bottom: 10px !important;
+        /* Ocultar texto si es muy largo (máximo 3 líneas) */
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .slide .info .tag.price {
+        font-size: 12px !important;
+        padding: 3px 8px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .slide .link-arrow {
+        font-size: 12px !important;
+        padding: 6px 12px !important;
+    }
+}

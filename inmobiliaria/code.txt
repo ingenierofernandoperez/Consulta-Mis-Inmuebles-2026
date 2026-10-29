@@ -1,0 +1,58 @@
+ReCaptcha
+---------
+CLAVE WEB
+6LdVvwYqAAAAALgsFZcPT8Xtl8amyRVc5ucRpLd7
+
+CLAVE SECRETA
+6LdVvwYqAAAAAMRfZGK_e6fJ7p6uOBAmSD2-WDBP
+
+
+@php
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $message = $_POST['message'];
+
+    $to = $cmi->email;
+    $subject = $_POST['subject'].' - '.$inmueble->code;
+
+    $body = "";
+    $body .= "Nombre: ";
+    $body .= $name;
+    $body .= "\n\n";
+
+    $body .= "";
+    $body .= "Mensaje: ";
+    $body .= $message;
+    $body .= "\n";
+
+    $headers = 'From: ' .$email . "\r\n";
+
+    //$headers = 'From: noreply@domain.com' . "\r\n";
+
+    //$body .= "";
+    //$body .= "Email: ";
+    //$body .= $email;
+    //$body .= "\n";
+
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    mail($to, $subject, $body, $headers);
+    $msg = '<span id="form-contact-agent-status">Your Email was sent!</span>';
+    }else{
+    $msg = '<span id="form-contact-agent-status">Your message cannot be sent.</span>';
+    }
+@endphp
+                                                        /*
+    public function getCities(Request $request, City $city)
+    {
+        $this->authorize('index', User::class);
+        return response()->json([
+            'cities' => City::all(),
+            'countries' => Country::all(),
+            'states' => State::all()
+        ]);
+    }
+*/
+https://es.stackoverflow.com/questions/434993/c%C3%B3mo-cerrar-sesi%C3%B3n-autom%C3%A1ticamente-en-todas-las-pesta%C3%B1as-abiertas-cuando-el-usu
+
+
+{{--<li><a class="grey-text text-darken-1" href="{{ route('logout') }}" onclick ="window.localStorage.setItem('logeado', false); event.preventDefault(); document.getElementById('logout-form').submit();">{{ __('Cerrar Sesión') }}</a></li>--}}

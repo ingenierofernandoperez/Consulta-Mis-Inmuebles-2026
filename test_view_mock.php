@@ -1,0 +1,1 @@
+<?php $survey = new App\Models\Survey(['id' => 1, 'name' => 'test', 'slug' => 'test', 'description' => 'test', 'active' => 'Si']); $questions = collect([]); try { echo view('theme.backoffice.pages.survey.show', ['survey' => $survey, 'questions' => $questions])->render(); } catch (\Exception $e) { echo $e->getMessage() . PHP_EOL . $e->getFile() . ':' . $e->getLine(); }

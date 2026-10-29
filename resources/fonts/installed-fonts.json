@@ -1,0 +1,16 @@
+{
+    "roboto": {
+        "300": "\/home\/u559013996\/domains\/consultamisinmuebles.com\/public_html\/resources\/fonts\/\/roboto_300_00c9b6be7b6f5e391e788a08e9471b49",
+        "normal": "\/home\/u559013996\/domains\/consultamisinmuebles.com\/public_html\/resources\/fonts\/\/roboto_normal_75bd85483c697e06f1e24d8f01dce887",
+        "bold": "roboto_bold_2bacb1fb5b4d0df4282794becbcb290f"
+    },
+    "fontawesome": {
+        "normal": "fontawesome_normal_a84b2fb83df4d3034e6f5d9e165485bb"
+    },
+    "glyphicons halflings": {
+        "normal": "glyphicons_halflings_normal_e58d5b56dd8707a9f90962a4cf8eb555"
+    },
+    "arialnarrow": {
+        "normal": "arialnarrow_normal_5922a0dbc6053f063963f39b4fb85914"
+    }
+}

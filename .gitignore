@@ -1,0 +1,32 @@
+# Dependencias
+/node_modules
+/vendor
+
+# Archivos de entorno
+.env
+.env.*
+.env.backup
+
+# Storage & cache
+/storage/*.key
+/storage/logs/*
+/storage/framework/*
+/public/storage
+/public/hot
+.phpunit.result.cache
+
+# Docker / Homestead
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# IDEs
+/.idea
+/.vscode
+
+# Sistema
+.DS_Store

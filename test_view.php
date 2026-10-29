@@ -1,0 +1,1 @@
+<?php try { echo view('theme.backoffice.pages.survey.show', ['survey' => App\Models\Survey::find(1), 'questions' => App\Models\Survey::find(1)->questions()->orderBy('order', 'asc')->get()])->render(); } catch (\Exception $e) { echo $e->getMessage() . PHP_EOL . $e->getFile() . ':' . $e->getLine(); }

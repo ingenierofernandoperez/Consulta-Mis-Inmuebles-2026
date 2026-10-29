@@ -1,0 +1,16 @@
+ @php
+    $testPhotos = [];
+    if (!empty($inmueble->photos)) {
+        if (is_array($inmueble->photos)) {
+            $testPhotos = $inmueble->photos;
+        } else {
+            $decoded = json_decode($inmueble->photos, true);
+            $testPhotos =
+                json_last_error() === JSON_ERROR_NONE && is_array($decoded)
+                    ? $decoded
+                    : explode(',', $inmueble->photos);
+        }
+    }
+@endphp
+
+<p><strong>3. Cantidad de fotos detectadas:</strong> {{ count($testPhotos) }}</p>

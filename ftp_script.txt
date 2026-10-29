@@ -1,0 +1,7 @@
+open 148.135.131.123
+u559013996.ANO2026
+1]pDK&9/1Bp9*0SM
+cd domains/consultamisinmuebles.com/public_html/resources/views/theme/frontoffice/pages/nosotros
+lcd c:\laragon\www\Consulta-Mis-Inmuebles\resources\views\theme\frontoffice\pages\nosotros
+put index.blade.php
+bye

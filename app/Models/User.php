@@ -1,0 +1,859 @@
+<?php
+
+namespace App\Models;
+
+use App\Events\UserRegistered;
+use App\Mail\AlertaUsuarioEliminado;
+use App\Mail\AlertaUsuarioRegistrado;
+use App\Mail\AlertaUsuarioRestaurado;
+use App\Mail\NewUserRegistered;
+use App\Mail\NuevoUsuarioRegistrado;
+use App\Models\Attribute;
+use App\Models\Company;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
+use App\Models\Entity;
+use App\Models\Gender;
+use App\Models\TypeDocument;
+use App\Models\TypePeople;
+use App\Models\Appointment;
+use App\Models\Meta;
+use App\Models\Property;
+use App\Models\Offer;
+use App\Models\Invoice;
+use App\Models\InvoiceMeta;
+use App\Models\Post;
+use App\Models\Position;
+use App\Models\Role;
+use App\Models\Speciality;
+use App\Models\Permission;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
+use Laravel\Cashier\Billable;
+
+class User extends Authenticatable implements MustVerifyEmail
+{
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes, Billable;
+
+    protected $table = 'users';
+
+    protected $primaryKey = 'id';
+
+    protected $dates = [
+        'deleted_at',
+        'dob',
+    ];
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'name',
+        'last_name',
+        'fullname',
+        'slug',
+        'dob',
+        'code',
+        'gender_id',
+        'alive',
+        'email',
+        'email_two',
+        'phone',
+        'is_whatsapp',
+        'phone_two',
+        'is_whatsapp_two',
+        'type_people_id',
+        'type_document_id',
+        'document',
+        'currency_id',
+        'bank_account_id',
+        'country_id',
+        'state_id',
+        'city_id',
+        'type_direction_id',
+        'complement',
+        'numeral',
+        'stripe',
+        'neighborhood_id',
+        'additional',
+        'fulladdress',
+        'zipcode',
+        'famous phrase',
+        'description',
+        'online',
+        'active',
+        'password',
+        'photo',
+        'barcode',
+        'qrcode',
+        'concept',
+        'creator_id',
+        'editor_id',
+        'deleter_id',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
+    // NOTIFICACIONES
+/*
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new UserResetPassword($token));
+    }
+*/
+    //RELACIONES
+/*
+    public function bankaccount()
+    {
+      return $this->belongsTo(Bank::class, 'bank_account_id', 'id');
+    }
+*/
+    public function gender()
+    {
+      return $this->belongsTo(Gender::class, 'gender_id', 'id');
+    }
+
+    public function typedocument()
+    {
+      return $this->belongsTo(TypeDocument::class, 'type_document_id', 'id');
+    }
+/*
+    public function typeaccountbank()
+    {
+      return $this->belongsTo(TypeAccountBank::class, 'type_account_bank_id', 'id');
+    }
+*/
+    public function typepeople()
+    {
+      return $this->belongsTo(TypePeople::class, 'type_people_id', 'id');
+    }
+/*
+    public function bankaccounts()
+    {
+      return $this->hasMany(BankAccount::class);
+    }
+*/
+    public function appointments()
+    {
+      return $this->hasMany(Appointment::class);
+    }
+
+    public function typedirection()
+    {
+        return $this->belongsTo(TypeDirection::class, 'type_direction_id', 'id');
+    }
+
+    public function entity()
+    {
+      return $this->belongsTo(Entity::class, 'entity_id', 'id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id', 'id');
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class, 'country_id', 'country_code');
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class, 'state_id', 'state_code');
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class, 'city_id', 'city_code');
+    }
+
+    public function neighborhood()
+    {
+      return $this->belongsTo(Neighborhood::class, 'neighborhood_id', 'id');
+    }
+
+    public function invoices()
+    {
+      return $this->hasMany(Invoice::class);
+    }
+
+    public function permissions()
+    {
+      return $this->belongsToMany(Permission::class)->withTimestamps();
+    }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class)->withTimestamps();
+    }
+
+    public function positions()
+    {
+        return $this->belongsToMany(Position::class)->withTimestamps();
+    }
+
+    public function specialities()
+    {
+        return $this->belongsToMany(Speciality::class)->withTimestamps();
+    }
+
+    // NOTIFICACIONES VIA EMAIL
+    protected static function boot()
+    {
+        parent::boot();
+        static::created(function($user){
+            Mail::to('consultamisinmuebles@gmail.com')->send(new NuevoUsuarioRegistrado($user));
+            Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioEliminado($user));
+            Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioRestaurado($user));
+        });
+    }
+
+    // ALMACENAMIENTO
+
+    public function store($request)
+    {
+      $slug = Str::slug($request->name.'-'.$request->last_name, '-');
+      $user = self::create($request->all() + [
+        'slug' => $slug
+      ]);
+      $user->update(['password' => Hash::make($request->password)]);
+      $roles = [$request->role];
+      $user->role_assignment(null, $roles);
+      alert('Éxito', 'Usuario creado con éxito', 'success');
+      return $user;
+    }
+
+    public function my_update($request)
+    {
+      $slug = Str::slug($request->name.'-'.$request->last_name, '-');
+      alert('Éxito','Usuario actualizado','success');
+      $user = self::update($request->all() + [
+        'slug' => $slug,
+      ]);
+      return $user;
+    }
+
+    public function show_phone()
+    {
+        if(!is_null($this->phone))
+        {
+            $long = trim($this->phone);
+            $short = Str::limit($long, 0, '');
+            $msj = $short;
+        } else
+        {
+            $msj = 'Indefinido';
+        }
+        return $msj;
+    }
+
+    public function show_email()
+    {
+        if(!is_null($this->email))
+        {
+            $long = trim($this->email);
+            $short = Str::limit($long, 6, '[...]');
+            $msj = $short;
+        } else
+        {
+            $msj = 'Indefinido';
+        }
+        return $msj;
+    }
+
+    public function role_assignment($request, array $roles = null)
+    {
+      $roles = (is_null($roles)) ? $request->roles : $roles;
+      $this->permission_mass_assignment($roles);
+      $this->roles()->sync($roles);
+      $this->verify_permission_integrity($roles);
+      alert('Éxito','Roles asignados', 'success');
+    }
+
+    public function position_assignment($request, array $positions = null)
+    {
+      $positions = (is_null($positions)) ? $request->positions : $positions;
+      $this->permission_mass_assignment($positions);
+      $this->positions()->sync($positions);
+      $this->verify_permission_integrity($positions);
+      alert('Éxito','Cargos asignados', 'success');
+    }
+
+    public function days_off()
+    {
+        $days_off = $this->disable_dates()->where('key', 'days_off')->first();
+        if(!is_null($days_off)){
+            return $days_off->value;
+        }else{
+            return null;
+        }
+    }
+
+    public function hours()
+    {
+        $hours = $this->disable_times()->where('key', 'hours')->first();
+        if(!is_null($hours)){
+            return $hours->value;
+        }else{
+            return null;
+        }
+    }
+
+    public function next_appointments($date, $date_format)
+    {
+      //
+    }
+
+    public function showRegistrationForm()
+    {
+      //
+    }
+
+  // VALIDACION
+
+    public function is_admin()
+    {
+      $administrador = config('app.administrador_role');
+        if($this->has_role($administrador))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+/*
+    public function setDobAttribute($valor)
+    {
+        $valor = str_replace('/', '-', $valor);
+        $this->attributes['dob'] = substr($valor,0,10);
+    }
+*/
+    public function has_role($id)
+    {
+        foreach($this->roles as $role)
+        {
+            if($role->id  == $id || $role->slug == $id) return true;
+        }
+        return false;
+    }
+
+    public function has_any_role(array $roles)
+    {
+      foreach($roles as $role)
+      {
+        if($this->has_role($role)) return true;
+      }
+      return false;
+    }
+
+    public function has_speciality($id)
+    {
+      foreach ($this->specialities as $speciality) {
+        if($speciality->id == $id) return true;
+      }
+      return false;
+    }
+
+    public function has_position($id)
+    {
+      foreach ($this->positions as $position) {
+        if($position->id == $id) return true;
+      }
+      return false;
+    }
+
+    public function has_permission($id)
+    {
+        foreach($this->permissions as $permission)
+        {
+            if($permission->id == $id || $permission->slug == $id) return true;
+        }
+        return false;
+    }
+
+  // RECUPERACION DE INFORMACION
+
+  public function setNameAttribute($valor)
+  {
+      $this->attributes['name'] = ucfirst($valor);
+  }
+
+  public function setLastNameAttribute($valor)
+  {
+      $this->attributes['last_name'] = ucfirst($valor);
+  }
+
+  public function getNameAttribute($valor)
+  {
+      return ucfirst($valor);
+  }
+
+  public function setFullAddressAttribute($valor)
+  {
+      $this->attributes['fulladdress'] = ucfirst(ucwords($valor));
+  }
+
+  public function setEmailAttribute($valor)
+  {
+      $this->attributes['email'] = strtolower($valor);
+  }
+
+    public function list_roles()
+    {
+      $roles = $this->roles->pluck('name')->toArray();
+      $string = implode(', ', $roles);
+      return $string;
+    }
+
+    public function list_positions()
+    {
+      $positions = $this->positions->pluck('name')->toArray();
+      $string = implode(', ', $positions);
+      return $string;
+    }
+
+    public function list_specialities()
+    {
+      $specialities = $this->specialities->pluck('name')->toArray();
+      $string = implode(', ', $specialities);
+      return $string;
+    }
+
+    public function getFullNameAttribute()
+    {
+      $string = trim(ucfirst($this->name).' '.ucfirst($this->last_name));
+       return $string;
+    }
+
+    public function phone()
+    {
+      if(!is_null($this->phone))
+      {
+        $phone = $this->phone;
+        $call = array(" ", "-", "(", ")", "[", "]", ".", "{", "}", ",", "+57");
+        $call = str_replace($call, "", trim($phone));
+        $msj = $call;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+
+    public function call()
+    {
+      if(!is_null($this->phone))
+      {
+        $call = $this->phone;
+        $call2 = array(" ", "-", "(", ")", "[", "]", ".", "{", "}", ",", "+");
+        $call2 = str_replace($call2, "", trim($call));
+        $msj = $call2;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+
+    public function happy()
+    {
+      if(!is_null($this->dob))
+      {
+        $happy = Carbon::parse($this->dob)->format('d-m-Y');
+
+        $msj = $happy;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+
+    public function age()
+    {
+      if(!is_null($this->dob))
+      {
+        $age = $this->dob->age;
+        $years = ($age == 1) ? 'año' : 'años';
+        $msj = $age.' '.$years;
+      } else
+      {
+        $msj = 'indefinido';
+      }
+      return $msj;
+    }
+// VISIBILIDAD DE INFORMACION
+    public function visible_users()
+    {
+      if($this->has_role(config('app.administrador_role')))
+      {
+        $users = self::withTrashed()->get();
+      }elseif($this->has_role(config('app.secretario_role')))
+      {
+        $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.agente_role'),
+            config('app.cliente_role'),
+            config('app.referente_role'),
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.agente_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.cliente_role'),
+            config('app.referente_role'),
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.cliente_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.referente_role'),
+            config('app.propietario_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.referente_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.propietario_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.propietario_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.deudor_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.vendedor_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.comprador_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.profesional_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.agencia_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.constructora_role')))
+      {
+         $users = self::whereHas('roles', function($q){
+          $q->whereIn('slug', [
+            config('app.visitante_role'),
+          ]);
+        })->get();
+      }elseif($this->has_role(config('app.visitante_role')))
+      {
+        $users = self::where('id', auth()->user()->id)->get();
+      }
+      return $users;
+    }
+
+    public function visible_roles()
+    {
+      if($this->has_role(config('app.administrador_role'))) $roles = Role::all();
+        if($this->has_any_role([
+            config('app.administrador_role'),
+            config('app.secretario_role'),
+            config('app.agente_role'),
+            config('app.referente_role'),
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+        ]))
+      {
+        $roles = Role::whereIn('slug', [
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.agente_role'),
+            config('app.referente_role')
+        ])->get();
+      }
+      return $roles;
+    }
+
+    public function visible_positions()
+    {
+      if($this->has_role(config('app.administrador_role'))) $positions = Position::all();
+        if($this->has_any_role([
+            config('app.administrador_role'),
+            config('app.secretario_role'),
+            config('app.agente_role'),
+            config('app.referente_role'),
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+        ]))
+      {
+        $positions = Position::whereIn('slug', [
+            config('app.propietario_role'),
+            config('app.arrendatario_role'),
+            config('app.deudor_role'),
+            config('app.agente_role'),
+            config('app.referente_role')
+        ])->get();
+      }
+      return $positions;
+    }
+
+    // OTRAS OPERACIONES
+
+    public function verify_permission_integrity(array $roles)
+    {
+        $permissions = $this->permissions;
+        foreach($permissions as $permission)
+        {
+        if(!in_array($permission->role->id, $roles))
+        {
+            $this->permissions()->detach($permission->id);
+        }
+        }
+    }
+
+    public function permission_mass_assignment(array $roles)
+    {
+        foreach($roles as $role)
+        {
+        if(!$this->has_role($role))
+        {
+            $role_obj = Role::findOrFail($role);
+            $permissions = $role_obj->permissions;
+            $this->permissions()->syncWithoutDetaching($permissions);
+        }
+        }
+    }
+
+    // VISTAS
+    public function edit_view($view = null)
+    {
+        $auth = Auth::user();
+
+        if(!is_null($view) && $view == 'frontoffice')
+        {
+        return 'theme.frontoffice.pages.user.edit';
+        }
+        else if($auth->has_any_role([
+            config('app.administrador_role'),
+            config('app.secretario_role'),
+            config('app.agente_role'),
+            config('app.referente_role'),
+            config('app.cliente_role'),
+            config('app.propietario_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+        ]))
+        {
+        return 'theme.backoffice.pages.user.edit';
+        }
+        else
+        {
+        return 'theme.frontoffice.pages.user.edit';
+        }
+    }
+
+    public function user_show($view = null)
+    {
+        $auth = Auth::user();
+
+        if(!is_null($view) && $view == 'frontoffice')
+        {
+        return 'theme.frontoffice.pages.usuario.perfil';
+        }
+        else if($auth->has_any_role([
+            config('app.administrador_role'),
+            config('app.secretario_role'),
+            config('app.agente_role'),
+            config('app.referente_role'),
+            config('app.cliente_role'),
+            config('app.propietario_role'),
+            config('app.vendedor_role'),
+            config('app.comprador_role'),
+            config('app.profesional_role'),
+            config('app.agencia_role'),
+            config('app.constructora_role'),
+            config('app.visitante_role'),
+        ]))
+        {
+        return 'theme.backoffice.pages.user.show';
+        }
+        else
+        {
+        return 'theme.frontoffice.pages.usuario.perfil';
+        }
+    }
+
+    // RECUPERACIONES
+
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
+    public function createdData()
+    {
+      if(!is_null($this->created_at))
+      {
+        $registered = $this->created_at;
+        $months = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+        $created = Carbon::parse($registered);
+        $month = $months[($created->format('n')) - 1];
+        $published = $created->format('d').' de '.$month.' de '.$created->format('Y');
+        $msj = $published;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+
+    public function updatedData()
+    {
+      if(!is_null($this->updated_at))
+      {
+        $edited = $this->updated_at;
+        $months = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+        $updated = Carbon::parse($edited);
+        $month = $months[($updated->format('n')) - 1];
+        $republished = $updated->format('d').' de '.$month.' de '.$updated->format('Y');
+        $msj = $republished;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+
+    public function deletedData()
+    {
+      if(!is_null($this->deleted_at))
+      {
+        $killed = $this->deleted_at;
+        $months = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+        $deleted = Carbon::parse($killed);
+        $month = $months[($deleted->format('n')) - 1];
+        $delpublished = $deleted->format('d').' de '.$month.' de '.$deleted->format('Y');
+        $msj = $delpublished;
+      } else
+      {
+        $msj = 'Indefinido';
+      }
+      return $msj;
+    }
+}

@@ -1,0 +1,80 @@
+body {
+    font-family: 'ArialNarrow', Arial, sans-serif;
+  }
+
+.background-image {
+    background-image: url('https://consultamisinmuebles.com/images/carnets/fondo/fondo_carnet.png');
+    background-size: 1019px 539px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #ccc;
+ }
+ img {
+    position: absolute;
+    width: 277px !important;
+    height: 314px !important;
+    top: 130px;
+    left: 673px;
+    right: 0;
+    bottom: 0;
+}
+.fullname {
+    font-family: ArialNarrow;
+    font-size: 50px;
+    position: absolute;
+    top: 236px;
+    left: 210px;
+    right: 0;
+    bottom: 0;
+    color: #07638C;
+}
+.job {
+    font-family: ArialNarrow;
+    font-size: 20px;
+    position: absolute;
+    top: 291px;
+    left: 210px;
+    right: 0;
+    bottom: 0;
+    color: black;
+}
+.type {
+    font-family: ArialNarrow;
+    font-size: 20px;
+    position: absolute;
+    top: 318px;
+    left: 210px;
+    right: 0;
+    bottom: 0;
+    color: black;
+}
+.document {
+    font-family: ArialNarrow;
+    font-size: 20px;
+    position: absolute;
+    top: 318px;
+    left: 250px;
+    right: 0;
+    bottom: 0;
+    color: black;
+}
+.gs {
+    font-family: ArialNarrow;
+    font-size: 20px;
+    position: absolute;
+    top: 343px;
+    left: 210px;
+    right: 0;
+    bottom: 0;
+    color: black;
+}
+.blood {
+    font-family: ArialNarrow;
+    font-size: 20px;
+    position: absolute;
+    top: 343px;
+    left: 250px;
+    right: 0;
+    bottom: 0;
+    color: black;
+}
