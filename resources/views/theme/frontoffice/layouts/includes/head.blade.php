@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('assets/frontoffice/css/style.css') }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('assets/frontoffice/css/custom/custom.css') }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('assets/backoffice/css/sweetalert2.min.css') }}" type="text/css" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     {{-- Google Analytics --}}
     @if (app()->environment('production'))
         <!-- Global site tag (gtag.js) - Google Analytics -->
@@ -26,39 +26,109 @@
     @endif
     <script src="https://www.googleoptimize.com/optimize.js?id=OPT-NNGTJWW"></script>
     <style>
-        .floatWapp {
-            position: fixed;
+        .floatWapp,
+        .floatWapp:link,
+        .floatWapp:visited {
+            position: fixed !important;
             width: 60px;
             height: 60px;
-            bottom: 40px;
-            right: 40px;
-            background-color: #35b729;
-            color: #FFF !important;
-            border-radius: 50px;
+            bottom: 28px;
+            right: 28px;
+            background-color: #25D366 !important;
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 50% !important;
             text-align: center;
-            font-size: 30px;
-            box-shadow: 2px 2px 3px #999;
-            z-index: 10000;
-            display: flex;
+            text-decoration: none !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+            z-index: 9990 !important;
+            display: flex !important;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .floatWapp:hover {
-            color: #FFF !important;
-            background-color: #2e9f23;
-            text-decoration: none;
+        .floatWapp:hover,
+        .floatWapp:focus,
+        .floatWapp:active {
+            color: #FFFFFF !important;
+            background-color: #1EBE57 !important;
+            text-decoration: none !important;
+            outline: none;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
         }
-        .my-floatWapp {
-            /* Flexbox handles centering */
+        .floatWapp .my-floatWapp,
+        .floatWapp svg {
+            width: 32px;
+            height: 32px;
+            display: block;
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
+            flex-shrink: 0;
+        }
+        .floatWapp svg path {
+            fill: #FFFFFF !important;
+        }
+        .floatWapp .floatWapp-tooltip {
+            position: absolute;
+            right: 72px;
+            top: 50%;
+            transform: translateY(-50%) translateX(6px);
+            background-color: #1F2937 !important;
+            color: #FFFFFF !important;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            padding: 8px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        }
+        .floatWapp .floatWapp-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: -6px;
+            margin-top: -6px;
+            border-width: 6px 0 6px 6px;
+            border-style: solid;
+            border-color: transparent transparent transparent #1F2937;
+        }
+        .floatWapp:hover .floatWapp-tooltip,
+        .floatWapp:focus .floatWapp-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0);
         }
 
         @media (max-width: 767px) {
+            .floatWapp,
+            .floatWapp:link,
+            .floatWapp:visited {
+                width: 54px;
+                height: 54px;
+                bottom: 18px;
+                right: 18px;
+            }
+            .floatWapp .my-floatWapp,
+            .floatWapp svg {
+                width: 28px;
+                height: 28px;
+            }
+            .floatWapp .floatWapp-tooltip {
+                display: none !important;
+            }
+        }
+
+        @media print {
             .floatWapp {
-                width: 50px;
-                height: 50px;
-                bottom: 20px;
-                right: 20px;
-                font-size: 25px;
+                display: none !important;
             }
         }
     </style>

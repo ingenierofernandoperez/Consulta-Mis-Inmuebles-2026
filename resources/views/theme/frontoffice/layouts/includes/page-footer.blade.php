@@ -111,10 +111,6 @@
         <aside id="footer-thumbnails" class="footer-thumbnails"></aside>
         <aside id="footer-copyright">
             <div class="container">
-                <a href="https://api.whatsapp.com/send?phone=573203052255&text=Hola%20Consulta%20Mis%20Inmuebles%20Quisiera%20m%C3%A1s%20informaci%C3%B3n."
-                    class="floatWapp" target="_blank">
-                    <i class="fa fa-whatsapp my-floatWapp"></i>
-                </a>
                 <span>Copyright © 2022 - {{ date('Y') }}. Derechos Reservados.
                     <br />Hecho con ❤️ por <a href="https://ingenierofernandoperez.com" style="color: #6EB04F"
                         target="_blank" rel="follow">Ingeniero Fernando Pérez</a></span>

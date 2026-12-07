@@ -341,7 +341,6 @@
 </div>
         </div>
     </div>
-</body>
 <!--[if gt IE 8]>
 <script type="text/javascript" src="assets/js/ie.js"></script>
 <![endif]-->

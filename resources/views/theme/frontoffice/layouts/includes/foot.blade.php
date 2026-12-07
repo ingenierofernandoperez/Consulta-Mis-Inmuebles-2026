@@ -54,8 +54,10 @@
         nonce="EWBYf2HG"></script>
     <script type="text/javascript">
         var chatbox = document.getElementById('fb-customer-chat');
-        chatbox.setAttribute("page_id", "576802862996299");
-        chatbox.setAttribute("attribution", "biz_inbox");
+        if (chatbox) {
+            chatbox.setAttribute("page_id", "576802862996299");
+            chatbox.setAttribute("attribution", "biz_inbox");
+        }
     </script>
     <script type="text/javascript">
         function googleTranslateElementInit() {
@@ -85,4 +87,5 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
         crossorigin="anonymous"></script>
     <!-- End Google Tag Manager (noscript) -->
+    @include('theme.frontoffice.layouts.includes.whatsapp-float')
     @yield('foot')
