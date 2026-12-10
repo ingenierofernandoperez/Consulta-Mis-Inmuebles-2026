@@ -32,6 +32,7 @@ use App\Models\SystemNotification;
 use App\Models\TypeArea;
 use App\Models\TypeComplex;
 use App\Models\TypeDirection;
+use App\Models\TypeEntity;
 use App\Models\User;
 use App\Models\Zone;
 use Auth;
@@ -509,10 +510,11 @@ class PropertyController extends Controller
             'status' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'zones' => Zone::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'type_areas' => TypeArea::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'entities' => Entity::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'internal_attributes' => InternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'external_attributes' => ExternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'industry_attributes' => IndustryAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_entities' => TypeEntity::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'entities' => Entity::withTrashed()->with(['type_entity', 'city', 'state', 'neighborhood'])->orderBy('name', 'ASC')->get(),
+            'internal_attributes' => InternalAttribute::withTrashed()->orderBy('name', 'ASC')->get(),
+            'external_attributes' => ExternalAttribute::withTrashed()->orderBy('name', 'ASC')->get(),
+            'industry_attributes' => IndustryAttribute::withTrashed()->orderBy('name', 'ASC')->get(),
             'agents' => $users,
             'referers' => $users,
             'referes' => $users,

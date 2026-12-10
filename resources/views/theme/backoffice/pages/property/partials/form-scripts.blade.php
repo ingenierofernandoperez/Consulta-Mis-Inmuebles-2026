@@ -362,7 +362,7 @@
         });
     }
 
-    // ==================== 6. TABS DE EDITORES Y BUSCADOR DE ATRIBUTOS ====================
+        // 6. Tabs de editores de texto (los bloques de atributos y entidades los gestiona catalog-scripts.blade.php)
     function initEditorTabs() {
         document.querySelectorAll('.prop-etab').forEach(function (tab) {
             tab.addEventListener('click', function () {
@@ -375,45 +375,8 @@
         });
     }
 
-    function updateGroupCount(group) {
-        const checked = document.querySelectorAll('.prop-attr-cb[data-group="' + group + '"]:checked').length;
-        const badge = document.getElementById('count-' + group);
-        if (badge) {
-            badge.textContent = checked + (checked === 1 ? ' seleccionado' : ' seleccionados');
-        }
-    }
-
     function initAttributesTools() {
-        document.querySelectorAll('.prop-attr-cb').forEach(function (cb) {
-            cb.addEventListener('change', function () {
-                cb.closest('.prop-check-chip')?.classList.toggle('is-checked', cb.checked);
-                updateGroupCount(cb.getAttribute('data-group'));
-            });
-        });
-
-        document.querySelectorAll('.prop-attr-search').forEach(function (input) {
-            input.addEventListener('input', function () {
-                const group = input.getAttribute('data-search-group');
-                const term = input.value.trim().toLowerCase();
-                const container = document.querySelector('.prop-attr-group[data-attr-group="' + group + '"]');
-                if (!container) return;
-                container.querySelectorAll('.prop-check-chip').forEach(function (chip) {
-                    const label = chip.getAttribute('data-label') || '';
-                    chip.style.display = (!term || label.indexOf(term) !== -1) ? '' : 'none';
-                });
-            });
-        });
-
-        document.querySelectorAll('[data-clear-group]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const group = btn.getAttribute('data-clear-group');
-                document.querySelectorAll('.prop-attr-cb[data-group="' + group + '"]').forEach(function (cb) {
-                    cb.checked = false;
-                    cb.closest('.prop-check-chip')?.classList.remove('is-checked');
-                });
-                updateGroupCount(group);
-            });
-        });
+        // Gestionado por catalog-scripts.blade.php
     }
 
     // ==================== 7. FOTO PRINCIPAL Y GALERÍA SORTABLE ====================
@@ -671,3 +634,4 @@
     });
 })();
 </script>
+@include('theme.backoffice.pages.property.partials.catalog-scripts')

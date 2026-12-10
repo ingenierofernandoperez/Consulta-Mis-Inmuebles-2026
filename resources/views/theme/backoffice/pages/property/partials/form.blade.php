@@ -355,7 +355,10 @@
 
             <div class="prop-grid prop-grid-3">
                 <div class="prop-field">
-                    <label for="latitude">Latitud</label>
+                    <div class="prop-label-row">
+                        <label for="latitude">Latitud</label>
+                        <button type="button" class="prop-mini-add" id="btnExtractCoordsFromMap" title="Extraer latitud y longitud automáticamente del enlace o código iframe de Google Maps">Extraer del mapa</button>
+                    </div>
                     <input id="latitude" type="text" name="latitude" value="{{ old('latitude', $property->latitude) }}" placeholder="Ej: 4.438889" class="prop-input" />
                     @error('latitude') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
@@ -646,12 +649,18 @@
                 <span class="prop-step-num">6</span>
                 <div>
                     <h6>Atributos del Inmueble y Entidades Cercanas</h6>
-                    <small>Usa el buscador rápido dentro de cada bloque para encontrar características al instante.</small>
+                    <small>Crea, edita, mueve entre categorías, activa/desactiva o restaura registros directamente desde aquí sin salir ni recargar el formulario.</small>
                 </div>
             </div>
+            <button type="button" class="prop-attr-btn prop-btn-suggest" id="btnOpenSuggestedAttributes">
+                <i class="material-icons">library_add</i> Catálogo sugerido
+            </button>
         </div>
 
         <div class="prop-card-body">
+            {{-- Contenedores ocultos que preservan selecciones aunque se filtren o cambien vistas --}}
+            <div id="catalogHiddenInputs"></div>
+
             @php
                 $attrBlocks = [
                     [
@@ -678,14 +687,6 @@
                         'items' => $industry_attributes,
                         'selected' => array_map('strval', (array) $selectedIndustry),
                     ],
-                    [
-                        'id' => 'entities',
-                        'title' => 'Entidades Cercanas',
-                        'icon' => 'store',
-                        'name' => 'entities[]',
-                        'items' => $entities,
-                        'selected' => array_map('strval', (array) $selectedEntities),
-                    ],
                 ];
             @endphp
 
@@ -696,26 +697,122 @@
                             <i class="material-icons">{{ $block['icon'] }}</i>
                             <strong>{{ $block['title'] }}</strong>
                             <span class="prop-attr-badge" id="count-{{ $block['id'] }}">{{ count($block['selected']) }} seleccionados</span>
+                            <span class="prop-attr-badge-muted" id="inactive-count-{{ $block['id'] }}">0 inactivos/papelera</span>
                         </div>
                         <div class="prop-attr-tools">
                             <input type="text" class="prop-attr-search" placeholder="Filtrar {{ strtolower($block['title']) }}..." data-search-group="{{ $block['id'] }}">
+                            <button type="button" class="prop-attr-btn prop-toggle-inactive" data-toggle-inactive="{{ $block['id'] }}" title="Mostrar u ocultar atributos inactivos y en papelera">
+                                <i class="material-icons">restore_from_trash</i> Inactivos / Papelera
+                            </button>
+                            <button type="button" class="prop-attr-btn prop-btn-add-inline" data-new-attr="{{ $block['id'] }}">
+                                <i class="material-icons">add</i> Nuevo
+                            </button>
                             <button type="button" class="prop-attr-btn" data-clear-group="{{ $block['id'] }}">Limpiar</button>
                         </div>
                     </div>
-                    <div class="prop-attr-grid">
-                        @forelse($block['items'] as $attrItem)
-                            @php $isChecked = in_array((string) $attrItem->id, $block['selected'], true); @endphp
-                            <label class="prop-check-chip {{ $isChecked ? 'is-checked' : '' }}" data-label="{{ mb_strtolower($attrItem->name, 'UTF-8') }}">
-                                <input type="checkbox" class="prop-attr-cb" data-group="{{ $block['id'] }}" name="{{ $block['name'] }}" value="{{ $attrItem->id }}" {{ $isChecked ? 'checked' : '' }} />
-                                <span class="prop-check-mark"></span>
-                                <span class="prop-check-text">{{ $attrItem->name }}</span>
-                            </label>
-                        @empty
-                            <p class="prop-empty-note">No hay opciones activas configuradas.</p>
-                        @endforelse
-                    </div>
+                    <div class="prop-attr-grid" id="attr-grid-{{ $block['id'] }}"></div>
                 </div>
             @endforeach
+
+            {{-- BLOQUE ESPECIAL: ENTIDADES CERCANAS CON GPS, CIUDAD/DEPTO, DESCUBRIMIENTO Y CRUD INLINE --}}
+            <div class="prop-attr-group prop-entity-group" data-attr-group="entities">
+                <div class="prop-attr-head">
+                    <div class="prop-attr-title">
+                        <i class="material-icons">store</i>
+                        <strong>Entidades Cercanas</strong>
+                        <span class="prop-attr-badge" id="count-entities">{{ count($selectedEntities) }} seleccionadas</span>
+                        <span class="prop-attr-badge-muted" id="inactive-count-entities">0 inactivas/papelera</span>
+                    </div>
+                    <div class="prop-attr-tools">
+                        <button type="button" class="prop-attr-btn prop-btn-discover" id="btnToggleDiscoverEntities">
+                            <i class="material-icons">explore</i> Descubrir nuevas (GPS / Ciudad)
+                        </button>
+                        <button type="button" class="prop-attr-btn prop-toggle-inactive" id="btnToggleInactiveEntities" title="Mostrar entidades inactivas y en papelera">
+                            <i class="material-icons">restore_from_trash</i> Inactivas / Papelera
+                        </button>
+                        <button type="button" class="prop-attr-btn prop-btn-add-inline" id="btnNewEntityModal">
+                            <i class="material-icons">add</i> Nueva Entidad
+                        </button>
+                        <button type="button" class="prop-attr-btn" data-clear-group="entities">Limpiar</button>
+                    </div>
+                </div>
+
+                {{-- Barra de consulta inteligente (GPS vs Departamento/Ciudad vs Todas) --}}
+                <div class="prop-ent-filterbar">
+                    <div class="prop-ent-modes" id="entityModeButtons">
+                        <button type="button" class="prop-mode-btn active" data-entity-mode="auto"><i class="material-icons">my_location</i> Automático</button>
+                        <button type="button" class="prop-mode-btn" data-entity-mode="nearby"><i class="material-icons">gps_fixed</i> Cercanas GPS</button>
+                        <button type="button" class="prop-mode-btn" data-entity-mode="city"><i class="material-icons">location_city</i> Ciudad</button>
+                        <button type="button" class="prop-mode-btn" data-entity-mode="state"><i class="material-icons">map</i> Departamento</button>
+                        <button type="button" class="prop-mode-btn" data-entity-mode="all"><i class="material-icons">public</i> Todas</button>
+                    </div>
+
+                    <div class="prop-ent-controls">
+                        <select id="entityRadiusSelect" class="browser-default prop-ent-select" title="Radio de búsqueda por GPS">
+                            <option value="0.5">Radio 500 m</option>
+                            <option value="1">Radio 1 km</option>
+                            <option value="2">Radio 2 km</option>
+                            <option value="5" selected>Radio 5 km</option>
+                            <option value="10">Radio 10 km</option>
+                            <option value="25">Radio 25 km</option>
+                        </select>
+
+                        <select id="entityTypeFilter" class="browser-default prop-ent-select" title="Filtrar por tipo de entidad">
+                            <option value="">Todos los tipos</option>
+                            @foreach($type_entities ?? [] as $te)
+                                <option value="{{ $te->id }}">{{ $te->name }}</option>
+                            @endforeach
+                        </select>
+
+                        <input type="text" id="entitySearchInput" class="prop-attr-search" placeholder="Buscar por nombre, barrio o dirección...">
+
+                        <button type="button" class="prop-attr-btn" id="btnRefreshEntities" title="Volver a consultar entidades">
+                            <i class="material-icons">refresh</i> Consultar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="prop-ent-context-bar" id="entityContextStatus">
+                    Cargando entidades cercanas...
+                </div>
+
+                {{-- Panel expandible de descubrimiento profundo de NUEVAS entidades (por crear) --}}
+                <div id="entityDiscoverPanel" class="prop-discover-panel" style="display:none;">
+                    <div class="prop-discover-head">
+                        <div>
+                            <strong><i class="material-icons">explore</i> Descubrir Nuevas Entidades en la Zona (Mapa / OpenStreetMap)</strong>
+                            <small>Consulta lugares reales alrededor de la Latitud/Longitud del inmueble o de su Ciudad y Departamento, y créalos con un clic.</small>
+                        </div>
+                        <div class="prop-discover-controls">
+                            <select id="discoverCategorySelect" class="browser-default prop-ent-select">
+                                <option value="all">Todas las categorías</option>
+                                <option value="education">Educación (Colegios / Univ.)</option>
+                                <option value="health">Salud (Clínicas / Hospitales / Farmacias)</option>
+                                <option value="shopping">Comercio (C. Comerciales / Supermercados)</option>
+                                <option value="finance">Bancos / Finanzas</option>
+                                <option value="parks">Parques / Iglesias / Deporte / Cultura</option>
+                                <option value="transport">Transporte / Seguridad</option>
+                            </select>
+                            <select id="discoverRadiusSelect" class="browser-default prop-ent-select">
+                                <option value="0.5">500 m</option>
+                                <option value="1">1 km</option>
+                                <option value="2" selected>2 km</option>
+                                <option value="3">3 km</option>
+                                <option value="5">5 km</option>
+                            </select>
+                            <button type="button" class="prop-attr-btn prop-btn-add-inline" id="btnRunDiscoverEntities">
+                                <i class="material-icons">search</i> Buscar en Mapa
+                            </button>
+                            <button type="button" class="prop-attr-btn" id="btnCloseDiscoverEntities">Cerrar</button>
+                        </div>
+                    </div>
+                    <div id="discoverStatusMsg" class="prop-discover-status"></div>
+                    <div id="discoverResultsGrid" class="prop-discover-grid"></div>
+                </div>
+
+                {{-- Grilla de entidades existentes en BD --}}
+                <div class="prop-ent-grid" id="entitiesGrid"></div>
+            </div>
         </div>
     </section>
 
@@ -1064,7 +1161,8 @@
     </div>
 </div>
 
-{{-- ==================== MODAL RÁPIDO: CREAR NUEVO COMPLEJO ==================== --}}
+{{-- ==================== MODALES DE CATÁLOGOS INLINE (ATRIBUTOS Y ENTIDADES) ==================== --}}
+@include('theme.backoffice.pages.property.partials.catalog-modals')
 <div id="quickComplexModal" class="prop-custom-modal" aria-hidden="true">
     <div class="prop-custom-modal-dialog">
         <div class="prop-custom-modal-head">

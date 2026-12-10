@@ -999,4 +999,387 @@
     }
     .prop-modal-feedback.is-error { color: #dc2626; }
     .prop-modal-feedback.is-ok { color: #15803d; }
+
+    /* ==================== GESTIÓN INLINE ATRIBUTOS Y ENTIDADES CERCANAS ==================== */
+    .prop-modal-lg { max-width: 780px !important; }
+    .prop-modal-scroll { max-height: 72vh; overflow-y: auto; }
+    .prop-inline-check {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .prop-inline-check input[type="checkbox"] {
+        position: static !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 17px;
+        height: 17px;
+        accent-color: #2e7d32;
+    }
+    .prop-attr-badge-muted {
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 0.73rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
+    .prop-attr-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .prop-attr-btn i { font-size: 15px; }
+    .prop-btn-add-inline {
+        background: #2e7d32 !important;
+        color: #ffffff !important;
+        border-color: #2e7d32 !important;
+    }
+    .prop-btn-add-inline:hover { background: #1b5e20 !important; color: #ffffff !important; }
+    .prop-btn-suggest {
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
+        border-color: #bfdbfe !important;
+    }
+    .prop-btn-suggest:hover { background: #dbeafe !important; }
+    .prop-btn-discover {
+        background: #0f766e !important;
+        color: #ffffff !important;
+        border-color: #0f766e !important;
+    }
+    .prop-btn-discover:hover { background: #115e59 !important; }
+    .prop-toggle-inactive.is-active {
+        background: #fef3c7 !important;
+        color: #92400e !important;
+        border-color: #f59e0b !important;
+    }
+
+    /* Tarjeta de Atributo con acciones CRUD inline */
+    .prop-attr-grid {
+        grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)) !important;
+        max-height: 340px !important;
+    }
+    .prop-item-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        transition: all 0.14s ease;
+    }
+    .prop-item-card:hover { border-color: #86efac; background: #f8fff9; }
+    .prop-item-card.is-checked { border-color: #2e7d32; background: #e8f5e9; }
+    .prop-item-card.is-inactive { border-color: #fde68a; background: #fffbeb; }
+    .prop-item-card.is-trashed { border-color: #fecaca; background: #fef2f2; opacity: 0.92; }
+    .prop-item-main {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+        margin: 0 !important;
+    }
+    .prop-item-main input[type="checkbox"] {
+        position: static !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 16px;
+        height: 16px;
+        accent-color: #2e7d32;
+        flex-shrink: 0;
+    }
+    .prop-item-text {
+        font-size: 0.84rem !important;
+        color: #1e293b !important;
+        font-weight: 500;
+        line-height: 1.25;
+        word-break: break-word;
+    }
+    .prop-item-text::before,
+    .prop-item-text::after { display: none !important; content: none !important; }
+    .prop-state-tag {
+        display: inline-block;
+        font-size: 0.67rem;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        margin-left: 5px;
+        vertical-align: middle;
+    }
+    .prop-tag-inactive { background: #fef3c7; color: #92400e; }
+    .prop-tag-trashed { background: #fee2e2; color: #991b1b; }
+    .prop-item-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+    }
+    .prop-ic-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.14s ease;
+    }
+    .prop-ic-btn i { font-size: 15px; }
+    .prop-ic-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .prop-ic-edit:hover { background: #fef3c7; color: #b45309; }
+    .prop-ic-move:hover { background: #e0f2fe; color: #0369a1; }
+    .prop-ic-toggle:hover { background: #dcfce7; color: #15803d; }
+    .prop-ic-del:hover { background: #fee2e2; color: #b91c1c; }
+    .prop-ic-restore { background: #dcfce7; color: #15803d; }
+    .prop-ic-restore:hover { background: #16a34a; color: #ffffff; }
+
+    /* Barra de filtros y modos de Entidades Cercanas */
+    .prop-ent-filterbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: #f1f5f9;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .prop-ent-modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .prop-mode-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.79rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .prop-mode-btn i { font-size: 15px; }
+    .prop-mode-btn.active {
+        background: #1b5e20;
+        color: #ffffff;
+        border-color: #1b5e20;
+    }
+    .prop-ent-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .prop-ent-select {
+        height: 34px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 0 8px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 0.81rem !important;
+        min-width: 135px;
+    }
+    .prop-ent-context-bar {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        color: #475569;
+        background: #fafcff;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Grilla de tarjetas de Entidades Existentes */
+    .prop-ent-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 10px;
+        padding: 14px;
+        max-height: 430px;
+        overflow-y: auto;
+        background: #ffffff;
+    }
+    @media (max-width: 680px) {
+        .prop-ent-grid { grid-template-columns: 1fr; }
+    }
+    .prop-ent-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+        transition: all 0.14s ease;
+    }
+    .prop-ent-card:hover { border-color: #86efac; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); }
+    .prop-ent-card.is-checked { border-color: #2e7d32; background: #f0fdf4; }
+    .prop-ent-card.is-inactive { border-color: #fde68a; background: #fffbeb; }
+    .prop-ent-card.is-trashed { border-color: #fecaca; background: #fef2f2; }
+    .prop-ent-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .prop-ent-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding-left: 24px;
+    }
+    .prop-ent-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #334155;
+    }
+    .prop-ent-pill-dist { background: #dcfce7; color: #166534; }
+    .prop-ent-pill-type { background: #e0f2fe; color: #0369a1; }
+    .prop-ent-addr {
+        padding-left: 24px;
+        font-size: 0.76rem;
+        color: #64748b;
+        line-height: 1.3;
+    }
+
+    /* Panel Descubrimiento Profundo (Nuevas Entidades por Crear) */
+    .prop-discover-panel {
+        background: #f0fdfa;
+        border-bottom: 2px solid #99f6e4;
+        padding: 14px;
+    }
+    .prop-discover-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .prop-discover-head strong {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #115e59;
+        font-size: 0.9rem;
+    }
+    .prop-discover-head small {
+        display: block;
+        color: #0f766e;
+        font-size: 0.78rem;
+        margin-top: 2px;
+    }
+    .prop-discover-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .prop-discover-status {
+        margin-top: 10px;
+        font-size: 0.82rem;
+        color: #134e4a;
+        font-weight: 600;
+    }
+    .prop-discover-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+        max-height: 340px;
+        overflow-y: auto;
+    }
+    .prop-poi-card {
+        background: #ffffff;
+        border: 1px solid #99f6e4;
+        border-radius: 9px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .prop-poi-card.is-existing { border-color: #cbd5e1; background: #f8fafc; }
+    .prop-poi-title {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.86rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .prop-poi-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+    }
+
+    /* Catálogo sugerido */
+    .prop-suggest-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .prop-suggest-sec {
+        margin-bottom: 14px;
+    }
+    .prop-suggest-sec h6 {
+        margin: 0 0 8px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1b5e20;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+    }
+    .prop-suggest-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+        gap: 6px;
+    }
+    .prop-suggest-chip {
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        font-size: 0.81rem;
+        color: #1e293b;
+        cursor: pointer;
+    }
+    .prop-suggest-chip.is-exists {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: default;
+    }
+    .prop-suggest-chip input[type="checkbox"] {
+        position: static !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 15px;
+        height: 15px;
+        accent-color: #2e7d32;
+    }
 </style>
