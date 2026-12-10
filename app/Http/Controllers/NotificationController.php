@@ -510,6 +510,29 @@ class NotificationController extends Controller
     }
 
     /**
+     * Ejecuta únicamente la migración de tablas de notificaciones (solo Administrador).
+     */
+    public function runMigration(Request $request)
+    {
+        if (!Auth::user() || !Auth::user()->is_admin()) {
+            abort(403, 'Solo el administrador puede ejecutar esta migración.');
+        }
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', [
+                '--path' => 'database/migrations/2026_12_09_200000_create_system_notifications_tables.php',
+                '--force' => true,
+            ]);
+            \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+            alert()->success('Módulo activado', 'Las tablas de notificaciones fueron creadas correctamente.');
+        } catch (\Throwable $e) {
+            alert()->error('Error al migrar', $e->getMessage());
+        }
+
+        return redirect()->route('backoffice.notification.index');
+    }
+
+    /**
      * Reglas de validación compartidas entre store y update.
      */
     protected function validateNotification(Request $request): array

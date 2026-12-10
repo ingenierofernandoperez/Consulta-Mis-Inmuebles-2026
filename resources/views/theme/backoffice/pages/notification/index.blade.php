@@ -107,18 +107,55 @@
         .notif-icon-btn:hover { transform: translateY(-1px); }
         .notif-icon-btn i { font-size: 18px; }
         .notif-table-wrap { padding: 18px 20px; }
+        #notifications-crud-table {
+            width: 100% !important;
+            display: table !important;
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+        }
         #notifications-crud-table thead th {
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
-            color: #475569;
-            background: #f8fafc;
-            border-bottom: 2px solid #e2e8f0;
+            color: #334155 !important;
+            background: #f8fafc !important;
+            border-bottom: 2px solid #e2e8f0 !important;
+        }
+        #notifications-crud-table tbody tr {
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+        }
+        #notifications-crud-table tbody tr:hover {
+            background-color: #f8fafc !important;
         }
         #notifications-crud-table tbody td {
             vertical-align: middle;
             font-size: 13px;
-            color: #1e293b;
+            color: #1e293b !important;
+        }
+        .dataTables_wrapper .dataTables_length select {
+            display: inline-block !important;
+            width: auto !important;
+            height: 34px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            padding: 0 8px !important;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 0 10px !important;
+            height: 34px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            box-shadow: none !important;
+        }
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_length label,
+        .dataTables_wrapper .dataTables_filter label {
+            color: #475569 !important;
         }
     </style>
 @endsection
@@ -143,9 +180,17 @@
                 <span class="card-title red-text text-darken-3" style="font-weight: 700;">
                     <i class="material-icons left">storage</i> Migración pendiente
                 </span>
-                <p class="black-text">
-                    Aún no se han creado las tablas de notificaciones en la base de datos. Ejecuta <code>php artisan migrate</code> para activar este módulo.
+                <p class="black-text" style="margin-bottom: 14px;">
+                    Aún no se han creado las tablas de notificaciones en la base de datos. Puedes crearlas ahora mismo con un clic o ejecutando <code>php artisan migrate --force</code>.
                 </p>
+                @if(auth()->check() && auth()->user()->is_admin())
+                    <form action="{{ route('backoffice.notification.run_migration') }}" method="POST" style="display: inline-block;">
+                        @csrf
+                        <button type="submit" class="btn waves-effect waves-light" style="background: #6EB04F; border-radius: 8px; text-transform: none; font-weight: 600;">
+                            <i class="material-icons left">build</i>Crear tablas y activar módulo ahora
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     @else
@@ -184,7 +229,7 @@
                     <div class="notif-kpi-label">Confirmaciones de Lectura ({{ number_format($stats['read']) }})</div>
                 </div>
                 <div class="notif-kpi-icon" style="background: #e0f2f1; color: #00796b;">
-                    <i class="material-icons">mark_email_read</i>
+                    <i class="material-icons">done_all</i>
                 </div>
             </div>
         </div>
@@ -218,7 +263,7 @@
 
             <div class="notif-table-wrap">
                 <div class="responsive-table">
-                    <table id="notifications-crud-table" class="display highlight" style="width: 100%;">
+                    <table id="notifications-crud-table" class="display hover" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -290,7 +335,7 @@
                                             @endif
                                             @if($item->require_read_confirmation)
                                                 <span class="notif-pill" style="background: #dcfce7; color: #15803d;" title="Exige confirmación de lectura">
-                                                    <i class="material-icons">verified</i>Acuse
+                                                    <i class="material-icons">verified_user</i>Acuse
                                                 </span>
                                             @endif
                                         </div>

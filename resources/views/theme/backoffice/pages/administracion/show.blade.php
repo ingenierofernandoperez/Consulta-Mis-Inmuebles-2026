@@ -360,6 +360,9 @@
         .cmi-dt-table {
             width: 100% !important;
             border-collapse: collapse;
+            display: table !important;
+            background-color: #ffffff !important;
+            color: #1e293b !important;
         }
         .cmi-dt-table thead th {
             background: #f8fafc !important;
@@ -371,10 +374,40 @@
             border-bottom: 2px solid #e2e8f0 !important;
             white-space: nowrap;
         }
+        .cmi-dt-table tbody tr {
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+        }
+        .cmi-dt-table tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
         .cmi-dt-table tbody td {
             font-size: 12.8px;
-            color: #1e293b;
+            color: #1e293b !important;
             vertical-align: middle;
+        }
+        .cmi-dt-table tbody td strong {
+            color: #0f172a !important;
+        }
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_length label,
+        .dataTables_wrapper .dataTables_filter label {
+            color: #475569 !important;
+            font-size: 13px;
+        }
+        .dataTables_wrapper .dt-button {
+            background: #f8fafc !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            padding: 5px 12px !important;
+            margin-right: 6px !important;
+        }
+        .dataTables_wrapper .dt-button:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
         }
         .dataTables_wrapper .dataTables_filter input {
             border: 1px solid #cbd5e1 !important;
@@ -504,7 +537,7 @@
                 </a>
             @endif
             <a href="{{ route('backoffice.property.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
-                <i class="material-icons">home_work</i> Inmuebles
+                <i class="material-icons">domain</i> Inmuebles
             </a>
             <a href="{{ url('/') }}" target="_blank" class="cmi-hero-btn cmi-hero-btn-ghost">
                 <i class="material-icons">public</i> Sitio Web
@@ -521,9 +554,9 @@
             <h5><i class="material-icons">apartment</i> Resumen Inmobiliario y Operativo</h5>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <span class="cmi-mini-stat"><i class="material-icons">people</i> {{ $activeUsers->count() }} usuarios activos</span>
-                <span class="cmi-mini-stat"><i class="material-icons">miscellaneous_services</i> {{ $activeServices->count() }} servicios</span>
-                <span class="cmi-mini-stat"><i class="material-icons">article</i> {{ $activePosts->count() }} noticias</span>
-                <span class="cmi-mini-stat"><i class="material-icons">inventory_2</i> {{ $activeProducts->count() }} enseres</span>
+                <span class="cmi-mini-stat"><i class="material-icons">build</i> {{ $activeServices->count() }} servicios</span>
+                <span class="cmi-mini-stat"><i class="material-icons">description</i> {{ $activePosts->count() }} noticias</span>
+                <span class="cmi-mini-stat"><i class="material-icons">store</i> {{ $activeProducts->count() }} enseres</span>
             </div>
         </div>
 
@@ -798,7 +831,7 @@
                 <div style="margin-bottom: 10px; font-size: 12.5px; color: #64748b;">
                     Todas las páginas más visitadas en Google Analytics 4 desde el inicio.
                 </div>
-                <table id="ga-pages-table" class="cmi-dt-table display highlight">
+                <table id="ga-pages-table" class="cmi-dt-table display hover">
                     <thead>
                         <tr>
                             <th>Título de la Página</th>
@@ -836,7 +869,7 @@
 
             <!-- TAB 2: LISTADO DE INMUEBLES -->
             <div id="tab-properties" class="cmi-dt-panel">
-                <table id="listado-inmuebles" class="cmi-dt-table display highlight">
+                <table id="listado-inmuebles" class="cmi-dt-table display hover">
                     <thead>
                         <tr>
                             <th>Código</th>
@@ -890,7 +923,7 @@
 
             <!-- TAB 3: LISTADO DE USUARIOS -->
             <div id="tab-users" class="cmi-dt-panel">
-                <table id="listado-usuarios" class="cmi-dt-table display highlight">
+                <table id="listado-usuarios" class="cmi-dt-table display hover">
                     <thead>
                         <tr>
                             <th>Código</th>
@@ -945,7 +978,7 @@
                 <div class="cmi-dash-card-header">
                     <div class="cmi-dash-card-title-group">
                         <div class="cmi-dash-icon-pill" style="background: #e8f5e9; color: #2e7d32;">
-                            <i class="material-icons">support_agent</i>
+                            <i class="material-icons">supervisor_account</i>
                         </div>
                         <div>
                             <h6 class="cmi-dash-card-title">Agentes Inmobiliarios Recientes</h6>
@@ -990,7 +1023,7 @@
                     <div class="cmi-kpi-sub">Ir a mi bandeja</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #fff3e0; color: #ef6c00;">
-                    <i class="material-icons">mark_email_unread</i>
+                    <i class="material-icons">mail_outline</i>
                 </div>
             </a>
             <a href="{{ route('backoffice.property.index') }}" class="cmi-kpi-card" style="text-decoration: none;">
@@ -1000,7 +1033,7 @@
                     <div class="cmi-kpi-sub">Gestionar inmuebles</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #e8f5e9; color: #2e7d32;">
-                    <i class="material-icons">home_work</i>
+                    <i class="material-icons">domain</i>
                 </div>
             </a>
             <a href="{{ route('backoffice.user.profile') }}" class="cmi-kpi-card" style="text-decoration: none;">

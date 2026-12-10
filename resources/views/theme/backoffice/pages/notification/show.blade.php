@@ -75,6 +75,66 @@
             color: #ffffff;
             border-color: #6EB04F;
         }
+        #recipients-audit-table {
+            width: 100% !important;
+            display: table !important;
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+        }
+        #recipients-audit-table thead th {
+            background: #f8fafc !important;
+            color: #334155 !important;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 2px solid #e2e8f0 !important;
+        }
+        #recipients-audit-table tbody tr {
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+        }
+        #recipients-audit-table tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+        #recipients-audit-table tbody td {
+            color: #1e293b !important;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        #recipients-audit-table tbody td strong {
+            color: #0f172a !important;
+        }
+        #recipients-audit-table tbody td code {
+            color: #334155 !important;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .dataTables_wrapper .dataTables_length select {
+            display: inline-block !important;
+            width: auto !important;
+            height: 34px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            padding: 0 8px !important;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 0 10px !important;
+            height: 34px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            box-shadow: none !important;
+        }
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_length label,
+        .dataTables_wrapper .dataTables_filter label {
+            color: #475569 !important;
+        }
     </style>
 @endsection
 
@@ -174,7 +234,7 @@
                     <span class="ns-pill" style="background: #fef3c7; color: #b45309;"><i class="material-icons">open_in_new</i>Modal al iniciar sesión</span>
                 @endif
                 @if($notification->require_read_confirmation)
-                    <span class="ns-pill" style="background: #dcfce7; color: #15803d;"><i class="material-icons">verified</i>Confirmación obligatoria</span>
+                    <span class="ns-pill" style="background: #dcfce7; color: #15803d;"><i class="material-icons">verified_user</i>Confirmación obligatoria</span>
                 @endif
                 @if($notification->starts_at)
                     <span class="ns-pill" style="background: #f1f5f9; color: #475569;"><i class="material-icons">schedule</i>Desde: {{ $notification->starts_at->format('d/m/Y H:i') }}</span>
@@ -189,7 +249,7 @@
                 <div id="my-read-confirmation-box" style="margin-top: 20px; padding: 16px 20px; border-radius: 10px; border: 1px solid {{ $myRecipient->is_read ? '#bbf7d0' : '#fed7aa' }}; background: {{ $myRecipient->is_read ? '#f0fdf4' : '#fff7ed' }}; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                     @if($myRecipient->is_read)
                         <div style="display: flex; align-items: center; gap: 10px; color: #166534;">
-                            <i class="material-icons" style="font-size: 28px; color: #16a34a;">verified</i>
+                            <i class="material-icons" style="font-size: 28px; color: #16a34a;">verified_user</i>
                             <div>
                                 <strong style="display: block;">Lectura confirmada</strong>
                                 <span style="font-size: 12px;">Confirmaste haber leído este mensaje el {{ $myRecipient->formattedReadAt() }}.</span>
@@ -197,7 +257,7 @@
                         </div>
                     @else
                         <div style="display: flex; align-items: center; gap: 10px; color: #9a3412;">
-                            <i class="material-icons" style="font-size: 28px; color: #ea580c;">mark_email_unread</i>
+                            <i class="material-icons" style="font-size: 28px; color: #ea580c;">mail_outline</i>
                             <div>
                                 <strong style="display: block;">Pendiente de confirmación de lectura</strong>
                                 <span style="font-size: 12px;">Haz clic en el botón para dejar registro de que leíste esta notificación.</span>
@@ -240,8 +300,8 @@
         <div class="card ns-card">
             <div style="padding: 16px 22px; border-bottom: 1px solid #edf2f7; background: #fafbfc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>
-                    <h6 style="margin: 0; font-weight: 700; color: #0f172a; font-size: 15px;">
-                        <i class="material-icons left" style="color: #6EB04F; margin-right: 6px;">fact_check</i>
+                    <h6 style="margin: 0; font-weight: 700; color: #0f172a; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                        <i class="material-icons" style="color: #6EB04F; font-size: 22px;">playlist_add_check</i>
                         Control de Acuses de Lectura por Destinatario
                     </h6>
                 </div>
@@ -258,7 +318,7 @@
                 </div>
 
                 <div class="responsive-table">
-                    <table id="recipients-audit-table" class="display highlight" style="width: 100%;">
+                    <table id="recipients-audit-table" class="display hover" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th>Usuario / Agente</th>
@@ -346,7 +406,7 @@
                                 borderColor: '#bbf7d0'
                             }).html(
                                 '<div style="display:flex;align-items:center;gap:10px;color:#166534;">' +
-                                '<i class="material-icons" style="font-size:28px;color:#16a34a;">verified</i>' +
+                                '<i class="material-icons" style="font-size:28px;color:#16a34a;">verified_user</i>' +
                                 '<div><strong style="display:block;">Lectura confirmada</strong>' +
                                 '<span style="font-size:12px;">Confirmaste haber leído este mensaje el ' + resp.read_at + '.</span></div></div>'
                             );

@@ -150,7 +150,7 @@
                                         <span class="inbox-badge" style="background: {{ $tMeta['bg'] }}; color: {{ $tMeta['color'] }};">{{ $tMeta['label'] }}</span>
                                         <span class="inbox-badge" style="background: {{ $pMeta['bg'] }}; color: {{ $pMeta['color'] }};">{{ $pMeta['label'] }}</span>
                                         <span class="inbox-state-pill inbox-badge" style="background: {{ $rec->is_read ? '#dcfce7' : '#fff3e0' }}; color: {{ $rec->is_read ? '#15803d' : '#c2410c' }};">
-                                            <i class="material-icons">{{ $rec->is_read ? 'verified' : 'mark_email_unread' }}</i>
+                                            <i class="material-icons">{{ $rec->is_read ? 'verified_user' : 'mail_outline' }}</i>
                                             <span class="inbox-state-text">{{ $rec->is_read ? 'Leída (' . $rec->formattedReadAt() . ')' : 'Sin confirmar' }}</span>
                                         </span>
                                     </div>
@@ -223,7 +223,7 @@
                         item.removeClass('unread').addClass('read').attr('data-state', 'read').data('state', 'read');
                         item.css('border-left-color', '#cbd5e1');
                         item.find('.inbox-state-pill').css({ background: '#dcfce7', color: '#15803d' });
-                        item.find('.inbox-state-pill i').text('verified');
+                        item.find('.inbox-state-pill i').text('verified_user');
                         item.find('.inbox-state-text').text('Leída (' + resp.read_at + ')');
                         btn.remove();
                         $('#inbox-unread-counter').text(resp.unread_count);

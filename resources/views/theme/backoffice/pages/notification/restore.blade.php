@@ -28,7 +28,7 @@
                     <p>La papelera está vacía.</p>
                 </div>
             @else
-                <table class="highlight responsive-table">
+                <table class="striped responsive-table" style="color: #1e293b;">
                     <thead>
                         <tr>
                             <th>#</th>
