@@ -168,10 +168,10 @@
                             <span class="justify black-text glossary-desc" style="text-align:justify !important; color:black !important;">{!! $glossary->description !!}</span>
                             <aside id="glossary-vote-{{ $glossary->id }}" style="margin-top: 15px; display: flex; align-items: center; flex-wrap: wrap;" class="black-text">
                                 <span style="margin-right: 15px;">¿Te resultó útil esta respuesta?</span>
-                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="yes" style="position:relative; margin-right: 15px; text-decoration: none;">Si 
+                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="yes" style="position:relative; margin-right: 15px; text-decoration: none;">Si
                                     <span class="badge" id="vote-yes-{{ $glossary->id }}" style="position:absolute; top:-10px; right:-15px; background-color:#79B828; color:white; border-radius:50%; padding: 2px 6px; font-size:10px;">{{ $glossary->useful_yes }}</span>
                                 </a>
-                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="no" style="position:relative; margin-right: 20px; text-decoration: none;">No 
+                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="no" style="position:relative; margin-right: 20px; text-decoration: none;">No
                                     <span class="badge" id="vote-no-{{ $glossary->id }}" style="position:absolute; top:-10px; right:-15px; background-color:#d9534f; color:white; border-radius:50%; padding: 2px 6px; font-size:10px;">{{ $glossary->useful_no }}</span>
                                 </a>
                                 <a href="https://api.whatsapp.com/send?text={{ urlencode('*'.$glossary->name."*\n\n".strip_tags(html_entity_decode($glossary->description))."\n\n- Consulta Mis Inmuebles S.A.S.") }}" target="_blank" class="btn-glossary-share" style="color: #25D366; text-decoration: none; border: 1px solid #25D366; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: auto;">
@@ -364,7 +364,7 @@
             var id = btn.data('id');
             var type = btn.data('type');
             var parent = $('#glossary-vote-' + id);
-            
+
             $.ajax({
                 url: "{{ url('glosario') }}/" + id + "/vote",
                 method: 'POST',
