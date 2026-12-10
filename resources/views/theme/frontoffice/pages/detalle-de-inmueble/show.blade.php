@@ -679,8 +679,13 @@
 
         .cmi-specs-strip {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (max-width: 576px) {
+            .cmi-specs-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
         .cmi-spec-tile {
             background: #f8fafc;
