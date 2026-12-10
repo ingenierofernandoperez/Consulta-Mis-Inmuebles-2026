@@ -65,6 +65,9 @@
                 Selecciona los atributos faltantes que desees agregar a tus catálogos de <strong>Internos</strong>, <strong>Externos</strong> y <strong>del Sector</strong>. Los que ya existen en tu base de datos aparecen marcados para evitar duplicados.
             </p>
             <div class="prop-suggest-toolbar">
+                <button type="button" class="prop-attr-btn prop-btn-add-inline" id="btnAutoReorganizeAttributes" title="Revisa tus atributos actuales, mueve los mal clasificados conservando los inmuebles y crea los faltantes">
+                    <i class="material-icons">sync</i> Auditar, mover y completar automáticamente
+                </button>
                 <button type="button" class="prop-attr-btn" id="btnSelectAllMissingSuggested">Marcar todos los faltantes</button>
                 <button type="button" class="prop-attr-btn" id="btnClearSuggested">Desmarcar todos</button>
                 <span class="prop-attr-badge" id="suggestedSelectedCount">0 seleccionados</span>
@@ -226,6 +229,105 @@
             <button type="button" class="prop-btn-secondary" data-close-modal="entityCrudModal">Cancelar</button>
             <button type="button" class="prop-btn-primary" id="saveEntityModalBtn">
                 <i class="material-icons">save</i> <span id="entityModalSaveLabel">Guardar Entidad</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ==================== MODAL 4: CREACIÓN RÁPIDA UNIVERSAL PARA SELECTS (+ NUEVO) ==================== --}}
+<div id="quickSelectOptionModal" class="prop-custom-modal" aria-hidden="true">
+    <div class="prop-custom-modal-dialog" style="max-width:540px;">
+        <div class="prop-custom-modal-head">
+            <h6 id="quickSelectModalTitle"><i class="material-icons">add_circle_outline</i> Nuevo Registro</h6>
+            <button type="button" class="prop-modal-close" data-close-modal="quickSelectOptionModal">&times;</button>
+        </div>
+        <div class="prop-custom-modal-body">
+            <input type="hidden" id="qso_catalog" value="">
+            <input type="hidden" id="qso_target_select" value="">
+
+            <p id="qso_context_hint" class="prop-hint" style="margin-top:0;"></p>
+
+            {{-- Campos estándar para catálogos de opciones --}}
+            <div id="qso_standard_fields">
+                <div class="prop-field">
+                    <label for="qso_name" id="qso_name_label">Nombre <span class="req">*</span></label>
+                    <input type="text" id="qso_name" class="prop-input" placeholder="" maxlength="120">
+                </div>
+
+                <div id="qso_extra_code_wrap" class="prop-field prop-mt-12" style="display:none;">
+                    <label for="qso_code" id="qso_code_label">Código</label>
+                    <input type="text" id="qso_code" class="prop-input" placeholder="" maxlength="6">
+                    <small class="prop-hint" id="qso_code_hint"></small>
+                </div>
+
+                <div id="qso_extra_number_wrap" class="prop-field prop-mt-12" style="display:none;">
+                    <label for="qso_number">Número de Estrato</label>
+                    <input type="number" id="qso_number" min="0" max="20" class="prop-input" placeholder="Ej: 1, 2, 3, 4, 5, 6">
+                </div>
+
+                <div id="qso_extra_currency_wrap" class="prop-grid prop-grid-2 prop-mt-12" style="display:none;">
+                    <div class="prop-field">
+                        <label for="qso_iso">Código ISO (3 letras) <span class="req">*</span></label>
+                        <input type="text" id="qso_iso" class="prop-input" placeholder="Ej: COP, USD, EUR" maxlength="3" style="text-transform:uppercase;">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_symbol">Símbolo</label>
+                        <input type="text" id="qso_symbol" class="prop-input" placeholder="Ej: $, US$, €" maxlength="10">
+                    </div>
+                </div>
+
+                <div id="qso_extra_area_wrap" class="prop-field prop-mt-12" style="display:none;">
+                    <label for="qso_area_symbol">Símbolo de la Unidad <span class="req">*</span></label>
+                    <input type="text" id="qso_area_symbol" class="prop-input" placeholder="Ej: m², Ha, Fan, Km²" maxlength="20">
+                </div>
+
+                <div id="qso_extra_desc_wrap" class="prop-field prop-mt-12" style="display:none;">
+                    <label for="qso_description">Descripción (Opcional)</label>
+                    <input type="text" id="qso_description" class="prop-input" placeholder="Breve descripción..." maxlength="255">
+                </div>
+            </div>
+
+            {{-- Campos específicos para Persona (Agente, Propietario, Referente, Arrendatario, Deudor) --}}
+            <div id="qso_user_fields" style="display:none;">
+                <div class="prop-grid prop-grid-2">
+                    <div class="prop-field">
+                        <label for="qso_user_name">Nombres <span class="req">*</span></label>
+                        <input type="text" id="qso_user_name" class="prop-input" placeholder="Ej: Carlos Andrés" maxlength="60">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_user_last_name">Apellidos <span class="req">*</span></label>
+                        <input type="text" id="qso_user_last_name" class="prop-input" placeholder="Ej: Gómez López" maxlength="60">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_user_email">Correo Electrónico <span class="req">*</span></label>
+                        <input type="email" id="qso_user_email" class="prop-input" placeholder="persona@correo.com" maxlength="255">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_user_phone">Teléfono / WhatsApp <span class="req">*</span></label>
+                        <input type="text" id="qso_user_phone" class="prop-input" placeholder="Ej: 3101234567" maxlength="20">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_user_document">Documento / Cédula</label>
+                        <input type="text" id="qso_user_document" class="prop-input" placeholder="Opcional" maxlength="20">
+                    </div>
+                    <div class="prop-field">
+                        <label for="qso_user_role_id">Rol Inicial</label>
+                        <select id="qso_user_role_id" class="browser-default prop-select">
+                            <option value="">Sin rol específico</option>
+                            @foreach($roles ?? [] as $roleItem)
+                                <option value="{{ $roleItem->id }}" data-slug="{{ $roleItem->slug }}">{{ $roleItem->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quickSelectOptionFeedback" class="prop-modal-feedback"></div>
+        </div>
+        <div class="prop-custom-modal-foot">
+            <button type="button" class="prop-btn-secondary" data-close-modal="quickSelectOptionModal">Cancelar</button>
+            <button type="button" class="prop-btn-primary" id="saveQuickSelectOptionBtn">
+                <i class="material-icons">check</i> Guardar y Seleccionar
             </button>
         </div>
     </div>

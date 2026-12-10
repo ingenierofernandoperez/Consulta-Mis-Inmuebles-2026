@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Schema;
 use willvincent\Rateable\Rating;
 
 class Property extends Model
@@ -46,6 +47,18 @@ class Property extends Model
       'furnished',
       'negotiable',
       'discounted',
+      'has_deposit',
+      'pets_allowed',
+      'coexistence_manual',
+      'utilities_included',
+      'private_security',
+      'accepts_financing',
+      'accepts_swap',
+      'immediate_delivery',
+      'is_new_project',
+      'short_term_rental',
+      'deed_ready',
+      'shared_commission',
       'category_id',
       'zone_id',
       'currency_id',
@@ -287,6 +300,154 @@ class Property extends Model
       }, $items)));
     }
 
+    public static function extendedCommercialColumns(): array
+    {
+      return [
+        'has_deposit',
+        'pets_allowed',
+        'coexistence_manual',
+        'utilities_included',
+        'private_security',
+        'accepts_financing',
+        'accepts_swap',
+        'immediate_delivery',
+        'is_new_project',
+        'short_term_rental',
+        'deed_ready',
+        'shared_commission',
+      ];
+    }
+
+    /**
+     * Metadatos de las opciones comerciales y de convivencia (DRY entre backoffice y frontoffice).
+     */
+    public static function commercialOptionsMeta(): array
+    {
+      return [
+        'has_deposit' => [
+          'label' => 'Depósito / Cuarto Útil',
+          'short' => 'Depósito / Bodega',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'archive',
+          'fa_icon' => 'fa-archive',
+          'hint' => 'Cuenta con depósito o cuarto útil',
+        ],
+        'pets_allowed' => [
+          'label' => 'Acepta Mascotas',
+          'short' => 'Pet Friendly',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'pets',
+          'fa_icon' => 'fa-paw',
+          'hint' => 'Permite tenencia de mascotas',
+        ],
+        'coexistence_manual' => [
+          'label' => 'Manual de Convivencia (PH)',
+          'short' => 'Manual de Convivencia',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'gavel',
+          'fa_icon' => 'fa-book',
+          'hint' => 'Reglamento / manual de Propiedad Horizontal',
+        ],
+        'utilities_included' => [
+          'label' => 'Servicios Incluidos',
+          'short' => 'Servicios Incluidos',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'flash_on',
+          'fa_icon' => 'fa-bolt',
+          'hint' => 'Servicios públicos incluidos en el canon',
+        ],
+        'private_security' => [
+          'label' => 'Vigilancia / Portería 24/7',
+          'short' => 'Vigilancia 24/7',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'security',
+          'fa_icon' => 'fa-shield',
+          'hint' => 'Seguridad privada o portería 24 horas',
+        ],
+        'short_term_rental' => [
+          'label' => 'Permite Renta Corta / Turística',
+          'short' => 'Renta Corta / Airbnb',
+          'group' => 'coexistence',
+          'public' => true,
+          'mat_icon' => 'flight_takeoff',
+          'fa_icon' => 'fa-suitcase',
+          'hint' => 'Apto para estadías cortas o alquiler turístico',
+        ],
+        'accepts_financing' => [
+          'label' => 'Acepta Crédito / Subsidio',
+          'short' => 'Crédito / Subsidio',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'account_balance',
+          'fa_icon' => 'fa-university',
+          'hint' => 'Financiación bancaria, leasing o subsidio',
+        ],
+        'accepts_swap' => [
+          'label' => 'Acepta Permuta',
+          'short' => 'Acepta Permuta',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'swap_horiz',
+          'fa_icon' => 'fa-exchange',
+          'hint' => 'Recibe inmueble o vehículo en parte de pago',
+        ],
+        'immediate_delivery' => [
+          'label' => 'Entrega Inmediata',
+          'short' => 'Entrega Inmediata',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'vpn_key',
+          'fa_icon' => 'fa-key',
+          'hint' => 'Disponible para ocupación o traspaso inmediato',
+        ],
+        'is_new_project' => [
+          'label' => 'Para Estrenar / Nuevo',
+          'short' => 'Para Estrenar',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'new_releases',
+          'fa_icon' => 'fa-star',
+          'hint' => 'Inmueble nuevo o proyecto sobre planos/estrenar',
+        ],
+        'deed_ready' => [
+          'label' => 'Escrituras / Papeles al Día',
+          'short' => 'Papeles al Día',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'assignment_turned_in',
+          'fa_icon' => 'fa-file-text-o',
+          'hint' => 'Tradición y documentación lista para trámite',
+        ],
+        'shared_commission' => [
+          'label' => 'Comparte Comisión (Colegaje)',
+          'short' => 'Comparte Comisión',
+          'group' => 'commercial',
+          'public' => false,
+          'mat_icon' => 'group_work',
+          'fa_icon' => 'fa-users',
+          'hint' => 'Uso interno: disponible para colegaje con otros agentes',
+        ],
+      ];
+    }
+
+    /**
+     * Elimina de un arreglo las columnas extendidas que aún no existan en BD (compatibilidad previa a migración).
+     */
+    public static function stripMissingExtendedColumns(array $payload): array
+    {
+      foreach (self::extendedCommercialColumns() as $col) {
+        if (array_key_exists($col, $payload) && !Schema::hasColumn('properties', $col)) {
+          unset($payload[$col]);
+        }
+      }
+      return $payload;
+    }
+
     public static function nextUniqueCode(): string
     {
       $maxId = (int) self::withTrashed()->max('id');
@@ -398,6 +559,14 @@ class Property extends Model
         $payload['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
         $payload['entities'] = !empty($entities) ? array_values($entities) : null;
 
+        foreach (self::extendedCommercialColumns() as $col) {
+            if (Schema::hasColumn('properties', $col)) {
+                $payload[$col] = ($payload[$col] ?? 'No') === 'Si' ? 'Si' : 'No';
+            } else {
+                unset($payload[$col]);
+            }
+        }
+
         return self::create($payload);
     }
 
@@ -432,6 +601,7 @@ class Property extends Model
         $attributes['external_attributes'] = !empty($external_attributes) ? array_values($external_attributes) : null;
         $attributes['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
         $attributes['entities'] = !empty($entities) ? array_values($entities) : null;
+        $attributes = self::stripMissingExtendedColumns($attributes);
 
         $this->fill($attributes);
         return $this->save();
@@ -816,8 +986,9 @@ class Property extends Model
 
     public function antiquity()
     {
-        if ($this->antiquity !== null && $this->antiquity !== '' && is_numeric($this->antiquity)) {
-            $built = max(0, (int) date('Y') - (int) $this->antiquity);
+        $val = $this->attributes['antiquity'] ?? null;
+        if ($val !== null && $val !== '' && is_numeric($val)) {
+            $built = max(0, (int) date('Y') - (int) $val);
             if ($built === 0) {
                 return 'Estrenar (menos de 1 año)';
             }

@@ -1357,7 +1357,9 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('property-locations/complexes/{neighborhood_code}', [PropertyController::class, 'complexes'])->name('property.loc.complexes');
     Route::post('property-locations/neighborhoods/quick-store', [PropertyController::class, 'quickStoreNeighborhood'])->name('property.quick_neighborhood');
     Route::post('property-locations/complexes/quick-store', [PropertyController::class, 'quickStoreComplex'])->name('property.quick_complex');
-    // PROPERTY CATALOGS (ATRIBUTOS Y ENTIDADES CERCANAS INLINE MODAL CRUD)
+    // PROPERTY CATALOGS (ATRIBUTOS, OPCIONES DE SELECTS Y ENTIDADES CERCANAS INLINE MODAL CRUD)
+    Route::post('property-catalogs/options/{catalog}', [PropertyCatalogController::class, 'quickStoreOption'])->name('property.catalog.options.store');
+    Route::post('property-catalogs/attributes/reorganize', [PropertyCatalogController::class, 'reorganizeAttributes'])->name('property.catalog.attributes.reorganize');
     Route::post('property-catalogs/attributes/seed-suggested', [PropertyCatalogController::class, 'seedSuggestedAttributes'])->name('property.catalog.attributes.seed');
     Route::get('property-catalogs/attributes/{type}', [PropertyCatalogController::class, 'listAttributes'])->name('property.catalog.attributes.index');
     Route::post('property-catalogs/attributes/{type}', [PropertyCatalogController::class, 'storeAttribute'])->name('property.catalog.attributes.store');

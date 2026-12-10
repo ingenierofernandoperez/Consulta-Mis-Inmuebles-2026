@@ -2,19 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\City;
+use App\Models\Condition;
 use App\Models\Country;
+use App\Models\Currency;
 use App\Models\Entity;
 use App\Models\ExternalAttribute;
 use App\Models\IndustryAttribute;
 use App\Models\InternalAttribute;
 use App\Models\Neighborhood;
 use App\Models\Property;
+use App\Models\Role;
 use App\Models\State;
+use App\Models\Status;
+use App\Models\Stratum;
+use App\Models\TypeArea;
+use App\Models\TypeComplex;
+use App\Models\TypeDirection;
 use App\Models\TypeEntity;
+use App\Models\User;
+use App\Models\Zone;
+use App\Services\PropertyAttributeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -1357,5 +1370,603 @@ class PropertyCatalogController extends Controller
         ]);
 
         return response()->json(['success' => true, 'type_entity' => $type], 201);
+    }
+
+    /**
+     * Reorganiza, normaliza, mueve atributos mal ubicados y crea faltantes en Internos / Externos / Sector.
+     */
+    public function reorganizeAttributes()
+    {
+        $this->authorizeCatalogAction('update-internalattribute');
+
+        $summary = PropertyAttributeCatalog::reorganizeAndSeed();
+
+        return response()->json([
+            'success' => true,
+            'summary' => $summary,
+            'catalogs' => [
+                'internal' => $this->buildAttributePayload('internal'),
+                'external' => $this->buildAttributePayload('external'),
+                'industry' => $this->buildAttributePayload('industry'),
+            ],
+            'message' => sprintf(
+                'Catálogo auditado: %d movidos, %d normalizados, %d creados, %d restaurados (%d inmuebles migrados).',
+                $summary['moved'],
+                $summary['renamed'],
+                $summary['created'],
+                $summary['restored'],
+                $summary['properties_migrated']
+            ),
+        ]);
+    }
+
+    /**
+     * Creación rápida inline (+ Nuevo) para cualquier <select> del formulario de inmuebles
+     * sin recargar la página padre.
+     */
+    public function quickStoreOption(Request $request, string $catalog)
+    {
+        $this->authorizeCatalogAction();
+
+        switch ($catalog) {
+            case 'status':
+                return $this->quickStoreSimpleModel(
+                    $request,
+                    Status::class,
+                    'status',
+                    'Estado de gestión',
+                    ['watermark' => 'default.png', 'description' => trim((string) $request->input('description', '')) ?: null]
+                );
+
+            case 'category':
+                return $this->quickStoreSimpleModel(
+                    $request,
+                    Category::class,
+                    'categories',
+                    'Categoría',
+                    ['image' => 'default.png', 'description' => trim((string) $request->input('description', '')) ?: null]
+                );
+
+            case 'condition':
+                return $this->quickStoreSimpleModel($request, Condition::class, 'conditions', 'Condición');
+
+            case 'zone':
+                return $this->quickStoreSimpleModel($request, Zone::class, 'zones', 'Zona');
+
+            case 'type_complex':
+                return $this->quickStoreSimpleModel($request, TypeComplex::class, 'type_complexes', 'Tipo de complejo');
+
+            case 'type_direction':
+                return $this->quickStoreSimpleModel($request, TypeDirection::class, 'type_directions', 'Tipo de vía');
+
+            case 'stratum':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:120',
+                    'number' => 'nullable|integer|min:0|max:20',
+                ], [
+                    'name.required' => 'Escribe el nombre del estrato (ej: Estrato 4).',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $slug = Str::slug($cleanName, '-');
+                $number = $validated['number'] ?? null;
+                if ($number === null) {
+                    preg_match('/\d+/', $cleanName, $m);
+                    $number = isset($m[0]) ? min(20, (int) $m[0]) : 0;
+                }
+
+                $existing = Stratum::withTrashed()
+                    ->where(function ($q) use ($slug, $cleanName) {
+                        $q->where('slug', $slug)
+                            ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($cleanName, 'UTF-8')]);
+                    })
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('stratums', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->id, 'label' => $existing->name],
+                        'message' => 'Estrato activado y seleccionado.',
+                    ]);
+                }
+
+                $data = ['name' => $cleanName, 'slug' => $slug, 'number' => (int) $number];
+                if (Schema::hasColumn('stratums', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = Stratum::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->id, 'label' => $row->name],
+                    'message' => 'Estrato creado correctamente.',
+                ], 201);
+
+            case 'currency':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:120',
+                    'iso' => 'required|string|min:2|max:3',
+                    'symbol' => 'nullable|string|max:10',
+                ], [
+                    'name.required' => 'Escribe el nombre de la moneda (ej: Peso Colombiano).',
+                    'iso.required' => 'Escribe el código ISO de 3 letras (ej: COP, USD, EUR).',
+                    'iso.max' => 'El código ISO debe tener máximo 3 caracteres.',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $iso = strtoupper(trim($validated['iso']));
+                $symbol = trim((string) ($validated['symbol'] ?? '$')) ?: '$';
+                $slug = Str::slug($cleanName, '-');
+
+                $existing = Currency::withTrashed()
+                    ->where(function ($q) use ($iso, $slug, $cleanName) {
+                        $q->whereRaw('UPPER(iso) = ?', [$iso])
+                            ->orWhere('slug', $slug)
+                            ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($cleanName, 'UTF-8')]);
+                    })
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('currencies', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->id, 'label' => $existing->iso . ' - ' . $existing->name],
+                        'message' => 'Moneda activada y seleccionada.',
+                    ]);
+                }
+
+                $data = ['name' => $cleanName, 'slug' => $slug, 'iso' => $iso];
+                if (Schema::hasColumn('currencies', 'symbol')) {
+                    $data['symbol'] = $symbol;
+                }
+                if (Schema::hasColumn('currencies', 'country_code') && $request->filled('country_code')) {
+                    $data['country_code'] = trim((string) $request->input('country_code'));
+                }
+                if (Schema::hasColumn('currencies', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = Currency::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->id, 'label' => $row->iso . ' - ' . $row->name],
+                    'message' => 'Moneda creada correctamente.',
+                ], 201);
+
+            case 'type_area':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:120',
+                    'symbol' => 'required|string|max:20',
+                ], [
+                    'name.required' => 'Escribe el nombre de la unidad (ej: Metros Cuadrados).',
+                    'symbol.required' => 'Escribe el símbolo de la unidad (ej: m², Ha, Fan).',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $symbol = trim($validated['symbol']);
+                $slug = Str::slug($cleanName, '-');
+
+                $existing = TypeArea::withTrashed()
+                    ->where(function ($q) use ($slug, $cleanName, $symbol) {
+                        $q->where('slug', $slug)
+                            ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($cleanName, 'UTF-8')])
+                            ->orWhereRaw('LOWER(symbol) = ?', [mb_strtolower($symbol, 'UTF-8')]);
+                    })
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('type_areas', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->id, 'label' => ($existing->symbol ?: $symbol) . ' - ' . $existing->name],
+                        'message' => 'Unidad de área activada y seleccionada.',
+                    ]);
+                }
+
+                $data = ['name' => $cleanName, 'slug' => $slug];
+                if (Schema::hasColumn('type_areas', 'symbol')) {
+                    $data['symbol'] = $symbol;
+                }
+                if (Schema::hasColumn('type_areas', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = TypeArea::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->id, 'label' => $symbol . ' - ' . $row->name],
+                    'message' => 'Unidad de área creada correctamente.',
+                ], 201);
+
+            case 'country':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:100',
+                    'code' => 'nullable|string|max:3',
+                ], [
+                    'name.required' => 'Escribe el nombre del país.',
+                    'code.max' => 'El código del país debe tener máximo 3 caracteres (ej: CO, US, EC).',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $slug = Str::slug($cleanName, '-');
+                $rawCode = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($validated['code'] ?? '')));
+
+                $existing = Country::withTrashed()
+                    ->where(function ($q) use ($cleanName, $rawCode) {
+                        $q->whereRaw('LOWER(country_name) = ?', [mb_strtolower($cleanName, 'UTF-8')]);
+                        if ($rawCode !== '') {
+                            $q->orWhere('country_code', $rawCode);
+                        }
+                    })
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('countries', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->country_code, 'label' => $existing->country_name],
+                        'message' => 'País activado y seleccionado.',
+                    ]);
+                }
+
+                $code = $rawCode !== '' ? substr($rawCode, 0, 3) : strtoupper(substr(preg_replace('/[^A-Za-z]/', '', Str::ascii($cleanName)), 0, 2));
+                if (strlen($code) < 2) {
+                    $code = strtoupper(Str::random(2));
+                }
+                $base = substr($code, 0, 2);
+                $i = 1;
+                while (Country::withTrashed()->where('country_code', $code)->exists()) {
+                    $code = $base . ($i++);
+                    if ($i > 9) {
+                        $code = strtoupper(Str::random(3));
+                    }
+                }
+
+                $data = ['country_name' => $cleanName, 'country_code' => $code];
+                if (Schema::hasColumn('countries', 'country_slug')) {
+                    $data['country_slug'] = $slug;
+                }
+                if (Schema::hasColumn('countries', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = Country::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->country_code, 'label' => $row->country_name],
+                    'message' => 'País creado correctamente.',
+                ], 201);
+
+            case 'state':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:100',
+                    'country_code' => 'required|string|max:3|exists:countries,country_code',
+                    'code' => 'nullable|string|max:3',
+                ], [
+                    'name.required' => 'Escribe el nombre del departamento / estado.',
+                    'country_code.required' => 'Selecciona primero un País antes de crear el departamento.',
+                    'country_code.exists' => 'El país seleccionado no es válido.',
+                    'code.max' => 'El código del departamento debe tener máximo 3 caracteres.',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $countryCode = trim($validated['country_code']);
+                $slug = Str::slug($cleanName, '-');
+                $rawCode = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($validated['code'] ?? '')));
+
+                $existing = State::withTrashed()
+                    ->where('country_code', $countryCode)
+                    ->whereRaw('LOWER(state_name) = ?', [mb_strtolower($cleanName, 'UTF-8')])
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('states', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->state_code, 'label' => $existing->state_name],
+                        'message' => 'Departamento activado y seleccionado.',
+                    ]);
+                }
+
+                $code = $rawCode !== '' ? substr($rawCode, 0, 3) : str_pad((string) random_int(10, 99), 2, '0', STR_PAD_LEFT);
+                $tries = 0;
+                while (State::withTrashed()->where('state_code', $code)->exists() && $tries < 50) {
+                    $code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', Str::ascii($cleanName)), 0, 1) . random_int(10, 99));
+                    $tries++;
+                }
+
+                $data = [
+                    'state_name' => $cleanName,
+                    'state_code' => $code,
+                    'country_code' => $countryCode,
+                ];
+                if (Schema::hasColumn('states', 'state_slug')) {
+                    $data['state_slug'] = $slug;
+                }
+                if (Schema::hasColumn('states', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = State::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->state_code, 'label' => $row->state_name],
+                    'message' => 'Departamento creado correctamente.',
+                ], 201);
+
+            case 'city':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:100',
+                    'country_code' => 'required|string|max:3|exists:countries,country_code',
+                    'state_code' => 'required|string|max:3|exists:states,state_code',
+                    'code' => 'nullable|string|max:6',
+                ], [
+                    'name.required' => 'Escribe el nombre de la ciudad o municipio.',
+                    'country_code.required' => 'Selecciona primero País y Departamento.',
+                    'state_code.required' => 'Selecciona primero el Departamento.',
+                    'code.max' => 'El código de ciudad debe tener máximo 6 caracteres.',
+                ]);
+
+                $cleanName = trim($validated['name']);
+                $countryCode = trim($validated['country_code']);
+                $stateCode = trim($validated['state_code']);
+                $slug = Str::slug($cleanName, '-');
+                $rawCode = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($validated['code'] ?? '')));
+
+                $existing = City::withTrashed()
+                    ->where('state_code', $stateCode)
+                    ->whereRaw('LOWER(city_name) = ?', [mb_strtolower($cleanName, 'UTF-8')])
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('cities', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->city_code, 'label' => $existing->city_name],
+                        'message' => 'Ciudad activada y seleccionada.',
+                    ]);
+                }
+
+                $code = $rawCode !== '' ? substr($rawCode, 0, 6) : substr($stateCode, 0, 2) . random_int(100, 999);
+                $tries = 0;
+                while (City::withTrashed()->where('city_code', $code)->exists() && $tries < 50) {
+                    $code = substr($stateCode, 0, 2) . random_int(1000, 9999);
+                    $tries++;
+                }
+
+                $data = [
+                    'city_name' => $cleanName,
+                    'city_code' => $code,
+                    'state_code' => $stateCode,
+                    'country_code' => $countryCode,
+                ];
+                if (Schema::hasColumn('cities', 'city_slug')) {
+                    $data['city_slug'] = $slug;
+                }
+                if (Schema::hasColumn('cities', 'active')) {
+                    $data['active'] = 'Si';
+                }
+                $row = City::create($data);
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $row->city_code, 'label' => $row->city_name],
+                    'message' => 'Ciudad creada correctamente.',
+                ], 201);
+
+            case 'user':
+                $validated = $request->validate([
+                    'name' => 'required|string|max:60',
+                    'last_name' => 'required|string|max:60',
+                    'email' => 'required|email|max:255',
+                    'phone' => 'required|string|max:20',
+                    'document' => 'nullable|string|max:20',
+                    'role_id' => 'nullable|integer|exists:roles,id',
+                ], [
+                    'name.required' => 'Escribe el nombre de la persona.',
+                    'last_name.required' => 'Escribe el apellido de la persona.',
+                    'email.required' => 'El correo electrónico es obligatorio.',
+                    'email.email' => 'Ingresa un correo electrónico válido.',
+                    'phone.required' => 'El teléfono / WhatsApp es obligatorio.',
+                ]);
+
+                $firstName = trim($validated['name']);
+                $lastName = trim($validated['last_name']);
+                $fullname = trim($firstName . ' ' . $lastName);
+                $email = strtolower(trim($validated['email']));
+                $phone = trim($validated['phone']);
+                $document = trim((string) ($validated['document'] ?? '')) ?: null;
+
+                $existing = User::withTrashed()
+                    ->whereRaw('LOWER(email) = ?', [$email])
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (Schema::hasColumn('users', 'active')) {
+                        $existing->active = 'Si';
+                    }
+                    $existing->save();
+                    if (!empty($validated['role_id']) && method_exists($existing, 'roles')) {
+                        $existing->roles()->syncWithoutDetaching([(int) $validated['role_id']]);
+                    }
+                    $label = $existing->fullname . ($existing->document ? ' (' . $existing->document . ')' : '');
+
+                    return response()->json([
+                        'success' => true,
+                        'reused' => true,
+                        'option' => ['value' => (string) $existing->id, 'label' => $label],
+                        'sync_selects' => ['agent_id', 'owner_id', 'referer_id', 'tenant_id', 'debtor_id'],
+                        'message' => 'Esta persona ya existía con ese correo; fue activada y seleccionada.',
+                    ]);
+                }
+
+                $userData = [
+                    'name' => $firstName,
+                    'last_name' => $lastName,
+                    'fullname' => $fullname,
+                    'email' => $email,
+                    'phone' => $phone,
+                    'document' => $document,
+                    'password' => Hash::make(Str::random(16)),
+                ];
+                if (Schema::hasColumn('users', 'slug')) {
+                    $baseSlug = Str::slug($fullname, '-') ?: 'usuario';
+                    $slugCandidate = $baseSlug;
+                    $idx = 1;
+                    while (User::withTrashed()->where('slug', $slugCandidate)->exists()) {
+                        $slugCandidate = $baseSlug . '-' . ($idx++);
+                    }
+                    $userData['slug'] = $slugCandidate;
+                }
+                if (Schema::hasColumn('users', 'active')) {
+                    $userData['active'] = 'Si';
+                }
+                if (Schema::hasColumn('users', 'is_whatsapp')) {
+                    $userData['is_whatsapp'] = 'Si';
+                }
+                if (Schema::hasColumn('users', 'creator_id')) {
+                    $userData['creator_id'] = Auth::id();
+                }
+
+                $user = User::withoutEvents(function () use ($userData) {
+                    return User::create($userData);
+                });
+                if (!empty($validated['role_id']) && method_exists($user, 'roles')) {
+                    $user->roles()->syncWithoutDetaching([(int) $validated['role_id']]);
+                }
+
+                $label = $user->fullname . ($user->document ? ' (' . $user->document . ')' : '');
+
+                return response()->json([
+                    'success' => true,
+                    'reused' => false,
+                    'option' => ['value' => (string) $user->id, 'label' => $label],
+                    'sync_selects' => ['agent_id', 'owner_id', 'referer_id', 'tenant_id', 'debtor_id'],
+                    'message' => 'Persona registrada correctamente y agregada a los listados.',
+                ], 201);
+
+            default:
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catálogo no soportado: ' . $catalog,
+                ], 404);
+        }
+    }
+
+    /**
+     * Helper genérico para modelos simples (name, slug, active + extras opcionales).
+     */
+    protected function quickStoreSimpleModel(Request $request, string $modelClass, string $table, string $label, array $extra = [])
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'description' => 'nullable|string|max:255',
+        ], [
+            'name.required' => 'Escribe el nombre de ' . strtolower($label) . '.',
+        ]);
+
+        $cleanName = trim($validated['name']);
+        $slug = Str::slug($cleanName, '-');
+
+        $existing = $modelClass::withTrashed()
+            ->where(function ($q) use ($slug, $cleanName) {
+                $q->where('slug', $slug)
+                    ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($cleanName, 'UTF-8')]);
+            })
+            ->first();
+
+        if ($existing) {
+            if ($existing->trashed()) {
+                $existing->restore();
+            }
+            if (Schema::hasColumn($table, 'active')) {
+                $existing->active = 'Si';
+            }
+            $existing->save();
+
+            return response()->json([
+                'success' => true,
+                'reused' => true,
+                'option' => ['value' => (string) $existing->id, 'label' => $existing->name],
+                'message' => $label . ' ya existía; fue activado y seleccionado.',
+            ]);
+        }
+
+        $data = ['name' => $cleanName, 'slug' => $slug];
+        foreach ($extra as $col => $val) {
+            if (Schema::hasColumn($table, $col)) {
+                $data[$col] = $val;
+            }
+        }
+        if (Schema::hasColumn($table, 'active')) {
+            $data['active'] = 'Si';
+        }
+
+        $row = $modelClass::create($data);
+
+        return response()->json([
+            'success' => true,
+            'reused' => false,
+            'option' => ['value' => (string) $row->id, 'label' => $row->name],
+            'message' => $label . ' creado correctamente.',
+        ], 201);
     }
 }

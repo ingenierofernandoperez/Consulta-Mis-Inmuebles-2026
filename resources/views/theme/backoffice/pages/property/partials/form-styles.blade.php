@@ -1382,4 +1382,14 @@
         height: 15px;
         accent-color: #2e7d32;
     }
+    .prop-opt-label {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 5px;
+    }
+    .prop-opt-label i {
+        font-size: 16px;
+        color: #2e7d32;
+        flex-shrink: 0;
+    }
 </style>

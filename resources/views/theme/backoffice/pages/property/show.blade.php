@@ -346,6 +346,25 @@
                     <tr><td>Permuta:</td><td>{{ $property->swap_price ? ($currencySymbol . ' ' . $property->money_swap_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
                 </table>
             </div>
+
+            @php
+                $extOptions = \App\Models\Property::commercialOptionsMeta();
+            @endphp
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.84rem;font-weight:700;color:#166534;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                    <i class="material-icons" style="font-size:18px;color:#2e7d32;">tune</i>
+                    Opciones Comerciales, Convivencia y Servicios
+                </div>
+                <div class="pshow-chips">
+                    @foreach($extOptions as $optKey => $optInfo)
+                        @php $isYes = ($property->{$optKey} ?? 'No') === 'Si'; @endphp
+                        <span class="pshow-chip" style="{{ $isYes ? '' : 'background:#f8fafc;border-color:#e2e8f0;color:#64748b;' }}" title="{{ $optInfo['hint'] }}">
+                            <i class="material-icons" style="{{ $isYes ? '' : 'color:#94a3b8;' }}">{{ $optInfo['mat_icon'] }}</i>
+                            {{ $optInfo['label'] }}: <strong>{{ $isYes ? 'Sí' : 'No' }}</strong>
+                        </span>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 

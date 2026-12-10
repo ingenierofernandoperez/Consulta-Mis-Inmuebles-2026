@@ -854,7 +854,7 @@ class IndexController extends Controller
     public function detail(Property $property)
     {
         $propertyDetails = PropertyDetails::where('property_details.active', 'Si')
-        ->where('property_details.property_id', ".$property.")
+        ->where('property_details.property_id', $property->id)
         ->get();
         $internal_attributes = InternalAttribute::where('active', 'Si')
         ->orderBy('name', 'ASC')
@@ -866,31 +866,33 @@ class IndexController extends Controller
         ->orderBy('name', 'ASC')
         ->get();
         $entities = Entity::where('active', 'Si')
+        ->with(['type_entity', 'city', 'state', 'neighborhood'])
         ->orderBy('name', 'ASC')
         ->get();
         $recentProperties = Property::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(5);
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
-        ->orWhere('country_code', '=', $property->country_code)
-        ->orWhere('state_code', '=', $property->state_code)
-        ->orWhere('city_code', '=', $property->city_code)
-        ->orWhere('active', 'Si')
-        ->groupBy('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(5);
+        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
+        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
+        ->where('active', 'Si')
+        ->where('id', '!=', $property->id)
+        ->where(function ($q) use ($property) {
+            $q->where('category_id', '=', $property->category_id)
+                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhere('city_code', '=', $property->city_code);
+        })
+        ->inRandomOrder()
+        ->take(6)
+        ->get();
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
@@ -945,7 +947,7 @@ class IndexController extends Controller
         $cmi = Agency::where('active', 'Si')
         ->where('id', 1)
         ->first();
-        $inmueble = Property::where('id', ".$property.")
+        $inmueble = Property::where('id', $property->id)
         ->where('active', 'Si')
         ->firstOrFail();
         $view = (isset($_GET['view'])) ? $_GET['view'] : null;
@@ -990,7 +992,7 @@ class IndexController extends Controller
         ->orderBy('glossaries.name', 'ASC')
         ->get();
         $propertyDetails = PropertyDetails::where('property_details.active', 'Si')
-        ->where('property_details.property_id', ".$property.")
+        ->where('property_details.property_id', $property->id)
         ->get();
         $internal_attributes = InternalAttribute::where('active', 'Si')
         ->orderBy('name', 'ASC')
@@ -1002,35 +1004,37 @@ class IndexController extends Controller
         ->orderBy('name', 'ASC')
         ->get();
         $entities = Entity::where('active', 'Si')
+        ->with(['type_entity', 'city', 'state', 'neighborhood'])
         ->orderBy('name', 'ASC')
         ->get();
         $recentProperties = Property::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(5);
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
-        ->orWhere('country_code', '=', $property->country_code)
-        ->orWhere('state_code', '=', $property->state_code)
-        ->orWhere('city_code', '=', $property->city_code)
-        ->orWhere('active', 'Si')
-        ->groupBy('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(6);
+        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
+        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
+        ->where('active', 'Si')
+        ->where('id', '!=', $property->id)
+        ->where(function ($q) use ($property) {
+            $q->where('category_id', '=', $property->category_id)
+                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhere('city_code', '=', $property->city_code);
+        })
+        ->inRandomOrder()
+        ->take(6)
+        ->get();
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
@@ -1085,10 +1089,10 @@ class IndexController extends Controller
         $cmi = Agency::where('active', 'Si')
         ->where('id', 1)
         ->first();
-        $inmueble = Property::where('id', '=', ".$property.")
+        $inmueble = Property::where('id', '=', $property->id)
         ->where('active', 'Si')
         ->first();
-        $producto = Product::where('id', '=', ".$product.")
+        $producto = Product::where('id', '=', $product->id)
         ->where('active', 'Si')
         ->first();
         $agente = Property::whereIn('agent_id', [$property->agent_id])
@@ -1099,7 +1103,7 @@ class IndexController extends Controller
         return view('theme.frontoffice.pages.detalle-de-inmueble.show', [
             'inmueble' => $property,
             'producto' => $product,
-            'agente' => $property->agent->id,
+            'agente' => optional($property->agent)->id,
             'myProperties' => $myProperties,
             'propertyDetails' => $propertyDetails,
             'internal_attributes' => $internal_attributes,
@@ -1156,7 +1160,7 @@ class IndexController extends Controller
             ->orderBy('id', 'DESC')
             ->get();
         $propertyDetails = PropertyDetails::where('property_details.active', 'Si')
-        ->where('property_details.property_id', ".$property.")
+        ->where('property_details.property_id', $property->id)
         ->get();
         $internal_attributes = InternalAttribute::where('active', 'Si')
         ->orderBy('name', 'ASC')
@@ -1168,35 +1172,37 @@ class IndexController extends Controller
         ->orderBy('name', 'ASC')
         ->get();
         $entities = Entity::where('active', 'Si')
+        ->with(['type_entity', 'city', 'state', 'neighborhood'])
         ->orderBy('name', 'ASC')
         ->get();
         $recentProperties = Property::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(5);
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
-        ->orWhere('country_code', '=', $property->country_code)
-        ->orWhere('state_code', '=', $property->state_code)
-        ->orWhere('city_code', '=', $property->city_code)
-        ->orWhere('active', 'Si')
-        ->groupBy('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(6);
+        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
+        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
+        ->where('active', 'Si')
+        ->where('id', '!=', $property->id)
+        ->where(function ($q) use ($property) {
+            $q->where('category_id', '=', $property->category_id)
+                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhere('city_code', '=', $property->city_code);
+        })
+        ->inRandomOrder()
+        ->take(6)
+        ->get();
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
@@ -1251,10 +1257,10 @@ class IndexController extends Controller
         $cmi = Agency::where('active', 'Si')
         ->where('id', 1)
         ->first();
-        $inmueble = Property::where('id', ".$property.")
+        $inmueble = Property::where('id', $property->id)
         ->where('active', 'Si')
         ->first();
-        $producto = Product::where('id', ".$product.")
+        $producto = Product::where('id', $product->id)
         ->where('active', 'Si')
         ->first();
         $agente = Property::whereIn('agent_id', [$property->agent_id])
@@ -1265,7 +1271,7 @@ class IndexController extends Controller
         return view('theme.frontoffice.pages.detalle-de-inmueble.show', [
             'inmueble' => $property,
             'producto' => $product,
-            'agente' => $property->agent->id,
+            'agente' => optional($property->agent)->id,
             'myProperties' => $myProperties,
             'propertyDetails' => $propertyDetails,
             'internal_attributes' => $internal_attributes,

@@ -1,3 +1,211 @@
+@php
+    $statusName = optional($inmueble->status)->name ?? '';
+    $categoryName = optional($inmueble->category)->name ?? '';
+    $conditionName = optional($inmueble->condition)->name ?? '';
+    $zoneName = optional($inmueble->zone)->name ?? '';
+    $stratumName = optional($inmueble->stratum)->name ?? '';
+    $countryName = optional($inmueble->country)->country_name ?? '';
+    $stateName = optional($inmueble->state)->state_name ?? '';
+    $cityName = optional($inmueble->city)->city_name ?? '';
+    $neighborhoodObj = method_exists($inmueble, 'resolvedNeighborhood')
+        ? $inmueble->resolvedNeighborhood()
+        : $inmueble->neighborhood;
+    $neighborhoodName = optional($neighborhoodObj)->neighborhood_name ?? '';
+    $complexName = optional($inmueble->complex)->complex_name ?? '';
+    $typeComplexName = optional($inmueble->type_complex)->name ?? '';
+    $currencySymbol = optional($inmueble->currency)->symbol ?? '$';
+    $currencyIso = optional($inmueble->currency)->iso ?? 'COP';
+    $areaSymbol = optional($inmueble->type_area)->symbol ?? 'm²';
+    $areaUnitName = optional($inmueble->type_area)->name ?? 'Metros Cuadrados';
+
+    $agent = $inmueble->agent;
+    $agentId = optional($agent)->id ?? 1;
+    $agentFullname = optional($agent)->fullname ?? 'Asesor Consulta Mis Inmuebles';
+    $agentSlug = optional($agent)->slug ?? '';
+    $agentPhone = optional($agent)->phone ?? '3157274378';
+    $agentPhoneTwo = optional($agent)->phone_two ?: $agentPhone;
+    $agentEmailTwo = optional($agent)->email_two ?: (optional($agent)->email ?? 'contacto@consultamisinmuebles.com');
+    $agentCode = optional($agent)->code ?? '';
+    $agentDescription = optional($agent)->description ?? '';
+    $agentPhoto = optional($agent)->photo ?? '';
+    $agentBarcode = optional($agent)->barcode ?? '';
+    $agencyId = optional($cmi ?? null)->id ?? 1;
+
+    $defaultPhoto = asset('properties/images/main_photo/image_default.png');
+    $mainPhotoUrl = !empty($inmueble->main_photo)
+        ? url('properties/photos/' . $inmueble->code . '/main/' . $inmueble->main_photo)
+        : $defaultPhoto;
+    $propertyUrl = url('detalle-de-inmueble', $inmueble);
+    $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $inmueble->description)))), 300);
+
+    // Galería de fotos limpia
+    $galleryPhotos = method_exists($inmueble, 'photoList') ? $inmueble->photoList() : [];
+    // Planos limpios
+    $otherPlans = method_exists($inmueble, 'mediaList') ? $inmueble->mediaList('plans') : [];
+    $allPlans = [];
+    if (!empty($inmueble->main_plan)) {
+        $allPlans[] = [
+            'url' => asset('properties/plans/' . $inmueble->code . '/main/' . $inmueble->main_plan),
+            'label' => 'Plano Principal',
+        ];
+    }
+    foreach ($otherPlans as $idxPlan => $planFile) {
+        $allPlans[] = [
+            'url' => asset('properties/plans/' . $inmueble->code . '/others/' . $planFile),
+            'label' => 'Plano ' . ($idxPlan + 2),
+        ];
+    }
+
+    // Ubicación resumida legible
+    $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
+    $locationSummary = implode(', ', $locationParts);
+
+    // Precios numéricos
+    $hasSalePrice = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0;
+    $hasSalePriceOld = is_numeric($inmueble->sale_price_old) && (float) $inmueble->sale_price_old > 0;
+    $hasRentalPrice = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0;
+    $hasRentalPriceOld = is_numeric($inmueble->rental_price_old) && (float) $inmueble->rental_price_old > 0;
+    $hasAdminPrice = is_numeric($inmueble->administration_price) && (float) $inmueble->administration_price > 0;
+    $hasSwapPrice = is_numeric($inmueble->swap_price) && (float) $inmueble->swap_price > 0;
+    $primaryPriceDisplay = $hasRentalPrice
+        ? ($currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes')
+        : ($hasSalePrice ? ($currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso) : 'Consultar precio');
+
+    // Opciones comerciales y de convivencia (públicas)
+    $allCommercialMeta = \App\Models\Property::commercialOptionsMeta();
+    $publicCommercialCards = [
+        [
+            'key' => 'furnished',
+            'label' => 'Amoblado',
+            'fa_icon' => 'fa-home',
+            'value' => ($inmueble->furnished ?? 'No') === 'Si',
+            'always_show' => true,
+        ],
+        [
+            'key' => 'negotiable',
+            'label' => 'Precio Negociable',
+            'fa_icon' => 'fa-tags',
+            'value' => ($inmueble->negotiable ?? 'No') === 'Si',
+            'always_show' => true,
+        ],
+        [
+            'key' => 'admin_included',
+            'label' => 'Admon Incluida',
+            'fa_icon' => 'fa-building-o',
+            'value' => ($inmueble->admin_included ?? 'No') === 'Si',
+            'always_show' => $hasRentalPrice || $hasAdminPrice || ($inmueble->admin_included ?? 'No') === 'Si',
+        ],
+    ];
+    foreach ($allCommercialMeta as $optKey => $optInfo) {
+        if (empty($optInfo['public'])) {
+            continue;
+        }
+        $isActiveOpt = ($inmueble->{$optKey} ?? 'No') === 'Si';
+        // Mostrar siempre Depósito, Mascotas y Manual de Convivencia; las demás si están activas en Sí
+        $alwaysShow = in_array($optKey, ['has_deposit', 'pets_allowed', 'coexistence_manual'], true);
+        if ($alwaysShow || $isActiveOpt) {
+            $publicCommercialCards[] = [
+                'key' => $optKey,
+                'label' => $optInfo['label'],
+                'short' => $optInfo['short'],
+                'fa_icon' => $optInfo['fa_icon'],
+                'value' => $isActiveOpt,
+                'always_show' => $alwaysShow,
+                'hint' => $optInfo['hint'],
+            ];
+        }
+    }
+
+    // Atributos seleccionados del inmueble
+    $selInternalIds = array_map('intval', is_array($inmueble->internal_attributes) ? $inmueble->internal_attributes : []);
+    $selExternalIds = array_map('intval', is_array($inmueble->external_attributes) ? $inmueble->external_attributes : []);
+    $selIndustryIds = array_map('intval', is_array($inmueble->industry_attributes) ? $inmueble->industry_attributes : []);
+    $selEntityIds = array_map('intval', is_array($inmueble->entities) ? $inmueble->entities : []);
+
+    $matchedInternal = ($internal_attributes ?? collect())->filter(fn($a) => in_array((int) $a->id, $selInternalIds, true))->values();
+    $matchedExternal = ($external_attributes ?? collect())->filter(fn($a) => in_array((int) $a->id, $selExternalIds, true))->values();
+    $matchedIndustry = ($industry_attributes ?? collect())->filter(fn($a) => in_array((int) $a->id, $selIndustryIds, true))->values();
+
+    // Entidades cercanas enriquecidas con distancia Haversine (si hay GPS en ambos)
+    $propLat = is_numeric($inmueble->latitude) ? (float) $inmueble->latitude : null;
+    $propLng = is_numeric($inmueble->longitude) ? (float) $inmueble->longitude : null;
+    $matchedEntities = ($entities ?? collect())
+        ->filter(fn($e) => in_array((int) $e->id, $selEntityIds, true))
+        ->map(function ($e) use ($propLat, $propLng) {
+            $distKm = null;
+            if ($propLat !== null && $propLng !== null && is_numeric($e->latitude) && is_numeric($e->longitude)) {
+                $eLat = (float) $e->latitude;
+                $eLng = (float) $e->longitude;
+                $dLat = deg2rad($eLat - $propLat);
+                $dLng = deg2rad($eLng - $propLng);
+                $a = sin($dLat / 2) ** 2 + cos(deg2rad($propLat)) * cos(deg2rad($eLat)) * sin($dLng / 2) ** 2;
+                $distKm = 6371.0 * (2 * atan2(sqrt($a), sqrt(max(0, 1 - $a))));
+            }
+            $e->_distance_km = $distKm;
+            return $e;
+        })
+        ->sortBy(fn($e) => $e->_distance_km !== null ? $e->_distance_km : 999999)
+        ->values();
+
+    // Extractor robusto de ID de YouTube (soporta youtu.be, watch?v=, shorts/, embed/)
+    $youtubeEmbedId = null;
+    if (!empty($inmueble->link_youtube)) {
+        if (preg_match('/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', (string) $inmueble->link_youtube, $ytMatch)) {
+            $youtubeEmbedId = $ytMatch[1];
+        }
+    }
+
+    // QR del inmueble
+    $qrPropertySVGClean = '';
+    try {
+        $qrSvgRaw = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(160)->margin(1)->generate($propertyUrl);
+        $qrPropertySVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrSvgRaw);
+    } catch (\Throwable $e) {
+        $qrPropertySVGClean = '';
+    }
+
+    // QR del agente
+    $agentUrl = $agentSlug ? url('detalle-de-agente', $agentSlug) : url('/');
+    $qrAgentSVGClean = '';
+    if ($agentSlug) {
+        try {
+            $qrAgentSvgRaw = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(120)->margin(1)->generate($agentUrl);
+            $qrAgentSVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrAgentSvgRaw);
+        } catch (\Throwable $e) {
+            $qrAgentSVGClean = '';
+        }
+    }
+
+    // Mensajes WhatsApp enriquecidos
+    $waPhoneDigits = preg_replace('/\D+/', '', (string) $agentPhone);
+    if ($waPhoneDigits !== '' && strlen($waPhoneDigits) === 10) {
+        $waPhoneDigits = '57' . $waPhoneDigits;
+    }
+    $waDirectText = rawurlencode("Hola {$agentFullname}, me interesa el inmueble con código {$inmueble->code} ({$inmueble->title}). Enlace: {$propertyUrl}");
+    $waDirectUrl = "https://wa.me/{$waPhoneDigits}?text={$waDirectText}";
+
+    $waShareLines = [
+        "🏡 *{$inmueble->title}*",
+        "• Código: {$inmueble->code}",
+        "• Categoría / Estado: " . trim("{$categoryName} - {$statusName}", ' -'),
+        "• Ubicación: " . ($locationSummary ?: 'Consultar'),
+        "• Precio: {$primaryPriceDisplay}",
+        "• Negociable: " . ($inmueble->negotiable ?: 'No'),
+        "• Área Total: " . ($inmueble->total_area ?? '-') . " {$areaSymbol}",
+        "• Habitaciones: " . ($inmueble->bedrooms ?? 0) . " | Baños: " . ($inmueble->bathrooms ?? 0) . " | Garajes: " . ($inmueble->garages ?? 0),
+        "• Estrato: " . ($stratumName ?: '-') . " | Antigüedad: " . $inmueble->antiquity(),
+        "• Amoblado: " . ($inmueble->furnished ?: 'No') . " | Mascotas: " . (($inmueble->pets_allowed ?? 'No') === 'Si' ? 'Sí' : 'No') . " | Depósito: " . (($inmueble->has_deposit ?? 'No') === 'Si' ? 'Sí' : 'No'),
+        "• Agente: {$agentFullname}",
+        "",
+        "Ver fotos y ficha completa aquí: {$propertyUrl}?shared=whatsapp",
+    ];
+    $waShareUrl = 'https://api.whatsapp.com/send?text=' . rawurlencode(implode("\n", $waShareLines));
+
+    $hasDescription = !empty(trim(strip_tags((string) $inmueble->description)));
+    $hasInventory = !empty(trim(strip_tags((string) $inmueble->inventory)));
+    $hasRequirements = !empty(trim(strip_tags((string) $inmueble->requirements)));
+    $hasCoords = $propLat !== null && $propLng !== null && ($propLat != 0 || $propLng != 0);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -5,9 +213,9 @@
     <title>{{ $inmueble->title . ' - ' . config('app.name') }}</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ Str::limit(strip_tags(html_entity_decode($inmueble->description)), 360) }}" />
+    <meta name="description" content="{{ $cleanMetaDesc }}" />
     <meta name="keywords"
-        content="{{ $inmueble->status->name . ' ' . $inmueble->category->name . ' en ' . $inmueble->city->city_name . ' ' . $inmueble->state->state_name . ' ' . $inmueble->country->country_name }}" />
+        content="{{ trim($statusName . ' ' . $categoryName . ' en ' . $cityName . ' ' . $stateName . ' ' . $countryName) }}" />
     <meta name="subject" content="{{ $inmueble->title }}" />
     <meta name="site_title" content="{{ $inmueble->title . ' - ' . config('app.name') }}" />
     <meta name="author" content="Consulta Mis Inmuebles S.A.S." />
@@ -26,108 +234,805 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="google" content="translate" />
     <meta name="classification" content="Business" />
-    <meta name="geo.placename" content="{{ $inmueble->city->city_name }}" />
-    <meta name="ICBM" content="{{ $inmueble->latitude . ', ' . $inmueble->longitude }}" />
-    <meta name="geo.position" content="{{ $inmueble->latitude . ';' . $inmueble->longitude }}" />
+    <meta name="geo.placename" content="{{ $cityName }}" />
+    @if($hasCoords)
+        <meta name="ICBM" content="{{ $inmueble->latitude . ', ' . $inmueble->longitude }}" />
+        <meta name="geo.position" content="{{ $inmueble->latitude . ';' . $inmueble->longitude }}" />
+    @endif
     <meta name="DC.title" content="Geo Tag Validator" />
     <meta property="fb:app_id" content="131647651863800" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{ config('app.name') }}" />
     <meta property="og:title" content="{{ $inmueble->title }}" />
-    <meta property="og:description"
-        content="{{ Str::limit(strip_tags(html_entity_decode($inmueble->description)), 360) }}" />
-    <meta property="og:url" content="{{ url('detalle-de-inmueble', $inmueble) }}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image"
-        content="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}" />
+    <meta property="og:description" content="{{ $cleanMetaDesc }}" />
+    <meta property="og:url" content="{{ $propertyUrl }}" />
+    <meta property="og:image" content="{{ $mainPhotoUrl }}" />
     <meta property="og:image:width" content="400" />
     <meta property="og:image:height" content="200" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="article:author" content="{{ $inmueble->agent->fullname }}" />
+    <meta property="article:author" content="{{ $agentFullname }}" />
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles" />
     <meta property="article:published_time" content="{{ $inmueble->created_at }}" />
     <meta property="article:modified_time" content="{{ $inmueble->updated_at }}" />
-    <meta property="og:description"
-        content="{{ Str::limit(strip_tags(html_entity_decode($inmueble->description)), 360) }}" />
     <meta name="theme-color" content="#6EB04F" />
     <meta name="brand_video_player_color" content="#6EB04F" />
-    <meta name="googlebot"
-        content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="bingbot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa" />
-    <meta name="meta-category" content="{{ $inmueble->status->name . ' ' . $inmueble->category->name }}" />
+    <meta name="meta-category" content="{{ trim($statusName . ' ' . $categoryName) }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ $inmueble->title }}" />
-    <meta name="twitter:description"
-        content="{{ Str::limit(strip_tags(html_entity_decode($inmueble->description)), 360) }}" />
-    <meta name="twitter:image"
-        content="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}" />
+    <meta name="twitter:description" content="{{ $cleanMetaDesc }}" />
+    <meta name="twitter:image" content="{{ $mainPhotoUrl }}" />
     <meta name="twitter:creator" content="@InmueblesCMI" />
     <meta name="twitter:site" content="@InmueblesCMI" />
     <meta name="twitter:label1" content="Publicado por" />
-    <meta name="twitter:data1" content="{{ $inmueble->agent->fullname }}" />
+    <meta name="twitter:data1" content="{{ $agentFullname }}" />
     <meta name="twitter:label2" content="{{ $inmueble->title }}" />
     <meta name="twitter:data2" content="3 minutos" />
-    <link rel="canonical" href="{{ url('detalle-de-inmueble', $inmueble) }}" />
+    <link rel="canonical" href="{{ $propertyUrl }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
         crossorigin="anonymous"></script>
     @include('theme.frontoffice.layouts.includes.head')
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/backoffice/vendors/magnific-popup/magnific-popup.css') }}">
-    {{-- <style>
-        .row {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0 4px;
-}
 
-/* Create four equal columns that sits next to each other */
-.column {
-  flex: 25%;
-  max-width: 25%;
-  padding: 0 4px;
-}
-
-.column img {
-  margin-top: 8px;
-  vertical-align: middle;
-  width: 100%;
-}
-
-/* Responsive layout - makes a two column-layout instead of four columns */
-@media screen and (max-width: 800px) {
-  .column {
-    flex: 50%;
-    max-width: 50%;
-  }
-}
-
-/* Responsive layout - makes the two columns stack on top of each other instead of next to each other */
-@media screen and (max-width: 600px) {
-  .column {
-    flex: 100%;
-    max-width: 100%;
-  }
-}
-    </style> --}}
     <style>
-        /* Force default text color to black, effectively removing the grey */
-        body, p, span, div, li, dd, dt, h1, h2, h3, h4, h5, h6, strong, i, em {
-            color: #000000;
+        /* ==================== ESTILOS MODERNOS DETALLE DE INMUEBLE (SCOPED) ==================== */
+        .cmi-detail-page {
+            color: #1e293b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .cmi-detail-page a {
+            transition: all 0.18s ease;
+        }
+        .cmi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+        }
+        .cmi-card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 16px;
+            padding-bottom: 11px;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1b5e20;
+        }
+        .cmi-card-title .cmi-title-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .cmi-card-title .fa {
+            color: #6EB04F;
+            font-size: 18px;
+        }
+        .cmi-count-pill {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #c8e6c9;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        /* Preserve specific colors from theme */
-        .green-text, .green-text *, .active.green-text a { color: #6EB04F !important; }
-        .white-text, .white-text * { color: #ffffff !important; }
-        .blue-text, .blue-text * { color: #2196F3 !important; }
-        .red-text, .red-text * { color: #F44336 !important; }
-        .black-text, .black-text * { color: #000000 !important; }
+        /* Hero Header */
+        .cmi-hero-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-top: 4px solid #6EB04F;
+        }
+        .cmi-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+        .cmi-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .cmi-badge-primary { background: #1b5e20; color: #ffffff; }
+        .cmi-badge-green { background: #6EB04F; color: #ffffff; }
+        .cmi-badge-dark { background: #0f172a; color: #ffffff; }
+        .cmi-badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .cmi-badge-blue { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+        .cmi-badge-soft { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
 
-        /* Links in navbar/footer might need to inherit or use specific colors */
-        .navigation a, .footer a { color: inherit; }
-        .breadcrumb > li > a { color: #6EB04F !important; }
+        .cmi-hero-title {
+            margin: 0 0 8px;
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .cmi-hero-location {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+        .cmi-hero-location .fa {
+            color: #6EB04F;
+            margin-right: 4px;
+        }
+        .cmi-action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .cmi-act-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none !important;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b !important;
+            cursor: pointer;
+        }
+        .cmi-act-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a !important;
+        }
+        .cmi-act-btn-wa {
+            background: #25D366;
+            border-color: #20ba5a;
+            color: #ffffff !important;
+        }
+        .cmi-act-btn-wa:hover {
+            background: #1ebe5d;
+            color: #ffffff !important;
+        }
+        .cmi-act-btn-pdf {
+            background: #1b5e20;
+            border-color: #14532d;
+            color: #ffffff !important;
+        }
+        .cmi-act-btn-pdf:hover {
+            background: #14532d;
+            color: #ffffff !important;
+        }
+
+        /* Galería */
+        .cmi-gallery-wrap {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0f172a;
+        }
+        .cmi-gallery-wrap .property-slide img {
+            width: 100% !important;
+            max-height: 520px;
+            object-fit: cover;
+            display: block;
+        }
+        .cmi-gallery-counter {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 5;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Strip de precios + KPIs clave */
+        .cmi-price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .cmi-price-box {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .cmi-price-box.is-secondary {
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+        .cmi-price-label {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .cmi-price-box.is-secondary .cmi-price-label {
+            color: #64748b;
+        }
+        .cmi-price-old {
+            font-size: 13px;
+            text-decoration: line-through;
+            opacity: 0.78;
+            display: block;
+        }
+        .cmi-price-main {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .cmi-price-sub {
+            font-size: 11.5px;
+            margin-top: 4px;
+            opacity: 0.92;
+        }
+
+        .cmi-specs-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+            gap: 10px;
+        }
+        .cmi-spec-tile {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+        .cmi-spec-tile .fa {
+            font-size: 19px;
+            color: #6EB04F;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .cmi-spec-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+        .cmi-spec-lbl {
+            font-size: 11.5px;
+            color: #64748b;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        /* Condiciones Comerciales y Convivencia */
+        .cmi-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 10px;
+        }
+        .cmi-opt-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .cmi-opt-pill.is-yes {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+        .cmi-opt-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e2e8f0;
+            color: #64748b;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+        .cmi-opt-pill.is-yes .cmi-opt-icon {
+            background: #1b5e20;
+            color: #ffffff;
+        }
+        .cmi-opt-text strong {
+            display: block;
+            font-size: 12.5px;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .cmi-opt-text span {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .cmi-opt-pill.is-yes .cmi-opt-text span {
+            color: #15803d;
+        }
+
+        /* Resumen técnico + QR */
+        .cmi-summary-layout {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 767px) {
+            .cmi-summary-layout { grid-template-columns: 1fr; }
+        }
+        .cmi-kv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 18px;
+        }
+        @media (max-width: 600px) {
+            .cmi-kv-grid { grid-template-columns: 1fr; }
+        }
+        .cmi-kv-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13.5px;
+        }
+        .cmi-kv-row dt {
+            font-weight: 600;
+            color: #64748b;
+            margin: 0;
+        }
+        .cmi-kv-row dd {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            text-align: right;
+        }
+        .cmi-qr-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+        }
+        .cmi-qr-box h5 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1b5e20;
+        }
+
+        /* Atributos en pestañas limpias */
+        .cmi-attr-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .cmi-attr-tab {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cmi-attr-tab.active {
+            background: #1b5e20;
+            border-color: #1b5e20;
+            color: #ffffff;
+        }
+        .cmi-attr-group-block {
+            margin-bottom: 16px;
+        }
+        .cmi-attr-group-block:last-child {
+            margin-bottom: 0;
+        }
+        .cmi-attr-subtitle {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1b5e20;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cmi-chip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+            gap: 8px;
+        }
+        .cmi-attr-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        .cmi-attr-chip .fa {
+            color: #6EB04F;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* Entidades Cercanas enriquecidas */
+        .cmi-entity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .cmi-entity-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #6EB04F;
+            border-radius: 10px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .cmi-entity-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .cmi-entity-type {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #1b5e20;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cmi-entity-dist {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cmi-entity-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+        .cmi-entity-meta {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .cmi-entity-map-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1b5e20 !important;
+            text-decoration: none;
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .cmi-entity-map-link:hover { text-decoration: underline; }
+
+        /* Planos y multimedia */
+        .cmi-plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .cmi-plan-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+        .cmi-plan-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .cmi-plan-cap {
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            text-align: center;
+        }
+        .cmi-map-frame iframe {
+            width: 100% !important;
+            min-height: 360px;
+            border: 0;
+            border-radius: 10px;
+        }
+        .cmi-video-wrap {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #000000;
+        }
+        .cmi-video-wrap iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Simuladores */
+        .cmi-sim-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 640px) {
+            .cmi-sim-grid { grid-template-columns: 1fr; }
+        }
+        .cmi-sim-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cmi-sim-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cmi-sim-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e8f5e9;
+            color: #1b5e20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .cmi-sim-head h4 {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .cmi-sim-card p {
+            margin: 0;
+            font-size: 12.5px;
+            color: #475569;
+            line-height: 1.5;
+        }
+        .cmi-sim-btn {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #1b5e20;
+            color: #1b5e20 !important;
+            font-weight: 700;
+            font-size: 12.5px;
+            text-decoration: none !important;
+        }
+        .cmi-sim-btn:hover {
+            background: #1b5e20;
+            color: #ffffff !important;
+        }
+
+        /* Tarjeta de Agente y Formularios */
+        .cmi-agent-box {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 600px) {
+            .cmi-agent-box { grid-template-columns: 1fr; }
+        }
+        .cmi-agent-avatar {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid #6EB04F;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .cmi-form-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .cmi-form-card h3 {
+            margin: 0 0 12px;
+            font-size: 16.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .cmi-form-card .form-control {
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            box-shadow: none;
+            color: #0f172a;
+        }
+        .cmi-form-card label {
+            color: #334155;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .cmi-submit-btn {
+            background: #1b5e20 !important;
+            border-color: #14532d !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
+            padding: 10px 18px !important;
+            width: 100%;
+        }
+        .cmi-submit-btn:hover {
+            background: #14532d !important;
+        }
+        .cmi-cal-btn {
+            background: #0f172a !important;
+            border-color: #0f172a !important;
+            color: #ffffff !important;
+            width: 100%;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        .cmi-cal-btn:hover {
+            background: #1e293b !important;
+        }
+        .cmi-richtext {
+            color: #1e293b;
+            font-size: 14.5px;
+            line-height: 1.7;
+            overflow-wrap: break-word;
+        }
+        .cmi-richtext p { color: #1e293b; }
+
+        /* Sidebar cards */
+        .cmi-sidebar-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+        .cmi-sidebar-card h3 {
+            margin: 0 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 16px;
+            font-weight: 800;
+            color: #1b5e20;
+        }
+
+        /* Similar properties card polish */
+        .cmi-similar-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+            margin-bottom: 18px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .cmi-similar-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+        }
+        .cmi-similar-card a { text-decoration: none !important; color: inherit; display: block; }
+        .cmi-similar-img-wrap {
+            position: relative;
+            height: 185px;
+            overflow: hidden;
+            background: #0f172a;
+        }
+        .cmi-similar-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cmi-similar-price {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(27, 94, 32, 0.92);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .cmi-similar-body {
+            padding: 12px 14px;
+        }
+        .cmi-similar-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cmi-similar-loc {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cmi-similar-specs {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 8px;
+            font-size: 12px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        /* Breadcrumb & theme helpers */
+        .green-text, .green-text * { color: #6EB04F; }
+        .breadcrumb > li > a { color: #1b5e20 !important; font-weight: 600; }
+
+        @media print {
+            .navigation, #sidebar, .cmi-action-bar, #contact-agent, #similar-properties, footer { display: none !important; }
+        }
     </style>
 </head>
 
@@ -149,912 +1054,746 @@
                 @include('theme.frontoffice.layouts.includes.header')
             </div>
         </div>
-        <div id="page-content">
+
+        <div id="page-content" class="cmi-detail-page">
             <div class="container">
-                <ol class="breadcrumb">
-                    <li class="active green-text"><a href="{{ url('/') }}">Inicio</a></li>
-                    <li class="active green-text"><a href="{{ url('/inmuebles') }}">Inmuebles</a></li>
-                    <li class="active black-text">Detalle de Inmueble con Código {{ $inmueble->code }}</li>
+                <ol class="breadcrumb" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 15px;margin-bottom:18px;">
+                    <li><a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a></li>
+                    <li><a href="{{ url('/inmuebles') }}">Inmuebles</a></li>
+                    @if($cityName)
+                        <li><a href="{{ route('frontoffice.consulta-de-inmuebles.search', ['city_id' => $inmueble->city_code]) }}">{{ $cityName }}</a></li>
+                    @endif
+                    <li class="active">Código {{ $inmueble->code }}</li>
                 </ol>
             </div>
+
             <div class="container">
                 <div class="row">
-                    <div class="col-md-9 col-sm-9">
+                    {{-- ==================== COLUMNA PRINCIPAL (9 COLS) ==================== --}}
+                    <div class="col-md-9 col-sm-12">
                         <section id="property-detail">
-                            <header class="property-title"><br />
-                                <h1 class="green-text">{{ $inmueble->title }}</h1>
-                                <figure><a href="javascript:void(0)" title="Imprimir esta página web"
-                                        onclick="display()" class="fa fa-print"></a>
-                                    <a id="url" rel="sidebar" style="cursor: pointer;"
-                                        title="Agregar a favoritos" class="bookmark">
-                                        <span class="title-add">Agregar a favoritos</span><span
-                                            class="title-added">Added</span>
-                                    </a>&nbsp;<i><strong>Publicado:</strong> {{ 'El ' . $inmueble->createdData() }}</i>
-                                    <div class="green-text">
-                                        Este inmueble ha sido visto <span
-                                            class="black-text"><strong>{{ $inmueble->views }}</span> 👀</strong> veces
-                                    </div>
-                                    <div class="green-text">
-                                        Descargar <span class="black-text"><a
-                                                href="{{ url('/detalle-de-inmueble/' . $inmueble->slug . '/inmueble') }}"
-                                                class="black-text">📗 Catálogo de inmueble {{ $inmueble->code }}
-                                                Pdf</strong></a>
-                                    </div>
-                                </figure>
-                            </header>
 
-                            <section id="property-gallery">
-                                <header>
-                                    <h2 class="green-text">Galería de Fotos</h2>
-                                </header>
-                                <div class="owl-carousel property-carousel">
-                                    @php
-                                        $photos = [];
-                                        if (!empty($inmueble->photos)) {
-                                            if (is_array($inmueble->photos)) {
-                                                $photos = $inmueble->photos;
-                                            } else {
-                                                // Intenta decodificar el JSON primero
-                                                $decoded = json_decode($inmueble->photos, true);
-                                                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                                                    $photos = $decoded;
-                                                } else {
-                                                    // Si no es JSON válido, asume que es separado por comas (legacy)
-                                                    $photos = explode(',', $inmueble->photos);
-                                                }
-                                            }
-                                        }
-                                    @endphp
+                            {{-- 1. HERO HEADER DEL INMUEBLE --}}
+                            <div class="cmi-card cmi-hero-card">
+                                <div class="cmi-badges-row">
+                                    <span class="cmi-badge cmi-badge-dark"><i class="fa fa-barcode"></i> Cód. {{ $inmueble->code }}</span>
+                                    @if($statusName)
+                                        <span class="cmi-badge cmi-badge-primary"><i class="fa fa-tag"></i> {{ $statusName }}</span>
+                                    @endif
+                                    @if($categoryName)
+                                        <span class="cmi-badge cmi-badge-green"><i class="fa fa-building"></i> {{ $categoryName }}</span>
+                                    @endif
+                                    @if($conditionName)
+                                        <span class="cmi-badge cmi-badge-soft">{{ $conditionName }}</span>
+                                    @endif
+                                    @if($inmueble->exclusive === 'Si')
+                                        <span class="cmi-badge cmi-badge-amber"><i class="fa fa-star"></i> Exclusivo</span>
+                                    @endif
+                                    @if($inmueble->featured === 'Si')
+                                        <span class="cmi-badge cmi-badge-amber"><i class="fa fa-bolt"></i> Destacado</span>
+                                    @endif
+                                    @if(($inmueble->is_new_project ?? 'No') === 'Si')
+                                        <span class="cmi-badge cmi-badge-blue"><i class="fa fa-certificate"></i> Para Estrenar</span>
+                                    @endif
+                                    @if(($inmueble->pets_allowed ?? 'No') === 'Si')
+                                        <span class="cmi-badge cmi-badge-blue"><i class="fa fa-paw"></i> Pet Friendly</span>
+                                    @endif
+                                </div>
 
-                                    @if (!empty($photos) && count($photos) > 0)
-                                        @foreach ($photos as $photo)
-                                            {{-- La limpieza debe ir ADENTRO del ciclo foreach --}}
-                                            @php
-                                                $cleanPhotoName = trim(str_replace(['"', '[', ']', '\\'], '', $photo));
-                                            @endphp
+                                <h1 class="cmi-hero-title">{{ $inmueble->title }}</h1>
 
-                                            @if (!empty($cleanPhotoName))
+                                <div class="cmi-hero-location">
+                                    @if($locationSummary)
+                                        <span><i class="fa fa-map-marker"></i> <strong>{{ $locationSummary }}</strong></span>
+                                    @endif
+                                    @if($complexName)
+                                        <span><i class="fa fa-building-o"></i> {{ trim($typeComplexName . ' ' . $complexName) }}</span>
+                                    @endif
+                                    <span><i class="fa fa-calendar"></i> Publicado: {{ $inmueble->createdData() }}</span>
+                                    <span><i class="fa fa-eye"></i> <strong>{{ number_format((int) ($inmueble->views ?? 0), 0, ',', '.') }}</strong> vistas</span>
+                                </div>
+
+                                <div class="cmi-action-bar">
+                                    <a href="{{ $waDirectUrl }}" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-wa">
+                                        <i class="fa fa-whatsapp"></i> Consultar por WhatsApp
+                                    </a>
+                                    <a href="{{ url('/detalle-de-inmueble/' . $inmueble->slug . '/inmueble') }}" target="_blank" class="cmi-act-btn cmi-act-btn-pdf">
+                                        <i class="fa fa-file-pdf-o"></i> Descargar Ficha PDF
+                                    </a>
+                                    <a href="{{ $waShareUrl }}" target="_blank" rel="noopener" class="cmi-act-btn">
+                                        <i class="fa fa-share-alt"></i> Compartir WhatsApp
+                                    </a>
+                                    <button type="button" id="copiador" class="cmi-act-btn">
+                                        <i class="fa fa-link"></i> Copiar enlace
+                                    </button>
+                                    <span id="enlace" style="display:none;">{{ $propertyUrl }}</span>
+                                    <button type="button" onclick="display()" class="cmi-act-btn">
+                                        <i class="fa fa-print"></i> Imprimir
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- 2. GALERÍA DE FOTOS --}}
+                            <div class="cmi-card" id="property-gallery" style="padding:14px;">
+                                @php
+                                    $totalGalleryCount = !empty($galleryPhotos) ? count($galleryPhotos) : 1;
+                                @endphp
+                                <div class="cmi-gallery-wrap">
+                                    <span class="cmi-gallery-counter"><i class="fa fa-camera"></i> {{ $totalGalleryCount }} {{ $totalGalleryCount === 1 ? 'foto' : 'fotos' }}</span>
+                                    <div class="owl-carousel property-carousel">
+                                        @if (!empty($galleryPhotos))
+                                            @foreach ($galleryPhotos as $photo)
                                                 <div class="property-slide">
-                                                    <img src="{{ asset('properties/photos/' . $inmueble->code . '/others/' . $cleanPhotoName) }}"
+                                                    <img src="{{ asset('properties/photos/' . $inmueble->code . '/others/' . $photo) }}"
+                                                        onerror="this.onerror=null;this.src='{{ $mainPhotoUrl }}';"
                                                         alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        class="image-popup image-responsive"
-                                                        style="width:100% !important; height:auto !important;" />
+                                                        class="image-popup image-responsive" />
                                                 </div>
+                                            @endforeach
+                                        @else
+                                            <div class="property-slide">
+                                                <img src="{{ $mainPhotoUrl }}"
+                                                    onerror="this.onerror=null;this.src='{{ $defaultPhoto }}';"
+                                                    alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
+                                                    title="{{ $inmueble->title . ' | ' . config('app.name') }}"
+                                                    class="image-popup image-responsive" />
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- 3. PRECIOS Y ESPECIFICACIONES CLAVE --}}
+                            <div class="cmi-card">
+                                <div class="cmi-price-grid">
+                                    @if($hasSalePrice)
+                                        <div class="cmi-price-box">
+                                            <div class="cmi-price-label"><i class="fa fa-home"></i> Precio de Venta</div>
+                                            @if($hasSalePriceOld)
+                                                <span class="cmi-price-old">{{ $currencySymbol }} {{ $inmueble->money_sale_price_old() }} {{ $currencyIso }}</span>
                                             @endif
-                                        @endforeach
-                                    @else
-                                        {{-- Si no hay fotos extra, muestra la foto principal --}}
-                                        <div class="property-slide">
-                                            <img src="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}"
-                                                alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                title="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                class="image-popup img-responsive"
-                                                style="width:100% !important; height:auto !important;" />
+                                            <div class="cmi-price-main">{{ $currencySymbol }} {{ $inmueble->money_sale_price() }} <small style="color:#dcfce7;font-size:13px;">{{ $currencyIso }}</small></div>
+                                            @if($inmueble->negotiable === 'Si')
+                                                <div class="cmi-price-sub"><i class="fa fa-check-circle"></i> Precio negociable</div>
+                                            @endif
+                                        </div>
+                                    @endif
+
+                                    @if($hasRentalPrice)
+                                        <div class="cmi-price-box">
+                                            <div class="cmi-price-label"><i class="fa fa-key"></i> Canon de Arriendo</div>
+                                            @if($hasRentalPriceOld)
+                                                <span class="cmi-price-old">{{ $currencySymbol }} {{ $inmueble->money_rental_price_old() }} {{ $currencyIso }}</span>
+                                            @endif
+                                            <div class="cmi-price-main">{{ $currencySymbol }} {{ $inmueble->money_rental_price() }} <small style="color:#dcfce7;font-size:13px;">{{ $currencyIso }} / mes</small></div>
+                                            @if($inmueble->admin_included === 'Si')
+                                                <div class="cmi-price-sub"><i class="fa fa-check-circle"></i> Administración incluida</div>
+                                            @endif
+                                        </div>
+                                    @endif
+
+                                    @if(!$hasSalePrice && !$hasRentalPrice)
+                                        <div class="cmi-price-box">
+                                            <div class="cmi-price-label">Precio del Inmueble</div>
+                                            <div class="cmi-price-main">Consultar con el agente</div>
+                                        </div>
+                                    @endif
+
+                                    @if($hasAdminPrice)
+                                        <div class="cmi-price-box is-secondary">
+                                            <div class="cmi-price-label">Valor Administración</div>
+                                            <div class="cmi-price-main" style="font-size:18px;">{{ $currencySymbol }} {{ $inmueble->money_administration_price() }} <small style="color:#64748b;font-size:12px;">{{ $currencyIso }}</small></div>
+                                            <div class="cmi-price-sub" style="color:#15803d;font-weight:700;">
+                                                {{ $inmueble->admin_included === 'Si' ? 'Incluida en el canon' : 'No incluida en el canon' }}
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    @if($hasSwapPrice)
+                                        <div class="cmi-price-box is-secondary">
+                                            <div class="cmi-price-label">Valor en Permuta</div>
+                                            <div class="cmi-price-main" style="font-size:18px;">{{ $currencySymbol }} {{ $inmueble->money_swap_price() }} <small style="color:#64748b;font-size:12px;">{{ $currencyIso }}</small></div>
                                         </div>
                                     @endif
                                 </div>
-                            </section>
-                            <div class="row">
-                                <div class="col-md-4 col-sm-12">
-                                    <section id="quick-summary" class="clearfix">
-                                        <header>
-                                            <h2 class="green-text">Detalle Rápido</h2>
-                                        </header>
-                                        <div class="property">
-                                            @if ($inmueble->sale_price_old != 0 || $inmueble->rental_price_old != 0)
-                                                <figure class="ribbon black-text" style="background-color:gold;">
-                                                    Rebajado</figure>
-                                                <div class="property-image">
-                                                    <img src="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}"
-                                                        alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        title="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        class="image-popup image-responsive"
-                                                        style="width:100% !important; height:auto !important;" />
-                                                </div>
-                                            @else
-                                                <div class="property-image">
-                                                    <img src="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}"
-                                                        alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        title="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        class="image-popup image-responsive"
-                                                        style="width:100% !important; height:auto !important;" />
-                                                </div>
-                                            @endif
+
+                                <div class="cmi-specs-strip">
+                                    <div class="cmi-spec-tile" title="{{ $areaUnitName }}">
+                                        <i class="fa fa-expand"></i>
+                                        <div class="cmi-spec-val">{{ $inmueble->total_area ?: ($inmueble->area ?: '-') }} {{ $areaSymbol }}</div>
+                                        <div class="cmi-spec-lbl">Área Total</div>
+                                    </div>
+                                    @if(!empty($inmueble->built_area) && (float) $inmueble->built_area > 0)
+                                        <div class="cmi-spec-tile" title="{{ $areaUnitName }}">
+                                            <i class="fa fa-object-group"></i>
+                                            <div class="cmi-spec-val">{{ $inmueble->built_area }} {{ $areaSymbol }}</div>
+                                            <div class="cmi-spec-lbl">Construida</div>
                                         </div>
-                                        <dl>
-                                            <dt>Código:</dt>
-                                            <dd class="green-text">{{ $inmueble->code }}</dd>
-                                            <dt>Ubicación:</dt>
-                                            <dd>{{ $inmueble->country->country_name . ', ' . $inmueble->state->state_name . ', ' . $inmueble->city->city_name }}
-                                            </dd>
-                                            @if ($inmueble->rental_price != 0)
-                                                <dt>Precio de
-                                                    Canon{{ $inmueble->rental_price != 0 && $inmueble->furnished == 'Si' ? 'Amoblado:' : ':' }}
-                                                </dt>
-                                                <dd><span
-                                                        class="tag price">{{ '$' . $inmueble->money_rental_price() }}</span>
-                                                </dd>
-                                            @endif
-                                            @if ($inmueble->rental_price_range != 0)
-                                                <dt>Precio de
-                                                    Canon{{ $inmueble->rental_price_range != 0 ? 'Desocupado:' : ':' }}
-                                                </dt>
-                                                <dd><span
-                                                        class="tag price">{{ '$' . $inmueble->money_rental_price_range() }}</span>
-                                                </dd>
-                                            @endif
-                                            @if ($inmueble->sale_price != 0)
-                                                <dt>Precio
-                                                    {{ $inmueble->rental_price != 0 ? 'de Canon' : 'de Venta' }}:
-                                                </dt>
-                                                <dd><span
-                                                        class="tag price">{{ $inmueble->rental_price != 0 ? '$' . $inmueble->money_rental_price() : '$' . $inmueble->money_sale_price() }}</span>
-                                                </dd>
-                                            @endif
-                                            @if ($inmueble->administration_price != null || $inmueble->administration_price != 0)
-                                                <dt>Administración Precio:</dt>
-                                                <dd>{{ '$' . $inmueble->money_administration_price() }}</dd>
-                                                <dt>Administración Incluida:</dt>
-                                                <dd>{{ $inmueble->admin_included }}</dd>
-                                            @endif
-                                            <dt>Negociable:</dt>
-                                            <dd>{{ $inmueble->negotiable }}</dd>
-                                            <dt>Amoblado:</dt>
-                                            <dd>{{ $inmueble->furnished }}</dd>
-                                            <dt>Categoría:</dt>
-                                            <dd>{{ $inmueble->category->name }}</dd>
-                                            <dt>Estado:</dt>
-                                            <dd>{{ $inmueble->status->name }}</dd>
-                                            <dt>Área&nbsp;Terreno:</dt>
-                                            <dd title="{{ $inmueble->type_area->name }}">{{ $inmueble->area }}
-                                                {{ $inmueble->type_area->symbol }}</dd>
-                                            <dt>Área&nbsp;Construcción:</dt>
-                                            <dd title="{{ $inmueble->type_area->name }}">{{ $inmueble->built_area }}
-                                                {{ $inmueble->type_area->symbol }}</dd>
-                                            <dt>Área&nbsp;Total:</dt>
-                                            <dd title="{{ $inmueble->type_area->name }}">{{ $inmueble->total_area }}
-                                                {{ $inmueble->type_area->symbol }}</dd>
-                                            <dt>Zona:</dt>
-                                            <dd>{{ $inmueble->zone->name }}</dd>
-                                            <dt>Estrato:</dt>
-                                            <dd>{{ $inmueble->stratum->name }}</dd>
-                                            <dt>Condición:</dt>
-                                            <dd>{{ $inmueble->condition->name }}</dd>
-                                            <dt>Construido:</dt>
-                                            <dd>{{ 'Año ' . $inmueble->antiquity }}</dd>
-                                            <dt>Antigüedad:</dt>
-                                            <dd>{{ $inmueble->antiquity() }}</dd>
-                                            <dt>Piso(s):</dt>
-                                            <dd>{{ $inmueble->floors }}</dd>
-                                            <dt>Cuartos:</dt>
-                                            <dd>{{ $inmueble->bedrooms }}</dd>
-                                            <dt>Baños:</dt>
-                                            <dd>{{ $inmueble->bathrooms }}</dd>
-                                            <dt>Garajes:</dt>
-                                            <dd>{{ $inmueble->garages }}</dd>
-                                            <dt>Exclusivo:</dt>
-                                            <dd>{{ $inmueble->exclusive }}</dd>
-                                            <dt>Destacado:</dt>
-                                            <dd>{{ $inmueble->featured }}</dd>
-                                            @if ($inmueble->map_link != null || $inmueble->map_link != 0)
-                                                <dt>Mapa:</dt>
-                                                <dd><a href="{{ $inmueble->map_link }}" target="_blank"
-                                                        rel="follow">Google Map</a></dd>
-                                            @endif
-                                            @if ($inmueble->latitude != null || $inmueble->latitude != 0)
-                                                <dt>Latitud:</dt>
-                                                <dd>{{ $inmueble->latitude }}</dd>
-                                            @endif
-                                            @if ($inmueble->longitude != null || $inmueble->longitude != 0)
-                                                <dt>Longitud:</dt>
-                                                <dd>{{ $inmueble->longitude }}</dd>
-                                            @endif
-                                            <dt>Acciones:</dt>
-                                            <dd>
-                                                <span class="actions">
-                                                    <a id="url" rel="sidebar" style="cursor: pointer;"
-                                                        title="Agregar a favoritos" class="bookmark"><span
-                                                            class="title-add">Agregar a favoritos</span><span
-                                                            class="title-added">Added</span></a>
-                                                    <a href="javascript:void(0)" onclick="display()"
-                                                        title="Imprimir esta página web" class="fa fa-print"></a>
-                                                </span>
-                                            </dd>
-                                            <dt>Calificación:</dt>
-                                            <dd>
-                                                <div class="rating rating-overall" data-score="4"></div>
-                                            </dd><br /><br />
-                                            <strong>Te gusta este inmueble?</strong><br /><br />
-                                            <a href="https://api.whatsapp.com/send?text=A%20Consulta%20Mis%20Inmuebles%20S.A.S.%20le%20encantar%C3%ADa%20recibir%20tus%20comentarios.%20Publica%20una%20opini%C3%B3n%20en%20nuestro%20perfil.%0Ahttps%3A%2F%2Fg.page%2Fr%2FCVA-AcfBy6w3EB0%2Freview"
-                                                target="_blank" rel="follow"><img
-                                                    src="{{ url('/images/write-whatsapp.png') }}"
-                                                    style="width:60% !important; height:30px !important;"
-                                                    alt="Escríbenos en WhatsApp" /></a>
-                                            <br /><br />
-                                            <a href="whatsapp://send?text=-%20Agente:%20{{ $inmueble->agent->fullname }}%0A-%20Código:%20{{ $inmueble->code }}%0A-%20Categoría:%20{{ $inmueble->category->name }}%0A-%20Estado:%20{{ $inmueble->status->name }}%0A-%20Precio:%20{{ $inmueble->rental_price != 0 ? '$' . $inmueble->money_rental_price() : '$' . $inmueble->money_sale_price() }}%0A-%20Negociable:%20{{ $inmueble->negotiable }}%0A-%20Área%20Terreno:%20{{ $inmueble->area }} {{ $inmueble->type_area->symbol }}%0A-%20Área%20Construcción:%20{{ $inmueble->built_area }} {{ $inmueble->type_area->symbol }}%0A-%20Zona:%20{{ $inmueble->zone->name }}%0A-%20Piso(s):%20{{ $inmueble->floors }}%0A-%20Habitaciones:%20{{ $inmueble->bedrooms }}%0A-%20Baños:%20{{ $inmueble->bathrooms }}%0A-%20Garaje(s):%20{{ $inmueble->garages }}%0A-%20Amoblado:%20{{ $inmueble->furnished }}%0A-%20Estrato:%20{{ $inmueble->stratum->name }}%0A-%20Condición:%20{{ $inmueble->condition->name }}%0A-%20Antigüedad:%20{{ $inmueble->antiquity() }}%0A%0AClíc%20en%20el%20texto%20azul%20para%20más%20información%20y%20ver%20fotos:%20https://consultamisinmuebles.com/detalle-de-inmueble/{{ $inmueble->slug }}?shared=whatsapp"
-                                                target="_blank" rel="follow"><img
-                                                    src="{{ url('/images/share-whatsapp.png') }}"
-                                                    style="width:60% !important; height:30px !important;"
-                                                    alt="Compartir Inmueble en WhatsApp" /></a>
-                                            <br /><br />
-                                            <div class="fb-save"
-                                                data-uri="https://consultamisinmuebles.com/detalle-de-inmueble/{{ $inmueble->slug }}"
-                                                data-size="large"></div>
-                                            <br /><br />
-                                            <div class="fb-like" data-share="true" data-width="450"
-                                                data-show-faces="true"></div>
-                                            <br /><br />
-                                            <a href="https://g.page/r/CVA-AcfBy6w3EB0/review" target="_blank"
-                                                rel="follow"><img src="{{ url('/images/review-google.png') }}"
-                                                    style="width:60% !important; height:30px !important;"
-                                                    alt="Calificanos en Google" /></a>
-                                            <br /><br />
-                                            <dt class="green-text">Código QR del Inmueble</dt><br /><br />
-                                            @php
-                                                $propertyUrl = url('detalle-de-inmueble', $inmueble->slug);
-                                                $qrPropertySVGClean = '';
-                                                try {
-                                                    $qrSvg = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(200)->margin(1)->generate($propertyUrl);
-                                                    $qrPropertySVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrSvg);
-                                                } catch (\Exception $e) {
-                                                    $errorMsg = $e->getMessage();
-                                                }
-                                            @endphp
-                                            @if ($qrPropertySVGClean != '')
-                                                <div style="display:block; margin: 10px 0;">
-                                                    <a href="{{ $propertyUrl }}"
-                                                        rel="follow" target="_blank" title="{{ $inmueble->title }}" style="display:inline-block;">
-                                                        {!! $qrPropertySVGClean !!}
-                                                    </a>
-                                                </div>
-                                            @else
-                                                <h4 class="danger">No se pudo generar el código qr del inmueble: {{ isset($errorMsg) ? $errorMsg : '' }}</h4>
-                                            @endif
-                                        </dl>
-                                    </section>
-                                    <section class="clearfix hidden-md hidden-lg">
-                                        <div class="agent-form">
-                                            <h3 class="black-text">Contactar Agente Inmobiliario</h3>
-                                            <br />
-                                            <form id="form-contact-agent-mobile" method="POST"
-                                                action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
-                                                class="clearfix">
-                                                @csrf
-                                                <div class="form-group" style="display:none;">
-                                                    <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="name_mobile">Nombre<em style="color: red;">*</em></label>
-                                                    <input type="text" class="form-control" id="name_mobile"
-                                                        name="name" value="{{ old('name') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="email_mobile">Email<em style="color: red;">*</em></label>
-                                                    <input type="email" class="form-control" id="email_mobile"
-                                                        name="email" value="{{ old('email') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="phone_mobile">Celular<em
-                                                            style="color: red;">*</em></label>
-                                                    <input type="number" class="form-control" id="phone_mobile"
-                                                        name="phone" value="{{ old('phone') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="message_mobile">Mensaje<em
-                                                            style="color: red;">*</em></label>
-                                                    <textarea class="form-control" id="message_mobile" rows="2" name="message" required>{{ old('message') }}</textarea>
-                                                </div>
-                                                <div class="form-group">
-                                                    Agendar visita al inmueble <em class="green-text">(Requerido)</em>
-                                                    <h4 class="green-text">Agendar visita con 24 Horas de anterioridad
-                                                    </h4>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="date_mobile">Fecha<em style="color: red;">*</em></label>
-                                                    <input type="date" class="form-control" id="date_mobile"
-                                                        name="date" value="{{ old('date') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="time_mobile">Hora<em style="color: red;">*</em></label>
-                                                    <input type="time" class="form-control" id="time_mobile"
-                                                        name="time" value="{{ old('time') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group" style="text-align: center; background-color: #000000 !important;">
-                                                    <button type="button" class="btn-sm" style="background-color: #000000 !important; border-color: #000000 !important; color: white; width: 100%; font-weight: bold; margin-bottom: 10px;" onclick="openGoogleCalendar('form-contact-agent-mobile')">
-                                                        <i class="fa fa-calendar" style="color: white !important;"></i> Guardar en Google Calendario
-                                                    </button>
-                                                </div>
-                                                <div class="form-group form-check">
-                                                    <label class="form-check-label" for="accepted_mobile"><input
-                                                            type="checkbox" class="form-check-input" id="accepted_mobile"
-                                                            name="accepted" required><em style="color: red;">*</em> <a
-                                                            href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}"
-                                                            target="_blank" class="justify"
-                                                            style="font-weight: bold !important;">Acepto políticas
-                                                            protección de datos personales</a></label>
-                                                </div>
-                                                <div class="form-group">
-                                                    <input type="hidden" id="type_form_id_mobile" name="type_form_id"
-                                                        value="12" />
-                                                    <input type="hidden" id="property_id_mobile" name="property_id"
-                                                        value="{{ $inmueble->id }}" />
-                                                    <input type="hidden" id="agent_id_mobile" name="agent_id"
-                                                        value="{{ $inmueble->agent->id }}" />
-                                                    <input type="hidden" id="agency_id_mobile" name="agency_id"
-                                                        value="{{ $cmi->id }}" />
-                                                    <input type="hidden" id="ceo_id_mobile" name="ceo_id"
-                                                        value="1" />
-                                                    <input type="hidden" id="address_ip_mobile" name="address_ip"
-                                                        value="{{ Request::ip() }}" />
-                                                    <input type="hidden" id="subject_mobile" name="subject"
-                                                        value="Código del Inmueble: {{ $inmueble->code }}" />
-                                                    <button type="submit"
-                                                        class="g-recaptcha btn pull-right btn-default"
-                                                        id="submitButtonMobile"
-                                                        data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"
-                                                        data-callback='onSubmitMobile' data-action='submit'>Enviar
-                                                        Mensaje</button>
-                                                </div>
-                                            </form>
+                                    @endif
+                                    <div class="cmi-spec-tile">
+                                        <i class="fa fa-bed"></i>
+                                        <div class="cmi-spec-val">{{ $inmueble->bedrooms ?? 0 }}</div>
+                                        <div class="cmi-spec-lbl">Habitaciones</div>
+                                    </div>
+                                    <div class="cmi-spec-tile">
+                                        <i class="fa fa-tint"></i>
+                                        <div class="cmi-spec-val">{{ $inmueble->bathrooms ?? 0 }}</div>
+                                        <div class="cmi-spec-lbl">Baños</div>
+                                    </div>
+                                    <div class="cmi-spec-tile">
+                                        <i class="fa fa-car"></i>
+                                        <div class="cmi-spec-val">{{ $inmueble->garages ?? 0 }}</div>
+                                        <div class="cmi-spec-lbl">Garajes</div>
+                                    </div>
+                                    <div class="cmi-spec-tile">
+                                        <i class="fa fa-bars"></i>
+                                        <div class="cmi-spec-val">{{ $inmueble->floors ?? 0 }}</div>
+                                        <div class="cmi-spec-lbl">Pisos</div>
+                                    </div>
+                                    @if($stratumName)
+                                        <div class="cmi-spec-tile">
+                                            <i class="fa fa-signal"></i>
+                                            <div class="cmi-spec-val">{{ $stratumName }}</div>
+                                            <div class="cmi-spec-lbl">Estrato</div>
                                         </div>
-                                    </section>
-                                    <section class="clearfix">
-                                        <header>
-                                            <h3 class="green-text">Anuncio Publicitario</h3>
-                                        </header>
-                                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-                                            crossorigin="anonymous"></script>
-                                        <ins class="adsbygoogle" style="display:block; text-align:center;"
-                                            data-ad-layout="in-article" data-ad-format="fluid"
-                                            data-ad-client="ca-pub-2525109382075091" data-ad-slot="3384940803"></ins>
-                                        <script>
-                                            (adsbygoogle = window.adsbygoogle || []).push({});
-                                        </script>
-                                    </section>
+                                    @endif
+                                    <div class="cmi-spec-tile">
+                                        <i class="fa fa-clock-o"></i>
+                                        <div class="cmi-spec-val" style="font-size:13.5px;">{{ $inmueble->antiquity() }}</div>
+                                        <div class="cmi-spec-lbl">Antigüedad</div>
+                                    </div>
                                 </div>
-                                <div class="col-md-8 col-sm-12">
-                                    <section id="description">
-                                        <header>
-                                            <h2 class="green-text">Descripción del Inmueble</h2>
-                                        </header>
-                                        <p id="short-text-description"
-                                            style="text-align: justify !important; color: black !important; font-color: black !important;">
-                                            {!! $inmueble->description !!}</p>
-                                    </section>
-                                    @if ($inmueble->main_audio != null)
-                                        <header>
-                                            <h2 class="green-text">Audio Principal del Inmueble</h2>
-                                        </header>
-                                        <p class="black-texto" id="short-text-description"
-                                            style="text-align: justify !important;">
-                                            <audio controls>
-                                                <source
-                                                    src="{{ url('/properties/audios/' . $inmueble->code . '/main/' . $inmueble->main_audio) }}"
-                                                    type="audio/mp3">
+                            </div>
+
+                            {{-- 4. CONDICIONES COMERCIALES, DEPÓSITO, MASCOTAS Y CONVIVENCIA --}}
+                            @if(!empty($publicCommercialCards))
+                                <div class="cmi-card" id="commercial-options">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-sliders"></i> Condiciones Comerciales, Servicios y Convivencia</span>
+                                    </h2>
+                                    <div class="cmi-options-grid">
+                                        @foreach($publicCommercialCards as $cardOpt)
+                                            <div class="cmi-opt-pill {{ $cardOpt['value'] ? 'is-yes' : '' }}" title="{{ $cardOpt['hint'] ?? '' }}">
+                                                <span class="cmi-opt-icon"><i class="fa {{ $cardOpt['fa_icon'] }}"></i></span>
+                                                <div class="cmi-opt-text">
+                                                    <strong>{{ $cardOpt['label'] }}</strong>
+                                                    <span>
+                                                        @if($cardOpt['value'])
+                                                            <i class="fa fa-check-circle"></i> Sí disponible
+                                                        @else
+                                                            <i class="fa fa-times-circle-o"></i> No
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- 5. FORMULARIO MÓVIL DE CONTACTO (SOLO XS/SM) --}}
+                            <div class="cmi-card visible-xs visible-sm">
+                                <div class="cmi-form-card" style="background:#ffffff;border:none;padding:0;">
+                                    <h3><i class="fa fa-envelope" style="color:#6EB04F;"></i> Contactar al Agente / Agendar Visita</h3>
+                                    <form id="form-contact-agent-mobile" method="POST"
+                                        action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
+                                        class="clearfix">
+                                        @csrf
+                                        <div class="form-group" style="display:none;">
+                                            <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-xs-12 form-group">
+                                                <label for="mobile_name">Nombre <em style="color:#dc2626;">*</em></label>
+                                                <input type="text" class="form-control" id="mobile_name" name="name" value="{{ old('name') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-xs-12 form-group">
+                                                <label for="mobile_email">Email <em style="color:#dc2626;">*</em></label>
+                                                <input type="email" class="form-control" id="mobile_email" name="email" value="{{ old('email') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-xs-12 form-group">
+                                                <label for="mobile_phone">Celular <em style="color:#dc2626;">*</em></label>
+                                                <input type="number" class="form-control" id="mobile_phone" name="phone" value="{{ old('phone') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-xs-12 form-group">
+                                                <label for="mobile_message">Mensaje <em style="color:#dc2626;">*</em></label>
+                                                <textarea class="form-control" id="mobile_message" rows="2" name="message" required>{{ old('message') }}</textarea>
+                                            </div>
+                                            <div class="col-xs-12">
+                                                <p style="font-size:12.5px;color:#1b5e20;font-weight:700;margin-bottom:8px;">
+                                                    <i class="fa fa-calendar-check-o"></i> Agendar visita (con 24 horas de anterioridad)
+                                                </p>
+                                            </div>
+                                            <div class="col-xs-6 form-group">
+                                                <label for="mobile_date">Fecha <em style="color:#dc2626;">*</em></label>
+                                                <input type="date" class="form-control" id="mobile_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-xs-6 form-group">
+                                                <label for="mobile_time">Hora <em style="color:#dc2626;">*</em></label>
+                                                <input type="time" class="form-control" id="mobile_time" name="time" value="{{ old('time') }}" required autocomplete="off">
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn cmi-cal-btn" onclick="openGoogleCalendar('form-contact-agent-mobile')">
+                                            <i class="fa fa-calendar"></i> Guardar en Google Calendar
+                                        </button>
+                                        <div class="form-group form-check" style="margin-top:8px;">
+                                            <label class="form-check-label" for="mobile_accepted" style="font-weight:normal;">
+                                                <input type="checkbox" class="form-check-input" id="mobile_accepted" name="accepted" required>
+                                                <em style="color:#dc2626;">*</em>
+                                                <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" style="font-weight:700;color:#1b5e20;">
+                                                    Acepto políticas de protección de datos personales
+                                                </a>
+                                            </label>
+                                        </div>
+                                        <input type="hidden" name="type_form_id" value="12" />
+                                        <input type="hidden" name="property_id" value="{{ $inmueble->id }}" />
+                                        <input type="hidden" name="agent_id" value="{{ $agentId }}" />
+                                        <input type="hidden" name="agency_id" value="{{ $agencyId }}" />
+                                        <input type="hidden" name="ceo_id" value="1" />
+                                        <input type="hidden" name="address_ip" value="{{ Request::ip() }}" />
+                                        <input type="hidden" name="subject" value="Código del Inmueble: {{ $inmueble->code }}" />
+                                        <button type="submit" class="g-recaptcha btn cmi-submit-btn" id="submitButtonMobile"
+                                            data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}" data-callback="onSubmitMobile" data-action="submit">
+                                            <i class="fa fa-paper-plane"></i> Enviar Mensaje
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            {{-- 6. RESUMEN DETALLADO + QR --}}
+                            <div class="cmi-card" id="quick-summary">
+                                <h2 class="cmi-card-title">
+                                    <span class="cmi-title-left"><i class="fa fa-list-alt"></i> Ficha Técnica y Resumen</span>
+                                </h2>
+                                <div class="cmi-summary-layout">
+                                    <dl class="cmi-kv-grid" style="margin:0;">
+                                        <div class="cmi-kv-row"><dt>Código</dt><dd>{{ $inmueble->code }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Estado de gestión</dt><dd>{{ $statusName ?: 'Indefinido' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Categoría</dt><dd>{{ $categoryName ?: 'Indefinido' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Condición</dt><dd>{{ $conditionName ?: 'Indefinido' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Zona</dt><dd>{{ $zoneName ?: 'Indefinido' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Estrato</dt><dd>{{ $stratumName ?: 'Indefinido' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>País</dt><dd>{{ $countryName ?: '-' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Departamento</dt><dd>{{ $stateName ?: '-' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Ciudad / Municipio</dt><dd>{{ $cityName ?: '-' }}</dd></div>
+                                        @if($neighborhoodName)
+                                            <div class="cmi-kv-row"><dt>Barrio / Sector</dt><dd>{{ $neighborhoodName }}</dd></div>
+                                        @endif
+                                        @if($complexName)
+                                            <div class="cmi-kv-row"><dt>Complejo</dt><dd>{{ trim($typeComplexName . ' ' . $complexName) }}</dd></div>
+                                        @endif
+                                        <div class="cmi-kv-row"><dt>Área de Terreno</dt><dd>{{ !empty($inmueble->area) ? $inmueble->area . ' ' . $areaSymbol : '-' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Área Construida</dt><dd>{{ !empty($inmueble->built_area) ? $inmueble->built_area . ' ' . $areaSymbol : '-' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Área Total</dt><dd>{{ !empty($inmueble->total_area) ? $inmueble->total_area . ' ' . $areaSymbol : '-' }}</dd></div>
+                                        @php $rawAntiquityYear = $inmueble->getRawOriginal('antiquity'); @endphp
+                                        <div class="cmi-kv-row"><dt>Año / Antigüedad</dt><dd>{{ $rawAntiquityYear ? $rawAntiquityYear . ' (' . $inmueble->antiquity() . ')' : '-' }}</dd></div>
+                                        <div class="cmi-kv-row"><dt>Moneda</dt><dd>{{ $currencyIso }}</dd></div>
+                                    </dl>
+
+                                    <div class="cmi-qr-box">
+                                        <h5><i class="fa fa-qrcode"></i> Escanea este Inmueble</h5>
+                                        @if ($qrPropertySVGClean !== '')
+                                            <div style="display:inline-block;background:#fff;padding:8px;border-radius:8px;border:1px solid #e2e8f0;" title="{{ $inmueble->title }}">
+                                                {!! $qrPropertySVGClean !!}
+                                            </div>
+                                        @endif
+                                        <div style="margin-top:10px;">
+                                            <a href="https://api.whatsapp.com/send?text=A%20Consulta%20Mis%20Inmuebles%20S.A.S.%20le%20encantar%C3%ADa%20recibir%20tus%20comentarios.%20Publica%20una%20opini%C3%B3n%20en%20nuestro%20perfil.%0Ahttps%3A%2F%2Fg.page%2Fr%2FCVA-AcfBy6w3EB0%2Freview"
+                                                target="_blank" rel="noopener" style="font-size:12px;color:#1b5e20;font-weight:700;">
+                                                <i class="fa fa-star"></i> Califica nuestra atención
+                                            </a>
+                                        </div>
+                                        <div style="margin-top:8px;">
+                                            <div class="fb-like" data-share="true" data-width="180" data-layout="button_count" data-show-faces="false"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- BLOQUE ADSENSE PRESERVADO --}}
+                            <div style="margin-bottom:20px;text-align:center;">
+                                <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+                                    data-ad-layout-key="-gw-3+1f-3d+2z" data-ad-client="ca-pub-2525109382075091"
+                                    data-ad-slot="3384940803"></ins>
+                                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                            </div>
+
+                            {{-- 7. DESCRIPCIÓN, AUDIO, REQUISITOS E INVENTARIO --}}
+                            @if($hasDescription || !empty($inmueble->main_audio) || $hasRequirements || $hasInventory)
+                                <div class="cmi-card" id="description">
+                                    @if($hasDescription)
+                                        <h2 class="cmi-card-title">
+                                            <span class="cmi-title-left"><i class="fa fa-align-left"></i> Descripción del Inmueble</span>
+                                        </h2>
+                                        <div class="cmi-richtext">
+                                            {!! $inmueble->description !!}
+                                        </div>
+                                    @endif
+
+                                    @if (!empty($inmueble->main_audio))
+                                        <div style="margin-top:20px;padding:14px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;">
+                                            <div style="font-weight:700;color:#1b5e20;margin-bottom:8px;">
+                                                <i class="fa fa-volume-up"></i> Audio descriptivo del inmueble
+                                            </div>
+                                            <audio controls style="width:100%;">
+                                                <source src="{{ url('/properties/audios/' . $inmueble->code . '/main/' . $inmueble->main_audio) }}" type="audio/mp3">
                                                 Tu navegador no soporta el elemento de audio.
                                             </audio>
-                                        </p>
-                                    @endif
-                                    @if ($inmueble->requirements != null)
-                                        <section id="requirement">
-                                            <header>
-                                                <h2 class="green-text">Requisitos del Inmueble</h2>
-                                            </header>
-                                            <p class="black-texto" id="short-text-requirements"
-                                                style="text-align: justify !important;">{!! $inmueble->requirements !!}</p>
-                                        </section>
-                                    @endif
-                                    @if ($inmueble->inventory != null)
-                                        <section id="inventory">
-                                            <header>
-                                                <h2 class="green-text">Inventario del Inmueble</h2>
-                                            </header>
-                                            <p class="black-texto" id="short-text-inventory"
-                                                style="text-align: justify !important;">{!! $inmueble->inventory !!}</p>
-                                            <br />
-                                            <a href="javascript:void(0)" id="view-more-inventory"
-                                                style="cursor:pointer;"><span class="highlight"><strong> [Mostrar
-                                                        más]</strong></span></a>
-                                            <p class="black-texto" id="full-text-inventory"
-                                                style="display: none !important; text-align: justify !important;">
-                                                {!! $inmueble->inventory_br() !!}<br />
-                                                <a href="javascript:void(0)" id="view-less-inventory"
-                                                    style="cursor:pointer;"><span class="highlight"><strong> [Mostrar
-                                                            menos]</strong></span></a>
-                                            </p>
-                                        </section>
-                                    @endif
-                                    <section id="property-features">
-                                        <header>
-                                            <h2 class="green-text">Características del Inmueble</h2>
-                                        </header>
-                                        <h3 class="black-text">Internas</h3>
-                                        <ul class="lista-ul list-unstyled property-features-list">
-                                            @if (is_array($inmueble->internal_attributes))
-                                                @foreach ($internal_attributes as $internal_attribute)
-                                                    @if (in_array($internal_attribute->id, $inmueble->internal_attributes))
-                                                        <li class="lista-chulo"><span
-                                                                class="black-texto">{{ $internal_attribute->name }}</span>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li>No se seleccionaron características internas</li>
-                                            @endif
-                                        </ul>
-                                        <h3 class="black-text">Externas</h3>
-                                        <ul class="lista-ul list-unstyled property-features-list">
-                                            @if (is_array($inmueble->external_attributes))
-                                                @foreach ($external_attributes as $external_attribute)
-                                                    @if (in_array($external_attribute->id, $inmueble->external_attributes))
-                                                        <li class="lista-chulo"><span
-                                                                class="black-texto">{{ $external_attribute->name }}</span>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li>No se seleccionaron características externas</li>
-                                            @endif
-                                        </ul>
-                                        <h3 class="black-text">Sector</h3>
-                                        <ul class="lista-ul list-unstyled property-features-list">
-                                            @if (is_array($inmueble->industry_attributes))
-                                                @foreach ($industry_attributes as $industry_attribute)
-                                                    @if (in_array($industry_attribute->id, $inmueble->industry_attributes))
-                                                        <li class="lista-chulo"><span
-                                                                class="black-texto">{{ $industry_attribute->name }}</span>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li>No se seleccionaron características del sector</li>
-                                            @endif
-                                        </ul>
-                                        <h3 class="black-text">Entidades</h3>
-                                        <ul class="lista-ul list-unstyled property-features-list">
-                                            @if (is_array($inmueble->entities))
-                                                @foreach ($entities as $entity)
-                                                    @if (in_array($entity->id, $inmueble->entities))
-                                                        <li class="lista-chulo"><span
-                                                                class="black-texto">{{ $entity->name }}</span></li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li>No se seleccionaron entidades cercanas</li>
-                                            @endif
-                                        </ul>
-                                    </section>
-
-                                    <!-- INICIO SECCIÓN TIPOS DE CRÉDITO (Full ancho dentro del contenedor, 3 columnas) -->
-                                    <section id="tipos-de-credito" class="clearfix" style="margin-top: 40px; margin-bottom: 40px; width: 100%;">
-                                        <div style="border: 1px solid #ccc; padding: 15px; border-radius: 5px; margin-bottom: 30px; display: flex; align-items: center;">
-                                            <i class="fa fa-info-circle" style="font-size: 24px; margin-right: 15px; color: #555;"></i>
-                                            <p style="margin: 0; color: #555; font-size: 13px; text-align: justify; line-height: 1.4;">El resultado de la simulación mostrará las posibles opciones de crédito de nuestros aliados bancarios. Valor referencial. Sujeto a las políticas de crédito y riesgo de la entidad financiera. No incluyen costos adicionales.</p>
                                         </div>
-
-                                        <header>
-                                            <h2 style="font-weight: bold; color: black; font-size: 24px; margin-bottom: 25px;">Conoce sobre los diferentes tipos de crédito</h2>
-                                        </header>
-
-                                        <div class="row">
-                                            <!-- Crédito hipotecario -->
-                                            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <div style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                                        <i class="fa fa-home" style="font-size: 24px; color: #0f5132;"></i>
-                                                    </div>
-                                                    <h4 style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">Crédito hipotecario</h4>
-                                                </div>
-                                                <p style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                                    Financiación a mediano o largo plazo para la compra de vivienda, puedes financiar hasta el 70% del valor del inmueble que deseas comprar quedando este como garantía de pago.
-                                                </p>
-                                                <a href="{{ route('frontoffice.simulador-hipotecario') }}" style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                                    Simula tu crédito &nbsp; >
-                                                </a>
-                                            </div>
-
-                                            <!-- Leasing habitacional -->
-                                            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <div style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                                        <i class="fa fa-building" style="font-size: 24px; color: #0f5132;"></i>
-                                                    </div>
-                                                    <h4 style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">Leasing habitacional</h4>
-                                                </div>
-                                                <p style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                                    Financiación de vivienda a mediano o largo plazo a través de un contrato de arrendamiento con opción de compra, puedes financiar hasta el 80% del valor del inmueble.
-                                                </p>
-                                                <a href="{{ route('frontoffice.simulador-leasing') }}" style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                                    Simula tu crédito &nbsp; >
-                                                </a>
-                                            </div>
-
-                                            <!-- Compra de cartera hipotecaria -->
-                                            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <div style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                                        <i class="fa fa-exchange" style="font-size: 24px; color: #0f5132;"></i>
-                                                    </div>
-                                                    <h4 style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">Compra de cartera hipotecaria</h4>
-                                                </div>
-                                                <p style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                                    Reduce tu cuota mensual y mejora tus tasas de interés con solo un clic. ¡Simula y solicita tu compra de cartera ahora, descubre cuánto puedes ahorrar!
-                                                </p>
-                                                <a href="{{ route('frontoffice.simulador-cartera') }}" style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                                    Simula tu compra de cartera &nbsp; >
-                                                </a>
-                                            </div>
-
-                                            <!-- Simulador de gastos notariales -->
-                                            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <div style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                                        <i class="fa fa-file-text-o" style="font-size: 24px; color: #0f5132;"></i>
-                                                    </div>
-                                                    <h4 style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">Simulador de gastos notariales</h4>
-                                                </div>
-                                                <p style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                                    Nuestro simulador te muestra los costos legales al comprar un inmueble. Ahorra dinero y evita confusiones en el proceso de compra.
-                                                </p>
-                                                <a href="{{ route('frontoffice.simulador-gastos') }}" style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                                    Simula tus gastos notariales &nbsp; >
-                                                </a>
-                                            </div>
-
-                                            <!-- Libre inversión -->
-                                            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <div style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                                        <i class="fa fa-money" style="font-size: 24px; color: #0f5132;"></i>
-                                                    </div>
-                                                    <h4 style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">Libre inversión</h4>
-                                                </div>
-                                                <p style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                                    Préstamo de dinero a corto plazo con cuotas fijas en pesos, que te permitirá financiar gastos o proyectos para tu inmueble.
-                                                </p>
-                                                <a href="javascript:void(0)" class="text-muted" style="border: 1px solid #ccc; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; cursor: default; color: #999;">
-                                                    Próximamente &nbsp; >
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </section>
-                                    <!-- FIN SECCIÓN TIPOS DE CRÉDITO -->
-                                    @if (!is_null($inmueble->main_plan))
-                                        @php $planos = 1; @endphp
-                                        <section id="floor-plans">
-                                            <div class="floor-plans">
-                                                <header>
-                                                    <h2 class="green-text">Plano Principal del Inmueble</h2>
-                                                </header>
-                                                <img src="{{ url('properties/plans/' . $inmueble->code . '/' . 'main/' . $inmueble->main_plan) }}"
-                                                    alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                    class="image-popup image-responsive"
-                                                    style="width:100% !important; height:400px !important;" />
-                                            </div>
-                                        </section>
                                     @endif
-                                    @if ($planos == 1)
-                                        <section id="floor-plans">
-                                            <div class="floor-plans">
-                                                <header>
-                                                    <h2 class="green-text">Planos del Inmueble</h2>
-                                                </header>
-                                                <div class="row container d-flex justify-content-center">
-                                                    <div class="col s12 m12 l12">
-                                                        <table class="striped responsive">
-                                                            <tbody class="black-text">
-                                                                <div class="masonry-gallery-wrapper">
-                                                                    <div class="popup-gallery">
-                                                                        <div class="gallery-sizer"></div>
-                                                                        <div class="row">
-                                                                            <div
-                                                                                class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                                                @if (!is_null($inmueble->plans))
-                                                                                    <div class="row">
-                                                                                        @php $count = 1; @endphp
-                                                                                        @foreach (glob('properties/plans/' . $inmueble->code . '/others' . '/*') as $plan)
-                                                                                            @for ($i = 2; $i <= count(glob('properties/plans/' . $inmueble->code . '/others' . '/*')); $i++)
-                                                                                                @if ($i % 3 == 0)
-                                                                                                    <a href="{{ url('properties/plans/' . $inmueble->code . '/' . 'others/' . $inmueble->code . '-' . $count . '.jpg') }}"
-                                                                                                        class="listOrderByAscVertical"
-                                                                                                        alt="{{ $inmueble->title }}"
-                                                                                                        title="{{ $inmueble->title }}">
-                                                                                                        <img src="{{ url('properties/plans/' . $inmueble->code . '/' . 'others/' . $inmueble->code . '-' . $count . '.jpg') }}"
-                                                                                                            class="img-fluid"
-                                                                                                            alt="{{ $inmueble->code . '(' . $count . ')' }}"
-                                                                                                            style="margin-left: 10px; margin-right: 10px; margin-top: 10px; margin-bottom: 10px; width:90px !important; height:90px !important;" />
-                                                                                                    </a>
-                                                                                                @endif
-                                                                                            @endfor
-                                                                                            @php $count = $count + 1; @endphp
-                                                                                        @endforeach
-                                                                                    </div>
-                                                                                @else
-                                                                                    <strong
-                                                                                        style="text-align:left !important;"
-                                                                                        class="data-forced">No se
-                                                                                        adjuntaron planos del
-                                                                                        inmueble</strong>
-                                                                                @endif
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                    </div>
-                                                    </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
+
+                                    @if($hasRequirements)
+                                        <div style="margin-top:22px;padding-top:18px;border-top:1px solid #e2e8f0;">
+                                            <h3 class="cmi-card-title" style="font-size:16px;margin-bottom:12px;">
+                                                <span class="cmi-title-left"><i class="fa fa-file-text-o"></i> Requisitos para Arriendo / Compra</span>
+                                            </h3>
+                                            <div class="cmi-richtext">{!! $inmueble->requirements !!}</div>
+                                        </div>
+                                    @endif
+
+                                    @if($hasInventory)
+                                        <div style="margin-top:22px;padding-top:18px;border-top:1px solid #e2e8f0;">
+                                            <h3 class="cmi-card-title" style="font-size:16px;margin-bottom:12px;">
+                                                <span class="cmi-title-left"><i class="fa fa-check-square-o"></i> Inventario del Inmueble</span>
+                                            </h3>
+                                            <div class="cmi-richtext">{!! $inmueble->inventory !!}</div>
+                                        </div>
+                                    @endif
                                 </div>
-                        </section>
-                        {{-- <section id="floor-plans2">
-                                    <div class="floor-plans2">
-                                        <header><h2 class="green-text">Planos del Inmueble</h2></header>
-                                        @php $count = 1; @endphp
-                                        @foreach (glob('properties/plans/' . $inmueble->code . '/others' . '/*') as $plans)
-                                            <div class="property-slide2">
-                                                <img src="{{ asset('properties/plans/'.$inmueble->code.'/'.'others/'.$inmueble->code.'-'.$count.'.jpg') }}" alt="{{ $inmueble->title.' | '.config('app.name') }}" class="image-popup image-responsive" height="468" style="width:100%; height:468px;" />
-                                            </div>
-                                        @php $count = $count + 1; @endphp
-                                        @endforeach
-                                    </div>
-                                </section> --}}
-                        @endif
-                        @if (!is_null($inmueble->main_video))
-                            <section>
-                                <h2 class="green-text">Video del Inmueble</h2>
-                                <video controls muted autoplay preload="auto"
-                                    poster="{{ url('properties/photos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_photo) }}"
-                                    style="width:100%; height:360px;" height="360"
-                                    title="{{ $inmueble->title . ' | ' . config('app.name') }}">
-                                    <source
-                                        src="{{ url('properties/videos/' . $inmueble->code . '/' . 'main/' . $inmueble->main_video) }}"
-                                        type="video/mp4" />
-                                    {{-- <source src="{{ $inmueble->main_video }}" type="video/webm" />
-                                        <source src="{{ $inmueble->main_video }}" type="video/ogg" /> --}}
-                                    Tu navegador no soporta HTML5 Video
-                                </video>
-                            </section>
-                        @endif
-                        @if (!is_null($inmueble->link_youtube))
-                            <section>
-                                <h2 class="green-text">Video de YouTube</h2>
-                                <iframe style="width:100% !important; height:305px !important;" height="305"
-                                    src="https://www.youtube.com/embed/{{ substr($inmueble->link_youtube, 17) }}"
-                                    title="{{ $inmueble->title . ' | ' . config('app.name') }}" frameborder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowfullscreen></iframe>
-                            </section>
-                        @endif
-                        @if (!is_null($inmueble->link_facebook))
-                            <section>
-                                <h2 class="green-text">Video de Facebook</h2>
-                                <div class="fb-video" data-href="{!! $inmueble->link_facebook !!}" data-width="550"
-                                    data-show-text="true">
-                                    <blockquote cite="{!! $inmueble->link_facebook !!}" class="fb-xfbml-parse-ignore"><a
-                                            href="{!! $inmueble->link_facebook !!}">Compartir a tus amigos</a>
-                                        <p>Compartir a tus amigos en facebook.</p>Publicado por <a
-                                            href="{!! $inmueble->link_facebook !!}">Facebook</a>
-                                        {{ $inmueble->createdData() }}
-                                    </blockquote>
-                                </div>
-                            </section>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                        @endif
-                        @if (!is_null($inmueble->map_code))
-                            <section id="property-map">
-                                <header>
-                                    <h2 class="green-text">Google Maps del Inmueble</h2>
-                                </header>
-                                <div class="property-detail-map-wrapper">
-                                    <div class="property-detail-map"
-                                        style="width:100% !important; height:400px !important;">{!! $inmueble->map_code !!}
-                                    </div>
-                                </div>
-                            </section>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <section id="property-map">
-                                <header>
-                                    <h2 class="green-text">Waze Maps del Inmueble</h2>
-                                </header>
-                                <div class="property-detail-map-wrapper" style="width:100% !important;">
-                                    <div class="property-detail-map"
-                                        style="width:100% !important; height:500px !important;"><iframe style="width:100% !important;"
-                                            src="https://embed.waze.com/es/iframe?zoom=16&lat={{ $inmueble->latitude }}&lon={{ $inmueble->longitude }}&pin=1"
-                                             height="500"></iframe></div>
-                                </div>
-                            </section>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                            <p>&nbsp;</p>
-                        @endif
-                        {{--<section>
-                            <header>
-                                <h2 class="green-text">Código de Barras del Inmueble</h2>
-                            </header>
-                            @if (!is_null($inmueble->barcode))
-                                <a href="{{ $inmueble->fullUrl }}" rel="follow" target="_blank"><img
-                                        src="{{ asset('properties/codes/barcodes/' . $inmueble->barcode) }}"
-                                        width="550" height="80" alt="{{ $inmueble->title }}"
-                                        title="{{ $inmueble->title }}" /></a>
-                            @else
-                                <h4 class="danger">No se generó el código de barras del inmueble...</h4>
                             @endif
-                        </section>
-                        <section>
-                            <h2 class="green-text">Comentar el Inmueble</h2>
-                            <div class="fb-comments"
-                                data-href="{{ url('https://consultamisinmuebles.com/detalle-de-inmueble', $inmueble) }}"
-                                target="_self" rel="follow" data-width="" data-numposts="5"></div>
-                        </section>
 
-                        <section id="property-rating">
-                                    <header><h2>Calificación</h2></header>
-                                    <div class="clearfix">
-                                        <aside>
-                                            <header>Su Calificación</header>
-                                            <div class="rating rating-user">
-                                                <div class="inner"></div>
-                                            </div>
-                                        </aside>
-                                        <figure>
-                                            <header>Calificación General</header>
-                                            <div class="rating rating-overall" data-score="4"></div>
-                                        </figure>
-                                    </div>
-                                    <div class="rating-form">
-                                        <header>¡Gracias! Por favor describa su calificación</header>
-                                        <form role="form" id="form-rating" method="post"  class="clearfix">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="form-rating-name">Nombre<em style="color: red;">*</em></label>
-                                                        <input type="text" class="form-control" id="form-rating-name" name="form-rating-name" required>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="form-rating-email">Email<em style="color: red;">*</em></label>
-                                                        <input type="email" class="form-control" id="form-rating-email" name="form-rating-email" required>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div class="form-group">
-                                                        <label for="form-rating-message">Mensaje<em style="color: red;">*</em></label>
-                                                        <textarea class="form-control" id="form-rating-message" rows="6" name="form-rating-message" required></textarea>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <button type="submit" class="btn pull-right btn-default" id="form-rating-submit">Enviar un mensaje</button>
-                                            </div>
-                                            <div id="form-rating-status"></div>
-                                        </form>
-                                    </div>
-                        </section>
+                            {{-- 8. ATRIBUTOS INTERNOS, EXTERNOS Y DEL SECTOR --}}
+                            @php
+                                $totalAttrsCount = $matchedInternal->count() + $matchedExternal->count() + $matchedIndustry->count();
+                            @endphp
+                            @if($totalAttrsCount > 0)
+                                <div class="cmi-card" id="property-features">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-check-circle"></i> Características y Comodidades</span>
+                                        <span class="cmi-count-pill">{{ $totalAttrsCount }} características</span>
+                                    </h2>
 
-                        <section id="video-presentation">
-                            <header><h2>Video de Presentación</h2></header>
-                            <div class="video">
-                                <iframe src="//player.vimeo.com/video/34741214?title=0&amp;byline=0&amp;portrait=0&amp;color=ffffff" width="500" height="281" ></iframe>
-                            </div>
-                        </section>
-                         --}}
-                    </div>
-                    <div class="col-md-12 col-sm-12">
-                        <section id="contact-agent">
-                            <header>
-                                <h2 class="green-text">Agente Inmobiliario</h2>
-                            </header>
-                            <div class="row">
-                                <section class="agent-form">
-                                    <div class="col-md-7 col-sm-12">
-                                        <aside class="agent-info clearfix">
-                                            <figure style="text-align: left;">
-                                                <a href="{{ url('detalle-de-agente', $inmueble->agent->slug) }}"><img
-                                                        src="{{ asset('images/users/photos/' . $inmueble->agent->photo) }}"
-                                                        class="thumbnail zoom"
-                                                        style="width:130px !important; height:130px !important;"
-                                                        alt="{{ $inmueble->agent->fullname . ' | ' . config('app.name') }}"
-                                                        title="{{ $inmueble->agent->fullname . ' | ' . config('app.name') }}" />
-                                                    <h3 class="black-text">{{ $inmueble->agent->fullname }}</h3>
-                                                    <h4 class="green-text" style="text-align: left;">Código QR del
-                                                        Agente</h4><br />
-                                                    @php
-                                                        $agentUrl = url('detalle-de-agente', $inmueble->agent->slug);
-                                                        $qrAgentSVGClean = '';
-                                                        try {
-                                                            $qrSvg = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(130)->margin(1)->generate($agentUrl);
-                                                            $qrAgentSVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrSvg);
-                                                        } catch (\Exception $e) {
-                                                            $errorMsgAgent = $e->getMessage();
-                                                        }
-                                                    @endphp
-                                                    @if ($qrAgentSVGClean != '')
-                                                        <div style="text-align: left; margin: 10px 0;" title="{{ $inmueble->agent->fullname }}">
-                                                            {!! $qrAgentSVGClean !!}
-                                                        </div>
-                                                    @else
-                                                        <h4 class="danger" style="text-align: left;">No se pudo generar el código qr del agente: {{ isset($errorMsgAgent) ? $errorMsgAgent : '' }}</h4>
+                                    <div class="cmi-attr-tabs" id="cmiAttrFilterTabs">
+                                        <button type="button" class="cmi-attr-tab active" data-attr-tab="all">
+                                            <i class="fa fa-th-large"></i> Todas ({{ $totalAttrsCount }})
+                                        </button>
+                                        @if($matchedInternal->isNotEmpty())
+                                            <button type="button" class="cmi-attr-tab" data-attr-tab="internal">
+                                                <i class="fa fa-home"></i> Internas ({{ $matchedInternal->count() }})
+                                            </button>
+                                        @endif
+                                        @if($matchedExternal->isNotEmpty())
+                                            <button type="button" class="cmi-attr-tab" data-attr-tab="external">
+                                                <i class="fa fa-tree"></i> Externas / Zonas Comunes ({{ $matchedExternal->count() }})
+                                            </button>
+                                        @endif
+                                        @if($matchedIndustry->isNotEmpty())
+                                            <button type="button" class="cmi-attr-tab" data-attr-tab="industry">
+                                                <i class="fa fa-map-signs"></i> Del Sector ({{ $matchedIndustry->count() }})
+                                            </button>
+                                        @endif
+                                    </div>
+
+                                    @if($matchedInternal->isNotEmpty())
+                                        <div class="cmi-attr-group-block" data-attr-panel="internal">
+                                            <h3 class="cmi-attr-subtitle"><i class="fa fa-home"></i> Características Internas</h3>
+                                            <div class="cmi-chip-grid">
+                                                @foreach($matchedInternal as $attr)
+                                                    <div class="cmi-attr-chip"><i class="fa fa-check"></i><span>{{ $attr->name }}</span></div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    @if($matchedExternal->isNotEmpty())
+                                        <div class="cmi-attr-group-block" data-attr-panel="external">
+                                            <h3 class="cmi-attr-subtitle"><i class="fa fa-tree"></i> Características Externas y Zonas Comunes</h3>
+                                            <div class="cmi-chip-grid">
+                                                @foreach($matchedExternal as $attr)
+                                                    <div class="cmi-attr-chip"><i class="fa fa-check"></i><span>{{ $attr->name }}</span></div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    @if($matchedIndustry->isNotEmpty())
+                                        <div class="cmi-attr-group-block" data-attr-panel="industry">
+                                            <h3 class="cmi-attr-subtitle"><i class="fa fa-map-signs"></i> Características del Sector</h3>
+                                            <div class="cmi-chip-grid">
+                                                @foreach($matchedIndustry as $attr)
+                                                    <div class="cmi-attr-chip"><i class="fa fa-check"></i><span>{{ $attr->name }}</span></div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            {{-- 9. ENTIDADES CERCANAS (CON TIPO, UBICACIÓN, DISTANCIA GPS Y MAPA) --}}
+                            @if($matchedEntities->isNotEmpty())
+                                <div class="cmi-card" id="nearby-entities">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-map-marker"></i> Entidades y Sitios de Interés Cercanos</span>
+                                        <span class="cmi-count-pill">{{ $matchedEntities->count() }} {{ $matchedEntities->count() === 1 ? 'sitio' : 'sitios' }}</span>
+                                    </h2>
+                                    <div class="cmi-entity-grid">
+                                        @foreach($matchedEntities as $ent)
+                                            @php
+                                                $entType = optional($ent->type_entity)->name ?? 'Sitio de interés';
+                                                $entCity = optional($ent->city)->city_name ?? '';
+                                                $entNeighborhood = optional($ent->neighborhood)->neighborhood_name ?? '';
+                                                $entPlace = implode(' • ', array_filter([$entNeighborhood, $entCity]));
+                                                $distText = null;
+                                                if ($ent->_distance_km !== null) {
+                                                    $distText = $ent->_distance_km < 1
+                                                        ? round($ent->_distance_km * 1000) . ' m'
+                                                        : number_format($ent->_distance_km, 1, ',', '.') . ' km';
+                                                }
+                                                $entMapUrl = !empty($ent->map_link)
+                                                    ? $ent->map_link
+                                                    : ((is_numeric($ent->latitude) && is_numeric($ent->longitude))
+                                                        ? ('https://www.google.com/maps/search/?api=1&query=' . $ent->latitude . ',' . $ent->longitude)
+                                                        : null);
+                                            @endphp
+                                            <div class="cmi-entity-card">
+                                                <div class="cmi-entity-top">
+                                                    <span class="cmi-entity-type">{{ $entType }}</span>
+                                                    @if($distText)
+                                                        <span class="cmi-entity-dist"><i class="fa fa-location-arrow"></i> {{ $distText }}</span>
                                                     @endif
-                                                </a>
-                                            </figure>
-                                            <div class="agent-contact-info">
-                                                <h3 class="black-text">{{ $inmueble->agent->fullname }}</h3>
-                                                <p><i>"{{ $inmueble->agent->description }}"</i></p>
-                                                <dl>
-                                                    <dt>Código:</dt>
-                                                    <dd class="green-text">
-                                                        <strong>{{ $inmueble->agent->code }}</strong>
-                                                    </dd>
-                                                    <dt>Celular:</dt>
-                                                    <dd><span id="myphone"
-                                                            style="font-weight:bold;">{{ $inmueble->agent->phone_two }}</span>
-                                                        <a id="show-hide" href="javascript:void(0)"
-                                                            class="tag price">Mostrar número</a>
-                                                    </dd>
-                                                    <dt>Email:</dt>
-                                                    <dd><a
-                                                            href="mailto:{{ $inmueble->agent->email_two }}">{{ $inmueble->agent->email_two }}</a>
-                                                    </dd>
-                                                    <hr />
-                                                    <dt>WhatsApp:</dt>
-                                                    <dd><span class="tag price"><a
-                                                                href="https://wa.me/57{{ $inmueble->agent->phone }}?text=Hola%20{{ $inmueble->agent->fullname }},%20me%20interesa%20el%20inmueble%20con%20código%20{{ $inmueble->code }}...Este%20es%20el%20link:%20https://consultamisinmuebles.com/detalle-de-inmueble/{{ $inmueble->slug }}"
-                                                                target="_blank" style="color: white"
-                                                                rel="follow">Enviar mensaje</a></span></dd>
-                                                    <dt>Facebook:</dt>
-                                                    <dd><a href="https://www.facebook.com/consultamisinmuebles"
-                                                            target="_blank" rel="follow"
-                                                            title="Síguenos en Facebook">@consultamisinmuebles</a></dd>
-                                                    <dt>Instagram:</dt>
-                                                    <dd><a href="https://www.instagram.com/consultamisinmuebles"
-                                                            target="_blank" rel="follow"
-                                                            title="Síguenos en Instagram">@consultamisinmuebles</a>
-                                                    </dd>
-                                                    <dt>YouTube:</dt>
-                                                    <dd><a href="https://www.youtube.com/@consultamisinmuebles"
-                                                            target="_blank" rel="follow"
-                                                            title="Síguenos en YouTube">@consultamisinmuebles</a></dd>
-                                                    <dt>TikTok:</dt>
-                                                    <dd><a href="https://www.tiktok.com/consultamisinmuebles"
-                                                            target="_blank" rel="follow"
-                                                            title="Síguenos en TikTok">@consultamisinmuebles</a></dd>
-                                                </dl>
-                                                <hr>
-                                                {{-- <a href="#{{ url('detalle-de-agente', $inmueble->agent->slug) }}" class="link-arrow"><strong>Ver Perfil Completo</strong></a> --}}
-                                                <br /><br /><strong>Código de Barras del Agente</strong>
-                                                @if (!is_null($inmueble->agent->barcode))
-                                                    <img src="{{ asset('images/users/barcodes/' . $inmueble->agent->barcode) }}"
-                                                        width="350" height="60"
-                                                        alt="{{ $inmueble->agent->fullname }}"
-                                                        title="{{ $inmueble->agent->fullname }}" />
-                                                @else
-                                                    <h4 class="danger">No se generó el código de barras del agente...
-                                                    </h4>
+                                                </div>
+                                                <h4 class="cmi-entity-name">{{ $ent->name }}</h4>
+                                                @if(!empty($ent->address) || $entPlace)
+                                                    <div class="cmi-entity-meta">
+                                                        @if(!empty($ent->address))
+                                                            <div><i class="fa fa-road"></i> {{ $ent->address }}</div>
+                                                        @endif
+                                                        @if($entPlace)
+                                                            <div><i class="fa fa-map-o"></i> {{ $entPlace }}</div>
+                                                        @endif
+                                                    </div>
+                                                @endif
+                                                @if($entMapUrl)
+                                                    <a href="{{ $entMapUrl }}" target="_blank" rel="noopener" class="cmi-entity-map-link">
+                                                        <i class="fa fa-external-link"></i> Ver ubicación en mapa
+                                                    </a>
                                                 @endif
                                             </div>
-                                        </aside>
+                                        @endforeach
                                     </div>
+                                </div>
+                            @endif
+
+                            {{-- 10. PLANOS DEL INMUEBLE --}}
+                            @if(!empty($allPlans))
+                                <div class="cmi-card" id="floor-plans">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-map"></i> Planos del Inmueble</span>
+                                        <span class="cmi-count-pill">{{ count($allPlans) }}</span>
+                                    </h2>
+                                    <div class="cmi-plans-grid">
+                                        @foreach($allPlans as $planItem)
+                                            <div class="cmi-plan-card">
+                                                <a href="{{ $planItem['url'] }}" target="_blank" rel="noopener">
+                                                    <img src="{{ $planItem['url'] }}" alt="{{ $planItem['label'] }} - {{ $inmueble->title }}" class="image-popup">
+                                                </a>
+                                                <div class="cmi-plan-cap">{{ $planItem['label'] }}</div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- 11. VIDEOS (HTML5, YOUTUBE Y FACEBOOK) --}}
+                            @if(!empty($inmueble->main_video) || $youtubeEmbedId || !empty($inmueble->link_facebook))
+                                <div class="cmi-card" id="property-videos">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-video-camera"></i> Recorrido en Video</span>
+                                    </h2>
+
+                                    @if(!empty($inmueble->main_video))
+                                        <div style="margin-bottom:18px;">
+                                            <video controls preload="metadata" poster="{{ $mainPhotoUrl }}"
+                                                style="width:100%;max-height:420px;border-radius:10px;background:#000;"
+                                                title="{{ $inmueble->title . ' | ' . config('app.name') }}">
+                                                <source src="{{ url('properties/videos/' . $inmueble->code . '/main/' . $inmueble->main_video) }}" type="video/mp4" />
+                                                Tu navegador no soporta HTML5 Video.
+                                            </video>
+                                        </div>
+                                    @endif
+
+                                    @if($youtubeEmbedId)
+                                        <div class="cmi-video-wrap" style="margin-bottom:18px;">
+                                            <iframe src="https://www.youtube.com/embed/{{ $youtubeEmbedId }}"
+                                                title="{{ $inmueble->title . ' | ' . config('app.name') }}"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowfullscreen></iframe>
+                                        </div>
+                                    @endif
+
+                                    @if(!empty($inmueble->link_facebook))
+                                        <div style="text-align:center;">
+                                            <div class="fb-video" data-href="{{ $inmueble->link_facebook }}" data-width="550" data-show-text="true">
+                                                <blockquote cite="{{ $inmueble->link_facebook }}" class="fb-xfbml-parse-ignore">
+                                                    <a href="{{ $inmueble->link_facebook }}">Ver video en Facebook</a>
+                                                </blockquote>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            {{-- 12. MAPAS DE UBICACIÓN (GOOGLE MAPS Y WAZE) --}}
+                            @if(!empty($inmueble->map_code) || $hasCoords)
+                                <div class="cmi-card" id="property-map">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-globe"></i> Ubicación en Mapa</span>
+                                        @if(!empty($inmueble->map_link))
+                                            <a href="{{ $inmueble->map_link }}" target="_blank" rel="noopener" class="cmi-act-btn" style="font-size:12px;padding:4px 10px;">
+                                                <i class="fa fa-external-link"></i> Abrir Google Maps
+                                            </a>
+                                        @endif
+                                    </h2>
+
+                                    @if(!empty($inmueble->map_code))
+                                        <div class="cmi-map-frame" style="margin-bottom:{{ $hasCoords ? '18px' : '0' }};">
+                                            {!! $inmueble->map_code !!}
+                                        </div>
+                                    @endif
+
+                                    @if($hasCoords)
+                                        <div style="margin-top:6px;">
+                                            <h3 class="cmi-attr-subtitle" style="margin-bottom:10px;"><i class="fa fa-car"></i> Cómo llegar con Waze</h3>
+                                            <div class="cmi-map-frame">
+                                                <iframe src="https://embed.waze.com/es/iframe?zoom=16&lat={{ $inmueble->latitude }}&lon={{ $inmueble->longitude }}&pin=1"
+                                                    height="380" allowfullscreen></iframe>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            {{-- 13. SIMULADORES FINANCIEROS --}}
+                            <div class="cmi-card" id="credit-simulators">
+                                <h2 class="cmi-card-title">
+                                    <span class="cmi-title-left"><i class="fa fa-calculator"></i> Herramientas y Simuladores Financieros</span>
+                                </h2>
+                                <div class="cmi-sim-grid">
+                                    <div class="cmi-sim-card">
+                                        <div>
+                                            <div class="cmi-sim-head">
+                                                <span class="cmi-sim-icon"><i class="fa fa-home"></i></span>
+                                                <h4>Simulador de Crédito Hipotecario</h4>
+                                            </div>
+                                            <p style="margin-top:8px;">Calcula el valor aproximado de tus cuotas mensuales y planifica la compra de tu inmueble.</p>
+                                        </div>
+                                        <a href="{{ route('frontoffice.simulador-hipotecario') }}" class="cmi-sim-btn">Simular Crédito</a>
+                                    </div>
+                                    <div class="cmi-sim-card">
+                                        <div>
+                                            <div class="cmi-sim-head">
+                                                <span class="cmi-sim-icon"><i class="fa fa-key"></i></span>
+                                                <h4>Simulador de Leasing Habitacional</h4>
+                                            </div>
+                                            <p style="margin-top:8px;">Estima tu canon mensual con opción de compra y evalúa esta alternativa de financiación.</p>
+                                        </div>
+                                        <a href="{{ route('frontoffice.simulador-leasing') }}" class="cmi-sim-btn">Simular Leasing</a>
+                                    </div>
+                                    <div class="cmi-sim-card">
+                                        <div>
+                                            <div class="cmi-sim-head">
+                                                <span class="cmi-sim-icon"><i class="fa fa-exchange"></i></span>
+                                                <h4>Simulador de Compra de Cartera</h4>
+                                            </div>
+                                            <p style="margin-top:8px;">Compara tasas y descubre cuánto puedes ahorrar trasladando tu crédito hipotecario actual.</p>
+                                        </div>
+                                        <a href="{{ route('frontoffice.simulador-cartera') }}" class="cmi-sim-btn">Simular Cartera</a>
+                                    </div>
+                                    <div class="cmi-sim-card">
+                                        <div>
+                                            <div class="cmi-sim-head">
+                                                <span class="cmi-sim-icon"><i class="fa fa-balance-scale"></i></span>
+                                                <h4>Simulador de Gastos Notariales</h4>
+                                            </div>
+                                            <p style="margin-top:8px;">Conoce los costos legales de escrituración y registro al comprar o vender un inmueble.</p>
+                                        </div>
+                                        <a href="{{ route('frontoffice.simulador-gastos') }}" class="cmi-sim-btn">Calcular Gastos</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- 14. AGENTE INMOBILIARIO Y FORMULARIO DESKTOP --}}
+                            <div class="cmi-card" id="contact-agent">
+                                <h2 class="cmi-card-title">
+                                    <span class="cmi-title-left"><i class="fa fa-user-circle"></i> Agente Inmobiliario Responsable</span>
+                                </h2>
+                                <div class="row">
+                                    <div class="col-md-7 col-sm-12">
+                                        <div class="cmi-agent-box">
+                                            <div style="text-align:center;">
+                                                <a href="{{ $agentUrl }}">
+                                                    @if($agentPhoto)
+                                                        <img src="{{ asset('images/users/photos/' . $agentPhoto) }}"
+                                                            class="cmi-agent-avatar"
+                                                            alt="{{ $agentFullname . ' | ' . config('app.name') }}"
+                                                            title="{{ $agentFullname }}" />
+                                                    @endif
+                                                </a>
+                                                @if($qrAgentSVGClean !== '')
+                                                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:inline-block;" title="QR {{ $agentFullname }}">
+                                                        <div style="font-size:11px;font-weight:700;color:#1b5e20;margin-bottom:5px;">QR del Agente</div>
+                                                        {!! $qrAgentSVGClean !!}
+                                                    </div>
+                                                @endif
+                                            </div>
+
+                                            <div>
+                                                <h3 style="margin:0 0 6px;font-size:19px;font-weight:800;color:#0f172a;">
+                                                    <a href="{{ $agentUrl }}" style="color:#0f172a;text-decoration:none;">{{ $agentFullname }}</a>
+                                                </h3>
+                                                @if($agentDescription)
+                                                    <p style="font-style:italic;color:#475569;margin-bottom:12px;font-size:13px;">"{{ $agentDescription }}"</p>
+                                                @endif
+
+                                                <dl style="margin:0 0 12px;">
+                                                    @if($agentCode)
+                                                        <div class="cmi-kv-row"><dt>Código Agente</dt><dd style="color:#1b5e20;">{{ $agentCode }}</dd></div>
+                                                    @endif
+                                                    <div class="cmi-kv-row">
+                                                        <dt>Celular</dt>
+                                                        <dd>
+                                                            <span id="myphone" style="font-weight:800;margin-right:6px;">{{ $agentPhoneTwo }}</span>
+                                                            <a id="show-hide" href="javascript:void(0)" class="cmi-badge cmi-badge-green" style="text-decoration:none;">Mostrar número</a>
+                                                        </dd>
+                                                    </div>
+                                                    <div class="cmi-kv-row">
+                                                        <dt>Email</dt>
+                                                        <dd><a href="mailto:{{ $agentEmailTwo }}" style="color:#1b5e20;">{{ $agentEmailTwo }}</a></dd>
+                                                    </div>
+                                                </dl>
+
+                                                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                                                    <a href="{{ $waDirectUrl }}" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-wa">
+                                                        <i class="fa fa-whatsapp"></i> Chatear con {{ explode(' ', $agentFullname)[0] }}
+                                                    </a>
+                                                    <a href="https://www.facebook.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
+                                                    <a href="https://www.instagram.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Instagram"><i class="fa fa-instagram"></i></a>
+                                                    <a href="https://www.youtube.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="YouTube"><i class="fa fa-youtube-play"></i></a>
+                                                </div>
+
+                                                @if(!empty($agentBarcode))
+                                                    <div style="margin-top:8px;">
+                                                        <div style="font-size:11.5px;font-weight:700;color:#64748b;margin-bottom:4px;">Código de Barras del Agente</div>
+                                                        <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:100%;height:46px;" alt="{{ $agentFullname }}" />
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="col-md-5 col-sm-12 hidden-xs hidden-sm">
-                                        <div class="agent-form">
-                                            <h3 class="black-text">Contactar Agente Inmobiliario</h3>
-                                            <br />
+                                        <div class="cmi-form-card">
+                                            <h3>Contactar Agente</h3>
                                             <form id="form-contact-agent" method="POST"
                                                 action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
                                                 class="clearfix">
@@ -1063,438 +1802,294 @@
                                                     <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="name">Nombre<em style="color: red;">*</em></label>
-                                                    <input type="text" class="form-control" id="name"
-                                                        name="name" value="{{ old('name') }}" required
-                                                        autocomplete="off">
+                                                    <label for="main_name">Nombre <em style="color:#dc2626;">*</em></label>
+                                                    <input type="text" class="form-control" id="main_name" name="name" value="{{ old('name') }}" required autocomplete="off">
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="email">Email<em style="color: red;">*</em></label>
-                                                    <input type="email" class="form-control" id="email"
-                                                        name="email" value="{{ old('email') }}" required
-                                                        autocomplete="off">
+                                                    <label for="main_email">Email <em style="color:#dc2626;">*</em></label>
+                                                    <input type="email" class="form-control" id="main_email" name="email" value="{{ old('email') }}" required autocomplete="off">
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="phone">Celular<em
-                                                            style="color: red;">*</em></label>
-                                                    <input type="number" class="form-control" id="phone"
-                                                        name="phone" value="{{ old('phone') }}" required
-                                                        autocomplete="off">
+                                                    <label for="main_phone">Celular <em style="color:#dc2626;">*</em></label>
+                                                    <input type="number" class="form-control" id="main_phone" name="phone" value="{{ old('phone') }}" required autocomplete="off">
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="message">Mensaje<em
-                                                            style="color: red;">*</em></label>
-                                                    <textarea class="form-control" id="message" rows="2" name="message" required>{{ old('message') }}</textarea>
+                                                    <label for="main_message">Mensaje <em style="color:#dc2626;">*</em></label>
+                                                    <textarea class="form-control" id="main_message" rows="2" name="message" required>{{ old('message') }}</textarea>
                                                 </div>
-                                                <div class="form-group">
-                                                    Agendar visita al inmueble <em class="green-text">(Requerido)</em>
-                                                    <h4 class="green-text">Agendar visita con 24 Horas de anterioridad
-                                                    </h4>
+                                                <p style="font-size:12px;color:#1b5e20;font-weight:700;margin:6px 0;">
+                                                    <i class="fa fa-calendar-check-o"></i> Agendar visita (24h de anterioridad)
+                                                </p>
+                                                <div class="row">
+                                                    <div class="col-xs-6 form-group">
+                                                        <label for="main_date">Fecha <em style="color:#dc2626;">*</em></label>
+                                                        <input type="date" class="form-control" id="main_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                                    </div>
+                                                    <div class="col-xs-6 form-group">
+                                                        <label for="main_time">Hora <em style="color:#dc2626;">*</em></label>
+                                                        <input type="time" class="form-control" id="main_time" name="time" value="{{ old('time') }}" required autocomplete="off">
+                                                    </div>
                                                 </div>
-                                                <div class="form-group">
-                                                    <label for="date">Fecha<em style="color: red;">*</em></label>
-                                                    <input type="date" class="form-control" id="date"
-                                                        name="date" value="{{ old('date') }}" required
-                                                        autocomplete="off">
+                                                <button type="button" class="btn cmi-cal-btn" onclick="openGoogleCalendar('form-contact-agent')">
+                                                    <i class="fa fa-calendar"></i> Guardar en Google Calendar
+                                                </button>
+                                                <div class="form-group form-check" style="margin-top:6px;">
+                                                    <label class="form-check-label" for="main_accepted" style="font-weight:normal;font-size:12px;">
+                                                        <input type="checkbox" class="form-check-input" id="main_accepted" name="accepted" required>
+                                                        <em style="color:#dc2626;">*</em>
+                                                        <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" style="font-weight:700;color:#1b5e20;">
+                                                            Acepto políticas protección de datos
+                                                        </a>
+                                                    </label>
                                                 </div>
-                                                <div class="form-group">
-                                                    <label for="time">Hora<em style="color: red;">*</em></label>
-                                                    <input type="time" class="form-control" id="time"
-                                                        name="time" value="{{ old('time') }}" required
-                                                        autocomplete="off">
-                                                </div>
-                                                <div class="form-group" style="text-align: center;">
-                                                    <button type="button" class="btn btn-primary btn-sm" style="background-color: #000000 !important; border-color: #000000 !important; color: white; width: 100%; font-weight: bold; margin-bottom: 10px;" onclick="openGoogleCalendar('form-contact-agent')">
-                                                        <i class="fa fa-calendar" style="color: white !important;"></i> Guardar en Google Calendar
-                                                    </button>
-                                                </div>
-                                                <div class="form-group form-check">
-                                                    <label class="form-check-label" for="accepted"><input
-                                                            type="checkbox" class="form-check-input" id="accepted"
-                                                            name="accepted" required><em style="color: red;">*</em> <a
-                                                            href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}"
-                                                            target="_blank" class="justify"
-                                                            style="font-weight: bold !important;">Acepto políticas
-                                                            protección de datos personales</a></label>
-                                                </div>
-                                                <div class="form-group">
-                                                    <input type="hidden" id="type_form_id" name="type_form_id"
-                                                        value="12" />
-                                                    <input type="hidden" id="property_id" name="property_id"
-                                                        value="{{ $inmueble->id }}" />
-                                                    <input type="hidden" id="agent_id" name="agent_id"
-                                                        value="{{ $inmueble->agent->id }}" />
-                                                    <input type="hidden" id="agency_id" name="agency_id"
-                                                        value="{{ $cmi->id }}" />
-                                                    <input type="hidden" id="ceo_id" name="ceo_id"
-                                                        value="1" />
-                                                    <input type="hidden" id="address_ip" name="address_ip"
-                                                        value="{{ Request::ip() }}" />
-                                                    <input type="hidden" id="subject" name="subject"
-                                                        value="Código del Inmueble: {{ $inmueble->code }}" />
-                                                    {{-- <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response"> --}}
-                                                    <button type="submit"
-                                                        class="g-recaptcha btn pull-right btn-default"
-                                                        id="submitButton"
-                                                        data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"
-                                                        data-callback='onSubmit' data-action='submit'>Enviar
-                                                        Mensaje</button>
-                                                </div>{{--
-                                                        @if (Session::has('success'))
-                                                            <div class="alert alert-success">{{ Session::get('success') }}</div>
-                                                            <div id="form-contact-agent-status">{{ Session::get('success') }}</div>
-                                                        @endif --}}
+                                                <input type="hidden" name="type_form_id" value="12" />
+                                                <input type="hidden" name="property_id" value="{{ $inmueble->id }}" />
+                                                <input type="hidden" name="agent_id" value="{{ $agentId }}" />
+                                                <input type="hidden" name="agency_id" value="{{ $agencyId }}" />
+                                                <input type="hidden" name="ceo_id" value="1" />
+                                                <input type="hidden" name="address_ip" value="{{ Request::ip() }}" />
+                                                <input type="hidden" name="subject" value="Código del Inmueble: {{ $inmueble->code }}" />
+                                                <button type="submit" class="g-recaptcha btn cmi-submit-btn" id="submitButton"
+                                                    data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}" data-callback="onSubmit" data-action="submit">
+                                                    <i class="fa fa-paper-plane"></i> Enviar Mensaje
+                                                </button>
                                             </form>
                                         </div>
                                     </div>
-                                </section>
+                                </div>
                             </div>
-                        </section>
-                        <hr class="thick">
-                        <section id="similar-properties">
-                            <header>
-                                <h2 class="no-border green-text">Inmuebles Similares</h2>
-                            </header>
-                            <div class="row">
-                                @foreach ($similarProperties as $similarProperty)
-                                    <div class="col-md-4 col-sm-6">
-                                        <div class="property">
-                                            <a href="{{ url('detalle-de-inmueble', $similarProperty) }}" target="_self"
-                                                rel="follow">
-                                                <div class="property-image">
-                                                    <img alt="{{ $similarProperty->title . ' | ' . config('app.name') }}"
-                                                        src="{{ url('properties/photos/' . $similarProperty->code . '/' . 'main/' . $similarProperty->main_photo) }}"
-                                                        class="image-popup image-responsive"
-                                                        style="width:100% !important; height:200px !important;">
-                                                </div>
-                                                <div class="overlay">
-                                                    <div class="info">
-                                                        <div class="tag price">
-                                                            {{ $similarProperty->rental_price != 0 ? '$' . $similarProperty->money_rental_price() : '$' . $similarProperty->money_sale_price() }}
+
+                            {{-- 15. INMUEBLES SIMILARES (100% NULL-SAFE) --}}
+                            @if(isset($similarProperties) && $similarProperties->isNotEmpty())
+                                <div class="cmi-card" id="similar-properties">
+                                    <h2 class="cmi-card-title">
+                                        <span class="cmi-title-left"><i class="fa fa-th-large"></i> Inmuebles Similares</span>
+                                    </h2>
+                                    <div class="row">
+                                        @foreach ($similarProperties as $similarProperty)
+                                            @php
+                                                $simNeighborhood = method_exists($similarProperty, 'resolvedNeighborhood')
+                                                    ? $similarProperty->resolvedNeighborhood()
+                                                    : $similarProperty->neighborhood;
+                                                $simLoc = implode(', ', array_filter([
+                                                    optional($simNeighborhood)->neighborhood_name,
+                                                    optional($similarProperty->city)->city_name,
+                                                    optional($similarProperty->state)->state_name,
+                                                ]));
+                                                $simCur = optional($similarProperty->currency)->symbol ?? '$';
+                                                $simAreaSym = optional($similarProperty->type_area)->symbol ?? 'm²';
+                                                $simPrice = ((float) $similarProperty->rental_price > 0)
+                                                    ? ($simCur . $similarProperty->money_rental_price() . '/mes')
+                                                    : (((float) $similarProperty->sale_price > 0) ? ($simCur . $similarProperty->money_sale_price()) : 'Consultar');
+                                                $simImg = !empty($similarProperty->main_photo)
+                                                    ? url('properties/photos/' . $similarProperty->code . '/main/' . $similarProperty->main_photo)
+                                                    : $defaultPhoto;
+                                            @endphp
+                                            <div class="col-md-4 col-sm-6">
+                                                <div class="cmi-similar-card">
+                                                    <a href="{{ url('detalle-de-inmueble', $similarProperty) }}">
+                                                        <div class="cmi-similar-img-wrap">
+                                                            <img src="{{ $simImg }}"
+                                                                onerror="this.onerror=null;this.src='{{ $defaultPhoto }}';"
+                                                                alt="{{ $similarProperty->title . ' | ' . config('app.name') }}" />
+                                                            <span class="cmi-similar-price">{{ $simPrice }}</span>
                                                         </div>
-                                                        <h3>{{ $similarProperty->status->name . ' ' . $similarProperty->category->name }}
-                                                        </h3>
-                                                        <figure>en
-                                                            {{ $similarProperty->neighborhood->neighborhood_name . ' de ' . $similarProperty->state->state_name . ', ' . $similarProperty->city->city_name }}
-                                                        </figure>
-                                                    </div>
-                                                    <ul class="additional-info">
-                                                        <li>
-                                                            <header>Área:</header>
-                                                            <figure title="{{ $similarProperty->type_area->name }}">
-                                                                {{ $similarProperty->total_area }}{{ $similarProperty->type_area->symbol }}
-                                                            </figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Piso(s):</header>
-                                                            <figure>{{ $similarProperty->floors }}</figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Cuartos:</header>
-                                                            <figure>{{ $similarProperty->bedrooms }}</figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Baños:</header>
-                                                            <figure>{{ $similarProperty->bathrooms }}</figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Garajes:</header>
-                                                            <figure>{{ $similarProperty->garages }}</figure>
-                                                        </li>
-                                                    </ul>
+                                                        <div class="cmi-similar-body">
+                                                            <h4 class="cmi-similar-title">
+                                                                {{ trim((optional($similarProperty->status)->name ?? '') . ' ' . (optional($similarProperty->category)->name ?? '')) ?: $similarProperty->title }}
+                                                            </h4>
+                                                            <div class="cmi-similar-loc">
+                                                                <i class="fa fa-map-marker" style="color:#6EB04F;"></i> {{ $simLoc ?: 'Colombia' }}
+                                                            </div>
+                                                            <div class="cmi-similar-specs">
+                                                                <span title="Área"><i class="fa fa-expand"></i> {{ $similarProperty->total_area ?: '-' }}{{ $simAreaSym }}</span>
+                                                                <span title="Habitaciones"><i class="fa fa-bed"></i> {{ $similarProperty->bedrooms ?? 0 }}</span>
+                                                                <span title="Baños"><i class="fa fa-tint"></i> {{ $similarProperty->bathrooms ?? 0 }}</span>
+                                                                <span title="Garajes"><i class="fa fa-car"></i> {{ $similarProperty->garages ?? 0 }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </a>
                                                 </div>
-                                            </a>
-                                        </div>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endif
+
                         </section>
-                        <hr class="thick">
-                        {{--
-                                <section id="comments">
-                                    <header><h2 class="no-border">Comentarios</h2></header>
-                                    <ul class="comments">
-                                        <li class="comment">
-                                            <figure>
-                                                <div class="image">
-                                                    <img alt="" src="assets/img/client-01.jpg">
-                                                </div>
-                                            </figure>
-                                            <div class="comment-wrapper">
-                                                <div class="name pull-left">Catherine Brown</div>
-                                                <span class="date pull-right"><span class="fa fa-calendar"></span>12.05.2014</span>
-                                                <div class="rating rating-individual" data-score="4"></div>
-                                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla vestibulum, sem ut sollicitudin consectetur,
-                                                    augue diam ornare massa, ac vehicula leo turpis eget purus. Nunc pellentesque vestibulum mauris, eget suscipit
-                                                    mauris imperdiet vel. Nulla et massa metus. Nam porttitor quam eget ante elementum consectetur. Aenean ac nisl
-                                                    et nulla placerat suscipit eu a mauris. Curabitur quis augue condimentum, varius mi in, ultricies velit.
-                                                    Suspendisse potenti.
-                                                </p>
-                                                <a href="#" class="reply"><span class="fa fa-reply"></span>Reply</a>
-                                                <hr>
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <ul class="comments-child">
-                                                <li class="comment">
-                                                    <figure>
-                                                        <div class="image">
-                                                            <img alt="" src="assets/img/agent-01.jpg">
-                                                        </div>
-                                                    </figure>
-                                                    <div class="comment-wrapper">
-                                                        <div class="name">John Doe</div>
-                                                        <span class="date"><span class="fa fa-calendar"></span>24.06.2014</span>
-                                                        <div class="rating rating-individual" data-score="3"></div>
-                                                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla vestibulum, sem ut sollicitudin consectetur,
-                                                            augue diam ornare massa, ac vehicula leo turpis eget purus. Nunc pellentesque vestibulum mauris, eget suscipit
-                                                            mauris.
-                                                        </p>
-                                                        <a href="#" class="reply"><span class="fa fa-reply"></span>Reply</a>
-                                                        <hr>
-                                                    </div>
-                                                </li>
-                                            </ul>
-                                        </li>
-                                        <li class="comment">
-                                            <figure>
-                                                <div class="image">
-                                                    <img alt="" src="assets/img/user-02.jpg">
-                                                </div>
-                                            </figure>
-                                            <div class="comment-wrapper">
-                                                <div class="name">John Doe</div>
-                                                <span class="date"><span class="fa fa-calendar"></span>08.05.2014</span>
-                                                <div class="rating rating-individual" data-score="5"></div>
-                                                <p>Quisque iaculis neque at dui cursus posuere. Sed tristique pharetra orci, eu malesuada ante tempus nec.
-                                                    Phasellus enim odio, facilisis et ante vel, tempor congue sapien. Praesent eget ligula
-                                                    eu libero cursus facilisis vel non arcu. Sed vitae quam enim.
-                                                </p>
-                                                <a href="#" class="reply"><span class="fa fa-reply"></span>Reply</a>
-                                                <hr>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </section>
-                                --}}
+                    </div>
+
+                    {{-- ==================== BARRA LATERAL (3 COLS) ==================== --}}
+                    <div class="col-md-3 col-sm-12">
+                        <section id="sidebar">
+                            {{-- Contacto rápido sidebar --}}
+                            <div class="cmi-sidebar-card hidden-xs hidden-sm">
+                                <h3><i class="fa fa-envelope-o"></i> Contactar Agente</h3>
+                                <form id="form-contact-agent-sidebar" method="POST"
+                                    action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
+                                    class="clearfix">
+                                    @csrf
+                                    <div class="form-group" style="display:none;">
+                                        <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="side_name">Nombre <em style="color:#dc2626;">*</em></label>
+                                        <input type="text" class="form-control" id="side_name" name="name" value="{{ old('name') }}" required autocomplete="off">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="side_email">Email <em style="color:#dc2626;">*</em></label>
+                                        <input type="email" class="form-control" id="side_email" name="email" value="{{ old('email') }}" required autocomplete="off">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="side_phone">Celular <em style="color:#dc2626;">*</em></label>
+                                        <input type="number" class="form-control" id="side_phone" name="phone" value="{{ old('phone') }}" required autocomplete="off">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="side_message">Mensaje <em style="color:#dc2626;">*</em></label>
+                                        <textarea class="form-control" id="side_message" rows="2" name="message" required>{{ old('message') }}</textarea>
+                                    </div>
+                                    <p style="font-size:12px;color:#1b5e20;font-weight:700;margin:6px 0;">
+                                        <i class="fa fa-calendar-check-o"></i> Agendar visita (24h previas)
+                                    </p>
+                                    <div class="form-group">
+                                        <label for="side_date">Fecha <em style="color:#dc2626;">*</em></label>
+                                        <input type="date" class="form-control" id="side_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="side_time">Hora <em style="color:#dc2626;">*</em></label>
+                                        <input type="time" class="form-control" id="side_time" name="time" value="{{ old('time') }}" required autocomplete="off">
+                                    </div>
+                                    <button type="button" class="btn cmi-cal-btn" onclick="openGoogleCalendar('form-contact-agent-sidebar')">
+                                        <i class="fa fa-calendar"></i> Google Calendar
+                                    </button>
+                                    <div class="form-group form-check" style="margin-top:6px;">
+                                        <label class="form-check-label" for="side_accepted" style="font-weight:normal;font-size:12px;">
+                                            <input type="checkbox" class="form-check-input" id="side_accepted" name="accepted" required>
+                                            <em style="color:#dc2626;">*</em>
+                                            <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" style="font-weight:700;color:#1b5e20;">
+                                                Acepto políticas de datos
+                                            </a>
+                                        </label>
+                                    </div>
+                                    <input type="hidden" name="type_form_id" value="12" />
+                                    <input type="hidden" name="property_id" value="{{ $inmueble->id }}" />
+                                    <input type="hidden" name="agent_id" value="{{ $agentId }}" />
+                                    <input type="hidden" name="agency_id" value="{{ $agencyId }}" />
+                                    <input type="hidden" name="ceo_id" value="1" />
+                                    <input type="hidden" name="address_ip" value="{{ Request::ip() }}" />
+                                    <input type="hidden" name="subject" value="Código del Inmueble: {{ $inmueble->code }}" />
+                                    <button type="submit" class="g-recaptcha btn cmi-submit-btn" id="submitButtonSidebar"
+                                        data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}" data-callback="onSubmitSidebar" data-action="submit">
+                                        <i class="fa fa-paper-plane"></i> Enviar Mensaje
+                                    </button>
+                                </form>
+                            </div>
+
+                            {{-- Buscador de Inmuebles --}}
+                            <div class="cmi-sidebar-card" id="edit-search">
+                                <h3><i class="fa fa-search"></i> Consulta de Inmuebles</h3>
+                                <form role="form" id="form-sidebar" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
+                                    <div class="form-group">
+                                        <select id="category_id" name="category_id" class="form-control">
+                                            <option value="">Categoría</option>
+                                            @foreach ($categories as $category)
+                                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="status_id" name="status_id" class="form-control">
+                                            <option value="">Estado</option>
+                                            @foreach ($status as $statu)
+                                                <option value="{{ $statu->id }}">{{ $statu->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="condition_id" name="condition_id" class="form-control">
+                                            <option value="">Condición</option>
+                                            @foreach ($conditions as $condition)
+                                                <option value="{{ $condition->id }}">{{ $condition->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="stratum_id" name="stratum_id" class="form-control">
+                                            <option value="">Estrato</option>
+                                            @foreach ($stratums as $stratum)
+                                                <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select name="zone_id" class="form-control">
+                                            <option value="">Zona</option>
+                                            @foreach ($zones as $zone)
+                                                <option value="{{ $zone->id }}">{{ $zone->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="country_id" name="country_id" class="form-control">
+                                            <option value="">País</option>
+                                            @foreach ($countries as $country)
+                                                <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="state_id" name="state_id" class="form-control">
+                                            <option value="">Departamento</option>
+                                            @foreach ($states as $state)
+                                                <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="city_id" name="city_id" class="form-control">
+                                            <option value="">Ciudad</option>
+                                            @foreach ($cities as $city)
+                                                <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn cmi-submit-btn">
+                                        <i class="fa fa-search"></i> Consultar Ahora
+                                    </button>
+                                </form>
+                            </div>
+
+                            @include('theme.frontoffice.layouts.includes.similar-properties')
+                            @include('theme.frontoffice.layouts.includes.featured-properties')
+
+                            <aside id="our-guides" class="cmi-sidebar-card">
+                                <h3><i class="fa fa-facebook-square"></i> Nuestra FanPage</h3>
+                                <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/"
+                                    data-tabs="timeline" data-width="" data-height="" data-small-header="true"
+                                    data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true">
+                                    <blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore">
+                                        <a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a>
+                                    </blockquote>
+                                </div>
+                            </aside>
+                        </section>
                     </div>
                 </div>
-                </section>
-            </div>
-
-            <div class="col-md-3 col-sm-3">
-                <section id="sidebar">
-                    <aside id="edit-search">
-                        <div class="agent-form">
-                            <h3 class="black-text">Contactar Agente Inmobiliario</h3>
-                            <br />
-                            <form id="form-contact-agent-sidebar" method="POST"
-                                action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
-                                class="clearfix">
-                                @csrf
-                                  <div class="form-group" style="display:none;">
-                                      <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                  </div>
-                                <div class="form-group">
-                                    <label for="name">Nombre<em style="color: red;">*</em></label>
-                                    <input type="text" class="form-control" id="name" name="name"
-                                        value="{{ old('name') }}" required autocomplete="off">
-                                </div>
-                                <div class="form-group">
-                                    <label for="email">Email<em style="color: red;">*</em></label>
-                                    <input type="email" class="form-control" id="email" name="email"
-                                        value="{{ old('email') }}" required autocomplete="off">
-                                </div>
-                                <div class="form-group">
-                                    <label for="phone">Celular<em style="color: red;">*</em></label>
-                                    <input type="number" class="form-control" id="phone" name="phone"
-                                        value="{{ old('phone') }}" required autocomplete="off">
-                                </div>
-                                <div class="form-group">
-                                    <label for="message">Mensaje<em style="color: red;">*</em></label>
-                                    <textarea class="form-control" id="message" rows="2" name="message" required>{{ old('message') }}</textarea>
-                                </div>
-                                <div class="form-group">
-                                    Agendar visita al inmueble <em class="green-text">(Requerido)</em>
-                                    <h4 class="green-text">Agendar visita con 24 Horas de anterioridad</h4>
-                                </div>
-                                <div class="form-group">
-                                    <label for="date">Fecha<em style="color: red;">*</em></label>
-                                    <input type="date" class="form-control" id="date" name="date"
-                                        value="{{ old('date') }}" required autocomplete="off">
-                                </div>
-                                <div class="form-group">
-                                    <label for="time">Hora<em style="color: red;">*</em></label>
-                                    <input type="time" class="form-control" id="time" name="time"
-                                        value="{{ old('time') }}" required autocomplete="off">
-                                </div>
-                                <div class="form-group" style="text-align: center;">
-                                    <button type="button" class="btn btn-primary btn-sm" style="background-color: #000000 !important; border-color: #000000 !important; color: white; width: 100%; font-weight: bold; margin-bottom: 10px;" onclick="openGoogleCalendar('form-contact-agent-sidebar')">
-                                        <i class="fa fa-calendar" style="color: white !important;"></i> Guardar en Google Calendar
-                                    </button>
-                                </div>
-                                <div class="form-group form-check">
-                                    <label class="form-check-label" for="accepted"><input type="checkbox"
-                                            class="form-check-input" id="accepted" name="accepted" required><em
-                                            style="color: red;">*</em> <a
-                                            href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}"
-                                            target="_blank" class="justify"
-                                            style="font-weight: bold !important;">Acepto políticas protección de datos
-                                            personales</a></label>
-                                </div>
-                                <div class="form-group">
-                                    <input type="hidden" id="type_form_id" name="type_form_id" value="12" />
-                                    <input type="hidden" id="property_id" name="property_id"
-                                        value="{{ $inmueble->id }}" />
-                                    <input type="hidden" id="agent_id" name="agent_id"
-                                        value="{{ $inmueble->agent->id }}" />
-                                    <input type="hidden" id="agency_id" name="agency_id"
-                                        value="{{ $cmi->id }}" />
-                                    <input type="hidden" id="ceo_id" name="ceo_id" value="1" />
-                                    <input type="hidden" id="address_ip" name="address_ip"
-                                        value="{{ Request::ip() }}" />
-                                    <input type="hidden" id="subject" name="subject"
-                                        value="Código del Inmueble: {{ $inmueble->code }}" />
-                                    {{-- <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response"> --}}
-                                    <button type="submit" class="g-recaptcha btn pull-right btn-default"
-                                        id="submitButtonSidebar" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"
-                                        data-callback='onSubmitSidebar' data-action='submit'>Enviar Mensaje</button>
-                                </div>{{--
-                                    @if (Session::has('success'))
-                                        <div class="alert alert-success">{{ Session::get('success') }}</div>
-                                        <div id="form-contact-agent-status">{{ Session::get('success') }}</div>
-                                    @endif --}}
-                            </form>
-                        </div>
-                        <br />
-                        <h3 class="black-text">Consulta de Inmuebles</h3>
-                        <form role="form" id="form-sidebar" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
-                            <div class="form-group">
-                                <select id="category_id" name="category_id">
-                                    <option value="">Categoría</option>
-                                    @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="status_id" name="status_id">
-                                    <option value="">Estado</option>
-                                    @foreach ($status as $statu)
-                                        <option value="{{ $statu->id }}">{{ $statu->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="condition_id" name="condition_id">
-                                    <option value="">Condición</option>
-                                    @foreach ($conditions as $condition)
-                                        <option value="{{ $condition->id }}">{{ $condition->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="stratum_id" name="stratum_id">
-                                    <option value="">Estrato</option>
-                                    @foreach ($stratums as $stratum)
-                                        <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select name="zone_id">
-                                    <option value="">Zona</option>
-                                    @foreach ($zones as $zone)
-                                        <option value="{{ $zone->id }}">{{ $zone->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="country_id" name="country_id">
-                                    <option value="">País</option>
-                                    @foreach ($countries as $country)
-                                        <option value="{{ $country->country_code }}">{{ $country->country_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="state_id" name="state_id">
-                                    <option value="">Departamento</option>
-                                    @foreach ($states as $state)
-                                        <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="city_id" name="city_id">
-                                    <option value="">Ciudad</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            {{--
-                                <div class="form-group">
-                                    <div class="price-range">
-                                        <input id="price-input" type="text" name="price" value="1000;299000">
-                                    </div>
-                                </div>
-                                --}}
-                            <div class="form-group">
-                                <button type="submit" class="btn btn-default">Consultar Inmueble
-                                    Ahora</button>
-                            </div>
-                        </form>
-                    </aside>
-                    @include('theme.frontoffice.layouts.includes.similar-properties')
-                    @include('theme.frontoffice.layouts.includes.featured-properties')
-                    <aside id="our-guides">
-                        <header>
-                            <h3 class="green-text">Nuestra FanPage</h3>
-                        </header>
-                        <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/"
-                            data-tabs="timeline" data-width="" data-height="" data-small-header="true"
-                            data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true">
-                            <blockquote cite="https://www.facebook.com/consultamisinmuebles/"
-                                class="fb-xfbml-parse-ignore"><a
-                                    href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a>
-                            </blockquote>
-                        </div>
-                    </aside>
-                    {{-- <aside id="our-guides">
-                            <header class="green-text"><h3>Nuestras guías</h3></header>
-                            <a href="#" class="universal-button">
-                                <figure class="fa fa-home"></figure>
-                                <span>Guía de compra</span>
-                                <span class="arrow fa fa-angle-right"></span>
-                            </a>
-                            <a href="#" class="universal-button">
-                                <figure class="fa fa-umbrella"></figure>
-                                <span>Seguro adecuado para usted</span>
-                                <span class="arrow fa fa-angle-right"></span>
-                            </a>
-                        </aside> --}}
-                </section>
             </div>
         </div>
+
+        @include('theme.frontoffice.layouts.includes.page-footer')
+        <span style="display:none;">{{ $fullUrl = Request::fullUrl() }}</span>
     </div>
-    </div>
-    @include('theme.frontoffice.layouts.includes.page-footer')
-    <span style="display:none;">{{ $fullUrl = Request::fullUrl() }}</span>
-    </div>
-    <!--[if gt IE 8]>
-<script type="text/javascript" src="assets/js/ie.js"></script>
-<![endif]-->
+
     @include('theme.frontoffice.layouts.includes.foot')
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/js/clipboard.min.js') }}"></script>
     <script type="text/javascript" charset="utf8"
         src="{{ asset('assets/backoffice/vendors/magnific-popup/jquery.magnific-popup.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/vendors/imagesloaded.pkgd.min.js') }}">
-    </script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/js/scripts/media-gallery-page.min.js') }}">
-    </script>
-    <script type="text/javascript" charset="utf8" src="https://cdn.ckeditor.com/4.14.0/standard/ckeditor.js"></script>
+    <script type="text/javascript" charset="utf8"
+        src="{{ asset('assets/backoffice/vendors/imagesloaded.pkgd.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8"
+        src="{{ asset('assets/js/scripts/media-gallery-page.min.js') }}"></script>
     <script src="https://www.google.com/recaptcha/api.js"></script>
     <script type="text/javascript" charset="utf8">
         function trackLeadEvent() {
@@ -1517,36 +2112,76 @@
             trackLeadEvent();
             document.getElementById("form-contact-agent-mobile").submit();
         }
+
         $("#myphone").hide();
-        $('#show-hide').click(function() {
+        $('#show-hide').on('click', function(event) {
+            event.preventDefault();
             $('#myphone').toggle();
             var textoEnlace = $('#myphone').is(':visible') ? 'Ocultar número' : 'Mostrar número';
             $(this).text(textoEnlace);
-            event.preventDefault();
         });
+
         var boton = document.getElementById("copiador");
-        boton.addEventListener("click", copiarAlPortapapeles, false);
+        if (boton) {
+            boton.addEventListener("click", copiarAlPortapapeles, false);
+        }
 
         function copiarAlPortapapeles() {
             var enlace = document.getElementById("enlace");
+            if (!enlace) return;
+            var texto = enlace.textContent || enlace.innerText || window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(function () {
+                    alert("¡Enlace copiado al portapapeles!");
+                }).catch(function () {
+                    fallbackCopy(texto);
+                });
+            } else {
+                fallbackCopy(texto);
+            }
+        }
+
+        function fallbackCopy(texto) {
             var inputFalso = document.createElement("input");
-            inputFalso.setAttribute("value", enlace.innerHTML);
+            inputFalso.setAttribute("value", texto);
             document.body.appendChild(inputFalso);
             inputFalso.select();
             document.execCommand("copy");
             document.body.removeChild(inputFalso);
-            alert("Copiado al portapapeles!");
+            alert("¡Enlace copiado al portapapeles!");
         }
-        var propertyId = 0;
-        google.maps.event.addDomListener(window, 'load', initMap(propertyId));
-        $(window).load(function() {
-            initializeOwl(false);
+
+        // Filtro interactivo de pestañas en Características (Todas / Internas / Externas / Sector)
+        document.querySelectorAll('#cmiAttrFilterTabs .cmi-attr-tab').forEach(function (tabBtn) {
+            tabBtn.addEventListener('click', function () {
+                var target = this.getAttribute('data-attr-tab');
+                document.querySelectorAll('#cmiAttrFilterTabs .cmi-attr-tab').forEach(function (b) {
+                    b.classList.remove('active');
+                });
+                this.classList.add('active');
+                document.querySelectorAll('[data-attr-panel]').forEach(function (panel) {
+                    if (target === 'all' || panel.getAttribute('data-attr-panel') === target) {
+                        panel.style.display = 'block';
+                    } else {
+                        panel.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        if (typeof google !== 'undefined' && google.maps && typeof initMap === 'function') {
+            var propertyId = 0;
+            google.maps.event.addDomListener(window, 'load', function () { initMap(propertyId); });
+        }
+        $(window).on('load', function() {
+            if (typeof initializeOwl === 'function') {
+                initializeOwl(false);
+            }
         });
 
         function display() {
             window.print();
         }
-        CKEDITOR.replace('short-text-description');
 
         // Limpiar URL de campos vacíos en el buscador
         $('#form-sidebar').submit(function() {
@@ -1557,6 +2192,7 @@
         // Add to Google Calendar Logic
         function openGoogleCalendar(formId) {
             var form = document.getElementById(formId);
+            if (!form) return;
             var dateInput = form.querySelector('input[type="date"]').value;
             var timeInput = form.querySelector('input[type="time"]').value;
 
@@ -1566,14 +2202,14 @@
             }
 
             var startStr = dateInput.replace(/-/g, '') + 'T' + timeInput.replace(/:/g, '') + '00';
-            var hour = parseInt(timeInput.split(':')[0]);
-            var endHour = hour + 1;
+            var hour = parseInt(timeInput.split(':')[0], 10);
+            var endHour = (hour + 1) % 24;
             var endTimeStr = (endHour < 10 ? '0' : '') + endHour + ':' + timeInput.split(':')[1];
             var endStr = dateInput.replace(/-/g, '') + 'T' + endTimeStr.replace(/:/g, '') + '00';
 
-            var title = encodeURIComponent("Visita a Inmueble: {{ $inmueble->title }}");
-            var details = encodeURIComponent("Inmueble: {{ $inmueble->code }}\nEnlace: {{ url()->current() }}");
-            var location = encodeURIComponent("{{ $inmueble->city->city_name ?? '' }}, {{ $inmueble->state->state_name ?? '' }}");
+            var title = encodeURIComponent(@json('Visita a Inmueble: ' . $inmueble->title));
+            var details = encodeURIComponent(@json("Inmueble: {$inmueble->code}\nEnlace: " . url()->current()));
+            var location = encodeURIComponent(@json(trim($cityName . ($stateName ? ', ' . $stateName : ''))));
 
             var url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + startStr + "/" + endStr + "&details=" + details + "&location=" + location;
             window.open(url, '_blank');
@@ -1583,13 +2219,13 @@
         $(document).ready(function() {
             if (typeof gtag === 'function') {
                 gtag('event', 'view_item', {
-                    'currency': 'COP',
-                    'value': {{ $inmueble->sale_price ?? ($inmueble->rental_price ?? 0) }},
+                    'currency': @json($currencyIso),
+                    'value': {{ (float) ($inmueble->sale_price ?: ($inmueble->rental_price ?: 0)) }},
                     'items': [{
-                        'item_id': '{{ $inmueble->code }}',
-                        'item_name': '{{ $inmueble->title }}',
-                        'item_category': '{!! $inmueble->category->name ?? "" !!}',
-                        'price': {{ $inmueble->sale_price ?? ($inmueble->rental_price ?? 0) }}
+                        'item_id': @json($inmueble->code),
+                        'item_name': @json($inmueble->title),
+                        'item_category': @json($categoryName),
+                        'price': {{ (float) ($inmueble->sale_price ?: ($inmueble->rental_price ?: 0)) }}
                     }]
                 });
             }

@@ -34,6 +34,12 @@
     $valAdminIncluded = old('admin_included', $property->admin_included ?: 'No');
     $valActive = old('active', $property->active ?: 'Si');
 
+    $commercialOptionsMeta = \App\Models\Property::commercialOptionsMeta();
+    $valCommercial = [];
+    foreach ($commercialOptionsMeta as $optKey => $optInfo) {
+        $valCommercial[$optKey] = old($optKey, $property->{$optKey} ?: 'No');
+    }
+
     $selectedInternal = old('internal_attributes', is_array($property->internal_attributes) ? $property->internal_attributes : []);
     $selectedExternal = old('external_attributes', is_array($property->external_attributes) ? $property->external_attributes : []);
     $selectedIndustry = old('industry_attributes', is_array($property->industry_attributes) ? $property->industry_attributes : []);
@@ -125,7 +131,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="status_id">Estado de Gestión <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="status_id">Estado de Gestión <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="status" data-target-select="status_id" title="Crear nuevo estado de gestión">+ Nuevo</button>
+                    </div>
                     <select id="status_id" name="status_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona estado...</option>
                         @foreach($status as $statu)
@@ -136,7 +145,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="category_id">Categoría / Tipo <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="category_id">Categoría / Tipo <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="category" data-target-select="category_id" title="Crear nueva categoría de inmueble">+ Nuevo</button>
+                    </div>
                     <select id="category_id" name="category_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona categoría...</option>
                         @foreach($categories as $category)
@@ -147,7 +159,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="condition_id">Condición <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="condition_id">Condición <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="condition" data-target-select="condition_id" title="Crear nueva condición del inmueble">+ Nuevo</button>
+                    </div>
                     <select id="condition_id" name="condition_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona condición...</option>
                         @foreach($conditions as $condition)
@@ -158,7 +173,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="zone_id">Zona <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="zone_id">Zona <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="zone" data-target-select="zone_id" title="Crear nueva zona">+ Nuevo</button>
+                    </div>
                     <select id="zone_id" name="zone_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona zona...</option>
                         @foreach($zones as $zone)
@@ -169,7 +187,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="stratum_id">Estrato <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="stratum_id">Estrato <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="stratum" data-target-select="stratum_id" title="Crear nuevo estrato">+ Nuevo</button>
+                    </div>
                     <select id="stratum_id" name="stratum_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona estrato...</option>
                         @foreach($stratums as $stratum)
@@ -226,7 +247,10 @@
         <div class="prop-card-body">
             <div class="prop-grid prop-grid-3">
                 <div class="prop-field">
-                    <label for="country_code">País <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="country_code">País <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="country" data-target-select="country_code" title="Crear nuevo país">+ Nuevo</button>
+                    </div>
                     <select id="country_code" name="country_code" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona país...</option>
                         @foreach($countries as $country)
@@ -237,7 +261,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="state_code">Departamento <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="state_code">Departamento <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="state" data-target-select="state_code" title="Crear nuevo departamento en el país seleccionado">+ Nuevo</button>
+                    </div>
                     <select id="state_code" name="state_code" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona departamento...</option>
                         @foreach($states as $state)
@@ -248,7 +275,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="city_code">Ciudad / Municipio <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="city_code">Ciudad / Municipio <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="city" data-target-select="city_code" title="Crear nueva ciudad en el departamento seleccionado">+ Nuevo</button>
+                    </div>
                     <select id="city_code" name="city_code" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona ciudad...</option>
                         @foreach($cities as $city)
@@ -273,7 +303,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="type_complex_id">Tipo de Complejo</label>
+                    <div class="prop-label-row">
+                        <label for="type_complex_id">Tipo de Complejo</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="type_complex" data-target-select="type_complex_id" title="Crear nuevo tipo de complejo">+ Nuevo</button>
+                    </div>
                     <select id="type_complex_id" name="type_complex_id" class="select2 browser-default prop-select">
                         <option value="">Opcional (Conjunto, Edificio, Condominio...)</option>
                         @foreach($type_complexes as $type_complex)
@@ -302,7 +335,10 @@
 
             <div class="prop-grid prop-grid-6">
                 <div class="prop-field">
-                    <label for="type_direction_id">Tipo Vía</label>
+                    <div class="prop-label-row">
+                        <label for="type_direction_id">Tipo Vía</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="type_direction" data-target-select="type_direction_id" title="Crear nuevo tipo de vía">+ Nuevo</button>
+                    </div>
                     <select id="type_direction_id" name="type_direction_id" class="select2 browser-default prop-select">
                         <option value="">Opcional...</option>
                         @foreach($type_directions as $type_direction)
@@ -400,7 +436,10 @@
         <div class="prop-card-body">
             <div class="prop-grid prop-grid-4">
                 <div class="prop-field">
-                    <label for="currency_id">Moneda <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="currency_id">Moneda <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="currency" data-target-select="currency_id" title="Crear nueva moneda">+ Nuevo</button>
+                    </div>
                     <select id="currency_id" name="currency_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona moneda...</option>
                         @foreach($currencies as $currency)
@@ -512,7 +551,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="type_area_id">Unidad de Área <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="type_area_id">Unidad de Área <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="type_area" data-target-select="type_area_id" title="Crear nueva unidad de área">+ Nuevo</button>
+                    </div>
                     <select id="type_area_id" name="type_area_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona unidad...</option>
                         @foreach($type_areas as $type_area)
@@ -531,14 +573,24 @@
             <div class="prop-card-title">
                 <span class="prop-step-num">4</span>
                 <div>
-                    <h6>Opciones Comerciales y Estado de Publicación</h6>
-                    <small>Controla visibilidad y distintivos del inmueble en el sitio web.</small>
+                    <h6>Opciones Comerciales, Convivencia y Estado de Publicación</h6>
+                    <small>Controla visibilidad, distintivos comerciales, condiciones de negocio y normas de convivencia del inmueble en el sitio web.</small>
                 </div>
             </div>
         </div>
 
         <div class="prop-card-body">
+            <div class="prop-subdivider" style="margin-top:0;"><span>Publicación y Visibilidad en el Portal</span></div>
             <div class="prop-grid prop-grid-6">
+                <div class="prop-field">
+                    <label>Activo en Portal <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item prop-seg-green"><input type="radio" name="active" value="Si" {{ $valActive === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item prop-seg-red"><input type="radio" name="active" value="No" {{ $valActive !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('active') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
                 <div class="prop-field">
                     <label>Exclusivo <span class="req">*</span></label>
                     <div class="prop-seg-group">
@@ -583,15 +635,47 @@
                     </div>
                     @error('admin_included') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
+            </div>
 
-                <div class="prop-field">
-                    <label>Activo en Portal <span class="req">*</span></label>
-                    <div class="prop-seg-group">
-                        <label class="prop-seg-item prop-seg-green"><input type="radio" name="active" value="Si" {{ $valActive === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
-                        <label class="prop-seg-item prop-seg-red"><input type="radio" name="active" value="No" {{ $valActive !== 'Si' ? 'checked' : '' }}><span>No</span></label>
-                    </div>
-                    @error('active') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
+            <div class="prop-subdivider"><span>Convivencia, Depósito, Mascotas y Servicios</span></div>
+            <div class="prop-grid prop-grid-6">
+                @foreach($commercialOptionsMeta as $optKey => $optInfo)
+                    @if($optInfo['group'] === 'coexistence')
+                        <div class="prop-field" title="{{ $optInfo['hint'] }}">
+                            <label class="prop-opt-label">
+                                <i class="material-icons">{{ $optInfo['mat_icon'] }}</i>
+                                <span>{{ $optInfo['label'] }}</span>
+                            </label>
+                            <div class="prop-seg-group">
+                                <label class="prop-seg-item prop-seg-green"><input type="radio" name="{{ $optKey }}" value="Si" {{ ($valCommercial[$optKey] ?? 'No') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                                <label class="prop-seg-item"><input type="radio" name="{{ $optKey }}" value="No" {{ ($valCommercial[$optKey] ?? 'No') !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                            </div>
+                            @error($optKey) <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+
+            <div class="prop-subdivider"><span>Condiciones de Negocio y Trámite</span></div>
+            <div class="prop-grid prop-grid-6">
+                @foreach($commercialOptionsMeta as $optKey => $optInfo)
+                    @if($optInfo['group'] === 'commercial')
+                        <div class="prop-field" title="{{ $optInfo['hint'] }}">
+                            <label class="prop-opt-label">
+                                <i class="material-icons">{{ $optInfo['mat_icon'] }}</i>
+                                <span>{{ $optInfo['label'] }}</span>
+                            </label>
+                            <div class="prop-seg-group">
+                                <label class="prop-seg-item prop-seg-green"><input type="radio" name="{{ $optKey }}" value="Si" {{ ($valCommercial[$optKey] ?? 'No') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                                <label class="prop-seg-item"><input type="radio" name="{{ $optKey }}" value="No" {{ ($valCommercial[$optKey] ?? 'No') !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                            </div>
+                            @if(!$optInfo['public'])
+                                <small class="prop-hint" style="font-size:0.72rem;color:#64748b;">Uso interno / red comercial</small>
+                            @endif
+                            @error($optKey) <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                    @endif
+                @endforeach
             </div>
         </div>
     </section>
@@ -1048,7 +1132,10 @@
         <div class="prop-card-body">
             <div class="prop-grid prop-grid-3">
                 <div class="prop-field">
-                    <label for="agent_id">Agente Inmobiliario <span class="req">*</span></label>
+                    <div class="prop-label-row">
+                        <label for="agent_id">Agente Inmobiliario <span class="req">*</span></label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="agent_id" data-default-role="agente" title="Registrar nuevo agente">+ Nuevo</button>
+                    </div>
                     <select id="agent_id" name="agent_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona agente...</option>
                         @foreach($agents as $agent)
@@ -1061,7 +1148,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="owner_id">Propietario del Inmueble</label>
+                    <div class="prop-label-row">
+                        <label for="owner_id">Propietario del Inmueble</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="owner_id" data-default-role="propietario" title="Registrar nuevo propietario">+ Nuevo</button>
+                    </div>
                     <select id="owner_id" name="owner_id" class="select2 browser-default prop-select">
                         <option value="">Opcional...</option>
                         @foreach($owners as $owner)
@@ -1074,7 +1164,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="referer_id">Referente</label>
+                    <div class="prop-label-row">
+                        <label for="referer_id">Referente</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="referer_id" data-default-role="referente" title="Registrar nuevo referente">+ Nuevo</button>
+                    </div>
                     <select id="referer_id" name="referer_id" class="select2 browser-default prop-select">
                         <option value="">Opcional...</option>
                         @foreach($referers as $referer)
@@ -1087,7 +1180,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="tenant_id">Arrendatario</label>
+                    <div class="prop-label-row">
+                        <label for="tenant_id">Arrendatario</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="tenant_id" data-default-role="cliente" title="Registrar nuevo arrendatario">+ Nuevo</button>
+                    </div>
                     <select id="tenant_id" name="tenant_id" class="select2 browser-default prop-select">
                         <option value="">Opcional...</option>
                         @foreach($tenants as $tenant)
@@ -1100,7 +1196,10 @@
                 </div>
 
                 <div class="prop-field">
-                    <label for="debtor_id">Deudor / Codeudor</label>
+                    <div class="prop-label-row">
+                        <label for="debtor_id">Deudor / Codeudor</label>
+                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="debtor_id" data-default-role="cliente" title="Registrar nuevo deudor o codeudor">+ Nuevo</button>
+                    </div>
                     <select id="debtor_id" name="debtor_id" class="select2 browser-default prop-select">
                         <option value="">Opcional...</option>
                         @foreach($debtors as $debtor)

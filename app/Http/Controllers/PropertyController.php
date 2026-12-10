@@ -521,6 +521,7 @@ class PropertyController extends Controller
             'owners' => $users,
             'tenants' => $users,
             'debtors' => $users,
+            'roles' => Role::orderBy('name', 'ASC')->get(['id', 'name', 'slug']),
             'defaultCountryCode' => $selectedCountry,
             'resolvedNeighborhoodCode' => $selectedNeighborhood,
         ];
@@ -537,6 +538,18 @@ class PropertyController extends Controller
             'negotiable' => 'Si',
             'furnished' => 'No',
             'admin_included' => 'No',
+            'has_deposit' => 'No',
+            'pets_allowed' => 'No',
+            'coexistence_manual' => 'No',
+            'utilities_included' => 'No',
+            'private_security' => 'No',
+            'accepts_financing' => 'No',
+            'accepts_swap' => 'No',
+            'immediate_delivery' => 'No',
+            'is_new_project' => 'No',
+            'short_term_rental' => 'No',
+            'deed_ready' => 'No',
+            'shared_commission' => 'No',
             'active' => 'Si',
             'bedrooms' => 0,
             'bathrooms' => 0,
@@ -668,8 +681,8 @@ class PropertyController extends Controller
             $property = $this->resolveProperty($property, true);
             $this->authorize('update', $property);
 
-            // 1. Actualizar atributos escalares (excluyendo archivos y controles auxiliares)
-            $property->fill($request->except([
+            // 1. Actualizar atributos escalares (excluyendo archivos, controles auxiliares y columnas no migradas aún)
+            $updatePayload = Property::stripMissingExtendedColumns($request->except([
                 '_token', '_method',
                 'main_photo', 'photos', 'order',
                 'main_document', 'documents', 'remove_documents',
@@ -677,6 +690,7 @@ class PropertyController extends Controller
                 'main_video', 'videos', 'remove_videos',
                 'main_audio', 'audios', 'remove_audios',
             ]));
+            $property->fill($updatePayload);
 
             // Garantizar que si se desmarcan todos los checkboxes, se limpien correctamente
             $property->internal_attributes = $request->filled('internal_attributes')

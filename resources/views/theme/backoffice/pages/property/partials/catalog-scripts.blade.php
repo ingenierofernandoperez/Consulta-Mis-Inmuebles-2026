@@ -30,8 +30,10 @@
 (function () {
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "{{ csrf_token() }}";
     const CATALOG_URLS = {
+        optionsBase: "{{ url('property-catalogs/options') }}",
         attrBase: "{{ url('property-catalogs/attributes') }}",
         attrSeed: "{{ route('backoffice.property.catalog.attributes.seed') }}",
+        attrReorganize: "{{ route('backoffice.property.catalog.attributes.reorganize') }}",
         entitiesBase: "{{ url('property-catalogs/entities') }}",
         entitiesDiscover: "{{ route('backoffice.property.catalog.entities.discover') }}",
         typeEntityStore: "{{ route('backoffice.property.catalog.type_entities.store') }}",
@@ -53,36 +55,7 @@
         industry: 'Atributo del Sector'
     };
 
-    const SUGGESTED_CATALOG = {
-        internal: [
-            'Aire acondicionado', 'Armarios empotrados', 'Balcón', 'Baño auxiliar',
-            'Baño en habitación principal', 'Barra estilo americano', 'Calentador',
-            'Chimenea', 'Citófono / intercomunicador', 'Clósets', 'Cocina integral',
-            'Cocina equipada', 'Comedor auxiliar', 'Depósito / bodega', 'Doble ventana',
-            'Domótica', 'Estudio / biblioteca', 'Gas domiciliario', 'Hall de alcobas',
-            'Jacuzzi', 'Puerta de seguridad', 'Sala de usos múltiples',
-            'Suelo de cerámica / mármol', 'Vista panorámica', 'Zona de lavandería'
-        ],
-        external: [
-            'Acceso pavimentado', 'Árboles frutales', 'Área social', 'Ascensor',
-            'Barbacoa / parrilla / BBQ', 'Cancha de baloncesto', 'Cancha de fútbol',
-            'Cancha de tenis', 'Circuito cerrado de TV', 'Club house', 'Cochera / garaje',
-            'Garita de entrada', 'Gimnasio', 'Jardín', 'Kiosko', 'Parqueadero visitantes',
-            'Patio', 'Piscina', 'Planta eléctrica', 'Portería / recepción',
-            'Pozo de agua natural', 'Salón comunal', 'Sauna / turco', 'Sistema de riego',
-            'Terraza', 'Urbanización cerrada', 'Vigilancia 24/7', 'Zona campestre',
-            'Zona infantil', 'Zonas verdes'
-        ],
-        industry: [
-            'Acceso para discapacitados', 'Alumbrado público', 'Calles pavimentadas',
-            'Cerca a transporte público', 'Cerca a zona urbana', 'Centros comerciales cercanos',
-            'Clínicas / hospitales cercanos', 'Colegios / universidades cercanos',
-            'Comercio cercano', 'Parques y zonas recreativas', 'Sector comercial',
-            'Sector industrial', 'Sector residencial', 'Seguridad en el sector',
-            'Supermercados cercanos', 'Vías principales cercanas',
-            'Zona de alta valorización', 'Zona gastronómica', 'Zona turística'
-        ]
-    };
+    const SUGGESTED_CATALOG = @json(\App\Services\PropertyAttributeCatalog::catalog());
 
     const state = {
         attrs: {
@@ -1232,6 +1205,402 @@
 
         // Consulta inicial de entidades cercanas
         fetchEntities();
+
+        // ==================== 9. AUDITORÍA Y REORGANIZACIÓN AUTOMÁTICA DE ATRIBUTOS ====================
+        document.getElementById('btnAutoReorganizeAttributes')?.addEventListener('click', function () {
+            const btn = this;
+            const fb = document.getElementById('suggestedModalFeedback');
+            if (fb) fb.textContent = '';
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="material-icons">hourglass_empty</i> Auditando y reorganizando...';
+
+            jQuery.ajax({
+                url: CATALOG_URLS.attrReorganize,
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': CSRF },
+                success: function (resp) {
+                    if (resp.catalogs) {
+                        ['internal', 'external', 'industry'].forEach(function (t) {
+                            if (resp.catalogs[t] && resp.catalogs[t].items) {
+                                state.attrs[t] = resp.catalogs[t].items;
+                                renderAttributeGroup(t);
+                            }
+                        });
+                    }
+                    if (typeof renderSuggestedAttributesModal === 'function') {
+                        renderSuggestedAttributesModal();
+                    }
+                    if (fb) {
+                        fb.className = 'prop-modal-feedback is-ok';
+                        fb.textContent = resp.message || 'Catálogos reorganizados y completados correctamente.';
+                    }
+                    notifyToast(resp.message || 'Catálogos reorganizados correctamente.', 'success');
+                },
+                error: function (xhr) {
+                    const msg = extractErrorMsg(xhr, 'No se pudo reorganizar el catálogo.');
+                    if (fb) {
+                        fb.className = 'prop-modal-feedback is-err';
+                        fb.textContent = msg;
+                    }
+                    notifyToast(msg, 'error');
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="material-icons">sync</i> Auditar, mover y completar automáticamente';
+                }
+            });
+        });
+
+        // ==================== 10. MODAL UNIVERSAL "+ NUEVO" PARA TODOS LOS SELECTS ====================
+        const QUICK_SELECT_CONFIG = {
+            status: {
+                title: 'Nuevo Estado de Gestión',
+                icon: 'flag',
+                label: 'Nombre del Estado',
+                placeholder: 'Ej: En Venta, En Arriendo, Venta / Arriendo, Permuta...',
+                hint: 'Se guardará en el catálogo de Estados y quedará seleccionado en este inmueble.',
+                showDesc: true
+            },
+            category: {
+                title: 'Nueva Categoría de Inmueble',
+                icon: 'category',
+                label: 'Nombre de la Categoría',
+                placeholder: 'Ej: Apartamento, Casa Campestre, Apartaestudio, Bodega, Local...',
+                hint: 'Se guardará en el catálogo de Categorías y quedará seleccionada automáticamente.',
+                showDesc: true
+            },
+            condition: {
+                title: 'Nueva Condición del Inmueble',
+                icon: 'verified_user',
+                label: 'Nombre de la Condición',
+                placeholder: 'Ej: Nuevo, Usado, Remodelado, Obra Gris, Sobre Planos...',
+                hint: 'Define el estado físico o constructivo del inmueble.'
+            },
+            zone: {
+                title: 'Nueva Zona',
+                icon: 'layers',
+                label: 'Nombre de la Zona',
+                placeholder: 'Ej: Urbana, Rural, Campestre, Industrial, Comercial...',
+                hint: 'Clasificación de zona para el inmueble.'
+            },
+            stratum: {
+                title: 'Nuevo Estrato',
+                icon: 'equalizer',
+                label: 'Nombre del Estrato',
+                placeholder: 'Ej: Estrato 4, Rural, Comercial...',
+                hint: 'Indica el nombre y el número correspondiente.',
+                showNumber: true
+            },
+            country: {
+                title: 'Nuevo País',
+                icon: 'public',
+                label: 'Nombre del País',
+                placeholder: 'Ej: Colombia, México, Estados Unidos...',
+                hint: 'El código ISO/DANE (máx. 3 caracteres) es opcional; si lo dejas vacío se genera automáticamente.',
+                showCode: true,
+                codeLabel: 'Código de País (máx. 3 chars)',
+                codePlaceholder: 'Ej: CO, US, EC',
+                codeMax: 3
+            },
+            state: {
+                title: 'Nuevo Departamento / Estado',
+                icon: 'map',
+                label: 'Nombre del Departamento / Estado',
+                placeholder: 'Ej: Tolima, Cundinamarca, Antioquia...',
+                hint: 'Quedará asociado al País seleccionado actualmente.',
+                showCode: true,
+                codeLabel: 'Código de Departamento (opcional, máx. 3 chars)',
+                codePlaceholder: 'Ej: 73, 11 (opcional)',
+                codeMax: 3,
+                requires: ['country_code']
+            },
+            city: {
+                title: 'Nueva Ciudad / Municipio',
+                icon: 'location_city',
+                label: 'Nombre de la Ciudad / Municipio',
+                placeholder: 'Ej: Ibagué, Espinal, Melgar...',
+                hint: 'Quedará asociada al País y Departamento seleccionados actualmente.',
+                showCode: true,
+                codeLabel: 'Código de Ciudad (opcional, máx. 6 chars)',
+                codePlaceholder: 'Ej: 73001 (opcional)',
+                codeMax: 6,
+                requires: ['country_code', 'state_code']
+            },
+            type_complex: {
+                title: 'Nuevo Tipo de Complejo',
+                icon: 'domain',
+                label: 'Nombre del Tipo de Complejo',
+                placeholder: 'Ej: Conjunto Cerrado, Edificio, Condominio, Unidad Residencial...',
+                hint: 'Se agregará inmediatamente a la lista de Tipos de Complejo.'
+            },
+            type_direction: {
+                title: 'Nuevo Tipo de Vía',
+                icon: 'directions',
+                label: 'Nombre del Tipo de Vía',
+                placeholder: 'Ej: Calle, Carrera, Avenida, Diagonal, Transversal, Manzana...',
+                hint: 'Se agregará a la lista de Tipos de Vía para armar direcciones.'
+            },
+            currency: {
+                title: 'Nueva Moneda',
+                icon: 'attach_money',
+                label: 'Nombre de la Moneda',
+                placeholder: 'Ej: Peso Colombiano, Dólar Estadounidense, Euro...',
+                hint: 'Completa el nombre, código ISO de 3 letras y símbolo.',
+                showCurrency: true
+            },
+            type_area: {
+                title: 'Nueva Unidad de Área',
+                icon: 'straighten',
+                label: 'Nombre de la Unidad',
+                placeholder: 'Ej: Metros Cuadrados, Hectáreas, Fanegadas, Cuadras...',
+                hint: 'Indica el nombre y el símbolo corto (ej: m², Ha, Fan).',
+                showArea: true
+            },
+            user: {
+                title: 'Registrar Nueva Persona',
+                icon: 'person_add',
+                hint: 'Se creará el registro y quedará disponible en Agente, Propietario, Referente, Arrendatario y Deudor sin recargar la página.',
+                isUser: true
+            }
+        };
+
+        function openQuickSelectOptionModal(catalog, targetSelectId, defaultRoleSlug) {
+            const cfg = QUICK_SELECT_CONFIG[catalog];
+            if (!cfg) return;
+
+            if (cfg.requires) {
+                for (let i = 0; i < cfg.requires.length; i++) {
+                    const reqId = cfg.requires[i];
+                    const reqVal = document.getElementById(reqId)?.value;
+                    if (!reqVal) {
+                        const friendly = reqId === 'country_code' ? 'País' : 'Departamento';
+                        notifyToast('Primero selecciona un ' + friendly + ' para asociar el nuevo registro.', 'warning');
+                        return;
+                    }
+                }
+            }
+
+            document.getElementById('qso_catalog').value = catalog;
+            document.getElementById('qso_target_select').value = targetSelectId;
+            document.getElementById('quickSelectModalTitle').innerHTML = '<i class="material-icons">' + esc(cfg.icon || 'add_circle_outline') + '</i> ' + esc(cfg.title);
+
+            let hintText = cfg.hint || '';
+            if (catalog === 'state') {
+                const cText = jQuery('#country_code option:selected').text().trim();
+                hintText = 'Se asociará al país: ' + cText + '.';
+            } else if (catalog === 'city') {
+                const sText = jQuery('#state_code option:selected').text().trim();
+                const cText = jQuery('#country_code option:selected').text().trim();
+                hintText = 'Se asociará a: ' + sText + ' (' + cText + ').';
+            }
+            document.getElementById('qso_context_hint').textContent = hintText;
+
+            const fb = document.getElementById('quickSelectOptionFeedback');
+            fb.className = 'prop-modal-feedback';
+            fb.textContent = '';
+
+            const stdFields = document.getElementById('qso_standard_fields');
+            const userFields = document.getElementById('qso_user_fields');
+
+            if (cfg.isUser) {
+                stdFields.style.display = 'none';
+                userFields.style.display = 'block';
+                ['qso_user_name', 'qso_user_last_name', 'qso_user_email', 'qso_user_phone', 'qso_user_document'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                const roleSel = document.getElementById('qso_user_role_id');
+                if (roleSel) {
+                    roleSel.value = '';
+                    if (defaultRoleSlug) {
+                        Array.from(roleSel.options).forEach(function (opt) {
+                            const s = normalizeText(opt.getAttribute('data-slug') || opt.textContent);
+                            if (s.indexOf(normalizeText(defaultRoleSlug)) !== -1) {
+                                roleSel.value = opt.value;
+                            }
+                        });
+                    }
+                }
+                openCustomModal('quickSelectOptionModal');
+                setTimeout(function () { document.getElementById('qso_user_name')?.focus(); }, 100);
+                return;
+            }
+
+            stdFields.style.display = 'block';
+            userFields.style.display = 'none';
+            document.getElementById('qso_name_label').innerHTML = esc(cfg.label || 'Nombre') + ' <span class="req">*</span>';
+            const nameInput = document.getElementById('qso_name');
+            nameInput.value = '';
+            nameInput.placeholder = cfg.placeholder || '';
+
+            document.getElementById('qso_extra_code_wrap').style.display = cfg.showCode ? 'flex' : 'none';
+            if (cfg.showCode) {
+                document.getElementById('qso_code_label').textContent = cfg.codeLabel || 'Código';
+                const codeIn = document.getElementById('qso_code');
+                codeIn.value = '';
+                codeIn.placeholder = cfg.codePlaceholder || '';
+                codeIn.maxLength = cfg.codeMax || 6;
+            }
+
+            document.getElementById('qso_extra_number_wrap').style.display = cfg.showNumber ? 'flex' : 'none';
+            if (cfg.showNumber) document.getElementById('qso_number').value = '';
+
+            document.getElementById('qso_extra_currency_wrap').style.display = cfg.showCurrency ? 'grid' : 'none';
+            if (cfg.showCurrency) {
+                document.getElementById('qso_iso').value = '';
+                document.getElementById('qso_symbol').value = '$';
+            }
+
+            document.getElementById('qso_extra_area_wrap').style.display = cfg.showArea ? 'flex' : 'none';
+            if (cfg.showArea) document.getElementById('qso_area_symbol').value = '';
+
+            document.getElementById('qso_extra_desc_wrap').style.display = cfg.showDesc ? 'flex' : 'none';
+            if (cfg.showDesc) document.getElementById('qso_description').value = '';
+
+            openCustomModal('quickSelectOptionModal');
+            setTimeout(function () { nameInput.focus(); }, 100);
+        }
+
+        function saveQuickSelectOption() {
+            const catalog = document.getElementById('qso_catalog').value;
+            const targetSelectId = document.getElementById('qso_target_select').value;
+            const cfg = QUICK_SELECT_CONFIG[catalog];
+            const fb = document.getElementById('quickSelectOptionFeedback');
+            const btn = document.getElementById('saveQuickSelectOptionBtn');
+            if (!cfg) return;
+
+            let payload = {};
+            if (cfg.isUser) {
+                payload = {
+                    name: document.getElementById('qso_user_name').value.trim(),
+                    last_name: document.getElementById('qso_user_last_name').value.trim(),
+                    email: document.getElementById('qso_user_email').value.trim(),
+                    phone: document.getElementById('qso_user_phone').value.trim(),
+                    document: document.getElementById('qso_user_document').value.trim(),
+                    role_id: document.getElementById('qso_user_role_id').value || null
+                };
+                if (!payload.name || !payload.last_name || !payload.email || !payload.phone) {
+                    fb.className = 'prop-modal-feedback is-err';
+                    fb.textContent = 'Completa nombres, apellidos, correo y teléfono.';
+                    return;
+                }
+            } else {
+                payload.name = document.getElementById('qso_name').value.trim();
+                if (!payload.name) {
+                    fb.className = 'prop-modal-feedback is-err';
+                    fb.textContent = 'El nombre es obligatorio.';
+                    return;
+                }
+                if (cfg.showCode) {
+                    payload.code = document.getElementById('qso_code').value.trim();
+                }
+                if (cfg.showNumber) {
+                    const num = document.getElementById('qso_number').value.trim();
+                    if (num !== '') payload.number = num;
+                }
+                if (cfg.showCurrency) {
+                    payload.iso = document.getElementById('qso_iso').value.trim().toUpperCase();
+                    payload.symbol = document.getElementById('qso_symbol').value.trim();
+                    payload.country_code = document.getElementById('country_code')?.value || '';
+                    if (!payload.iso) {
+                        fb.className = 'prop-modal-feedback is-err';
+                        fb.textContent = 'El código ISO (ej: COP, USD) es obligatorio.';
+                        return;
+                    }
+                }
+                if (cfg.showArea) {
+                    payload.symbol = document.getElementById('qso_area_symbol').value.trim();
+                    if (!payload.symbol) {
+                        fb.className = 'prop-modal-feedback is-err';
+                        fb.textContent = 'El símbolo de la unidad (ej: m², Ha) es obligatorio.';
+                        return;
+                    }
+                }
+                if (cfg.showDesc) {
+                    payload.description = document.getElementById('qso_description').value.trim();
+                }
+                if (catalog === 'state') {
+                    payload.country_code = document.getElementById('country_code')?.value || '';
+                } else if (catalog === 'city') {
+                    payload.country_code = document.getElementById('country_code')?.value || '';
+                    payload.state_code = document.getElementById('state_code')?.value || '';
+                }
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="material-icons">hourglass_empty</i> Guardando...';
+            fb.className = 'prop-modal-feedback';
+            fb.textContent = '';
+
+            jQuery.ajax({
+                url: CATALOG_URLS.optionsBase + '/' + encodeURIComponent(catalog),
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': CSRF },
+                data: payload,
+                success: function (resp) {
+                    const opt = resp.option;
+                    if (opt && opt.value !== undefined) {
+                        const selectIds = Array.isArray(resp.sync_selects) && resp.sync_selects.length
+                            ? resp.sync_selects
+                            : [targetSelectId];
+
+                        selectIds.forEach(function (sid) {
+                            const $sel = jQuery('#' + sid);
+                            if (!$sel.length) return;
+                            const isPrimary = (sid === targetSelectId);
+                            let $existing = $sel.find('option').filter(function () {
+                                return String(jQuery(this).val()) === String(opt.value);
+                            });
+                            if (!$existing.length) {
+                                $sel.append(new Option(opt.label, opt.value, isPrimary, isPrimary));
+                            } else {
+                                $existing.text(opt.label);
+                            }
+                            if (isPrimary) {
+                                $sel.val(String(opt.value)).trigger('change');
+                            }
+                        });
+
+                        // Si crearon un país, añadirlo también al selector del modal de Entidad Cercana
+                        if (catalog === 'country') {
+                            const entCountry = document.getElementById('ent_modal_country_code');
+                            if (entCountry && !entCountry.querySelector('option[value="' + opt.value + '"]')) {
+                                entCountry.appendChild(new Option(opt.label, opt.value));
+                            }
+                        }
+                    }
+
+                    closeCustomModal('quickSelectOptionModal');
+                    notifyToast(resp.message || 'Registro agregado y seleccionado.', 'success');
+                },
+                error: function (xhr) {
+                    fb.className = 'prop-modal-feedback is-err';
+                    fb.textContent = extractErrorMsg(xhr, 'No se pudo guardar el registro.');
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="material-icons">check</i> Guardar y Seleccionar';
+                }
+            });
+        }
+
+        document.querySelectorAll('[data-quick-catalog]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const catalog = this.getAttribute('data-quick-catalog');
+                const targetSelect = this.getAttribute('data-target-select');
+                const defaultRole = this.getAttribute('data-default-role') || '';
+                openQuickSelectOptionModal(catalog, targetSelect, defaultRole);
+            });
+        });
+
+        document.getElementById('saveQuickSelectOptionBtn')?.addEventListener('click', saveQuickSelectOption);
+        document.getElementById('qso_name')?.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveQuickSelectOption();
+            }
+        });
     });
 })();
 </script>
