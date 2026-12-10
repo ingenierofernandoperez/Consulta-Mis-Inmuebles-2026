@@ -1,151 +1,293 @@
+@php
+    $agentObj = ($agente instanceof \App\Models\User) ? $agente : optional($inmueble ?? null)->agent;
+    $agentFullname = optional($agentObj)->fullname ?: trim((optional($agentObj)->name ?? '') . ' ' . (optional($agentObj)->last_name ?? '')) ?: 'Agente Inmobiliario';
+    $agentSlug = optional($agentObj)->slug ?: (optional($agentObj)->id ?? '');
+    $agentPhoto = optional($agentObj)->photo ?? '';
+    $agentPhotoUrl = !empty($agentPhoto)
+        ? asset('images/users/photos/' . $agentPhoto)
+        : asset('properties/images/main_photo/image_default.png');
+    $agentPhone = optional($agentObj)->phone ?? '';
+    $agentPhoneTwo = optional($agentObj)->phone_two ?: ($agentPhone ?: '3157274378');
+    $agentEmail = optional($agentObj)->email_two ?: (optional($agentObj)->email ?? 'contacto@consultamisinmuebles.com');
+    $agentCode = optional($agentObj)->code ?? '';
+    $agentDescription = optional($agentObj)->description ?? '';
+    $agentBarcode = optional($agentObj)->barcode ?? '';
+    $agentUrl = url('detalle-de-agente', $agentSlug);
+    $isFernando = (mb_strtolower((string) $agentSlug, 'UTF-8') === 'fernando-a-perez-a');
+
+    $metaDesc = $isFernando
+        ? 'Técnico Laboral por Competencias en Avalúos, Diplomado en Gestión de Agencia Inmobiliaria, Diplomado en Derecho Inmobiliario, Diplomado en Avalúos Urbanos y Rurales, Administración de Propiedad Horizontal - Consulta Mis Inmuebles.'
+        : ($agentDescription
+            ? \Illuminate\Support\Str::limit(strip_tags($agentDescription), 260)
+            : ('Perfil profesional del agente inmobiliario ' . $agentFullname . ' en ' . config('app.name') . '. Consulta sus inmuebles disponibles y agenda tu visita.'));
+
+    $waDigits = preg_replace('/\D+/', '', (string) ($agentPhone ?: $agentPhoneTwo));
+    if ($waDigits !== '' && strlen($waDigits) === 10) {
+        $waDigits = '57' . $waDigits;
+    }
+    $waDirectUrl = $waDigits !== ''
+        ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode("Hola {$agentFullname}, vi tu perfil de agente en Consulta Mis Inmuebles ({$agentUrl}) y deseo asesoría inmobiliaria."))
+        : 'https://wa.me/573157274378';
+
+    $qrAgentSVGClean = '';
+    try {
+        $qrSvgRaw = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(135)->margin(1)->generate($agentUrl);
+        $qrAgentSVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrSvgRaw);
+    } catch (\Throwable $e) {
+        $qrAgentSVGClean = '';
+    }
+
+    $agentProperties = $inmuebles ?? collect();
+    $defaultPropertyImg = asset('properties/images/main_photo/image_default.png');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <title>Agente Inmobiliario {{ $inmueble->agent->fullname.' - '.config('app.name') }}</title>
+    <title>Agente Inmobiliario {{ $agentFullname . ' - ' . config('app.name') }}</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Técnico Laboral por Competencias en Avalúos, Diplomado en Gestión de Agencia Inmobiliaria,
-    Diplomado en Derecho Inmobiliario, Diplomado en Avalúos Urbanos, Diplomado en Avalúos Rurales, Diplomado en Avalúos de Edificaciones de Conservación
-    Arqueológicas, Monumentos Históricos y Obras de Arte, Diplomado en Interventorías de Obras y Proyectos Civiles,
-    Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia, Seminario en Propiedades Horizontales,
-    40 Congreso Nacional de Avalúos y Propiedad Horizontal, Certificado de Arrendamiento - Seguros Mundial,
-    Certificado de Asistencia - 3er Congreso Legal Inmobiliario, Certificado de Asistencia - 4er Congreso Legal Inmobiliario,
-    Diplomado en Administración de Propiedad Horizontal"/>
-    <meta name="keywords" content="{{ $inmueble->status->name.' '.$inmueble->category->name.' en el Barrio '.$inmueble->neighborhood->neighborhood_name.' de '.$inmueble->city->city_name.' - '.$inmueble->state->state_name.' en '.$inmueble->country->country_name }}"/>
-    <meta name="subject" content="{{ $inmueble->agent->fullname.' - '.config('app.name') }}"/>
-    <meta name="site_title" content="{{ $inmueble->agent->fullname.' - '.config('app.name') }}"/>
-    <meta property="og:image" content="{{ url('/images/users/photos/'.$inmueble->agent->photo )}}"/>
+    <meta name="description" content="{{ $metaDesc }}"/>
+    <meta name="keywords" content="Agente Inmobiliario, {{ $agentFullname }}, Inmuebles en Venta, Inmuebles en Arriendo, {{ config('app.name') }}"/>
+    <meta name="subject" content="{{ $agentFullname . ' - ' . config('app.name') }}"/>
+    <meta name="site_title" content="{{ $agentFullname . ' - ' . config('app.name') }}"/>
+    <meta property="og:image" content="{{ $agentPhotoUrl }}"/>
     <meta property="fb:app_id" content="131647651863800"/>
     <meta property="og:locale" content="es_ES"/>
-    <meta property="og:type" content="website"/>
+    <meta property="og:type" content="profile"/>
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
-    <meta property="og:title" content="{{ $inmueble->agent->fullname.' - '.config('app.name') }}"/>
-    <meta property="og:description" content="Técnico Laboral por Competencias en Avalúos, Diplomado en Gestión de Agencia Inmobiliaria,
-    Diplomado en Derecho Inmobiliario, Diplomado en Avalúos Urbanos, Diplomado en Avalúos Rurales, Diplomado en Avalúos de Edificaciones de Conservación
-    Arqueológicas, Monumentos Históricos y Obras de Arte, Diplomado en Interventorías de Obras y Proyectos Civiles,
-    Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia, Seminario en Propiedades Horizontales,
-    40 Congreso Nacional de Avalúos y Propiedad Horizontal, Certificado de Arrendamiento - Seguros Mundial,
-    Certificado de Asistencia - 3er Congreso Legal Inmobiliario, Certificado de Asistencia - 4er Congreso Legal Inmobiliario,
-    Diplomado en Administración de Propiedad Horizontal"/>
-    <meta property="og:url" content="{{ url('detalle-de-agente', $inmueble->agent->slug) }}"/>
-    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="Agente Inmobiliario {{ $agentFullname . ' - ' . config('app.name') }}"/>
+    <meta property="og:description" content="{{ $metaDesc }}"/>
+    <meta property="og:url" content="{{ $agentUrl }}"/>
     <meta property="og:image:width" content="512"/>
     <meta property="og:image:height" content="512"/>
-    <meta property="og:image:type" content="image/jpeg"/>
-    <meta property="article:author" content="{{ $inmueble->agent->fullname }}"/>
-    <meta name="author" content="Ingeniero Fernando Pérez"/>
-    <meta name="creator" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-    <meta name="designer" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-    <meta name="copyright" content="Ingeniero Fernando Pérez"/>
-    <meta name="distribution" content="global"/>
-    <meta name="resource-type" content="document"/>
-    <meta name="audience" content="all"/>
-    <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta http-equiv="cache-control" content="no-cache"/>
-    <meta name="google-signin-scope" content="profile email"/>
-    <meta name="revisit-after" content="2 days"/>
-    <meta name="rating" content="General"/>
-    <meta name="language" content="es"/>
-    <meta name="apple-mobile-web-app-capable" content="yes"/>
-    <meta name="google" content="translate"/>
-    <meta name="classification" content="Business"/>
-    <meta property="article:author" content="{{ $inmueble->agent->fullname }}"/>
+    <meta property="article:author" content="{{ $agentFullname }}"/>
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
-    <meta property="article:published_time" content="{{ $inmueble->agent->created_at }}"/>
-    <meta property="article:modified_time" content="{{ $inmueble->agent->updated_at }}"/>
-    <meta property="og:description" content="{{ $inmueble->agent->fullname.': '.config('app.name') }}"/>
+    @if(optional($agentObj)->created_at)
+        <meta property="article:published_time" content="{{ $agentObj->created_at }}"/>
+    @endif
+    @if(optional($agentObj)->updated_at)
+        <meta property="article:modified_time" content="{{ $agentObj->updated_at }}"/>
+    @endif
+    <meta name="author" content="Consulta Mis Inmuebles S.A.S."/>
+    <meta name="creator" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
+    <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="theme-color" content="#6EB04F"/>
-    <meta name="brand_video_player_color" content="#6EB04F"/>
-    <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta name="bingbot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-    <link rel="canonical" href="{{ url('detalle-de-agente', $inmueble->agent->slug) }}"/>
-    {{--
-        <meta name="description" content="{{ $inmueble->description }}"/>
-        <meta name="keywords" content="{{ $inmueble->status->name.' '.$inmueble->category->name.' en el Barrio '.$inmueble->neighborhood->neighborhood_name.' de '.$inmueble->city->city_name.' - '.$inmueble->state->state_name.' en '.$inmueble->country->country_name }}"/>
-        <meta name="subject" content="{{ $inmueble->title }}"/>
-        <meta name="site_title" content="{{ $inmueble->title.' - '.config('app.name') }}"/>
-        <meta name="author" content="Ingeniero Fernando Pérez"/>
-        <meta name="creator" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-        <meta name="designer" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-        <meta name="copyright" content="Ingeniero Fernando Pérez"/>
-        <meta name="distribution" content="global"/>
-        <meta name="resource-type" content="document"/>
-        <meta name="audience" content="all"/>
-        <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-        <meta http-equiv="cache-control" content="no-cache"/>
-        <meta name="google-signin-scope" content="profile email"/>
-        <meta name="revisit-after" content="2 days"/>
-        <meta name="rating" content="General"/>
-        <meta name="language" content="es"/>
-        <meta name="apple-mobile-web-app-capable" content="yes"/>
-        <meta name="google" content="translate"/>
-        <meta name="classification" content="Business"/>
-        <meta name="geo.placename" content="{{ $inmueble->city->city_name }}"/>
-        <meta name="ICBM" content="{{ $inmueble->latitude.', '.$inmueble->longitude }}"/>
-        <meta name="geo.position" content="{{ $inmueble->latitude.';'.$inmueble->longitude }}"/>
-        <meta name="DC.title" content="Geo Tag Validator"/>
-        <meta property="fb:app_id" content="131647651863800"/>
-        <meta property="og:locale" content="es_ES"/>
-        <meta property="og:type" content="website"/>
-        <meta property="og:site_name" content="{{ config('app.name') }}"/>
-        <meta property="og:title" content="{{ $inmueble->title }}"/>
-        <meta property="og:description" content="{{ $inmueble->description }}"/>
-        <meta property="og:url" content="{{ url('detalle-de-inmueble', $inmueble) }}"/>
-        <meta property="og:type" content="website"/>
-        <meta property="og:image" content="{{ url('properties/photos/'.$inmueble->code.'/'.'main/'.$inmueble->main_photo) }}"/>
-        <meta property="og:image:width" content="400"/>
-        <meta property="og:image:height" content="200"/>
-        <meta property="og:image:type" content="image/jpeg"/>
-        <meta property="article:author" content="{{ $inmueble->agent->fullname }}"/>
-        <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
-        <meta property="article:published_time" content="{{ $inmueble->created_at }}"/>
-        <meta property="article:modified_time" content="{{ $inmueble->updated_at }}"/>
-        <meta property="og:description" content="{{ $inmueble->title.': '.$inmueble->description }}"/>
-        <meta name="theme-color" content="#6EB04F"/>
-        <meta name="brand_video_player_color" content="#6EB04F"/>
-        <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-        <meta name="bingbot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-        <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-        <meta name="meta-category" content="{{ $inmueble->status->name.' '.$inmueble->category->name }}"/>
-        <meta name="twitter:card" content="summary_large_image"/>
-        <meta name="twitter:title" content="{{ $inmueble->title }}"/>
-        <meta name="twitter:description" content="{{ $inmueble->description }}"/>
-        <meta name="twitter:image" content="{{ url('properties/photos/'.$inmueble->code.'/'.'main/'.$inmueble->main_photo) }}" />
-        <meta name="twitter:creator" content="@InmueblesCMI"/>
-        <meta name="twitter:site" content="@InmueblesCMI"/>
-        <meta name="twitter:label1" content="Publicado por"/>
-        <meta name="twitter:data1" content="{{ $inmueble->agent->fullname }}"/>
-        <meta name="twitter:label2" content="{{ $inmueble->title }}"/>
-        <meta name="twitter:data2" content="3 minutos"/>
-        <link rel="canonical" href="{{ url('detalle-de-inmueble', $inmueble) }}"/>
-    --}}
+    <link rel="canonical" href="{{ $agentUrl }}"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-     crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091" crossorigin="anonymous"></script>
     @include('theme.frontoffice.layouts.includes.head')
     <style>
-        .zoom {
-            -webkit-transition: all 0.40s ease-in-out;
-            -moz-transition: all 0.40s ease-in-out;
-            transition: all 0.40s ease-in-out;
-            cursor: -webkit-zoom-in;
-            cursor: -moz-zoom-in;
-            cursor: zoom-in;
-            }
-            .zoom:hover,
-            .zoom:active,
-            .zoom:focus {
-            /**adjust scale to desired size,
-            add browser prefixes**/
-            -ms-transform: scale(9.0);
-            -moz-transform: scale(9.0);
-            -webkit-transform: scale(9.0);
-            -o-transform: scale(9.0);
-            transform: scale(9.0);
-            position:relative;
-            z-index:100;
+        .cmi-agent-page { color: #1e293b; font-size: 14px; line-height: 1.6; }
+        .cmi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
         }
+        .cmi-agent-hero {
+            border-top: 4px solid #6EB04F;
+            display: grid;
+            grid-template-columns: 160px 1fr 165px;
+            gap: 22px;
+            align-items: start;
+        }
+        @media (max-width: 767px) {
+            .cmi-agent-hero { grid-template-columns: 1fr; text-align: center; }
+        }
+        .cmi-agent-photo {
+            width: 155px;
+            height: 155px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 3px solid #6EB04F;
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.14);
+            margin: 0 auto;
+            display: block;
+        }
+        .cmi-agent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #bbf7d0;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .cmi-agent-name {
+            margin: 0 0 8px;
+            font-size: 25px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+        .cmi-agent-quote {
+            font-style: italic;
+            color: #475569;
+            background: #f8fafc;
+            border-left: 3px solid #6EB04F;
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+            margin: 0 0 14px;
+            font-size: 13.5px;
+            text-align: left;
+        }
+        .cmi-kv-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13.5px;
+        }
+        .cmi-kv-row dt { font-weight: 600; color: #64748b; margin: 0; }
+        .cmi-kv-row dd { font-weight: 700; color: #0f172a; margin: 0; text-align: right; }
+        .cmi-act-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b !important;
+        }
+        .cmi-act-btn:hover { background: #f1f5f9; }
+        .cmi-act-btn-wa {
+            background: #25D366;
+            border-color: #20ba5a;
+            color: #ffffff !important;
+        }
+        .cmi-act-btn-wa:hover { background: #1ebe5d; color: #ffffff !important; }
+        .cmi-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 18px;
+            font-weight: 800;
+            color: #1b5e20;
+        }
+        .cmi-prop-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+            margin-bottom: 20px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .cmi-prop-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+        }
+        .cmi-prop-card a { text-decoration: none !important; color: inherit; display: block; }
+        .cmi-prop-img-wrap {
+            position: relative;
+            height: 195px;
+            background: #0f172a;
+            overflow: hidden;
+        }
+        .cmi-prop-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .cmi-prop-status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.84);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .cmi-prop-price {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(27, 94, 32, 0.94);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+        .cmi-prop-body { padding: 13px 14px; }
+        .cmi-prop-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 38px;
+        }
+        .cmi-prop-loc {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cmi-prop-specs {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 8px;
+            font-size: 12px;
+            color: #334155;
+            font-weight: 600;
+        }
+        .cmi-sidebar-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+        .cmi-sidebar-card h3 {
+            margin: 0 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 16px;
+            font-weight: 800;
+            color: #1b5e20;
+        }
+        .cmi-submit-btn {
+            background: #1b5e20 !important;
+            border-color: #14532d !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
+            padding: 10px 16px !important;
+            width: 100%;
+        }
+        .cmi-submit-btn:hover { background: #14532d !important; }
+        .zoom {
+            transition: all 0.35s ease-in-out;
+            cursor: zoom-in;
+        }
+        .zoom:hover {
+            transform: scale(5.0);
+            position: relative;
+            z-index: 100;
+        }
+        .breadcrumb > li > a { color: #1b5e20 !important; font-weight: 600; }
     </style>
 </head>
 <body class="page-sub-page page-agent-detail" id="page-top">
@@ -166,572 +308,316 @@
             @include('theme.frontoffice.layouts.includes.header')
         </div>
     </div>
-    <div id="page-content">
-        {{--<div class="container">
-            <ol class="breadcrumb">
-                <li><a href="{{ url('/') }}">Inicio</a></li>
-                <li class="active green-text">Detalle de Inmueble con Código {{ $inmueble->code }}</li>
+
+    <div id="page-content" class="cmi-agent-page">
+        <div class="container">
+            <ol class="breadcrumb" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 15px;margin-bottom:18px;">
+                <li><a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a></li>
+                <li><a href="{{ url('/inmuebles') }}">Inmuebles</a></li>
+                <li class="active">Agente: {{ $agentFullname }}</li>
             </ol>
-        </div>--}}
+        </div>
+
         <div class="container">
             <div class="row">
-                <div class="col-md-9 col-sm-9">
+                {{-- ==================== COLUMNA PRINCIPAL (9 COLS) ==================== --}}
+                <div class="col-md-9 col-sm-12">
                     <section id="agent-detail">
-                        <header><h1 class="green-text">Agente Inmobiliario {{ $inmueble->agent->fullname }}</h1></header>
-                        <section id="agent-info">
-                            <div class="row">
-                                <div class="col-md-3 col-sm-3">
-                                    <figure class="agent-image"><img alt="" src="{{ url('/images/users/photos/'.$inmueble->agent->photo )}}"></figure>
-                                </div><!-- /.col-md-3 -->
-                                <div class="col-md-5 col-sm-5">
-                                    <h3><strong>Información de Contácto</strong></h3>
-                                    <dl>
-                                        <dt>Celular:</dt>
-                                        <dd>{{ $inmueble->agent->phone_two }}</dd>
-                                        <dt>Email:</dt>
-                                        <dd><a href="mailto:{{ $inmueble->agent->email_two }}">{{ $inmueble->agent->email_two }}</a></dd>
-                                        <dt>TikTok:</dt>
-                                        <dd><a href="https://tiktok.com/@consultamisinmuebles" class="fa fa-tiktok btn btn-grey-dark">@consultamisinmuebles</a></dd>
-                                    </dl>
-                                </div><!-- /.col-md-5 -->
-                                <div class="col-md-4 col-sm-4">
-                                    <h3><strong>Mi Frase Celebre</strong></h3>
-                                    <p>"<i>{{ $inmueble->agent->description }}</i>"</p>
-                                </div><!-- /.col-md-4 -->
-                            </div><!-- /.row -->
-                            <div class="row">
-                                <div class="col-md-offset-3 col-md-5 col-sm-offset-3 col-sm-5">
-                                    <h3><strong>Agencia Inmobiliaria</strong></h3>
-                                    <a href="{{ url('/contactanos') }}" class="agency-logo"><img alt="" src="{{ url('/images/agencies/long_logo/901575056-8.png')}}"></a>
-                                </div><!-- /.col-md-5 -->
-                                <div class="col-md-4 col-sm-4">
-                                    <h3><strong>Mis Perfiles de Redes Sociales</strong></h3>
-                                    <div class="agent-social">
-                                        <a href="https://www.youtube.com/@consultamisinmuebles" class="fa fa-youtube btn btn-grey-dark"></a>
-                                        <a href="https://facebook.com/consultamisinmuebles" class="fa fa-facebook btn btn-grey-dark"></a>
-                                        <a href="https://instagram.com/consultamisinmuebles" class="fa fa-instagram btn btn-grey-dark"></a>
-                                    </div>
-                                </div><!-- /.col-md-4 -->
-                            </div><!-- /.row -->
-                        </section><!-- /#agent-info -->
-                         @if (Request::url() == 'https://consultamisinmuebles.com/detalle-de-agente/fernando-a-perez-a')
-                        <hr class="thick">
-                        <section id="about-us" class="center">
-                            <aside>
-                                <header><h2 class="green-text">Mi Formación</h2></header>
-                                <table class="table table-responsive table-striped" class="center" style="width:100% !important; vertical-align:middle !important; text-align:center !important;">
-                                    <thead>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="col" class="center" style="vertical-align:middle !important; width:1% !important;"><h4 class="black-text">#</h4></th>
-                                        <th scope="col" class="center" style="vertical-align:middle !important; width:40% !important;"><h4 class="black-text">Estudio</h4></th>
-                                        <th scope="col" class="center" style="vertical-align:middle !important; width:5% !important;"><h4 class="black-text">Diploma</h4></th>
-                                        <th scope="col" class="center" style="vertical-align:middle !important; width:20% !important;"><h4 class="black-text">Entidad</h4></th>
-                                        <th scope="col" class="center" style="vertical-align:middle !important; width:10% !important;"><h4 class="black-text">Fecha</h4></th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">1</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Técnico Laboral por Competencias en Avalúos</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Técnico Laboral por Competencias en Avalúos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/tecnico-laboral-por-competencias-en-avaluos.jpg') }}"
-                                            title="Técnico Laboral por Competencias en Avalúos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">2</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Gestión de Agencia Inmobiliaria</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Gestión de Agencia Inmobiliaria - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/gestion-de-agencia-inmobiliaria.jpg') }}"
-                                            title="Diplomado en Gestión de Agencia Inmobiliaria - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">U Edutin Academyc</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">08-04-2022</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">3</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Derecho Inmobiliario</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Derecho Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/derecho-inmobiliario.jpg') }}"
-                                            title="Diplomado en Derecho Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">4</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Avalúos Urbanos</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos Urbanos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-urbanos.jpg') }}"
-                                            title="Diplomado en Avalúos Urbanos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">5</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Avalúos Rurales</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos Rurales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-rurales.jpg') }}"
-                                            title="Diplomado en Avalúos Rurales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">6</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Avalúos de Edificaciones de Conservación<br />Arqueológicas, Monumentos Históricos y Obras de Arte</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas, Monumentos Históricos y Obras de Arte - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-edificaciones-arqueologicas.jpg') }}"
-                                            title="Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas, Monumentos Históricos y Obras de Arte - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">7</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Interventorías de Obras y Proyectos Civiles</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Interventorías de Obras y Proyectos Civiles - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/interventoria-de-obras-y-proyectos-civiles.jpg') }}"
-                                            title="Diplomado en Interventorías de Obras y Proyectos Civiles - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Corporación Tecnológica Empresarial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-07-2023</h4></td>
 
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">8</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/alquiler-de-inmuebles-turisticos-y-de-larga-distancia.jpg') }}"
-                                            title="Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Udemy</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">29-12-2021</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">9</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Seminario en Propiedades Horizontales</h4></td>
-                                        <td class="center" style="vertical-align:middle !important;"><img class="center thumbnail zoom"
-                                            alt="Seminario en Propiedades Horizontales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/propiedades-horizontales.jpg') }}"
-                                            title="Seminario en Propiedades Horizontales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/tecnico-laboral-por-competencias-en-avaluos.jpg') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Academia Contabilidad desde Cero</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">12-08-2023</h4></td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">10</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">40 Congreso Nacional de Avalúos y Propiedad Horizontal</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="40 Congreso Nacional de Avalúos y Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/40 Congreso Nacional de Avaluos y Propiedad Horizontal.jpg') }}"
-                                            title="40 Congreso Nacional de Avalúos y Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">La Lonja de Colombia</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">09-09-2023</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">11</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Certificado de Arrendamiento - Seguros Mundial</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Certificado de Arrendamiento - Seguros Mundial - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-arrendamiento-seguros-mundial.jpg') }}"
-                                            title="Certificado de Arrendamiento - Seguros Mundial - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Seguros Mundial</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">25-09-2023</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">12</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Certificado de Asistencia - 3er Congreso Legal Inmobiliario</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Certificado de Asistencia - 3er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-asistencia-del-3er-congreso-legal-inmobiliario-version-Santa-Marta.jpg') }}"
-                                            title="Certificado de Asistencia - 3er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Abogada Mafe Ruíz</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">20-10-2023</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">13</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Diplomado en Administración de Propiedad Horizontal</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Diplomado en Administración de Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/diplomado-en-administracion-de-propiedad-horizontal.jpg') }}"
-                                            title="Diplomado en Administración de Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">La Lonja de Colombia</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">13-02-2024</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">14</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Certificado de Asistencia - 4er Congreso Legal Inmobiliario</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Certificado de Asistencia - 4er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-asistencia-del-4er-congreso-legal-inmobiliario-version-Santa-Marta.jpg') }}"
-                                            title="Certificado de Asistencia - 4er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Alexandra Suárez</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">14-11-2024</td>
-                                      </tr>
-                                      <tr class="center" style="vertical-align:middle !important; text-align:center !important;">
-                                        <th scope="row" class="center" style="vertical-align:middle !important;"><h4 class="black-text">15</h4></th>
-                                        <td class="left" style="vertical-align:middle !important;"><h4 class="green-text">Certificado Autodiagnóstico - Autoregulador Nacional de Avaluadores ANA</h4></td>
-                                        <td class="center" style="vertical-align:middle !important; text-align:center !important;"><img class="center thumbnail zoom"
-                                            alt="Certificado Autodiagnóstico - Autoregulador Nacional de Avaluadores ANA - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-autodiagnostico-era-ana.jpg') }}"
-                                            title="Certificado Autodiagnóstico - Autoregulador Nacional de Avaluadores ANA - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" /></td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">Alexandra Suárez</td>
-                                        <td class="center" style="vertical-align:middle !important;"><h4 class="black-text">14-11-2024</td>
-                                      </tr>
-                                    </tbody>
-                                  </table>
-                            </aside>
-                            {{--<section id="fun-facts" class="block counting-numbers">
-                                <header class="center"><h2 class="no-border">Fun Facts</h2></header>
-                                <div class="row">
-                                    <div class="fun-facts">
-                                        <div class="col-md-3">
-                                            <div class="number-wrapper">
-                                                <div class="number" data-from="1" data-to="136">136</div>
-                                                <figure>Properties Listed</figure>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <div class="number-wrapper">
-                                                <div class="number" data-from="1" data-to="2145">2145</div>
-                                                <figure>Satisfied Clients</figure>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <div class="number-wrapper">
-                                                <div class="number" data-from="1" data-to="468">468</div>
-                                                <figure>Properties Sold</figure>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <div class="number-wrapper">
-                                                <div class="number" data-from="1" data-to="5475">5475</div>
-                                                <figure>Day we are here</figure>
-                                            </div>
-                                        </div>
+                        {{-- PERFIL DEL AGENTE ESPECIFICADO --}}
+                        <div class="cmi-card cmi-agent-hero">
+                            <div>
+                                <img src="{{ $agentPhotoUrl }}"
+                                    onerror="this.onerror=null;this.src='{{ $defaultPropertyImg }}';"
+                                    alt="{{ $agentFullname }} - {{ config('app.name') }}"
+                                    class="cmi-agent-photo">
+                                @if(!empty($agentCode))
+                                    <div style="text-align:center;margin-top:10px;">
+                                        <span class="cmi-agent-badge"><i class="fa fa-id-badge"></i> Cód. {{ $agentCode }}</span>
                                     </div>
+                                @endif
+                            </div>
+
+                            <div>
+                                <span class="cmi-agent-badge"><i class="fa fa-user-circle"></i> Agente Inmobiliario</span>
+                                <h1 class="cmi-agent-name">{{ $agentFullname }}</h1>
+
+                                @if(!empty($agentDescription))
+                                    <p class="cmi-agent-quote">"{{ $agentDescription }}"</p>
+                                @endif
+
+                                <dl style="margin:0 0 14px;">
+                                    <div class="cmi-kv-row">
+                                        <dt><i class="fa fa-phone" style="color:#6EB04F;"></i> Celular</dt>
+                                        <dd><a href="tel:{{ preg_replace('/\D+/', '', (string) $agentPhoneTwo) }}" style="color:#0f172a;">{{ $agentPhoneTwo }}</a></dd>
+                                    </div>
+                                    <div class="cmi-kv-row">
+                                        <dt><i class="fa fa-envelope" style="color:#6EB04F;"></i> Correo</dt>
+                                        <dd><a href="mailto:{{ $agentEmail }}" style="color:#1b5e20;">{{ $agentEmail }}</a></dd>
+                                    </div>
+                                    <div class="cmi-kv-row">
+                                        <dt><i class="fa fa-building" style="color:#6EB04F;"></i> Inmuebles activos</dt>
+                                        <dd>{{ $agentProperties->count() }}</dd>
+                                    </div>
+                                </dl>
+
+                                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+                                    <a href="{{ $waDirectUrl }}" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-wa">
+                                        <i class="fa fa-whatsapp"></i> Escribir por WhatsApp
+                                    </a>
+                                    <a href="https://facebook.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
+                                    <a href="https://instagram.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Instagram"><i class="fa fa-instagram"></i></a>
+                                    <a href="https://www.youtube.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="YouTube"><i class="fa fa-youtube-play"></i></a>
+                                    <a href="https://tiktok.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="TikTok">@consultamisinmuebles</a>
                                 </div>
-                            </section>
-                            <section id="testimonials" class="block">
-                                <header class="center"><h2 class="no-border">What other said about us</h2></header>
-                                <div class="owl-carousel testimonials-carousel">
-                                    <blockquote class="testimonial">
-                                        <figure>
-                                            <div class="image">
-                                                <img alt="" src="assets/img/client-01.jpg">
-                                            </div>
-                                        </figure>
-                                        <aside class="cite">
-                                            <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                            <footer>Natalie Jenkins</footer>
-                                        </aside>
-                                    </blockquote>
-                                    <blockquote class="testimonial">
-                                        <figure>
-                                            <div class="image">
-                                                <img alt="" src="assets/img/client-01.jpg">
-                                            </div>
-                                        </figure>
-                                        <aside class="cite">
-                                            <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                            <footer>Natalie Jenkins</footer>
-                                        </aside>
-                                    </blockquote>
-                                </div><!-- /.testimonials-carousel -->
-                            </section>--}}
-                        </section>
+
+                                @if(!empty($agentBarcode))
+                                    <div style="margin-top:8px;">
+                                        <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:240px;height:42px;" alt="Código de barras {{ $agentFullname }}">
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div style="text-align:center;">
+                                @if($qrAgentSVGClean !== '')
+                                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;display:inline-block;margin-bottom:12px;" title="QR {{ $agentFullname }}">
+                                        <div style="font-size:11.5px;font-weight:700;color:#1b5e20;margin-bottom:6px;"><i class="fa fa-qrcode"></i> QR del Agente</div>
+                                        {!! $qrAgentSVGClean !!}
+                                    </div>
+                                @endif
+                                <div>
+                                    <a href="{{ url('/contactanos') }}" class="agency-logo">
+                                        <img alt="Consulta Mis Inmuebles" src="{{ url('/images/agencies/long_logo/901575056-8.png') }}" style="max-width:145px;height:auto;">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- FORMACIÓN ACADÉMICA EXCLUSIVA PARA FERNANDO PÉREZ --}}
+                        @if ($isFernando)
+                            <div class="cmi-card" id="about-us">
+                                <h2 class="cmi-section-title">
+                                    <span><i class="fa fa-graduation-cap" style="color:#6EB04F;margin-right:6px;"></i> Mi Formación Académica y Certificaciones</span>
+                                </h2>
+                                <div class="table-responsive">
+                                    <table class="table table-striped" style="width:100%;vertical-align:middle;text-align:center;">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align:center;width:4%;">#</th>
+                                                <th style="text-align:left;width:46%;">Estudio</th>
+                                                <th style="text-align:center;width:12%;">Diploma</th>
+                                                <th style="text-align:center;width:24%;">Entidad</th>
+                                                <th style="text-align:center;width:14%;">Fecha</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @php
+                                                $certificates = [
+                                                    ['Técnico Laboral por Competencias en Avalúos', 'certificates/tecnico-laboral-por-competencias-en-avaluos.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Diplomado en Gestión de Agencia Inmobiliaria', 'certificates/gestion-de-agencia-inmobiliaria.jpg', 'U Edutin Academyc', '08-04-2022'],
+                                                    ['Diplomado en Derecho Inmobiliario', 'certificates/derecho-inmobiliario.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Diplomado en Avalúos Urbanos', 'certificates/avaluos-urbanos.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Diplomado en Avalúos Rurales', 'certificates/avaluos-rurales.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas, Monumentos Históricos y Obras de Arte', 'certificates/avaluos-edificaciones-arqueologicas.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Diplomado en Interventorías de Obras y Proyectos Civiles', 'certificates/interventoria-de-obras-y-proyectos-civiles.jpg', 'Corporación Tecnológica Empresarial', '29-07-2023'],
+                                                    ['Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia', 'certificates/alquiler-de-inmuebles-turisticos-y-de-larga-distancia.jpg', 'Udemy', '29-12-2021'],
+                                                    ['Seminario en Propiedades Horizontales', 'certificates/propiedades-horizontales.jpg', 'Academia Contabilidad desde Cero', '12-08-2023'],
+                                                    ['40 Congreso Nacional de Avalúos y Propiedad Horizontal', 'certificates/40 Congreso Nacional de Avaluos y Propiedad Horizontal.jpg', 'La Lonja de Colombia', '09-09-2023'],
+                                                    ['Certificado de Arrendamiento - Seguros Mundial', 'certificates/certificado-de-arrendamiento-seguros-mundial.jpg', 'Seguros Mundial', '25-09-2023'],
+                                                    ['Certificado de Asistencia - 3er Congreso Legal Inmobiliario', 'certificates/certificado-de-asistencia-del-3er-congreso-legal-inmobiliario-version-Santa-Marta.jpg', 'Abogada Mafe Ruíz', '20-10-2023'],
+                                                    ['Diplomado en Administración de Propiedad Horizontal', 'certificates/diplomado-en-administracion-de-propiedad-horizontal.jpg', 'La Lonja de Colombia', '13-02-2024'],
+                                                    ['Certificado de Asistencia - 4to Congreso Legal Inmobiliario', 'certificates/certificado-de-asistencia-del-4er-congreso-legal-inmobiliario-version-Santa-Marta.jpg', 'Alexandra Suárez', '14-11-2024'],
+                                                    ['Certificado Autodiagnóstico - Autorregulador Nacional de Avaluadores ANA', 'certificates/certificado-autodiagnostico-era-ana.jpg', 'Alexandra Suárez', '14-11-2024'],
+                                                ];
+                                            @endphp
+                                            @foreach($certificates as $cIdx => $cert)
+                                                <tr>
+                                                    <td style="vertical-align:middle;font-weight:700;">{{ $cIdx + 1 }}</td>
+                                                    <td style="vertical-align:middle;text-align:left;font-weight:700;color:#1b5e20;">{{ $cert[0] }}</td>
+                                                    <td style="vertical-align:middle;">
+                                                        <img class="thumbnail zoom" src="{{ asset($cert[1]) }}" alt="{{ $cert[0] }}" title="{{ $cert[0] }}" style="height:56px;width:auto;margin:0 auto;" />
+                                                    </td>
+                                                    <td style="vertical-align:middle;">{{ $cert[2] }}</td>
+                                                    <td style="vertical-align:middle;white-space:nowrap;">{{ $cert[3] }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         @endif
-                        <section id="agent-properties">
-                            <header><h3 class="green-text"><strong>Mis Inmuebles Disponibles ({{ $inmuebles->count() }})</strong></h3></header>
-                            <div class="layout-expandable">
+
+                        {{-- INMUEBLES DISPONIBLES DE ESTE AGENTE --}}
+                        <div class="cmi-card" id="agent-properties">
+                            <h2 class="cmi-section-title">
+                                <span><i class="fa fa-home" style="color:#6EB04F;margin-right:6px;"></i> Inmuebles Disponibles de {{ $agentFullname }}</span>
+                                <span class="cmi-agent-badge" style="margin:0;">{{ $agentProperties->count() }} {{ $agentProperties->count() === 1 ? 'inmueble' : 'inmuebles' }}</span>
+                            </h2>
+
+                            @if($agentProperties->isNotEmpty())
                                 <div class="row">
-                                    @foreach ($inmuebles as $property)
-                                    <div class="col-md-4 col-sm-4">
-                                        <div class="property">
-                                            <a href="{{ url('detalle-de-inmueble', $property) }}" target="_self" rel="follow">
-                                                <div class="property-image">
-                                                    <img src="{{ url('properties/photos/'.$property->code.'/'.'main/'.$property->main_photo) }}" alt="{{ $property->title.' - '.config('app.name') }}" class="image-responsive" style="width:100% !important; height:210px !important;" />
-                                                </div>
-                                                <div class="overlay">
-                                                    <div class="info">
-                                                        <figure class="tag status">{{ $property->status->name.' '.$property->category->nam }}</figure><br /><br />
-                                                        <div class="tag price">{{ (($property->rental_price != 0)? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</div>
-                                                        <h3>{{ $property->state->state_name.','.$property->city->city_name.' / '.$property->country->country_name }}</h3>
+                                    @foreach ($agentProperties as $property)
+                                        @php
+                                            $propNb = method_exists($property, 'resolvedNeighborhood') ? $property->resolvedNeighborhood() : $property->neighborhood;
+                                            $propLoc = implode(', ', array_filter([
+                                                optional($propNb)->neighborhood_name,
+                                                optional($property->city)->city_name,
+                                                optional($property->state)->state_name,
+                                            ]));
+                                            $propCur = optional($property->currency)->symbol ?? '$';
+                                            $propAreaSym = optional($property->type_area)->symbol ?? 'm²';
+                                            $propPrice = ((float) $property->rental_price > 0)
+                                                ? ($propCur . $property->money_rental_price() . '/mes')
+                                                : (((float) $property->sale_price > 0) ? ($propCur . $property->money_sale_price()) : 'Consultar');
+                                            $propImg = !empty($property->main_photo)
+                                                ? url('properties/photos/' . $property->code . '/main/' . $property->main_photo)
+                                                : $defaultPropertyImg;
+                                            $propTag = trim((optional($property->status)->name ?? '') . ' ' . (optional($property->category)->name ?? ''));
+                                        @endphp
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="cmi-prop-card">
+                                                <a href="{{ url('detalle-de-inmueble', $property) }}">
+                                                    <div class="cmi-prop-img-wrap">
+                                                        <img src="{{ $propImg }}"
+                                                            onerror="this.onerror=null;this.src='{{ $defaultPropertyImg }}';"
+                                                            alt="{{ $property->title . ' - ' . config('app.name') }}" />
+                                                        @if($propTag)
+                                                            <span class="cmi-prop-status">{{ $propTag }}</span>
+                                                        @endif
+                                                        <span class="cmi-prop-price">{{ $propPrice }}</span>
                                                     </div>
-                                                    <ul class="additional-info">
-                                                        <li>
-                                                            <header>Area:</header>
-                                                            <figure>240m<sup>2</sup></figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Beds:</header>
-                                                            <figure>2</figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Baths:</header>
-                                                            <figure>2</figure>
-                                                        </li>
-                                                        <li>
-                                                            <header>Garages:</header>
-                                                            <figure>0</figure>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </a>
-                                        </div><!-- /.property -->
-                                    </div><!-- /.col-md-4 -->
+                                                    <div class="cmi-prop-body">
+                                                        <h4 class="cmi-prop-title">{{ $property->title }}</h4>
+                                                        <div class="cmi-prop-loc">
+                                                            <i class="fa fa-map-marker" style="color:#6EB04F;"></i> {{ $propLoc ?: 'Colombia' }}
+                                                        </div>
+                                                        <div class="cmi-prop-specs">
+                                                            <span title="Área Total"><i class="fa fa-expand"></i> {{ $property->total_area ?: '-' }}{{ $propAreaSym }}</span>
+                                                            <span title="Habitaciones"><i class="fa fa-bed"></i> {{ $property->bedrooms ?? 0 }}</span>
+                                                            <span title="Baños"><i class="fa fa-tint"></i> {{ $property->bathrooms ?? 0 }}</span>
+                                                            <span title="Garajes"><i class="fa fa-car"></i> {{ $property->garages ?? 0 }}</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </div>
                                     @endforeach
-                                </div><!-- /.row-->
-                            </div>
-                            <div class="center">
-                                <span class="show-all"><strong>Mostrar todos los inmuebles</strong></span>
-                            </div>
-                        </section>
-                        <hr class="thick">
-                        {{--<div class="row">
-                            <div class="col-md-5">
-                                <section id="agent-testimonials">
-                                    <h3>Qué Dicen acerca de mi</h3>
-                                    <div class="owl-carousel testimonials-carousel small">
-                                        <blockquote class="testimonial">
-                                            <figure>
-                                                <div class="image">
-                                                    <img alt="" src="assets/img/client-01.jpg">
-                                                </div>
-                                            </figure>
-                                            <aside class="cite">
-                                                <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                                <footer>Natalie Jenkins</footer>
-                                            </aside>
-                                        </blockquote>
-                                        <blockquote class="testimonial">
-                                            <figure>
-                                                <div class="image">
-                                                    <img alt="" src="assets/img/client-01.jpg">
-                                                </div>
-                                            </figure>
-                                            <aside class="cite">
-                                                <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                                <footer>Natalie Jenkins</footer>
-                                            </aside>
-                                        </blockquote>
-                                    </div><!-- /.testimonials-carousel -->
-                                </section><!-- /#agent-testimonial -->
-                            </div><!-- /.col-md-5 -->
-                            <div class="col-md-7">
-                                <h3>Envíame un mensaje</h3>
-                                <div class="agent-form">
-                                    <form role="form" id="form-contact-agent" method="post"  class="clearfix">
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="form-contact-agent-name">Your Name<em>*</em></label>
-                                                    <input type="text" class="form-control" id="form-contact-agent-name" name="form-contact-agent-name" required>
-                                                </div><!-- /.form-group -->
-                                            </div><!-- /.col-md-6 -->
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="form-contact-agent-email">Your Email<em>*</em></label>
-                                                    <input type="email" class="form-control" id="form-contact-agent-email" name="form-contact-agent-email" required>
-                                                </div><!-- /.form-group -->
-                                            </div><!-- /.col-md-6 -->
-                                        </div><!-- /.row -->
-                                        <div class="row">
-                                            <div class="col-md-12">
-                                                <div class="form-group">
-                                                    <label for="form-contact-agent-message">Your Message<em>*</em></label>
-                                                    <textarea class="form-control" id="form-contact-agent-message" rows="5" name="form-contact-agent-message" required></textarea>
-                                                </div><!-- /.form-group -->
-                                            </div><!-- /.col-md-12 -->
-                                        </div><!-- /.row -->
-                                        <div class="form-group clearfix">
-                                            <button type="submit" class="btn pull-right btn-default" id="form-contact-agent-submit">Send a Message</button>
-                                        </div><!-- /.form-group -->
-                                        <div id="form-rating-status"></div>
-                                    </form><!-- /#form-contact -->
-                                </div><!-- /.rating-form -->
-                            </div>
-                        </div>--}}
+                                </div>
+                            @else
+                                <div style="text-align:center;padding:30px 16px;background:#f8fafc;border-radius:10px;border:1px dashed #cbd5e1;">
+                                    <i class="fa fa-home" style="font-size:32px;color:#94a3b8;margin-bottom:8px;"></i>
+                                    <p style="margin:0 0 12px;color:#475569;font-weight:600;">Este agente aún no tiene inmuebles públicos activos en este momento.</p>
+                                    <a href="{{ url('/inmuebles') }}" class="cmi-act-btn cmi-act-btn-wa">Ver todo el portafolio de inmuebles</a>
+                                </div>
+                            @endif
+                        </div>
+
                     </section>
                 </div>
 
-                <div class="col-md-3 col-sm-3">
+                {{-- ==================== BARRA LATERAL (3 COLS) ==================== --}}
+                <div class="col-md-3 col-sm-12">
                     <section id="sidebar">
-                        <aside id="edit-search">
-                            <header><h3 class="green-text">Consulta de Inmuebles</h3></header>
-                            <form role="form" id="form-sidebar" class="form-search" action="properties-listing.html">
+                        <div class="cmi-sidebar-card" id="edit-search">
+                            <h3><i class="fa fa-search"></i> Consulta de Inmuebles</h3>
+                            <form role="form" id="form-sidebar" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
                                 <div class="form-group">
-                                    <select id="category_id" name="category_id">
+                                    <select id="category_id" name="category_id" class="form-control">
                                         <option value="">Categoría</option>
-                                        @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                    @endforeach
+                                        @foreach ($categories ?? [] as $category)
+                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="status_id" name="status_id">
+                                    <select id="status_id" name="status_id" class="form-control">
                                         <option value="">Estado</option>
-                                        @foreach ($status as $statu)
+                                        @foreach ($status ?? [] as $statu)
                                             <option value="{{ $statu->id }}">{{ $statu->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="condition_id" name="condition_id">
+                                    <select id="condition_id" name="condition_id" class="form-control">
                                         <option value="">Condición</option>
-                                        @foreach ($conditions as $condition)
+                                        @foreach ($conditions ?? [] as $condition)
                                             <option value="{{ $condition->id }}">{{ $condition->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="stratum_id" name="stratum_id">
+                                    <select id="stratum_id" name="stratum_id" class="form-control">
                                         <option value="">Estrato</option>
-                                        @foreach ($stratums as $stratum)
+                                        @foreach ($stratums ?? [] as $stratum)
                                             <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select name="zone_id">
+                                    <select name="zone_id" class="form-control">
                                         <option value="">Zona</option>
-                                        @foreach ($zones as $zone)
+                                        @foreach ($zones ?? [] as $zone)
                                             <option value="{{ $zone->id }}">{{ $zone->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="country_id" name="country_id">
+                                    <select id="country_id" name="country_id" class="form-control">
                                         <option value="">País</option>
-                                        @foreach ($countries as $country)
+                                        @foreach ($countries ?? [] as $country)
                                             <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="state_id" name="state_id">
+                                    <select id="state_id" name="state_id" class="form-control">
                                         <option value="">Departamento</option>
-                                        @foreach ($states as $state)
+                                        @foreach ($states ?? [] as $state)
                                             <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="city_id" name="city_id">
+                                    <select id="city_id" name="city_id" class="form-control">
                                         <option value="">Ciudad</option>
-                                        @foreach ($cities as $city)
+                                        @foreach ($cities ?? [] as $city)
                                             <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                {{--
-                                <div class="form-group">
-                                    <div class="price-range">
-                                        <input id="price-input" type="text" name="price" value="1000;299000">
-                                    </div>
-                                </div>
-                                --}}
-                                <div class="form-group">
-                                    <button type="submit" class="btn btn-default" disabled>Consultar Inmueble Ahora</button>
-                                </div>
+                                <button type="submit" class="btn cmi-submit-btn">
+                                    <i class="fa fa-search"></i> Consultar Inmueble Ahora
+                                </button>
                             </form>
-                        </aside>
+                        </div>
+
                         @include('theme.frontoffice.layouts.includes.similar-properties')
                         @include('theme.frontoffice.layouts.includes.featured-properties')
-                        <aside id="our-guides">
-                            <header><h3 class="green-text">Nuestra FanPage</h3></header>
-                            <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/" data-tabs="timeline" data-width="" data-height="" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true"><blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore"><a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a></blockquote></div>
+
+                        <aside id="our-guides" class="cmi-sidebar-card">
+                            <h3><i class="fa fa-facebook-square"></i> Nuestra FanPage</h3>
+                            <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/"
+                                data-tabs="timeline" data-width="" data-height="" data-small-header="true"
+                                data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true">
+                                <blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore">
+                                    <a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a>
+                                </blockquote>
+                            </div>
                         </aside>
-                        {{--<aside id="our-guides">
-                            <header class="green-text"><h3>Nuestras guías</h3></header>
-                            <a href="#" class="universal-button">
-                                <figure class="fa fa-home"></figure>
-                                <span>Guía de compra</span>
-                                <span class="arrow fa fa-angle-right"></span>
-                            </a>
-                            <a href="#" class="universal-button">
-                                <figure class="fa fa-umbrella"></figure>
-                                <span>Seguro adecuado para usted</span>
-                                <span class="arrow fa fa-angle-right"></span>
-                            </a>
-                        </aside>--}}
                     </section>
                 </div>
             </div>
         </div>
     </div>
+
     @include('theme.frontoffice.layouts.includes.page-footer')
 </div>
 
 @include('theme.frontoffice.layouts.includes.foot')
-<!--[if gt IE 8]>
-<script type="text/javascript" src="assets/js/ie.js"></script>
-<![endif]-->
 <script type="text/javascript">
-    function checkKey(evt) {
-    if (evt.ctrlKey)
-        alert("Lo sentimos,el boton Ctrl esta desactivado para evitar copias en nuestro sitio web.");
-    }
-    const app = document.getElementById('app');
-    window.onload = function() {
-    document.addEventListener("contextmenu", function(e){
-        e.preventDefault();
-    }, false);
-    }
-    /*app.addEventListener('click', () => {
-    alert('Está prohibido el clíck derecho, para cortar, copiar o pegar')
-    });*/
-        $(document).ready(function () {
-            //Disable cut copy paste
-            $('body').bind('cut copy paste', function (e) {
-                e.preventDefault();
-            });
-
-            //Disable mouse right click
-            $("body").on("contextmenu",function(e){
-                return false;
-            });
-        });
-        document.addEventListener('keyup', (e) => {
-    if (e.key == 'PrintScreen') {
-        navigator.clipboard.writeText('');
-        console.log('La captura de pantara está deshabilitada!');
-    }
-});
-
-/** desactivar la combinacion CTRL+P **/
-document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key == 'p') {
-        alert('Está prohibido la opción de imprimir o capturar pantalla de nuestro sitio web');
-        e.cancelBubble = true;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-    }
-});
-
-    var propertyId = 0;
-    google.maps.event.addDomListener(window, 'load', initMap(propertyId));
-    $(window).load(function(){
-        initializeOwl(false);
+    $('#form-sidebar').submit(function() {
+        $(this).find(':input').filter(function() { return !this.value; }).attr('disabled', 'disabled');
+        return true;
     });
     function display() {
         window.print();

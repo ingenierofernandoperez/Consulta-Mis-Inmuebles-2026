@@ -216,7 +216,6 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('inmuebles', [IndexController::class, 'properties'])->name('inmuebles.index');
     Route::get('inmuebles-en-venta', [IndexController::class, 'index_sales_properties'])->name('index.inmuebles-en-venta');
     Route::get('inmuebles-en-arriendo', [IndexController::class, 'index_rental_properties'])->name('index.inmuebles-en-arriendo');
-    Route::get('detalle-de-agente/{user}', [IndexController::class, 'showagent'])->name('detalle-de-agente.show');
     Route::get('inmuebles/destacados', [IndexController::class, 'featured'])->name('inmuebles.destacados.index');
     Route::get('servicios', [IndexController::class, 'services'])->name('servicios.index');
     Route::get('nosotros', [IndexController::class, 'aboutus'])->name('nosotros.index');

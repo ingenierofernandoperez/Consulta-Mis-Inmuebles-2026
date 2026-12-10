@@ -165,9 +165,10 @@
     }
 
     // QR del agente
-    $agentUrl = $agentSlug ? url('detalle-de-agente', $agentSlug) : url('/');
+    $agentRouteKey = $agentSlug ?: (optional($agent)->id ?? null);
+    $agentUrl = $agentRouteKey ? url('detalle-de-agente', $agentRouteKey) : url('/');
     $qrAgentSVGClean = '';
-    if ($agentSlug) {
+    if ($agentRouteKey) {
         try {
             $qrAgentSvgRaw = (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(120)->margin(1)->generate($agentUrl);
             $qrAgentSVGClean = preg_replace('/<\?xml.*?\?>\s*/', '', $qrAgentSvgRaw);

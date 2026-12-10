@@ -1608,143 +1608,105 @@ class IndexController extends Controller
         ]);
     }
 
-    public function show_agent(User $user, Service $service, Index $index, Property $property, Post $post, Agency $cmi)
+    /**
+     * Resuelve un agente por slug (insensible a mayúsculas), ID numérico o slug derivado del nombre completo.
+     */
+    protected function resolvePublicAgent($identifier): User
     {
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        $properties = Property::where('active', 'Si')
+        if ($identifier instanceof User && $identifier->exists) {
+            return $identifier;
+        }
+
+        $raw = trim((string) $identifier);
+        if ($raw === '') {
+            abort(404);
+        }
+
+        $lower = mb_strtolower($raw, 'UTF-8');
+
+        $agente = User::whereRaw('LOWER(slug) = ?', [$lower])->first();
+
+        if (!$agente && ctype_digit($raw)) {
+            $agente = User::where('id', (int) $raw)->first();
+        }
+
+        if (!$agente) {
+            $agente = User::where(function ($q) {
+                $q->where('active', 'Si')->orWhereNull('active');
+            })->get()->first(function ($u) use ($lower) {
+                $byFullname = \Illuminate\Support\Str::slug((string) ($u->fullname ?: trim($u->name . ' ' . $u->last_name)), '-');
+                $byNames = \Illuminate\Support\Str::slug(trim(($u->name ?? '') . ' ' . ($u->last_name ?? '')), '-');
+                return $byFullname === $lower || $byNames === $lower;
+            });
+        }
+
+        if (!$agente) {
+            abort(404);
+        }
+
+        return $agente;
+    }
+
+    public function show_agent($agent)
+    {
+        $agente = $this->resolvePublicAgent($agent);
+
+        $agentProperties = Property::where('agent_id', $agente->id)
+            ->where('active', 'Si')
+            ->with(['status', 'category', 'city', 'state', 'country', 'neighborhoodByCode', 'type_area', 'currency'])
             ->orderBy('id', 'DESC')
             ->get();
-        $internal_attributes = InternalAttribute::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $external_attributes = ExternalAttribute::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $industry_attributes = IndustryAttribute::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $entities = Entity::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
+
         $recentProperties = Property::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+            ->orderBy('created_at', 'DESC')
+            ->take(3)
+            ->get();
+
         $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(5);
-        $categoryProperties = Category::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
-        ->orWhere('country_code', '=', $property->country_code)
-        ->orWhere('state_code', '=', $property->state_code)
-        ->orWhere('city_code', '=', $property->city_code)
-        ->orWhere('active', 'Si')
-        ->groupBy('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(6);
-        $exclusiveProperties = Property::where('active', 'Si')
-        ->orWhere('exclusive', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(5);
-        $furnishedProperties = Property::where('active', 'Si')
-        ->orWhere('furnished', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(5);
-        $negotiableProperties = Property::where('active', 'Si')
-        ->orWhere('negotiable', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(5);
-        $agencies = Agency::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
+            ->where('featured', 'Si')
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
+
+        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
+            ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
+
+        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
         $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $neighborhoods = Neighborhood::where('active', 'Si')
-        ->orderBy('neighborhood_name', 'ASC')
-        ->get();
-        $categories = Category::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $status = Status::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $conditions = Condition::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $stratums = Stratum::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $users = User::where('active', 'Si')
-        ->orderBy('fullname', 'ASC')
-        ->get();
-        $zones = Zone::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', 1)
-        ->first();
-        $inmueble = Property::where('id', ".$property.")
-        ->orWhere('active', 'Si')
-        ->first();
-        $servicio = Service::where('id', ".$service.")
-        ->orWhere('active', 'Si')
-        ->firstOrFail();
-        $categoriesservices = TypeService::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $agente = Property::where('properties.agent_id', ".$user->id.")
-        ->leftJoin('users', 'properties.agent_id', '=', 'users.id')
-        ->where('users.active', 'Si')
-        ->first();
+            ->whereIn('city_code', function ($query) {
+                $query->select('city_code')->from('properties')->where('active', 'Si');
+            })
+            ->orderBy('city_name', 'ASC')
+            ->get();
+        $categories = Category::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $status = Status::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $conditions = Condition::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $stratums = Stratum::where('active', 'Si')->orderBy('id', 'ASC')->get();
+        $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $cmi = Agency::where('active', 'Si')->orWhere('id', 1)->first();
+
         return view('theme.frontoffice.pages.detalle-de-agente.show', [
-            'servicio' => $service,
-            'categoriesservices' => $categoriesservices,
-            'inmueble' => $inmueble,
-            'inmuebles' => $properties,
-            'agente' =>  $user->id,
-            'internal_attributes' => $internal_attributes,
-            'external_attributes' => $external_attributes,
-            'industry_attributes' => $industry_attributes,
-            'entities' => $entities,
+            'agente' => $agente,
+            'inmueble' => $agentProperties->first(),
+            'inmuebles' => $agentProperties,
+            'myProperties' => $agentProperties,
             'recentProperties' => $recentProperties,
             'similarProperties' => $similarProperties,
             'featuredProperties' => $featuredProperties,
-            'exclusiveProperties' => $exclusiveProperties,
-            'furnishedProperties' => $furnishedProperties,
-            'negotiableProperties' => $negotiableProperties,
-            'categoryProperties' => $categoryProperties,
-            'agencies' => $agencies,
             'countries' => $countries,
             'states' => $states,
             'cities' => $cities,
-            'neighborhoods' => $neighborhoods,
             'categories' => $categories,
             'status' => $status,
             'conditions' => $conditions,
             'stratums' => $stratums,
             'zones' => $zones,
-            'users' => $users,
-            'cmi' => $cmi
+            'cmi' => $cmi,
         ]);
     }
 
@@ -1888,29 +1850,9 @@ class IndexController extends Controller
         ]);
     }
 
-    public function showagent(User $user, Property $property)
+    public function showagent($user)
     {
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        $myProperties = Property::whereIn('agent_id', [$property->agent_id])
-            ->where('active', 'Si')
-            ->orderBy('id', 'DESC')
-            ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', 1)
-        ->firstOrFail();
-        $inmueble = Property::where('agent_id', '=', ".$property->agent.")
-        ->orWhere('active', 'Si')
-        ->firstOrFail();
-        $user = User::select('*')
-        ->where('active', 'Si')
-        ->where('slug', '=', ".$property->agent.")
-        ->firstOrFail();
-        return view('theme.frontoffice.pages.detalle-de-agente.show', [
-            'inmueble' => $property,
-            'agente' => $user,
-            'myProperties' => $myProperties,
-            'cmi' => $cmi
-        ]);
+        return $this->show_agent($user);
     }
 
 
