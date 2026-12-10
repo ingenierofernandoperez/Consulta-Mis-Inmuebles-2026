@@ -549,6 +549,7 @@ class PropertyController extends Controller
             'is_new_project' => 'No',
             'short_term_rental' => 'No',
             'deed_ready' => 'No',
+            'valid_appraisal' => 'No',
             'shared_commission' => 'No',
             'active' => 'Si',
             'bedrooms' => 0,

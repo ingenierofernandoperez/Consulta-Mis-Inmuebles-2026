@@ -101,8 +101,8 @@
             continue;
         }
         $isActiveOpt = ($inmueble->{$optKey} ?? 'No') === 'Si';
-        // Mostrar siempre Depósito, Mascotas y Manual de Convivencia; las demás si están activas en Sí
-        $alwaysShow = in_array($optKey, ['has_deposit', 'pets_allowed', 'coexistence_manual'], true);
+        // Mostrar siempre Depósito, Mascotas, Manual de Convivencia y Avalúo Vigente; las demás si están activas en Sí
+        $alwaysShow = in_array($optKey, ['has_deposit', 'pets_allowed', 'coexistence_manual', 'valid_appraisal'], true);
         if ($alwaysShow || $isActiveOpt) {
             $publicCommercialCards[] = [
                 'key' => $optKey,
@@ -1097,6 +1097,9 @@
                                     @endif
                                     @if(($inmueble->pets_allowed ?? 'No') === 'Si')
                                         <span class="cmi-badge cmi-badge-blue"><i class="fa fa-paw"></i> Pet Friendly</span>
+                                    @endif
+                                    @if(($inmueble->valid_appraisal ?? 'No') === 'Si')
+                                        <span class="cmi-badge cmi-badge-blue"><i class="fa fa-line-chart"></i> Avalúo Vigente</span>
                                     @endif
                                 </div>
 

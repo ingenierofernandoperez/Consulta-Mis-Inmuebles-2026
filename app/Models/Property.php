@@ -58,6 +58,7 @@ class Property extends Model
       'is_new_project',
       'short_term_rental',
       'deed_ready',
+      'valid_appraisal',
       'shared_commission',
       'category_id',
       'zone_id',
@@ -314,6 +315,7 @@ class Property extends Model
         'is_new_project',
         'short_term_rental',
         'deed_ready',
+        'valid_appraisal',
         'shared_commission',
       ];
     }
@@ -422,6 +424,15 @@ class Property extends Model
           'mat_icon' => 'assignment_turned_in',
           'fa_icon' => 'fa-file-text-o',
           'hint' => 'Tradición y documentación lista para trámite',
+        ],
+        'valid_appraisal' => [
+          'label' => '¿Tiene Avalúo Vigente?',
+          'short' => 'Avalúo Vigente',
+          'group' => 'commercial',
+          'public' => true,
+          'mat_icon' => 'assessment',
+          'fa_icon' => 'fa-line-chart',
+          'hint' => 'Cuenta con avalúo comercial vigente',
         ],
         'shared_commission' => [
           'label' => 'Comparte Comisión (Colegaje)',

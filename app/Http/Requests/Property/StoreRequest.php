@@ -94,6 +94,7 @@ class StoreRequest extends FormRequest
             'is_new_project' => 'nullable|in:Si,No',
             'short_term_rental' => 'nullable|in:Si,No',
             'deed_ready' => 'nullable|in:Si,No',
+            'valid_appraisal' => 'nullable|in:Si,No',
             'shared_commission' => 'nullable|in:Si,No',
             'category_id' => 'required|exists:categories,id',
             'zone_id' => 'required|exists:zones,id',
