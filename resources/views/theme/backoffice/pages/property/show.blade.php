@@ -1,765 +1,646 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Inmuebles')
+@section('title', 'Inmueble #' . $property->code)
 
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/custom/custom.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/magnific-popup/magnific-popup.css') }}">
+    <style>
+        .pshow-hero {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 65%, #388e3c 100%);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: 160px 1fr auto;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 6px 20px rgba(27, 94, 32, 0.18);
+        }
+        @media (max-width: 900px) {
+            .pshow-hero { grid-template-columns: 1fr; text-align: left; }
+        }
+        .pshow-thumb {
+            width: 160px;
+            height: 125px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            background: #ffffff;
+        }
+        .pshow-hero h5 {
+            margin: 0 0 6px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .pshow-meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .pshow-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+        .pshow-badge-danger { background: #dc2626; }
+        .pshow-badge-warn { background: #f59e0b; color: #1e293b; }
+        .pshow-hero-link {
+            font-size: 0.85rem;
+            color: #dcfce7;
+            word-break: break-all;
+        }
+        .pshow-hero-link a { color: #ffffff; text-decoration: underline; }
+        .pshow-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 170px;
+        }
+        @media (max-width: 900px) {
+            .pshow-actions { flex-direction: row; flex-wrap: wrap; }
+        }
+        .pshow-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+        .pshow-btn i { font-size: 17px; }
+        .pshow-btn-white { background: #ffffff; color: #1b5e20 !important; }
+        .pshow-btn-ghost { background: rgba(255, 255, 255, 0.18); color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.35); }
+        .pshow-btn-danger { background: #dc2626; color: #ffffff !important; }
+        .pshow-btn-success { background: #16a34a; color: #ffffff !important; }
+
+        .pshow-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .pshow-card-head {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .pshow-card-head h6 {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pshow-card-head i { color: #2e7d32; font-size: 20px; }
+        .pshow-card-body { padding: 18px; color: #1e293b; }
+
+        .pshow-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .pshow-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 960px) {
+            .pshow-grid-3, .pshow-grid-2 { grid-template-columns: 1fr; }
+        }
+        .pshow-kv-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .pshow-kv-table tr { border-bottom: 1px solid #f1f5f9; }
+        .pshow-kv-table tr:last-child { border-bottom: none; }
+        .pshow-kv-table td {
+            padding: 8px 6px;
+            font-size: 0.88rem;
+            color: #1e293b !important;
+            vertical-align: top;
+        }
+        .pshow-kv-table td:first-child {
+            font-weight: 700;
+            color: #166534 !important;
+            width: 44%;
+        }
+
+        .pshow-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pshow-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #14532d;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .pshow-chip i { font-size: 15px; color: #2e7d32; }
+
+        .pshow-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .pshow-gallery a {
+            display: block;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            aspect-ratio: 4 / 3;
+        }
+        .pshow-gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .pshow-map-wrap iframe {
+            width: 100% !important;
+            min-height: 320px;
+            border: 0;
+            border-radius: 8px;
+        }
+        .pshow-doc-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pshow-doc-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #0f172a !important;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .pshow-doc-pill:hover { background: #e2e8f0; }
+        .pshow-empty { color: #64748b; font-size: 0.88rem; margin: 0; }
+        .pshow-richtext { line-height: 1.65; color: #1e293b; }
+    </style>
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.property.index') }}" class="black-text">Inmuebles</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
+    <li class="breadcrumb-item active">Código {{ $property->code }}</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.edit', @$property) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.catalog', $property) }}">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.create') }}">Nuevo Inmueble</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.edit', $property) }}">Editar Inmueble</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.catalog', $property) }}" target="_blank">Ficha PDF</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.property.index') }}">Listar Inmuebles</a></li>
 @endsection
 
 @section('content')
-<div class="section users-view black-text">
-    <div class="card">
-        <div class="row container d-flex justify-content-center">
-            <div class="col s12 m12 l2">
-                <div class="card">
-                    <div class="display-flex media container d-flex justify-content-center">
-                        <a href="javascript:void(0);" class="avatar">
-                            <img src="{{ url('properties/photos/'.$property->code.'/'.'main/'.$property->main_photo) }}" class="thumbnail zoom" style="width:100% !important; height:135px !important;" />
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="col s12 m12 l8">
-                <div class="card">
-					<div class="card-content">
-                        <h7>
-                            <p><span class="green-text">Título Inmueble:</span> <span class="users-view-name black-text">{{ $property->title }}</span></p>
-                            <p><span class="green-text">Código Inmueble:</span> <span class="users-view-id black-text">{{ $property->code }}</span></p>
-                            <p><span class="green-text">Link de Inmueble:</span> <span class="users-view-id black-text"><a href="{{ url('detalle-de-inmueble', $property) }}" rel="follow" target="_blank">{{ url('detalle-de-inmueble', $property) }}</a></span></p>
-                            <p><span class="green-text">Agente Inmobiliario:</span> <span class="users-view-id black-text">{{ optional($property->agent)->fullname }}</span></p>
+@php
+    $defaultImg = asset('properties/images/main_photo/image_default.png');
+    $mainPhotoUrl = !empty($property->main_photo)
+        ? asset('properties/photos/' . $property->code . '/main/' . $property->main_photo)
+        : $defaultImg;
+    $neighborhoodObj = $property->resolvedNeighborhood();
+    $publicUrl = route('frontoffice.detalle-de-inmueble.show', $property);
+    $galleryPhotos = $property->photoList();
+    $docsList = $property->mediaList('documents');
+    $plansList = $property->mediaList('plans');
+    $videosList = $property->mediaList('videos');
+    $audiosList = $property->mediaList('audios');
+    $currencySymbol = optional($property->currency)->symbol ?? '$';
+    $currencyIso = optional($property->currency)->iso ?? 'COP';
+    $areaSymbol = optional($property->type_area)->symbol ?? 'm²';
+@endphp
 
-                        </h7>
-                    </div>
-                </div>
+<div class="section">
+    {{-- HERO --}}
+    <div class="pshow-hero">
+        <img src="{{ $mainPhotoUrl }}" onerror="this.onerror=null;this.src='{{ $defaultImg }}';" class="pshow-thumb" alt="{{ $property->title }}" />
+
+        <div>
+            <div class="pshow-meta-badges">
+                <span class="pshow-badge">Código: {{ $property->code }}</span>
+                @if($property->trashed())
+                    <span class="pshow-badge pshow-badge-danger">EN PAPELERA</span>
+                @elseif($property->active === 'Si')
+                    <span class="pshow-badge">ACTIVO</span>
+                @else
+                    <span class="pshow-badge pshow-badge-warn">INACTIVO</span>
+                @endif
+                @if($property->status) <span class="pshow-badge">{{ $property->status->name }}</span> @endif
+                @if($property->category) <span class="pshow-badge">{{ $property->category->name }}</span> @endif
+                @if($property->exclusive === 'Si') <span class="pshow-badge">Exclusivo</span> @endif
+                @if($property->featured === 'Si') <span class="pshow-badge">Destacado</span> @endif
             </div>
-            <div class="col s12 m12 l2">
-                <div class="card">
-                    <div class="display-flex media container d-flex justify-content-center">
-                        <a href="javascript:void(0);" class="avatar">
-                            @if (optional($property->agent)->photo != NULL)
-                                <img src="{{ url('/images/users/photos/'.optional($property->agent)->photo) }}" class="thumbnail zoom" style="width:100% !important; height:135px !important;" />
-                            @else
-                                <img src="{{ url('properties/images/main_photo/image_default.png') }}" class="thumbnail zoom" style="width:100% !important; height:135px !important;" />
-                            @endif
-                        </a>
-                    </div>
-                </div>
+            <h5>{{ $property->title }}</h5>
+            <div class="pshow-hero-link">
+                <strong>Agente:</strong> {{ optional($property->agent)->fullname ?? 'Sin asignar' }}<br>
+                <strong>URL Pública:</strong>
+                <a href="{{ $publicUrl }}" target="_blank" rel="noopener">{{ $publicUrl }}</a>
+                <button type="button" id="btnCopyPublicUrl" data-copy="{{ $publicUrl }}" style="margin-left:6px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:5px;padding:2px 8px;font-size:0.75rem;cursor:pointer;">Copiar</button>
+            </div>
+        </div>
+
+        <div class="pshow-actions">
+            @can('update', $property)
+                <a href="{{ route('backoffice.property.edit', $property) }}" class="pshow-btn pshow-btn-white">
+                    <i class="material-icons">edit</i> Editar
+                </a>
+            @endcan
+            <a href="{{ route('backoffice.property.catalog', $property) }}" target="_blank" class="pshow-btn pshow-btn-ghost">
+                <i class="material-icons">picture_as_pdf</i> Ficha PDF
+            </a>
+            @if($property->trashed())
+                @can('restore', $property)
+                    <button type="button" id="btnRestorePropertyShow" data-url="{{ route('backoffice.property.restore', $property) }}" class="pshow-btn pshow-btn-success">
+                        <i class="material-icons">restore</i> Restaurar
+                    </button>
+                @endcan
+            @else
+                @can('delete', $property)
+                    <button type="button" id="btnDeletePropertyShow" data-url="{{ route('backoffice.property.destroy', $property) }}" class="pshow-btn pshow-btn-danger">
+                        <i class="material-icons">delete</i> Eliminar
+                    </button>
+                @endcan
+            @endif
+        </div>
+    </div>
+
+    {{-- INFORMACIÓN GENERAL Y PRECIOS --}}
+    <div class="pshow-card">
+        <div class="pshow-card-head">
+            <h6><i class="material-icons">home</i> Información del Inmueble y Precios</h6>
+            <small style="color:#64748b;">Creado: {{ $property->createdData() }} | Editado: {{ $property->updatedData() }}</small>
+        </div>
+        <div class="pshow-card-body">
+            <div class="pshow-grid-3">
+                <table class="pshow-kv-table">
+                    <tr><td>Código:</td><td><strong>{{ $property->code }}</strong></td></tr>
+                    <tr><td>Categoría:</td><td>{{ optional($property->category)->name ?? '-' }}</td></tr>
+                    <tr><td>Matrícula:</td><td>{{ $property->enrollment ?: '-' }}</td></tr>
+                    <tr><td>Pisos:</td><td>{{ $property->floors ?? 0 }}</td></tr>
+                    <tr><td>Habitaciones:</td><td>{{ $property->bedrooms ?? 0 }}</td></tr>
+                    <tr><td>Baños:</td><td>{{ $property->bathrooms ?? 0 }}</td></tr>
+                    <tr><td>Garajes:</td><td>{{ $property->garages ?? 0 }}</td></tr>
+                    <tr><td>Año Construcción:</td><td>{{ $property->antiquity ?: '-' }} ({{ $property->antiquity() }})</td></tr>
+                </table>
+
+                <table class="pshow-kv-table">
+                    <tr><td>Estado:</td><td>{{ optional($property->status)->name ?? '-' }}</td></tr>
+                    <tr><td>Condición:</td><td>{{ optional($property->condition)->name ?? '-' }}</td></tr>
+                    <tr><td>Zona:</td><td>{{ optional($property->zone)->name ?? '-' }}</td></tr>
+                    <tr><td>Estrato:</td><td>{{ optional($property->stratum)->name ?? '-' }}</td></tr>
+                    <tr><td>Exclusivo:</td><td>{{ $property->exclusive ?? 'No' }}</td></tr>
+                    <tr><td>Destacado:</td><td>{{ $property->featured ?? 'No' }}</td></tr>
+                    <tr><td>Negociable:</td><td>{{ $property->negotiable ?? 'No' }}</td></tr>
+                    <tr><td>Amoblado:</td><td>{{ $property->furnished ?? 'No' }}</td></tr>
+                    <tr><td>Admon Incluida:</td><td>{{ $property->admin_included ?? 'No' }}</td></tr>
+                </table>
+
+                <table class="pshow-kv-table">
+                    <tr><td>Área Terreno:</td><td>{{ $property->area !== null ? $property->area . ' ' . $areaSymbol : '-' }}</td></tr>
+                    <tr><td>Área Construida:</td><td>{{ $property->built_area !== null ? $property->built_area . ' ' . $areaSymbol : '-' }}</td></tr>
+                    <tr><td>Área Total:</td><td><strong>{{ $property->total_area !== null ? $property->total_area . ' ' . $areaSymbol : '-' }}</strong></td></tr>
+                    @if(!empty($property->sale_price_old))
+                        <tr><td>Venta Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_sale_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                    @endif
+                    <tr><td>Precio Venta:</td><td><strong>{{ $property->sale_price ? ($currencySymbol . ' ' . $property->money_sale_price() . ' ' . $currencyIso) : 'Indefinido' }}</strong></td></tr>
+                    @if(!empty($property->rental_price_old))
+                        <tr><td>Arriendo Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_rental_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                    @endif
+                    <tr><td>Precio Arriendo:</td><td><strong>{{ $property->rental_price ? ($currencySymbol . ' ' . $property->money_rental_price() . ' ' . $currencyIso) : 'Indefinido' }}</strong></td></tr>
+                    <tr><td>Administración:</td><td>{{ $property->administration_price ? ($currencySymbol . ' ' . $property->money_administration_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
+                    <tr><td>Permuta:</td><td>{{ $property->swap_price ? ($currencySymbol . ' ' . $property->money_swap_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
+                </table>
             </div>
         </div>
     </div>
-</div>
-<div class="section users-view black-text">
-    <div class="users-view">
-        <div class="card">
-            <div class="row container d-flex justify-content-center">
-                @if(!is_null($property->map_code))
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">map</i> Geolocalización de Inmueble&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">Mapa Google:</td>
-                                            <td>{!! $property->map_code !!}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                @endif
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">security</i> Información de Privacidad&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l4">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">País:</td>
-                                            <td>{{ optional($property->country)->country_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Departamento:</td>
-                                            <td>{{ optional($property->state)->state_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Ciudad:</td>
-                                            <td>{{ optional($property->city)->city_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Barrio:</td>
-                                            <td>{{ optional($property->neighborhood)->neighborhood_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Link Mapa:</td>
-                                            <td><a class="dt-button" href="{{ $property->map_link }}" target="_blank"><button> Abrir </button></a></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l8">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">Dirección:</td>
-                                            <td>{{ $property->address }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Código Postal:</td>
-                                            <td>{{ $property->zipcode }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Latitud:</td>
-                                            <td>{{ $property->latitude }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Longitud:</td>
-                                            <td>{{ $property->longitude }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Código Mapa:</td>
-                                            <td><span id="enlace" style="display: none !important;">{{ $property->map_code }}</span>
-                                                <button id="copiador"> Copiar </button></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">home</i> Información de Inmueble&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l4">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">Código:</td>
-                                            <td>{{ $property->code }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Categoría:</td>
-                                            <td>{{ optional($property->category)->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Matrícula Inmobiliaria:</td>
-                                            <td>{{ $property->enrollment }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Pisos:</td>
-                                            <td>{{ $property->floors }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Cuartos:</td>
-                                            <td>{{ $property->bedrooms }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Baños:</td>
-                                            <td>{{ $property->bathrooms }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Garajes:</td>
-                                            <td>{{ $property->garages }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l4">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">Exclusivo:</td>
-                                            <td>{{ $property->exclusive }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Destacado:</td>
-                                            <td>{{ $property->featured }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Amoblado:</td>
-                                            <td>{{ $property->furnished }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Negociable:</td>
-                                            <td>{{ $property->furnished }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Zona:</td>
-                                            <td>{{ optional($property->zone)->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Estrato:</td>
-                                            <td>{{ optional($property->stratum)->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Estado:</td>
-                                            <td>{{ optional($property->status)->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Condición:</td>
-                                            <td>{{ optional($property->condition)->name }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l4">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <tr>
-                                            <td class="green-text">Área Terreno:</td>
-                                            <td>{{ $property->area.' '.optional($property->type_area)->symbol }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Área Construida:</td>
-                                            <td>{{ $property->built_area.' '.optional($property->type_area)->symbol }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Área Total:</td>
-                                            <td>{{ $property->total_area.' '.optional($property->type_area)->symbol }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Venta Anterior:</td>
-                                            <td><strike>{{ optional($property->currency)->symbol.' '.$property->money_sale_price_old().' '.optional($property->currency)->iso }}</strike></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Venta:</td>
-                                            <td>{{ optional($property->currency)->symbol.' '.$property->money_sale_price().' '.optional($property->currency)->iso }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Arriendo Anterior:</td>
-                                            <td><strike>{{ optional($property->currency)->symbol.' '.$property->money_rental_price_old().' '.optional($property->currency)->iso }}</strike></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Rango de Precio Arriendo:</td>
-                                            <td>{{ optional($property->currency)->symbol.' '.$property->money_rental_price_range().' '.optional($property->currency)->iso }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Arriendo:</td>
-                                            <td>{{ optional($property->currency)->symbol.' '.$property->money_rental_price().' '.optional($property->currency)->iso }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Administración:</td>
-                                            <td>{{ optional($property->currency)->symbol.' '.$property->money_administration_price().' '.optional($property->currency)->iso }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Precio Permuta:</td>
-                                            <td>{{ optional($property->currency)->symbol.' '.$property->money_swap_price().' '.optional($property->currency)->iso }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                @if(!is_null($property->description))
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">edit</i> Descripción del Inmueble&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l6">
-                                <table class="striped responsive">
-                                    <tbody class="black-text" style="text-align: justify !important;">
-                                        <tr>
-                                            <td class="green-text">Por el Usuario:</td>
-                                            <td id="short-text-description" style="text-align: justify !important;">
-                                                {!! $property->description !!}<br />
-                                                <a href="javascript:void(0)" id="view-more-description" style="cursor:pointer;"><span class="highlight"> [Mostrar más]</span></a>
-                                            </td>
-                                            <td id="full-text-description" style="display: none !important; text-align: justify !important;">
-                                                {!! $property->description !!}<br />
-                                                <a href="javascript:void(0)" id="view-less-description" style="cursor:pointer;"><span class="highlight"> [Mostrar menos]</span></a>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="green-text">Por el Sistema:</td>
-                                            <td style="text-align: justify !important;">
-                                                <span class="users-view-id black-text">El inmueble con código {{ $property->code }}</span>
-                                                <span class="users-view-name black-text">fue publicado el {{ $property->createdData() }} como {{ optional($property->status)->name.' '.optional($property->category)->name.' en el Barrio '.optional($property->neighborhood)->neighborhood_name.' en '.optional($property->city)->city_name.', '.optional($property->state)->state_name.' - '.optional($property->country)->country_name; }}.</span><br />
-                                                <span class="users-view-id black-text">Por el Agente Inmobiliario {{ optional($property->agent)->fullname }}</span>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l6">
-                                <table class="striped responsive">
-                                    <tbody class="black-text" style="text-align: justify !important;">
-                                        <tr>
-                                            <td class="green-text">Inventario Manual:</td>
-                                            <td id="short-text-inventory" style="text-align: justify !important;">
-                                                {!! $property->inventory !!}<br />
-                                                <a href="javascript:void(0)" id="view-more-inventory" style="cursor:pointer;"><span class="highlight"> [Mostrar más]</span></a>
-                                            </td>
-                                            <td id="full-text-inventory" style="display: none !important; text-align: justify !important;">
-                                                {!! $property->inventory !!}<br />
-                                                <a href="javascript:void(0)" id="view-less-inventory" style="cursor:pointer;"><span class="highlight"> [Mostrar menos]</span></a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                @endif
-                @if(!is_null($property->private_notes))
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">security</i> Notas Privadas del Inmueble&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text" style="text-align: justify !important;">
-                                        <tr>
-                                            <td class="green-text">Por el Agente:</td>
-                                            <td id="short-text-private_notes" style="text-align: justify !important;">
-                                                {!! $property->private_notes !!}<br />
-                                                <a href="javascript:void(0)" id="view-more-private_notes" style="cursor:pointer;"><span class="highlight"> [Mostrar más]</span></a>
-                                            </td>
-                                            <td id="full-text-private_notes" style="display: none !important; text-align: justify !important;">
-                                                {!! $property->private_notes !!}<br />
-                                                <a href="javascript:void(0)" id="view-less-private_notes" style="cursor:pointer;"><span class="highlight"> [Mostrar menos]</span></a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                @endif
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">file_download</i> Atributos Internos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <span class="list-order-by-asc-vertical">
-                                            @if (is_array($property->internal_attributes))
-                                                @foreach ($internal_attributes as $internal_attribute)
-                                                    @if (in_array($internal_attribute->id, $property->internal_attributes))
-                                                        <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                            <td class="green-text"><input type="checkbox" class="filled-in" checked="checked" /><span class="black-text">{{ $internal_attribute->name }}</span></td>
-                                                        </tr>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                    <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                        <td class="green-text"><strong class="data-forced">No se seleccionaron atributos del sector</strong></td>
-                                                    </tr>
-                                            @endif
-                                        </span>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">file_upload</i> Atributos Externos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <span class="list-order-by-asc-vertical">
-                                            @if (is_array($property->external_attributes))
-                                                @foreach ($external_attributes as $external_attribute)
-                                                    @if (in_array($external_attribute->id, $property->external_attributes))
-                                                        <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                            <td class="green-text"><input type="checkbox" class="filled-in" checked="checked" /><span class="black-text">{{ $external_attribute->name }}</span></td>
-                                                        </tr>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                    <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                        <td class="green-text"><strong class="data-forced">No se seleccionaron atributos del sector</strong></td>
-                                                    </tr>
-                                            @endif
-                                        </span>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">filter_center_focus</i> Atributos del Sector&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <span class="list-order-by-asc-vertical">
-                                            @if (is_array($property->industry_attributes))
-                                                @foreach ($industry_attributes as $industry_attribute)
-                                                    @if (in_array($industry_attribute->id, $property->industry_attributes))
-                                                        <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                            <td class="green-text"><input type="checkbox" class="filled-in" checked="checked" /><span class="black-text">{{ $industry_attribute->name }}</span></td>
-                                                        </tr>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                    <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                        <td class="green-text"><strong class="data-forced">No se seleccionaron atributos del sector</strong></td>
-                                                    </tr>
-                                            @endif
-                                        </span>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">home</i> Entidades Cercanas&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <span class="list-order-by-asc-vertical">
-                                            @if (is_array($property->entities))
-                                            @foreach ($entities as $entity)
-                                                @if (in_array($entity->id, $property->entities))
-                                                    <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                        <td class="green-text"><input type="checkbox" class="filled-in" checked="checked" /><span class="black-text">{{ $entity->name }}</span></td>
-                                                    </tr>
-                                                @endif
-                                            @endforeach
-                                            @else
-                                                    <tr class="col s12 m10 l4 listOrderByAscVertical">
-                                                        <td class="green-text"><strong class="data-forced">No se seleccionaron entidades cercanas del inmueble</strong></td>
-                                                    </tr>
-                                            @endif
-                                        </span>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">attach_file</i> Documento Principal&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l12" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if ($property->main_document != NULL)
-                                            <iframe  src="{{ url('properties/documents/'.$property->code.'/'.$property->main_document) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">attachment</i> Documentos Adjuntos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <div class="masonry-gallery-wrapper">
-                                            <div class="popup-gallery">
-                                                <div class="gallery-sizer"></div>
-                                                    <div class="row">
-                                                        <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                            @php $count = 1; @endphp
-                                                                @foreach (glob('properties/documents/'.$property->code.'/*') as $document)
-                                                                    <iframe  src="{{ url('properties/documents/'.$property->code.'/'.$property->document) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                                                @php $count = $count + 1; @endphp
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">image</i> Foto Principal&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l12" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if ($property->main_photo != NULL)
-                                        <img src="{{ url('properties/photos/'.$property->code.'/'.'main/'.$property->main_photo) }}" class="img-fluid" style="width:100% !important; height:auto !important; text-align: center !important;" />
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">image</i> Fotos Adjuntas&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <div class="masonry-gallery-wrapper">
-                                            <div class="popup-gallery">
-                                                <div class="gallery-sizer"></div>
-                                                    <div class="row">
-                                                        <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                            @php
-                                                                $photos = [];
-                                                                if (!empty($property->photos)) {
-                                                                    if (is_array($property->photos)) {
-                                                                        $photos = $property->photos;
-                                                                    } elseif (is_string($property->photos)) {
-                                                                        $decoded = json_decode($property->photos, true);
-                                                                        $photos = is_array($decoded) ? $decoded : explode(',', $property->photos);
-                                                                    }
-                                                                }
-                                                            @endphp
 
-                                                            @if(!empty($photos))
-                                                                @foreach ($photos as $photo)
-                                                                    @if (!empty($photo))
-                                                                        <a href="{{ asset('properties/photos/'.$property->code.'/others/'.$photo) }}" class="listOrderByAscVertical" alt="{{ $property->title }}" title="{{ $property->title }}">
-                                                                            <img src="{{ asset('properties/photos/'.$property->code.'/others/'.$photo) }}" class="img-fluid" alt="{{ $property->code.' - '.pathinfo($photo, PATHINFO_FILENAME) }}" style="margin-left: 10px; margin-right: 10px; margin-top: 10px; margin-bottom: 10px; width:100px !important; height:100px !important;">
-                                                                        </a>
-                                                                    @endif
-                                                                @endforeach
-                                                            @else
-                                                                <strong style="text-align:left !important;" class="data-forced">No se adjuntaron fotos del inmueble</strong>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
+    {{-- UBICACIÓN, PRIVACIDAD Y PERSONAS --}}
+    <div class="pshow-grid-2">
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">location_on</i> Ubicación y Privacidad</h6>
+            </div>
+            <div class="pshow-card-body">
+                <table class="pshow-kv-table">
+                    <tr><td>País:</td><td>{{ optional($property->country)->country_name ?? '-' }}</td></tr>
+                    <tr><td>Departamento:</td><td>{{ optional($property->state)->state_name ?? '-' }}</td></tr>
+                    <tr><td>Ciudad:</td><td>{{ optional($property->city)->city_name ?? '-' }}</td></tr>
+                    <tr><td>Barrio:</td><td>{{ optional($neighborhoodObj)->neighborhood_name ?? '-' }}</td></tr>
+                    <tr><td>Complejo:</td><td>{{ trim((optional($property->type_complex)->name ?? '') . ' ' . (optional($property->complex)->complex_name ?? '')) ?: '-' }}</td></tr>
+                    <tr><td>Dirección:</td><td>{{ $property->address ?: '-' }}</td></tr>
+                    <tr><td>Código Postal:</td><td>{{ $property->zipcode ?: '-' }}</td></tr>
+                    <tr><td>Coordenadas:</td><td>{{ ($property->latitude || $property->longitude) ? ($property->latitude . ', ' . $property->longitude) : '-' }}</td></tr>
+                    @if(!empty($property->map_link))
+                        <tr><td>Google Maps:</td><td><a href="{{ $property->map_link }}" target="_blank" rel="noopener" style="color:#1565c0;font-weight:700;">Abrir en Google Maps</a></td></tr>
+                    @endif
+                    @if(!empty($property->map_code))
+                        <tr>
+                            <td>Código Mapa:</td>
+                            <td>
+                                <span id="enlace" style="display:none;">{{ $property->map_code }}</span>
+                                <button type="button" id="copiador" style="background:#e8f5e9;color:#1b5e20;border:1px solid #86efac;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;">Copiar iframe</button>
+                            </td>
+                        </tr>
+                    @endif
+                </table>
+            </div>
+        </div>
+
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">people</i> Personas y Auditoría</h6>
+            </div>
+            <div class="pshow-card-body">
+                <table class="pshow-kv-table">
+                    <tr><td>Agente Inmobiliario:</td><td><strong>{{ optional($property->agent)->fullname ?? 'Sin asignar' }}</strong></td></tr>
+                    <tr><td>Propietario:</td><td>{{ optional($property->owner)->fullname ?? '-' }}</td></tr>
+                    <tr><td>Referente:</td><td>{{ optional($property->referer)->fullname ?? '-' }}</td></tr>
+                    <tr><td>Arrendatario:</td><td>{{ optional($property->tenant)->fullname ?? '-' }}</td></tr>
+                    <tr><td>Deudor:</td><td>{{ optional($property->debtor)->fullname ?? '-' }}</td></tr>
+                    <tr><td>Creado por:</td><td>{{ optional($property->creator)->fullname ?? '-' }} ({{ $property->createdData() }})</td></tr>
+                    <tr><td>Última edición:</td><td>{{ optional($property->editor)->fullname ?? '-' }} ({{ $property->updatedData() }})</td></tr>
+                    @if($property->trashed())
+                        <tr><td>Eliminado por:</td><td style="color:#b91c1c !important;">{{ optional($property->deleter)->fullname ?? '-' }} ({{ $property->deletedData() }})</td></tr>
+                    @endif
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- MAPA EMBED --}}
+    @if(!empty($property->map_code))
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">map</i> Mapa de Ubicación</h6>
+            </div>
+            <div class="pshow-card-body pshow-map-wrap">
+                {!! $property->map_code !!}
+            </div>
+        </div>
+    @endif
+
+    {{-- DESCRIPCIÓN, INVENTARIO, REQUISITOS Y NOTAS PRIVADAS --}}
+    <div class="pshow-card">
+        <div class="pshow-card-head">
+            <h6><i class="material-icons">description</i> Descripción, Inventario, Requisitos y Notas Privadas</h6>
+        </div>
+        <div class="pshow-card-body">
+            <div class="pshow-grid-2">
+                <div>
+                    <strong style="color:#166534;">Descripción Pública:</strong>
+                    <div class="pshow-richtext" style="margin-top:6px;">{!! $property->description ?: '<p class="pshow-empty">Sin descripción registrada.</p>' !!}</div>
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">image</i> Plano Principal&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l12" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if ($property->main_plan != NULL)
-                                        <img src="{{ url('properties/plans/'.$property->code.'/'.'main/'.$property->main_plan) }}" class="img-fluid" style="width:100% !important; height:600px !important; text-align: center !important;" />
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
+                <div>
+                    <strong style="color:#166534;">Inventario Manual:</strong>
+                    <div class="pshow-richtext" style="margin-top:6px;">{!! $property->inventory ?: '<p class="pshow-empty">Sin inventario registrado.</p>' !!}</div>
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">image</i> Planos Adjuntos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <div class="masonry-gallery-wrapper">
-                                            <div class="popup-gallery">
-                                                <div class="gallery-sizer"></div>
-                                                    <div class="row">
-                                                        <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                            @if(!is_null($property->plans))
-                                                                @php $count = 1; @endphp
-                                                                    @foreach (glob('properties/plans/'.$property->code.'/others'.'/*') as $plan)
-                                                                        <a href="{{ url('properties/plans/'.$property->code.'/'.'others/'.$property->code.'-'.$count.'.jpg') }}" class="listOrderByAscVertical" alt="{{ $property->title }}" title="{{ $property->title }}">
-                                                                            <img src="{{ url('properties/plans/'.$property->code.'/'.'others/'.$property->code.'-'.$count.'.jpg') }}" class="img-fluid" alt="{{ $property->code.'('.$count.')' }}" style="margin-left: 10px; margin-right: 10px; margin-top: 10px; margin-bottom: 10px; width:100px !important; height:100px !important;" />
-                                                                        </a>
-                                                                    @php $count = $count + 1; @endphp
-                                                                @endforeach
-                                                            @else
-                                                                <strong style="text-align:left !important;" class="data-forced">No se adjuntaron planos del inmueble</strong>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
+            </div>
+
+            @if(!empty($property->requirements))
+                <hr style="margin:16px 0;border:0;border-top:1px solid #e2e8f0;">
+                <strong style="color:#166534;">Requisitos:</strong>
+                <div class="pshow-richtext" style="margin-top:6px;">{!! $property->requirements !!}</div>
+            @endif
+
+            @if(!empty($property->private_notes))
+                <hr style="margin:16px 0;border:0;border-top:1px solid #fecaca;">
+                <strong style="color:#b91c1c;"><i class="material-icons" style="font-size:16px;vertical-align:middle;">lock</i> Notas Privadas (Absoluta Reserva):</strong>
+                <div class="pshow-richtext" style="margin-top:6px;background:#fef2f2;padding:12px 14px;border-radius:8px;border:1px solid #fecaca;">{!! $property->private_notes !!}</div>
+            @endif
+        </div>
+    </div>
+
+    {{-- ATRIBUTOS Y ENTIDADES --}}
+    <div class="pshow-grid-2">
+        @php
+            $attrSections = [
+                ['title' => 'Atributos Internos', 'icon' => 'weekend', 'all' => $internal_attributes, 'selected' => is_array($property->internal_attributes) ? array_map('strval', $property->internal_attributes) : [], 'empty' => 'No se seleccionaron atributos internos.'],
+                ['title' => 'Atributos Externos', 'icon' => 'nature_people', 'all' => $external_attributes, 'selected' => is_array($property->external_attributes) ? array_map('strval', $property->external_attributes) : [], 'empty' => 'No se seleccionaron atributos externos.'],
+                ['title' => 'Atributos del Sector', 'icon' => 'location_city', 'all' => $industry_attributes, 'selected' => is_array($property->industry_attributes) ? array_map('strval', $property->industry_attributes) : [], 'empty' => 'No se seleccionaron atributos del sector.'],
+                ['title' => 'Entidades Cercanas', 'icon' => 'store', 'all' => $entities, 'selected' => is_array($property->entities) ? array_map('strval', $property->entities) : [], 'empty' => 'No se seleccionaron entidades cercanas.'],
+            ];
+        @endphp
+        @foreach($attrSections as $sec)
+            @php
+                $matched = $sec['all']->filter(function ($item) use ($sec) {
+                    return in_array((string) $item->id, $sec['selected'], true);
+                });
+            @endphp
+            <div class="pshow-card">
+                <div class="pshow-card-head">
+                    <h6><i class="material-icons">{{ $sec['icon'] }}</i> {{ $sec['title'] }} ({{ $matched->count() }})</h6>
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">ondemand_video</i> Video Principal&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l6" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if (!is_null($property->main_video))
-                                        <video controls muted autoplay preload="auto" poster="{{ url('properties/photos/'.$property->code.'/'.'main/'.$property->main_photo) }}" style="width:100%; height:360px;" height="360" title="{{ $property->title.' | '.config('app.name') }}">
-                                            <source src="{{ url('properties/videos/'.$property->code.'/'.'main/'.$property->main_video) }}" type="video/mp4" />
-                                            {{--<source src="{{ $inmueble->main_video }}" type="video/webm" />
-                                            <source src="{{ $inmueble->main_video }}" type="video/ogg" />--}}
-                                            Tu navegador no soporta HTML5 Video
-                                        </video>
-                                        @elseif (is_null($property->main_video))
-                                            <strong style="text-align:left !important;" class="data-forced">No se adjuntó el video prinicpal del inmueble</strong>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l6" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if (!is_null($property->link_facebook))
-                                            <iframe  src="{{ url('properties/videos/'.$property->code.'/'.$property->main_video) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                        @else
-                                            <strong style="text-align:left !important;" class="data-forced">No se adjuntó el video prinicpal del inmueble</strong>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
+                <div class="pshow-card-body">
+                    @if($matched->isNotEmpty())
+                        <div class="pshow-chips">
+                            @foreach($matched as $m)
+                                <span class="pshow-chip"><i class="material-icons">check</i> {{ $m->name }}</span>
+                            @endforeach
                         </div>
-                    </fieldset>
+                    @else
+                        <p class="pshow-empty">{{ $sec['empty'] }}</p>
+                    @endif
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">ondemand_video</i> Videos Adjuntos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <div class="masonry-gallery-wrapper">
-                                            <div class="popup-gallery">
-                                                <div class="gallery-sizer"></div>
-                                                    <div class="row">
-                                                        <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                            @if(!is_null($property->videos))
-                                                                @php $count = 1; @endphp
-                                                                    @foreach (glob('properties/videos/'.$property->code.'/*') as $video)
-                                                                        <iframe src="{{ url('properties/videos/'.$property->code.'/'.$property->video) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                                                    @php $count = $count + 1; @endphp
-                                                                @endforeach
-                                                            @else
-                                                                <strong style="text-align:left !important;" class="data-forced">No se adjuntaron videos del inmueble</strong>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tbody>
-                                </table>
-                            </div>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- GALERÍA DE FOTOS --}}
+    <div class="pshow-card">
+        <div class="pshow-card-head">
+            <h6><i class="material-icons">photo_library</i> Galería de Fotos ({{ count($galleryPhotos) }})</h6>
+        </div>
+        <div class="pshow-card-body">
+            @if(!empty($galleryPhotos))
+                <div class="pshow-gallery popup-gallery">
+                    @foreach($galleryPhotos as $photo)
+                        <a href="{{ asset('properties/photos/' . $property->code . '/others/' . $photo) }}" title="{{ $property->title }}">
+                            <img src="{{ asset('properties/photos/' . $property->code . '/others/' . $photo) }}" alt="{{ $property->code }}" onerror="this.onerror=null;this.src='{{ $defaultImg }}';" />
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <p class="pshow-empty">No se adjuntaron fotos adicionales.</p>
+            @endif
+        </div>
+    </div>
+
+    {{-- PLANOS, DOCUMENTOS, VIDEOS Y AUDIOS --}}
+    <div class="pshow-grid-2">
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">layers</i> Planos</h6>
+            </div>
+            <div class="pshow-card-body">
+                @if(!empty($property->main_plan))
+                    <p style="margin-top:0;"><strong>Plano Principal:</strong></p>
+                    <a href="{{ asset('properties/plans/' . $property->code . '/main/' . $property->main_plan) }}" target="_blank">
+                        <img src="{{ asset('properties/plans/' . $property->code . '/main/' . $property->main_plan) }}" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid #e2e8f0;" alt="Plano principal" />
+                    </a>
+                @endif
+                @if(!empty($plansList))
+                    <div class="pshow-gallery" style="margin-top:12px;">
+                        @foreach($plansList as $pFile)
+                            <a href="{{ asset('properties/plans/' . $property->code . '/others/' . $pFile) }}" target="_blank">
+                                <img src="{{ asset('properties/plans/' . $property->code . '/others/' . $pFile) }}" alt="{{ $pFile }}" />
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+                @if(empty($property->main_plan) && empty($plansList))
+                    <p class="pshow-empty">No se adjuntaron planos del inmueble.</p>
+                @endif
+            </div>
+        </div>
+
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">attach_file</i> Documentos</h6>
+            </div>
+            <div class="pshow-card-body">
+                <div class="pshow-doc-list">
+                    @if(!empty($property->main_document))
+                        <a class="pshow-doc-pill" href="{{ asset('properties/documents/' . $property->code . '/main/' . $property->main_document) }}" target="_blank">
+                            <i class="material-icons" style="color:#2e7d32;">description</i> Principal: {{ $property->main_document }}
+                        </a>
+                    @endif
+                    @foreach($docsList as $dFile)
+                        <a class="pshow-doc-pill" href="{{ asset('properties/documents/' . $property->code . '/others/' . $dFile) }}" target="_blank">
+                            <i class="material-icons" style="color:#1565c0;">attachment</i> {{ $dFile }}
+                        </a>
+                    @endforeach
+                </div>
+                @if(empty($property->main_document) && empty($docsList))
+                    <p class="pshow-empty">No se adjuntaron documentos del inmueble.</p>
+                @endif
+            </div>
+        </div>
+
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">videocam</i> Videos y Enlaces</h6>
+            </div>
+            <div class="pshow-card-body">
+                @if(!empty($property->main_video))
+                    <video controls preload="metadata" poster="{{ $mainPhotoUrl }}" style="width:100%;max-height:280px;border-radius:8px;background:#000;">
+                        <source src="{{ asset('properties/videos/' . $property->code . '/main/' . $property->main_video) }}" type="video/mp4">
+                    </video>
+                @endif
+                @if(!empty($videosList))
+                    <div class="pshow-doc-list" style="margin-top:10px;">
+                        @foreach($videosList as $vFile)
+                            <a class="pshow-doc-pill" href="{{ asset('properties/videos/' . $property->code . '/others/' . $vFile) }}" target="_blank">
+                                <i class="material-icons" style="color:#7e22ce;">ondemand_video</i> {{ $vFile }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+                @if(!empty($property->link_youtube) || !empty($property->link_facebook))
+                    <div class="pshow-doc-list" style="margin-top:10px;">
+                        @if(!empty($property->link_youtube))
+                            <a class="pshow-doc-pill" href="{{ $property->link_youtube }}" target="_blank" rel="noopener">
+                                <i class="material-icons" style="color:#dc2626;">play_circle_filled</i> Ver en YouTube
+                            </a>
+                        @endif
+                        @if(!empty($property->link_facebook))
+                            <a class="pshow-doc-pill" href="{{ $property->link_facebook }}" target="_blank" rel="noopener">
+                                <i class="material-icons" style="color:#1d4ed8;">ondemand_video</i> Ver en Facebook
+                            </a>
+                        @endif
+                    </div>
+                @endif
+                @if(empty($property->main_video) && empty($videosList) && empty($property->link_youtube) && empty($property->link_facebook))
+                    <p class="pshow-empty">No se adjuntaron videos ni enlaces multimedia.</p>
+                @endif
+            </div>
+        </div>
+
+        <div class="pshow-card">
+            <div class="pshow-card-head">
+                <h6><i class="material-icons">audiotrack</i> Audios</h6>
+            </div>
+            <div class="pshow-card-body">
+                @if(!empty($property->main_audio))
+                    <p style="margin-top:0;"><strong>Audio Principal:</strong></p>
+                    <audio controls style="width:100%;">
+                        <source src="{{ asset('properties/audios/' . $property->code . '/main/' . $property->main_audio) }}">
+                    </audio>
+                @endif
+                @if(!empty($audiosList))
+                    @foreach($audiosList as $aFile)
+                        <div style="margin-top:10px;">
+                            <small style="color:#475569;display:block;margin-bottom:4px;">{{ $aFile }}</small>
+                            <audio controls style="width:100%;">
+                                <source src="{{ asset('properties/audios/' . $property->code . '/others/' . $aFile) }}">
+                            </audio>
                         </div>
-                    </fieldset>
+                    @endforeach
+                @endif
+                @if(empty($property->main_audio) && empty($audiosList))
+                    <p class="pshow-empty">No se adjuntaron audios del inmueble.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- CÓDIGOS QR Y DE BARRAS --}}
+    <div class="pshow-card">
+        <div class="pshow-card-head">
+            <h6><i class="material-icons">code</i> Códigos QR y de Barras</h6>
+        </div>
+        <div class="pshow-card-body">
+            <div class="pshow-grid-2" style="align-items:center;text-align:center;">
+                <div>
+                    <p style="margin:0 0 8px;font-weight:700;color:#166534;">Código QR (Enlace Directo)</p>
+                    @if(!empty($property->qrcode) && file_exists(public_path('properties/codes/qrcodes/' . $property->qrcode)))
+                        <img src="{{ asset('properties/codes/qrcodes/' . $property->qrcode) }}" style="width:180px;height:180px;border:1px solid #e2e8f0;border-radius:8px;padding:6px;" alt="QR" />
+                    @else
+                        <p class="pshow-empty">Código QR no generado aún (guarda el inmueble para regenerarlo).</p>
+                    @endif
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">audiotrack</i> Audio Principal&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l12" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if (!is_null($property->main_audio))
-                                            <iframe  src="{{ url('properties/audios/'.$property->code.'/'.$property->main_audio) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                        @else
-                                            <strong style="text-align:left !important;" class="data-forced">No se adjuntó el audio prinicpal del inmueble</strong>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
+                <div>
+                    <p style="margin:0 0 8px;font-weight:700;color:#166534;">Código de Barras</p>
+                    @if(!empty($property->barcode) && file_exists(public_path('properties/codes/barcodes/' . $property->barcode)))
+                        <img src="{{ asset('properties/codes/barcodes/' . $property->barcode) }}" style="max-width:100%;max-height:110px;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;" alt="Código de barras" />
+                    @else
+                        <p class="pshow-empty">Código de barras no generado aún.</p>
+                    @endif
                 </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">audiotrack</i> Audios Adjuntos&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center">
-                            <div class="col s12 m12 l12">
-                                <table class="striped responsive">
-                                    <tbody class="black-text">
-                                        <div class="masonry-gallery-wrapper">
-                                            <div class="popup-gallery">
-                                                <div class="gallery-sizer"></div>
-                                                    <div class="row">
-                                                        <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
-                                                            @php $count = 1; @endphp
-                                                                @foreach (glob('properties/audios/'.$property->code.'/*') as $audio)
-                                                                    <iframe  src="{{ url('properties/audios/'.$property->code.'/'.$property->audio) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                                                                @php $count = $count + 1; @endphp
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="col s12 m12 l12">
-                    <fieldset class="border p-2 container d-flex justify-content-center">
-                        <legend class="w-auto"><h6 class="black-text">&nbsp;&nbsp;<i class="material-icons">code</i> Códigos Qr/Barra&nbsp;&nbsp;&nbsp;</h6></legend>
-                        <div class="row container d-flex justify-content-center" style="text-align: center !important;">
-                            <div class="col s12 m12 l2" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if (!is_null($property->qrcode))
-                                            <img src="{{ url('properties/codes/qrcodes/'.$property->qrcode) }}" style="width:auto !important; height:200px !important; text-align: center !important;" />
-                                        @else
-                                            <strong style="text-align:left !important;" class="data-forced">No se generó el código qr del inmueble</strong>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col s12 m12 l10" style="text-align: center !important;">
-                                <table class="striped responsive center" style="text-align: center !important;">
-                                    <tbody class="black-text" style="text-align: center !important;">
-                                        @if (!is_null($property->barcode))
-                                            <img src="{{ url('properties/codes/barcodes/'.$property->barcode) }}" style="width:60% !important; height:auto !important; text-align: center !important;" />
-                                        @else
-                                            <strong style="text-align:left !important;" class="data-forced">No se generó el códgio de barras del inmueble</strong>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-                <p>&nbsp;</p>
             </div>
         </div>
     </div>
@@ -767,24 +648,105 @@
 @endsection
 
 @section('foot')
-<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/custom-cmi.js') }}"></script>
-<script type="text/javascript" charset="utf8" src="{{ asset('assets/js/clipboard.min.js') }}"></script>
-<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/vendors/magnific-popup/jquery.magnific-popup.min.js') }}"></script>
-<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/vendors/imagesloaded.pkgd.min.js') }}"></script>
-<script type="text/javascript" charset="utf8" src="{{ asset('assets/js/scripts/media-gallery-page.min.js') }}"></script>
-<script type="text/javascript" charset="utf8">
-    var boton = document.getElementById("copiador");
-    boton.addEventListener("click", copiarAlPortapapeles, false);
-    function copiarAlPortapapeles()
-    {
-        var enlace = document.getElementById("enlace");
-        var inputFalso = document.createElement("input");
-        inputFalso.setAttribute("value", enlace.innerHTML);
-        document.body.appendChild(inputFalso);
-        inputFalso.select();
-        document.execCommand("copy");
-        document.body.removeChild(inputFalso);
-        alert("Copiado al portapapeles!");
+<script src="{{ asset('assets/backoffice/vendors/magnific-popup/jquery.magnific-popup.min.js') }}"></script>
+<script>
+$(function () {
+    $.ajaxSetup({
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+    });
+
+    if ($.fn.magnificPopup) {
+        $('.popup-gallery').magnificPopup({
+            delegate: 'a',
+            type: 'image',
+            gallery: { enabled: true }
+        });
     }
+
+    function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                if (window.Swal) Swal.fire({ icon: 'success', text: successMsg, timer: 1600, showConfirmButton: false });
+                else alert(successMsg);
+            });
+        } else {
+            var temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            alert(successMsg);
+        }
+    }
+
+    $('#btnCopyPublicUrl').on('click', function () {
+        copyText($(this).data('copy'), 'Enlace público copiado al portapapeles.');
+    });
+
+    $('#copiador').on('click', function () {
+        copyText($('#enlace').text(), 'Código del mapa copiado al portapapeles.');
+    });
+
+    $('#btnDeletePropertyShow').on('click', function () {
+        var url = $(this).data('url');
+        Swal.fire({
+            title: '¿Eliminar inmueble?',
+            text: 'El inmueble pasará a la papelera y dejará de mostrarse en el portal.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#c62828',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then(function (res) {
+            if (res.isConfirmed || res.value) {
+                $.ajax({
+                    url: url,
+                    method: 'DELETE',
+                    dataType: 'json',
+                    success: function (resp) {
+                        Swal.fire({ icon: 'success', text: resp.message || 'Inmueble eliminado.' }).then(function () {
+                            window.location.reload();
+                        });
+                    },
+                    error: function (xhr) {
+                        Swal.fire({ icon: 'error', text: xhr.responseJSON?.message || 'No se pudo eliminar el inmueble.' });
+                    }
+                });
+            }
+        });
+    });
+
+    $('#btnRestorePropertyShow').on('click', function () {
+        var url = $(this).data('url');
+        Swal.fire({
+            title: '¿Restaurar inmueble?',
+            text: 'El inmueble volverá a estar activo en la plataforma.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#2e7d32',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Sí, restaurar',
+            cancelButtonText: 'Cancelar'
+        }).then(function (res) {
+            if (res.isConfirmed || res.value) {
+                $.ajax({
+                    url: url,
+                    method: 'POST',
+                    dataType: 'json',
+                    success: function (resp) {
+                        Swal.fire({ icon: 'success', text: resp.message || 'Inmueble restaurado.' }).then(function () {
+                            window.location.reload();
+                        });
+                    },
+                    error: function (xhr) {
+                        Swal.fire({ icon: 'error', text: xhr.responseJSON?.message || 'No se pudo restaurar el inmueble.' });
+                    }
+                });
+            }
+        });
+    });
+});
 </script>
 @endsection

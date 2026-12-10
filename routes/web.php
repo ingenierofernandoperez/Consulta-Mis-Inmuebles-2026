@@ -1292,6 +1292,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('message/print', [MessageController::class, 'print'])->name('message.print');
 // NOTIFICATION
     Route::get('notification/inbox', [NotificationController::class, 'inbox'])->name('notification.inbox');
+    Route::post('notification/run-migration', [NotificationController::class, 'runMigration'])->name('notification.run_migration');
     Route::get('notification/restore', [NotificationController::class, 'restore'])->name('notification.restore');
     Route::post('notification_make_restore/{id?}', [NotificationController::class, 'make_restore'])->name('notification.make_restore');
     Route::post('notification/{id}/read', [NotificationController::class, 'markAsRead'])->name('notification.read');
@@ -1344,23 +1345,26 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('product/generate', [ProductController::class, 'generate'])->name('product.generate');
     Route::get('product/print', [ProductController::class, 'print'])->name('product.print');
 // PROPERTY
-    Route::resource('property', PropertyController::class);
-    Route::get('property', [PropertyController::class, 'index'])->name('property.index');
-    Route::get('property/create', [PropertyController::class, 'create'])->name('property.create');
-    Route::get('property/{property}/edit', [PropertyController::class, 'edit'])->name('property.edit');
-    Route::get('property/{property}/show', [PropertyController::class, 'show'])->name('property.show');
-    Route::delete('property/{property}/destroy', [PropertyController::class, 'destroy'])->name('property.destroy');
     Route::get('property/print', [PropertyController::class, 'print'])->name('property.print');
+    Route::get('property/generate', [PropertyController::class, 'generate'])->name('property.generate');
     Route::get('property_export', [PropertyController::class, 'export'])->name('property.export');
     Route::get('property_import', [PropertyController::class, 'import'])->name('property.import');
     Route::post('property_make_import', [PropertyController::class, 'make_import'])->name('property.make_import');
-    Route::get('property/generate', [PropertyController::class, 'generate'])->name('property.generate');
+    Route::get('property-locations/states/{country_code}', [PropertyController::class, 'states'])->name('property.loc.states');
+    Route::get('property-locations/cities/{state_code}', [PropertyController::class, 'cities'])->name('property.loc.cities');
+    Route::get('property-locations/neighborhoods/{city_code}', [PropertyController::class, 'neighborhoods'])->name('property.loc.neighborhoods');
+    Route::get('property-locations/complexes/{neighborhood_code}', [PropertyController::class, 'complexes'])->name('property.loc.complexes');
+    Route::post('property-locations/neighborhoods/quick-store', [PropertyController::class, 'quickStoreNeighborhood'])->name('property.quick_neighborhood');
+    Route::post('property-locations/complexes/quick-store', [PropertyController::class, 'quickStoreComplex'])->name('property.quick_complex');
+    Route::resource('property', PropertyController::class);
+    Route::get('property/{property}/show', [PropertyController::class, 'show'])->name('property.show');
+    Route::delete('property/{property}/destroy', [PropertyController::class, 'destroy'])->name('property.destroy');
     Route::get('property/{property}/catalog', [PropertyController::class, 'generatePdf'])->name('property.catalog');
-    Route::get('property/{property}/restore', [PropertyController::class, 'restore'])->name('property.restore');
+    Route::match(['get', 'post'], 'property/{property}/restore', [PropertyController::class, 'restore'])->name('property.restore');
+    Route::post('property/{property}/show', [PropertyController::class, 'verifyCaptcha'])->name('property.verifyCaptcha');
     Route::get('states/{country_id}', [PropertyController::class, 'states'])->name('property.states');
     Route::get('cities/{state_id}', [PropertyController::class, 'cities'])->name('property.cities');
-    Route::get('neighborhoods/{inspection_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
-    Route::post('property/{property}/show', [PropertyController::class, 'verifyCaptcha'])->name('property.verifyCaptcha');
+    Route::get('neighborhoods/{city_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
 // PAYMENT
     Route::resource('payment', \App\Http\Controllers\PaymentController::class);
     Route::get('payment', [\App\Http\Controllers\PaymentController::class, 'index'])->name('payment.index');

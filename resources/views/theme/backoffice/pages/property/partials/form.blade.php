@@ -1,0 +1,1089 @@
+@php
+    $isEdit = ($mode ?? 'create') === 'edit';
+    $formAction = $isEdit
+        ? route('backoffice.property.update', $property)
+        : route('backoffice.property.store');
+
+    $valCode = old('code', $isEdit ? $property->code : ($codeUnico ?? $property->code));
+    $valTitleFlag = old('title_flag', $property->title_flag ?: 'No');
+    $valTitle = old('title', $property->title);
+    $valCountry = old('country_code', $isEdit ? $property->country_code : ($defaultCountryCode ?? $property->country_code));
+    $valState = old('state_code', $property->state_code);
+    $valCity = old('city_code', $property->city_code);
+    $valNeighborhood = old('neighborhood_code', $resolvedNeighborhoodCode ?? $property->neighborhood_code);
+    $valTypeComplex = old('type_complex_id', $property->type_complex_id);
+    $valComplex = old('complex_code', $property->complex_code);
+    $valTypeDir = old('type_direction_id', $property->type_direction_id);
+    $valCategory = old('category_id', $property->category_id);
+    $valZone = old('zone_id', $property->zone_id);
+    $valStratum = old('stratum_id', $property->stratum_id);
+    $valStatus = old('status_id', $property->status_id);
+    $valCondition = old('condition_id', $property->condition_id);
+    $valCurrency = old('currency_id', $property->currency_id);
+    $valTypeArea = old('type_area_id', $property->type_area_id);
+    $valAgent = old('agent_id', $property->agent_id ?? Auth::id());
+    $valReferer = old('referer_id', $property->referer_id);
+    $valOwner = old('owner_id', $property->owner_id);
+    $valTenant = old('tenant_id', $property->tenant_id);
+    $valDebtor = old('debtor_id', $property->debtor_id);
+
+    $valExclusive = old('exclusive', $property->exclusive ?: 'No');
+    $valFeatured = old('featured', $property->featured ?: 'No');
+    $valNegotiable = old('negotiable', $property->negotiable ?: 'Si');
+    $valFurnished = old('furnished', $property->furnished ?: 'No');
+    $valAdminIncluded = old('admin_included', $property->admin_included ?: 'No');
+    $valActive = old('active', $property->active ?: 'Si');
+
+    $selectedInternal = old('internal_attributes', is_array($property->internal_attributes) ? $property->internal_attributes : []);
+    $selectedExternal = old('external_attributes', is_array($property->external_attributes) ? $property->external_attributes : []);
+    $selectedIndustry = old('industry_attributes', is_array($property->industry_attributes) ? $property->industry_attributes : []);
+    $selectedEntities = old('entities', is_array($property->entities) ? $property->entities : []);
+
+    $existingDocuments = $isEdit ? $property->mediaList('documents') : [];
+    $existingPlans = $isEdit ? $property->mediaList('plans') : [];
+    $existingVideos = $isEdit ? $property->mediaList('videos') : [];
+    $existingAudios = $isEdit ? $property->mediaList('audios') : [];
+@endphp
+
+<div id="super-loading-overlay">
+    <div class="prop-loader-box">
+        <i class="material-icons prop-loader-icon">cloud_upload</i>
+        <h5 class="prop-loader-title">{{ $isEdit ? 'Guardando cambios y procesando archivos...' : 'Registrando inmueble y procesando archivos...' }}</h5>
+        <p class="prop-loader-text">Por favor no cierres ni recargues esta pestaña. Este proceso puede tardar unos segundos si adjuntaste varias imágenes.</p>
+        <div class="progress green lighten-4">
+            <div class="indeterminate green darken-2"></div>
+        </div>
+    </div>
+</div>
+
+{{-- Barra de navegación rápida entre secciones --}}
+<div class="prop-nav-sticky">
+    <div class="prop-nav-pills">
+        <a href="#sec-basica" class="prop-nav-pill active"><i class="material-icons">home</i> 1. Principal</a>
+        <a href="#sec-ubicacion" class="prop-nav-pill"><i class="material-icons">location_on</i> 2. Ubicación</a>
+        <a href="#sec-precios" class="prop-nav-pill"><i class="material-icons">attach_money</i> 3. Precios y Áreas</a>
+        <a href="#sec-opciones" class="prop-nav-pill"><i class="material-icons">tune</i> 4. Opciones</a>
+        <a href="#sec-textos" class="prop-nav-pill"><i class="material-icons">description</i> 5. Textos</a>
+        <a href="#sec-atributos" class="prop-nav-pill"><i class="material-icons">playlist_add_check</i> 6. Atributos</a>
+        <a href="#sec-multimedia" class="prop-nav-pill"><i class="material-icons">photo_library</i> 7. Multimedia</a>
+        <a href="#sec-personas" class="prop-nav-pill"><i class="material-icons">people</i> 8. Personas</a>
+    </div>
+</div>
+
+@if ($errors->any())
+    <div class="prop-error-banner">
+        <div class="prop-error-banner-head">
+            <i class="material-icons">error_outline</i>
+            <strong>Por favor revisa los siguientes campos antes de guardar ({{ $errors->count() }}):</strong>
+        </div>
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+<form method="POST" id="formProperty" action="{{ $formAction }}" enctype="multipart/form-data" class="prop-form">
+    @csrf
+    @if($isEdit)
+        @method('PUT')
+    @endif
+
+    <input type="hidden" id="order" name="order" value="" />
+    @if($isEdit)
+        <input type="hidden" name="editor_id" value="{{ Auth::id() }}" />
+    @else
+        <input type="hidden" name="creator_id" value="{{ Auth::id() }}" />
+    @endif
+
+    {{-- ==================== SECCIÓN 1: INFORMACIÓN PRINCIPAL ==================== --}}
+    <section id="sec-basica" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">1</span>
+                <div>
+                    <h6>Información Principal y Clasificación</h6>
+                    <small>Datos básicos que identifican el inmueble en el portal y en el panel.</small>
+                </div>
+            </div>
+            <span class="prop-code-pill">Código: <strong>{{ $valCode }}</strong></span>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-grid prop-grid-4">
+                <div class="prop-field">
+                    <label for="code">Código del Inmueble <span class="req">*</span></label>
+                    <input id="code" type="text" name="code" value="{{ $valCode }}" readonly class="prop-input prop-readonly" />
+                    @error('code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="enrollment">Matrícula Inmobiliaria</label>
+                    <input id="enrollment" type="text" name="enrollment" value="{{ old('enrollment', $property->enrollment) }}" placeholder="Ej: 350-123456" class="prop-input" />
+                    @error('enrollment') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="status_id">Estado de Gestión <span class="req">*</span></label>
+                    <select id="status_id" name="status_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona estado...</option>
+                        @foreach($status as $statu)
+                            <option value="{{ $statu->id }}" {{ (string) $valStatus === (string) $statu->id ? 'selected' : '' }}>{{ $statu->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('status_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="category_id">Categoría / Tipo <span class="req">*</span></label>
+                    <select id="category_id" name="category_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona categoría...</option>
+                        @foreach($categories as $category)
+                            <option value="{{ $category->id }}" {{ (string) $valCategory === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('category_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="condition_id">Condición <span class="req">*</span></label>
+                    <select id="condition_id" name="condition_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona condición...</option>
+                        @foreach($conditions as $condition)
+                            <option value="{{ $condition->id }}" {{ (string) $valCondition === (string) $condition->id ? 'selected' : '' }}>{{ $condition->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('condition_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="zone_id">Zona <span class="req">*</span></label>
+                    <select id="zone_id" name="zone_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona zona...</option>
+                        @foreach($zones as $zone)
+                            <option value="{{ $zone->id }}" {{ (string) $valZone === (string) $zone->id ? 'selected' : '' }}>{{ $zone->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('zone_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="stratum_id">Estrato <span class="req">*</span></label>
+                    <select id="stratum_id" name="stratum_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona estrato...</option>
+                        @foreach($stratums as $stratum)
+                            <option value="{{ $stratum->id }}" {{ (string) $valStratum === (string) $stratum->id ? 'selected' : '' }}>{{ $stratum->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('stratum_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>¿Personalizar Título? <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item">
+                            <input type="radio" id="title_flag_no" name="title_flag" value="No" {{ $valTitleFlag !== 'Si' ? 'checked' : '' }}>
+                            <span>Automático</span>
+                        </label>
+                        <label class="prop-seg-item">
+                            <input type="radio" id="title_flag_si" name="title_flag" value="Si" {{ $valTitleFlag === 'Si' ? 'checked' : '' }}>
+                            <span>Personalizado</span>
+                        </label>
+                    </div>
+                    @error('title_flag') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div id="oculta_tf" class="prop-field prop-mt-12 {{ $valTitleFlag === 'Si' ? '' : 'oculta_tf' }}">
+                <label for="title">Título Personalizado del Inmueble <span class="req">*</span></label>
+                <input id="title" type="text" name="title" value="{{ $valTitle }}" placeholder="Ej: Hermosa casa campestre con piscina en Ibagué" class="prop-input" maxlength="255" />
+                @error('title') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+
+            <div id="autoTitlePreviewBox" class="prop-preview-box prop-mt-12 {{ $valTitleFlag === 'Si' ? 'oculta_tf' : '' }}">
+                <i class="material-icons">title</i>
+                <div>
+                    <small>Vista previa del título automático:</small>
+                    <strong id="autoTitlePreviewText">{{ $property->title ?: 'Se generará automáticamente según Estado, Categoría, Barrio y Ciudad.' }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 2: UBICACIÓN Y GEOLOCALIZACIÓN ==================== --}}
+    <section id="sec-ubicacion" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">2</span>
+                <div>
+                    <h6>Ubicación, Dirección y Mapa</h6>
+                    <small>La dirección exacta se mantiene en privacidad administrativa; en el portal se muestra la zona/barrio y mapa si lo configuras.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-grid prop-grid-3">
+                <div class="prop-field">
+                    <label for="country_code">País <span class="req">*</span></label>
+                    <select id="country_code" name="country_code" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona país...</option>
+                        @foreach($countries as $country)
+                            <option value="{{ $country->country_code }}" {{ (string) $valCountry === (string) $country->country_code ? 'selected' : '' }}>{{ $country->country_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('country_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="state_code">Departamento <span class="req">*</span></label>
+                    <select id="state_code" name="state_code" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona departamento...</option>
+                        @foreach($states as $state)
+                            <option value="{{ $state->state_code }}" {{ (string) $valState === (string) $state->state_code ? 'selected' : '' }}>{{ $state->state_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('state_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="city_code">Ciudad / Municipio <span class="req">*</span></label>
+                    <select id="city_code" name="city_code" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona ciudad...</option>
+                        @foreach($cities as $city)
+                            <option value="{{ $city->city_code }}" {{ (string) $valCity === (string) $city->city_code ? 'selected' : '' }}>{{ $city->city_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('city_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <div class="prop-label-row">
+                        <label for="neighborhood_code">Barrio / Sector</label>
+                        <button type="button" class="prop-mini-add" id="openQuickNeighborhoodModal" title="Crear nuevo barrio en la ciudad seleccionada">+ Nuevo</button>
+                    </div>
+                    <select id="neighborhood_code" name="neighborhood_code" class="select2 browser-default prop-select">
+                        <option value="">Opcional / Selecciona barrio...</option>
+                        @foreach($neighborhoods as $neighborhood)
+                            <option value="{{ $neighborhood->neighborhood_code }}" {{ (string) $valNeighborhood === (string) $neighborhood->neighborhood_code ? 'selected' : '' }}>{{ $neighborhood->neighborhood_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('neighborhood_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="type_complex_id">Tipo de Complejo</label>
+                    <select id="type_complex_id" name="type_complex_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional (Conjunto, Edificio, Condominio...)</option>
+                        @foreach($type_complexes as $type_complex)
+                            <option value="{{ $type_complex->id }}" {{ (string) $valTypeComplex === (string) $type_complex->id ? 'selected' : '' }}>{{ $type_complex->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('type_complex_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <div class="prop-label-row">
+                        <label for="complex_code">Nombre del Complejo</label>
+                        <button type="button" class="prop-mini-add" id="openQuickComplexModal" title="Crear nuevo complejo en el barrio seleccionado">+ Nuevo</button>
+                    </div>
+                    <select id="complex_code" name="complex_code" class="select2 browser-default prop-select">
+                        <option value="">Opcional / Selecciona complejo...</option>
+                        @foreach($complexes as $complex)
+                            <option value="{{ $complex->complex_code }}" {{ (string) $valComplex === (string) $complex->complex_code ? 'selected' : '' }}>{{ $complex->complex_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('complex_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="prop-subdivider"><span>Dirección Detallada (Uso Privado)</span></div>
+
+            <div class="prop-grid prop-grid-6">
+                <div class="prop-field">
+                    <label for="type_direction_id">Tipo Vía</label>
+                    <select id="type_direction_id" name="type_direction_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional...</option>
+                        @foreach($type_directions as $type_direction)
+                            <option value="{{ $type_direction->id }}" {{ (string) $valTypeDir === (string) $type_direction->id ? 'selected' : '' }}>{{ $type_direction->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('type_direction_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="complement">Vía / Complemento</label>
+                    <input id="complement" type="text" name="complement" value="{{ old('complement', $property->complement) }}" placeholder="Ej: 5ta / 42" class="prop-input" />
+                    @error('complement') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="numeral">Número (#)</label>
+                    <input id="numeral" type="text" name="numeral" value="{{ old('numeral', $property->numeral) }}" placeholder="Ej: 12" class="prop-input" />
+                    @error('numeral') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="stripe">Placa (-)</label>
+                    <input id="stripe" type="text" name="stripe" value="{{ old('stripe', $property->stripe) }}" placeholder="Ej: 45" class="prop-input" />
+                    @error('stripe') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="zipcode">Código Postal</label>
+                    <input id="zipcode" type="number" name="zipcode" value="{{ old('zipcode', $property->zipcode) }}" placeholder="Ej: 730001" class="prop-input" />
+                    @error('zipcode') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="additional">Interior / Apto / Casa</label>
+                    <input id="additional" type="text" name="additional" value="{{ old('additional', $property->additional) }}" placeholder="Ej: Torre 2 Apto 501" class="prop-input" />
+                    @error('additional') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="prop-preview-box prop-mt-12">
+                <i class="material-icons">place</i>
+                <div>
+                    <small>Dirección armada automáticamente:</small>
+                    <strong id="liveAddressPreview">{{ $property->address ?: 'Se armará automáticamente a medida que diligencies los campos de ubicación.' }}</strong>
+                </div>
+            </div>
+
+            <div class="prop-subdivider"><span>Geolocalización y Google Maps (Opcional)</span></div>
+
+            <div class="prop-grid prop-grid-3">
+                <div class="prop-field">
+                    <label for="latitude">Latitud</label>
+                    <input id="latitude" type="text" name="latitude" value="{{ old('latitude', $property->latitude) }}" placeholder="Ej: 4.438889" class="prop-input" />
+                    @error('latitude') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="longitude">Longitud</label>
+                    <input id="longitude" type="text" name="longitude" value="{{ old('longitude', $property->longitude) }}" placeholder="Ej: -75.232222" class="prop-input" />
+                    @error('longitude') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="map_link">Enlace Google Maps</label>
+                    <input id="map_link" type="text" name="map_link" value="{{ old('map_link', $property->map_link) }}" placeholder="https://maps.google.com/..." class="prop-input" />
+                    @error('map_link') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="prop-field prop-mt-12">
+                <label for="map_code">Código HTML Embebido del Mapa (&lt;iframe&gt; de Google Maps)</label>
+                <textarea id="map_code" name="map_code" rows="3" class="prop-textarea" placeholder='Pega aquí el código <iframe src="https://www.google.com/maps/embed?..."></iframe>'>{{ old('map_code', $property->map_code) }}</textarea>
+                <small class="prop-hint">Pega directamente el código de inserción (&lt;iframe&gt;) de Google Maps. No se corromperá con etiquetas de editor.</small>
+                @error('map_code') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 3: PRECIOS, ESPACIOS Y ÁREAS ==================== --}}
+    <section id="sec-precios" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">3</span>
+                <div>
+                    <h6>Precios, Distribución y Áreas</h6>
+                    <small>Puedes escribir los valores con o sin puntos; el sistema los formatea para facilitar la lectura y los guarda limpiamente.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-grid prop-grid-4">
+                <div class="prop-field">
+                    <label for="currency_id">Moneda <span class="req">*</span></label>
+                    <select id="currency_id" name="currency_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona moneda...</option>
+                        @foreach($currencies as $currency)
+                            <option value="{{ $currency->id }}" {{ (string) $valCurrency === (string) $currency->id ? 'selected' : '' }}>{{ $currency->iso . ' - ' . $currency->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('currency_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="sale_price">Precio de Venta</label>
+                    <input id="sale_price" type="text" inputmode="numeric" name="sale_price" value="{{ old('sale_price', $property->sale_price) }}" placeholder="0" class="prop-input prop-money" />
+                    @error('sale_price') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="sale_price_old">Precio Venta Anterior (tachado)</label>
+                    <input id="sale_price_old" type="text" inputmode="numeric" name="sale_price_old" value="{{ old('sale_price_old', $property->sale_price_old) }}" placeholder="Opcional" class="prop-input prop-money" />
+                    @error('sale_price_old') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="sale_price_range">Rango Precio Venta</label>
+                    <input id="sale_price_range" type="text" inputmode="numeric" name="sale_price_range" value="{{ old('sale_price_range', $property->sale_price_range) }}" placeholder="Opcional" class="prop-input prop-money" />
+                    @error('sale_price_range') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="rental_price">Precio de Arriendo</label>
+                    <input id="rental_price" type="text" inputmode="numeric" name="rental_price" value="{{ old('rental_price', $property->rental_price) }}" placeholder="0" class="prop-input prop-money" />
+                    @error('rental_price') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="rental_price_old">Precio Arriendo Anterior</label>
+                    <input id="rental_price_old" type="text" inputmode="numeric" name="rental_price_old" value="{{ old('rental_price_old', $property->rental_price_old) }}" placeholder="Opcional" class="prop-input prop-money" />
+                    @error('rental_price_old') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="rental_price_range">Rango Precio Arriendo</label>
+                    <input id="rental_price_range" type="text" inputmode="numeric" name="rental_price_range" value="{{ old('rental_price_range', $property->rental_price_range) }}" placeholder="Opcional" class="prop-input prop-money" />
+                    @error('rental_price_range') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="administration_price">Valor Administración</label>
+                    <input id="administration_price" type="text" inputmode="numeric" name="administration_price" value="{{ old('administration_price', $property->administration_price) }}" placeholder="0" class="prop-input prop-money" />
+                    @error('administration_price') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="swap_price">Precio Permuta</label>
+                    <input id="swap_price" type="text" inputmode="numeric" name="swap_price" value="{{ old('swap_price', $property->swap_price) }}" placeholder="Opcional" class="prop-input prop-money" />
+                    @error('swap_price') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="prop-subdivider"><span>Espacios, Áreas y Antigüedad</span></div>
+
+            <div class="prop-grid prop-grid-5">
+                <div class="prop-field">
+                    <label for="bedrooms">Habitaciones / Cuartos</label>
+                    <input id="bedrooms" type="number" min="0" max="200" name="bedrooms" value="{{ old('bedrooms', $property->bedrooms ?? 0) }}" class="prop-input" />
+                    @error('bedrooms') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="bathrooms">Baños</label>
+                    <input id="bathrooms" type="number" min="0" max="200" name="bathrooms" value="{{ old('bathrooms', $property->bathrooms ?? 0) }}" class="prop-input" />
+                    @error('bathrooms') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="garages">Garajes / Parqueaderos</label>
+                    <input id="garages" type="number" min="0" max="200" name="garages" value="{{ old('garages', $property->garages ?? 0) }}" class="prop-input" />
+                    @error('garages') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="floors">Pisos / Niveles</label>
+                    <input id="floors" type="number" min="0" max="200" name="floors" value="{{ old('floors', $property->floors ?? 1) }}" class="prop-input" />
+                    @error('floors') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="antiquity">Año Construcción <span class="req">*</span></label>
+                    <input id="antiquity" type="number" min="1000" max="{{ date('Y') + 5 }}" name="antiquity" value="{{ old('antiquity', $property->antiquity ?? date('Y')) }}" class="prop-input" required />
+                    <small class="prop-hint" id="antiquityHint"></small>
+                    @error('antiquity') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="area">Área Terreno</label>
+                    <input id="area" type="number" step="any" min="0" name="area" value="{{ old('area', $property->area) }}" placeholder="0" class="prop-input" />
+                    @error('area') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="built_area">Área Construida</label>
+                    <input id="built_area" type="number" step="any" min="0" name="built_area" value="{{ old('built_area', $property->built_area) }}" placeholder="0" class="prop-input" />
+                    @error('built_area') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="total_area">Área Total <span class="req">*</span></label>
+                    <input id="total_area" type="number" step="any" min="0" name="total_area" value="{{ old('total_area', $property->total_area) }}" placeholder="Ej: 120" class="prop-input" required />
+                    @error('total_area') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="type_area_id">Unidad de Área <span class="req">*</span></label>
+                    <select id="type_area_id" name="type_area_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona unidad...</option>
+                        @foreach($type_areas as $type_area)
+                            <option value="{{ $type_area->id }}" {{ (string) $valTypeArea === (string) $type_area->id ? 'selected' : '' }}>{{ $type_area->symbol . ' - ' . $type_area->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('type_area_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 4: OPCIONES DE PUBLICACIÓN ==================== --}}
+    <section id="sec-opciones" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">4</span>
+                <div>
+                    <h6>Opciones Comerciales y Estado de Publicación</h6>
+                    <small>Controla visibilidad y distintivos del inmueble en el sitio web.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-grid prop-grid-6">
+                <div class="prop-field">
+                    <label>Exclusivo <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item"><input type="radio" name="exclusive" value="Si" {{ $valExclusive === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item"><input type="radio" name="exclusive" value="No" {{ $valExclusive !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('exclusive') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>Destacado <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item"><input type="radio" name="featured" value="Si" {{ $valFeatured === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item"><input type="radio" name="featured" value="No" {{ $valFeatured !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('featured') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>Negociable <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item"><input type="radio" name="negotiable" value="Si" {{ $valNegotiable === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item"><input type="radio" name="negotiable" value="No" {{ $valNegotiable !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('negotiable') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>Amoblado <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item"><input type="radio" name="furnished" value="Si" {{ $valFurnished === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item"><input type="radio" name="furnished" value="No" {{ $valFurnished !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('furnished') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>Admon Incluida <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item"><input type="radio" name="admin_included" value="Si" {{ $valAdminIncluded === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item"><input type="radio" name="admin_included" value="No" {{ $valAdminIncluded !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('admin_included') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label>Activo en Portal <span class="req">*</span></label>
+                    <div class="prop-seg-group">
+                        <label class="prop-seg-item prop-seg-green"><input type="radio" name="active" value="Si" {{ $valActive === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label class="prop-seg-item prop-seg-red"><input type="radio" name="active" value="No" {{ $valActive !== 'Si' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                    @error('active') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 5: DESCRIPCIONES Y NOTAS PRIVADAS ==================== --}}
+    <section id="sec-textos" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">5</span>
+                <div>
+                    <h6>Descripción, Inventario, Requisitos y Notas Privadas</h6>
+                    <small>Redacta los detalles públicos y las anotaciones internas de reserva.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-editor-tabs">
+                <button type="button" class="prop-etab active" data-target="tab-desc"><i class="material-icons">subject</i> Descripción Pública</button>
+                <button type="button" class="prop-etab" data-target="tab-inv"><i class="material-icons">list</i> Inventario</button>
+                <button type="button" class="prop-etab" data-target="tab-req"><i class="material-icons">assignment</i> Requisitos</button>
+                <button type="button" class="prop-etab prop-etab-private" data-target="tab-priv"><i class="material-icons">lock</i> Notas Privadas (Reserva)</button>
+            </div>
+
+            <div class="prop-etab-panel active" id="tab-desc">
+                <label for="description" class="prop-editor-label">Descripción Manual (visible en el sitio web)</label>
+                <textarea id="description" name="description" class="ckeditor" cols="50" rows="8">{{ old('description', $property->description) }}</textarea>
+                @error('description') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="prop-etab-panel" id="tab-inv">
+                <label for="inventory" class="prop-editor-label">Inventario Manual</label>
+                <textarea id="inventory" name="inventory" class="ckeditor" cols="50" rows="8">{{ old('inventory', $property->inventory) }}</textarea>
+                @error('inventory') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="prop-etab-panel" id="tab-req">
+                <label for="requirements" class="prop-editor-label">Requisitos Manuales (documentos para arriendo/venta)</label>
+                <textarea id="requirements" name="requirements" class="ckeditor" cols="50" rows="8">{{ old('requirements', $property->requirements) }}</textarea>
+                @error('requirements') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="prop-etab-panel" id="tab-priv">
+                <label for="private_notes" class="prop-editor-label" style="color:#b71c1c;">Notas Privadas — Absoluta Reserva (solo visibles en el backoffice)</label>
+                <textarea id="private_notes" name="private_notes" class="ckeditor" cols="50" rows="8">{{ old('private_notes', $property->private_notes) }}</textarea>
+                @error('private_notes') <span class="prop-err">{{ $message }}</span> @enderror
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 6: ATRIBUTOS Y ENTIDADES CERCANAS ==================== --}}
+    <section id="sec-atributos" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">6</span>
+                <div>
+                    <h6>Atributos del Inmueble y Entidades Cercanas</h6>
+                    <small>Usa el buscador rápido dentro de cada bloque para encontrar características al instante.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            @php
+                $attrBlocks = [
+                    [
+                        'id' => 'internal',
+                        'title' => 'Atributos Internos',
+                        'icon' => 'weekend',
+                        'name' => 'internal_attributes[]',
+                        'items' => $internal_attributes,
+                        'selected' => array_map('strval', (array) $selectedInternal),
+                    ],
+                    [
+                        'id' => 'external',
+                        'title' => 'Atributos Externos',
+                        'icon' => 'nature_people',
+                        'name' => 'external_attributes[]',
+                        'items' => $external_attributes,
+                        'selected' => array_map('strval', (array) $selectedExternal),
+                    ],
+                    [
+                        'id' => 'industry',
+                        'title' => 'Atributos del Sector',
+                        'icon' => 'location_city',
+                        'name' => 'industry_attributes[]',
+                        'items' => $industry_attributes,
+                        'selected' => array_map('strval', (array) $selectedIndustry),
+                    ],
+                    [
+                        'id' => 'entities',
+                        'title' => 'Entidades Cercanas',
+                        'icon' => 'store',
+                        'name' => 'entities[]',
+                        'items' => $entities,
+                        'selected' => array_map('strval', (array) $selectedEntities),
+                    ],
+                ];
+            @endphp
+
+            @foreach($attrBlocks as $block)
+                <div class="prop-attr-group" data-attr-group="{{ $block['id'] }}">
+                    <div class="prop-attr-head">
+                        <div class="prop-attr-title">
+                            <i class="material-icons">{{ $block['icon'] }}</i>
+                            <strong>{{ $block['title'] }}</strong>
+                            <span class="prop-attr-badge" id="count-{{ $block['id'] }}">{{ count($block['selected']) }} seleccionados</span>
+                        </div>
+                        <div class="prop-attr-tools">
+                            <input type="text" class="prop-attr-search" placeholder="Filtrar {{ strtolower($block['title']) }}..." data-search-group="{{ $block['id'] }}">
+                            <button type="button" class="prop-attr-btn" data-clear-group="{{ $block['id'] }}">Limpiar</button>
+                        </div>
+                    </div>
+                    <div class="prop-attr-grid">
+                        @forelse($block['items'] as $attrItem)
+                            @php $isChecked = in_array((string) $attrItem->id, $block['selected'], true); @endphp
+                            <label class="prop-check-chip {{ $isChecked ? 'is-checked' : '' }}" data-label="{{ mb_strtolower($attrItem->name, 'UTF-8') }}">
+                                <input type="checkbox" class="prop-attr-cb" data-group="{{ $block['id'] }}" name="{{ $block['name'] }}" value="{{ $attrItem->id }}" {{ $isChecked ? 'checked' : '' }} />
+                                <span class="prop-check-mark"></span>
+                                <span class="prop-check-text">{{ $attrItem->name }}</span>
+                            </label>
+                        @empty
+                            <p class="prop-empty-note">No hay opciones activas configuradas.</p>
+                        @endforelse
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 7: MULTIMEDIA Y DOCUMENTOS ==================== --}}
+    <section id="sec-multimedia" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">7</span>
+                <div>
+                    <h6>Fotos, Planos, Documentos, Videos y Audios</h6>
+                    <small>Arrastra las fotos de la galería para reordenarlas, rótalas con un clic o elimínalas antes de guardar.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            {{-- Foto Principal --}}
+            <div class="prop-media-box">
+                <div class="prop-media-box-head">
+                    <strong><i class="material-icons">photo_camera</i> Foto Principal (Portada) @if(!$isEdit)<span class="req">*</span>@endif</strong>
+                    <small>Se redimensiona automáticamente y se le aplica la marca de agua corporativa.</small>
+                </div>
+                <div class="prop-main-photo-row">
+                    <div class="prop-main-photo-preview" id="mainPhotoPreviewWrap">
+                        @if($isEdit && !empty($property->main_photo))
+                            <img id="mainPhotoPreviewImg" src="{{ asset('properties/photos/' . $property->code . '/main/' . $property->main_photo) }}" alt="Foto principal actual" />
+                        @else
+                            <img id="mainPhotoPreviewImg" src="" alt="Vista previa" style="display:none;" />
+                            <div id="mainPhotoEmpty" class="prop-photo-placeholder">
+                                <i class="material-icons">add_a_photo</i>
+                                <span>Sin imagen seleccionada</span>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="prop-main-photo-input">
+                        <label class="prop-upload-btn" for="main_photo">
+                            <i class="material-icons">cloud_upload</i>
+                            <span>{{ $isEdit && !empty($property->main_photo) ? 'Cambiar Foto Principal' : 'Seleccionar Foto Principal' }}</span>
+                        </label>
+                        <input type="file" id="main_photo" name="main_photo" accept="image/*" style="display:none;" {{ !$isEdit ? 'required' : '' }} />
+                        <p class="prop-file-name" id="mainPhotoFileName">{{ $isEdit && !empty($property->main_photo) ? 'Actual: ' . $property->main_photo : 'Formatos: JPG, PNG, WEBP, HEIC (Máx. 50MB)' }}</p>
+                        @error('main_photo') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Galería de Fotos --}}
+            <div class="prop-media-box prop-mt-16">
+                <div class="prop-media-box-head">
+                    <strong><i class="material-icons">collections</i> Galería de Fotos (<span id="galleryCountBadge">{{ count($photos ?? []) }}</span> fotos)</strong>
+                    <small>Puedes seleccionar múltiples imágenes a la vez, arrastrarlas para cambiar el orden y rotarlas.</small>
+                </div>
+                <div class="prop-gallery-toolbar">
+                    <label class="prop-upload-btn prop-upload-btn-outline" for="photos">
+                        <i class="material-icons">add_photo_alternate</i>
+                        <span>Agregar Fotos a la Galería (Máx. 200)</span>
+                    </label>
+                    <input type="file" id="photos" name="photos[]" accept="image/*" multiple style="display:none;" />
+                    <button type="button" class="prop-btn-ghost-danger" id="clearAllGalleryBtn" style="display:none;">
+                        <i class="material-icons">delete_sweep</i> Quitar todas
+                    </button>
+                </div>
+                @error('photos') <span class="prop-err">{{ $message }}</span> @enderror
+                @error('photos.*') <span class="prop-err">{{ $message }}</span> @enderror
+                <div id="preview" class="image-preview"></div>
+            </div>
+
+            {{-- Planos, Documentos, Videos y Audios --}}
+            <div class="prop-grid prop-grid-2 prop-mt-16">
+                {{-- Planos --}}
+                <div class="prop-media-box">
+                    <div class="prop-media-box-head">
+                        <strong><i class="material-icons">layers</i> Planos del Inmueble</strong>
+                    </div>
+                    <div class="prop-field">
+                        <label for="main_plan">Plano Principal (Imagen)</label>
+                        <input type="file" id="main_plan" name="main_plan" accept="image/*" class="prop-file-native" />
+                        @if($isEdit && !empty($property->main_plan))
+                            <div class="prop-existing-file">
+                                <a href="{{ asset('properties/plans/' . $property->code . '/main/' . $property->main_plan) }}" target="_blank">
+                                    <i class="material-icons">image</i> Actual: {{ $property->main_plan }}
+                                </a>
+                            </div>
+                        @endif
+                        @error('main_plan') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="prop-field prop-mt-10">
+                        <label for="plans">Planos Adicionales (Múltiples)</label>
+                        <input type="file" id="plans" name="plans[]" accept="image/*" multiple class="prop-file-native" />
+                        @if(!empty($existingPlans))
+                            <div class="prop-existing-list">
+                                @foreach($existingPlans as $pFile)
+                                    <label class="prop-existing-item">
+                                        <a href="{{ asset('properties/plans/' . $property->code . '/others/' . $pFile) }}" target="_blank">{{ $pFile }}</a>
+                                        <span class="prop-rm-tag"><input type="checkbox" name="remove_plans[]" value="{{ $pFile }}"> Eliminar</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
+                        @error('plans.*') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                {{-- Documentos --}}
+                <div class="prop-media-box">
+                    <div class="prop-media-box-head">
+                        <strong><i class="material-icons">attach_file</i> Documentos del Inmueble</strong>
+                    </div>
+                    <div class="prop-field">
+                        <label for="main_document">Documento Principal (PDF, Word, Excel)</label>
+                        <input type="file" id="main_document" name="main_document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" class="prop-file-native" />
+                        @if($isEdit && !empty($property->main_document))
+                            <div class="prop-existing-file">
+                                <a href="{{ asset('properties/documents/' . $property->code . '/main/' . $property->main_document) }}" target="_blank">
+                                    <i class="material-icons">description</i> Actual: {{ $property->main_document }}
+                                </a>
+                            </div>
+                        @endif
+                        @error('main_document') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="prop-field prop-mt-10">
+                        <label for="documents">Documentos Adicionales (Múltiples)</label>
+                        <input type="file" id="documents" name="documents[]" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" multiple class="prop-file-native" />
+                        @if(!empty($existingDocuments))
+                            <div class="prop-existing-list">
+                                @foreach($existingDocuments as $dFile)
+                                    <label class="prop-existing-item">
+                                        <a href="{{ asset('properties/documents/' . $property->code . '/others/' . $dFile) }}" target="_blank">{{ $dFile }}</a>
+                                        <span class="prop-rm-tag"><input type="checkbox" name="remove_documents[]" value="{{ $dFile }}"> Eliminar</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
+                        @error('documents.*') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                {{-- Videos --}}
+                <div class="prop-media-box">
+                    <div class="prop-media-box-head">
+                        <strong><i class="material-icons">videocam</i> Videos y Enlaces Multimedia</strong>
+                    </div>
+                    <div class="prop-grid prop-grid-2">
+                        <div class="prop-field">
+                            <label for="main_video">Video Principal</label>
+                            <input type="file" id="main_video" name="main_video" accept="video/*" class="prop-file-native" />
+                            @if($isEdit && !empty($property->main_video))
+                                <div class="prop-existing-file">
+                                    <a href="{{ asset('properties/videos/' . $property->code . '/main/' . $property->main_video) }}" target="_blank">
+                                        <i class="material-icons">ondemand_video</i> Actual: {{ $property->main_video }}
+                                    </a>
+                                </div>
+                            @endif
+                            @error('main_video') <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="prop-field">
+                            <label for="videos">Videos Adicionales</label>
+                            <input type="file" id="videos" name="videos[]" accept="video/*" multiple class="prop-file-native" />
+                            @if(!empty($existingVideos))
+                                <div class="prop-existing-list">
+                                    @foreach($existingVideos as $vFile)
+                                        <label class="prop-existing-item">
+                                            <a href="{{ asset('properties/videos/' . $property->code . '/others/' . $vFile) }}" target="_blank">{{ $vFile }}</a>
+                                            <span class="prop-rm-tag"><input type="checkbox" name="remove_videos[]" value="{{ $vFile }}"> Eliminar</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
+                            @error('videos.*') <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="prop-field">
+                            <label for="link_youtube">Link YouTube</label>
+                            <input id="link_youtube" type="text" name="link_youtube" value="{{ old('link_youtube', $property->link_youtube) }}" placeholder="https://www.youtube.com/watch?v=..." class="prop-input" />
+                            @error('link_youtube') <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="prop-field">
+                            <label for="link_facebook">Link Facebook</label>
+                            <input id="link_facebook" type="text" name="link_facebook" value="{{ old('link_facebook', $property->link_facebook) }}" placeholder="https://www.facebook.com/..." class="prop-input" />
+                            @error('link_facebook') <span class="prop-err">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Audios --}}
+                <div class="prop-media-box">
+                    <div class="prop-media-box-head">
+                        <strong><i class="material-icons">audiotrack</i> Audios del Inmueble</strong>
+                    </div>
+                    <div class="prop-field">
+                        <label for="main_audio">Audio Principal (MP3, WAV, M4A, OGG)</label>
+                        <input type="file" id="main_audio" name="main_audio" accept="audio/*" class="prop-file-native" />
+                        @if($isEdit && !empty($property->main_audio))
+                            <div class="prop-existing-file">
+                                <a href="{{ asset('properties/audios/' . $property->code . '/main/' . $property->main_audio) }}" target="_blank">
+                                    <i class="material-icons">audiotrack</i> Actual: {{ $property->main_audio }}
+                                </a>
+                            </div>
+                        @endif
+                        @error('main_audio') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="prop-field prop-mt-10">
+                        <label for="audios">Audios Adicionales</label>
+                        <input type="file" id="audios" name="audios[]" accept="audio/*" multiple class="prop-file-native" />
+                        @if(!empty($existingAudios))
+                            <div class="prop-existing-list">
+                                @foreach($existingAudios as $aFile)
+                                    <label class="prop-existing-item">
+                                        <a href="{{ asset('properties/audios/' . $property->code . '/others/' . $aFile) }}" target="_blank">{{ $aFile }}</a>
+                                        <span class="prop-rm-tag"><input type="checkbox" name="remove_audios[]" value="{{ $aFile }}"> Eliminar</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
+                        @error('audios.*') <span class="prop-err">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== SECCIÓN 8: PERSONAS ASOCIADAS ==================== --}}
+    <section id="sec-personas" class="prop-card">
+        <div class="prop-card-head">
+            <div class="prop-card-title">
+                <span class="prop-step-num">8</span>
+                <div>
+                    <h6>Personas Asociadas al Inmueble</h6>
+                    <small>Asigna el agente responsable y opcionalmente el propietario, referente, arrendatario o deudor.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="prop-card-body">
+            <div class="prop-grid prop-grid-3">
+                <div class="prop-field">
+                    <label for="agent_id">Agente Inmobiliario <span class="req">*</span></label>
+                    <select id="agent_id" name="agent_id" class="select2 browser-default prop-select" required>
+                        <option value="">Selecciona agente...</option>
+                        @foreach($agents as $agent)
+                            <option value="{{ $agent->id }}" {{ (string) $valAgent === (string) $agent->id ? 'selected' : '' }}>
+                                {{ $agent->fullname }}{{ $agent->document ? ' (' . $agent->document . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('agent_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="owner_id">Propietario del Inmueble</label>
+                    <select id="owner_id" name="owner_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional...</option>
+                        @foreach($owners as $owner)
+                            <option value="{{ $owner->id }}" {{ (string) $valOwner === (string) $owner->id ? 'selected' : '' }}>
+                                {{ $owner->fullname }}{{ $owner->document ? ' (' . $owner->document . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('owner_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="referer_id">Referente</label>
+                    <select id="referer_id" name="referer_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional...</option>
+                        @foreach($referers as $referer)
+                            <option value="{{ $referer->id }}" {{ (string) $valReferer === (string) $referer->id ? 'selected' : '' }}>
+                                {{ $referer->fullname }}{{ $referer->document ? ' (' . $referer->document . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('referer_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="tenant_id">Arrendatario</label>
+                    <select id="tenant_id" name="tenant_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional...</option>
+                        @foreach($tenants as $tenant)
+                            <option value="{{ $tenant->id }}" {{ (string) $valTenant === (string) $tenant->id ? 'selected' : '' }}>
+                                {{ $tenant->fullname }}{{ $tenant->document ? ' (' . $tenant->document . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('tenant_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="prop-field">
+                    <label for="debtor_id">Deudor / Codeudor</label>
+                    <select id="debtor_id" name="debtor_id" class="select2 browser-default prop-select">
+                        <option value="">Opcional...</option>
+                        @foreach($debtors as $debtor)
+                            <option value="{{ $debtor->id }}" {{ (string) $valDebtor === (string) $debtor->id ? 'selected' : '' }}>
+                                {{ $debtor->fullname }}{{ $debtor->document ? ' (' . $debtor->document . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('debtor_id') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== BARRA FIJA INFERIOR DE GUARDADO ==================== --}}
+    <div class="prop-sticky-footer">
+        <div class="prop-sticky-footer-left">
+            <a href="{{ route('backoffice.property.index') }}" class="prop-btn-secondary">
+                <i class="material-icons">arrow_back</i> Volver al listado
+            </a>
+            @if($isEdit)
+                <a href="{{ route('backoffice.property.show', $property) }}" class="prop-btn-secondary">
+                    <i class="material-icons">visibility</i> Ver detalle
+                </a>
+            @endif
+        </div>
+        <div class="prop-sticky-footer-right">
+            <span class="prop-required-note"><span class="req">*</span> Campos obligatorios</span>
+            <button class="prop-btn-primary" type="submit" id="btnSubmitProperty">
+                <i class="material-icons">{{ $isEdit ? 'save' : 'add_circle_outline' }}</i>
+                <span>{{ $isEdit ? 'Guardar Cambios' : 'Registrar Inmueble' }}</span>
+            </button>
+        </div>
+    </div>
+</form>
+
+{{-- ==================== MODAL RÁPIDO: CREAR NUEVO BARRIO ==================== --}}
+<div id="quickNeighborhoodModal" class="prop-custom-modal" aria-hidden="true">
+    <div class="prop-custom-modal-dialog">
+        <div class="prop-custom-modal-head">
+            <h6><i class="material-icons">add_location</i> Crear Nuevo Barrio</h6>
+            <button type="button" class="prop-modal-close" data-close-modal="quickNeighborhoodModal">&times;</button>
+        </div>
+        <div class="prop-custom-modal-body">
+            <p class="prop-hint">El barrio quedará asociado al País, Departamento y Ciudad seleccionados actualmente.</p>
+            <div class="prop-field">
+                <label for="quick_neighborhood_name">Nombre del Barrio <span class="req">*</span></label>
+                <input type="text" id="quick_neighborhood_name" class="prop-input" placeholder="Ej: Cadiz, Piedra Pintada, Vergel..." maxlength="120" />
+            </div>
+            <div id="quickNeighborhoodFeedback" class="prop-modal-feedback"></div>
+        </div>
+        <div class="prop-custom-modal-foot">
+            <button type="button" class="prop-btn-secondary" data-close-modal="quickNeighborhoodModal">Cancelar</button>
+            <button type="button" class="prop-btn-primary" id="saveQuickNeighborhoodBtn">
+                <i class="material-icons">check</i> Guardar y Seleccionar
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ==================== MODAL RÁPIDO: CREAR NUEVO COMPLEJO ==================== --}}
+<div id="quickComplexModal" class="prop-custom-modal" aria-hidden="true">
+    <div class="prop-custom-modal-dialog">
+        <div class="prop-custom-modal-head">
+            <h6><i class="material-icons">domain</i> Crear Nuevo Conjunto / Complejo</h6>
+            <button type="button" class="prop-modal-close" data-close-modal="quickComplexModal">&times;</button>
+        </div>
+        <div class="prop-custom-modal-body">
+            <p class="prop-hint">El complejo quedará asociado al Barrio y Tipo de Complejo seleccionados.</p>
+            <div class="prop-field">
+                <label for="quick_complex_name">Nombre del Complejo / Edificio <span class="req">*</span></label>
+                <input type="text" id="quick_complex_name" class="prop-input" placeholder="Ej: Reserva del Vergel, Torres del Parque..." maxlength="120" />
+            </div>
+            <div id="quickComplexFeedback" class="prop-modal-feedback"></div>
+        </div>
+        <div class="prop-custom-modal-foot">
+            <button type="button" class="prop-btn-secondary" data-close-modal="quickComplexModal">Cancelar</button>
+            <button type="button" class="prop-btn-primary" id="saveQuickComplexBtn">
+                <i class="material-icons">check</i> Guardar y Seleccionar
+            </button>
+        </div>
+    </div>
+</div>

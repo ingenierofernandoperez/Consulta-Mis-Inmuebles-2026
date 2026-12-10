@@ -1,0 +1,673 @@
+<script src="{{ asset('assets/backoffice/vendors/select2/select2.full.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+(function () {
+    const LOC_URLS = {
+        states: "{{ url('property-locations/states') }}",
+        cities: "{{ url('property-locations/cities') }}",
+        neighborhoods: "{{ url('property-locations/neighborhoods') }}",
+        complexes: "{{ url('property-locations/complexes') }}",
+        quickNeighborhood: "{{ route('backoffice.property.quick_neighborhood') }}",
+        quickComplex: "{{ route('backoffice.property.quick_complex') }}"
+    };
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "{{ csrf_token() }}";
+    const INITIAL_PHOTOS = @json($photos ?? []);
+    const CURRENT_YEAR = {{ (int) date('Y') }};
+
+    // ==================== 1. SELECT2 ====================
+    function initSelect2() {
+        if (window.jQuery && jQuery.fn.select2) {
+            jQuery('.prop-form .select2').select2({
+                width: '100%',
+                dropdownAutoWidth: false,
+                language: {
+                    noResults: function () { return 'Sin resultados'; },
+                    searching: function () { return 'Buscando...'; }
+                }
+            });
+        }
+    }
+
+    // ==================== 2. FORMATO DE MONEDA EN VIVO ====================
+    function formatThousands(val) {
+        const digits = String(val || '').replace(/[^\d]/g, '');
+        if (!digits) return '';
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function initMoneyInputs() {
+        document.querySelectorAll('.prop-money').forEach(function (el) {
+            if (el.value) {
+                el.value = formatThousands(el.value);
+            }
+            el.addEventListener('input', function () {
+                const cursorFromRight = el.value.length - (el.selectionStart || 0);
+                el.value = formatThousands(el.value);
+                const nextPos = Math.max(0, el.value.length - cursorFromRight);
+                try { el.setSelectionRange(nextPos, nextPos); } catch (err) {}
+            });
+        });
+    }
+
+    // ==================== 3. VISTAS PREVIAS (TÍTULO, DIRECCIÓN, ANTIGÜEDAD) ====================
+    function selectedText(id) {
+        const el = document.getElementById(id);
+        if (!el || !el.value) return '';
+        const opt = el.options[el.selectedIndex];
+        return opt ? opt.text.trim() : '';
+    }
+
+    function updateLivePreviews() {
+        // Título automático
+        const statusTxt = selectedText('status_id');
+        const catTxt = selectedText('category_id');
+        const nbTxt = selectedText('neighborhood_code');
+        const tcTxt = selectedText('type_complex_id');
+        const cmpTxt = selectedText('complex_code');
+        const cityTxt = selectedText('city_code');
+        const stateTxt = selectedText('state_code');
+        const countryTxt = selectedText('country_code');
+
+        const complexPart = cmpTxt ? ((tcTxt ? tcTxt + ' ' : '') + cmpTxt) : '';
+        const cityState = [cityTxt, stateTxt].filter(Boolean).join(', ');
+        const titleParts = [statusTxt, catTxt, nbTxt, complexPart, cityState, countryTxt ? ('de ' + countryTxt) : ''].filter(Boolean);
+        const titleEl = document.getElementById('autoTitlePreviewText');
+        if (titleEl) {
+            titleEl.textContent = titleParts.length
+                ? titleParts.join(' ')
+                : 'Se generará automáticamente según Estado, Categoría, Barrio y Ciudad.';
+        }
+
+        // Dirección en vivo
+        const dirType = selectedText('type_direction_id');
+        const comp = (document.getElementById('complement')?.value || '').trim();
+        const num = (document.getElementById('numeral')?.value || '').trim();
+        const stripe = (document.getElementById('stripe')?.value || '').trim();
+        const add = (document.getElementById('additional')?.value || '').trim();
+
+        const streetParts = [];
+        if (dirType) streetParts.push(dirType);
+        if (comp) streetParts.push(comp);
+        if (num && stripe) streetParts.push('# ' + num + ' - ' + stripe);
+        else if (num) streetParts.push('# ' + num);
+        if (add) streetParts.push(add);
+        if (nbTxt) streetParts.push('Barrio ' + nbTxt);
+        if (cityState) streetParts.push((nbTxt ? 'en ' : '') + cityState);
+        if (countryTxt) streetParts.push('- ' + countryTxt);
+
+        const addrEl = document.getElementById('liveAddressPreview');
+        if (addrEl) {
+            addrEl.textContent = streetParts.length
+                ? streetParts.join(' ')
+                : 'Se armará automáticamente a medida que diligencies los campos de ubicación.';
+        }
+
+        // Antigüedad
+        const antVal = parseInt(document.getElementById('antiquity')?.value || '', 10);
+        const antHint = document.getElementById('antiquityHint');
+        if (antHint) {
+            if (!isNaN(antVal) && antVal >= 1000 && antVal <= CURRENT_YEAR + 5) {
+                const diff = CURRENT_YEAR - antVal;
+                if (diff < 0) antHint.textContent = 'Proyecto / Sobre planos (' + antVal + ')';
+                else if (diff === 0) antHint.textContent = 'Para estrenar (menos de 1 año)';
+                else antHint.textContent = 'Antigüedad aproximada: ' + diff + (diff === 1 ? ' año' : ' años');
+            } else {
+                antHint.textContent = '';
+            }
+        }
+    }
+
+    function toggleCustomTitle() {
+        const isCustom = document.getElementById('title_flag_si')?.checked;
+        const customBox = document.getElementById('oculta_tf');
+        const previewBox = document.getElementById('autoTitlePreviewBox');
+        const titleInput = document.getElementById('title');
+        if (customBox) customBox.classList.toggle('oculta_tf', !isCustom);
+        if (previewBox) previewBox.classList.toggle('oculta_tf', !!isCustom);
+        if (titleInput) titleInput.required = !!isCustom;
+    }
+
+    // ==================== 4. UBICACIÓN EN CASCADA ====================
+    function populateSelect($sel, items, valueKey, labelKey, placeholder) {
+        let html = '<option value="">' + placeholder + '</option>';
+        (items || []).forEach(function (item) {
+            const val = item[valueKey] != null ? String(item[valueKey]) : '';
+            const lbl = item[labelKey] != null ? String(item[labelKey]) : '';
+            html += '<option value="' + val.replace(/"/g, '&quot;') + '">' + lbl.replace(/</g, '&lt;') + '</option>';
+        });
+        $sel.html(html).val('').trigger('change.select2');
+    }
+
+    function initLocationCascades() {
+        if (!window.jQuery) return;
+        const $country = jQuery('#country_code');
+        const $state = jQuery('#state_code');
+        const $city = jQuery('#city_code');
+        const $neighborhood = jQuery('#neighborhood_code');
+        const $complex = jQuery('#complex_code');
+
+        $country.on('change', function () {
+            const code = jQuery(this).val();
+            populateSelect($state, [], 'state_code', 'state_name', code ? 'Cargando departamentos...' : 'Selecciona departamento...');
+            populateSelect($city, [], 'city_code', 'city_name', 'Selecciona ciudad...');
+            populateSelect($neighborhood, [], 'neighborhood_code', 'neighborhood_name', 'Opcional / Selecciona barrio...');
+            updateLivePreviews();
+            if (!code) return;
+
+            jQuery.getJSON(LOC_URLS.states + '/' + encodeURIComponent(code), function (data) {
+                populateSelect($state, data, 'state_code', 'state_name', 'Selecciona departamento...');
+                updateLivePreviews();
+            });
+        });
+
+        $state.on('change', function () {
+            const code = jQuery(this).val();
+            populateSelect($city, [], 'city_code', 'city_name', code ? 'Cargando ciudades...' : 'Selecciona ciudad...');
+            populateSelect($neighborhood, [], 'neighborhood_code', 'neighborhood_name', 'Opcional / Selecciona barrio...');
+            updateLivePreviews();
+            if (!code) return;
+
+            jQuery.getJSON(LOC_URLS.cities + '/' + encodeURIComponent(code), function (data) {
+                populateSelect($city, data, 'city_code', 'city_name', 'Selecciona ciudad...');
+                updateLivePreviews();
+            });
+        });
+
+        $city.on('change', function () {
+            const code = jQuery(this).val();
+            populateSelect($neighborhood, [], 'neighborhood_code', 'neighborhood_name', code ? 'Cargando barrios...' : 'Opcional / Selecciona barrio...');
+            updateLivePreviews();
+            if (!code) return;
+
+            jQuery.getJSON(LOC_URLS.neighborhoods + '/' + encodeURIComponent(code), function (data) {
+                populateSelect($neighborhood, data, 'neighborhood_code', 'neighborhood_name', 'Opcional / Selecciona barrio...');
+                updateLivePreviews();
+            });
+        });
+
+        $neighborhood.on('change', function () {
+            const code = jQuery(this).val();
+            updateLivePreviews();
+            if (!code) return;
+
+            jQuery.getJSON(LOC_URLS.complexes + '/' + encodeURIComponent(code), function (data) {
+                if (Array.isArray(data) && data.length > 0) {
+                    populateSelect($complex, data, 'complex_code', 'complex_name', 'Opcional / Selecciona complejo...');
+                }
+                updateLivePreviews();
+            });
+        });
+    }
+
+    // ==================== 5. MODALES RÁPIDOS BARRIO Y COMPLEJO ====================
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.add('is-open');
+            el.setAttribute('aria-hidden', 'false');
+        }
+    }
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.remove('is-open');
+            el.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    function initQuickModals() {
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                closeModal(btn.getAttribute('data-close-modal'));
+            });
+        });
+
+        document.querySelectorAll('.prop-custom-modal').forEach(function (overlay) {
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closeModal(overlay.id);
+            });
+        });
+
+        // Nuevo Barrio
+        document.getElementById('openQuickNeighborhoodModal')?.addEventListener('click', function () {
+            const c = jQuery('#country_code').val();
+            const s = jQuery('#state_code').val();
+            const ci = jQuery('#city_code').val();
+            if (!c || !s || !ci) {
+                if (window.Swal) {
+                    Swal.fire({ icon: 'info', title: 'Selecciona ubicación primero', text: 'Elige primero País, Departamento y Ciudad antes de crear un barrio.' });
+                } else {
+                    alert('Elige primero País, Departamento y Ciudad antes de crear un barrio.');
+                }
+                return;
+            }
+            const fb = document.getElementById('quickNeighborhoodFeedback');
+            if (fb) { fb.textContent = ''; fb.className = 'prop-modal-feedback'; }
+            document.getElementById('quick_neighborhood_name').value = '';
+            openModal('quickNeighborhoodModal');
+            setTimeout(function () { document.getElementById('quick_neighborhood_name')?.focus(); }, 60);
+        });
+
+        document.getElementById('saveQuickNeighborhoodBtn')?.addEventListener('click', function () {
+            const btn = this;
+            const name = (document.getElementById('quick_neighborhood_name')?.value || '').trim();
+            const fb = document.getElementById('quickNeighborhoodFeedback');
+            if (!name) {
+                fb.textContent = 'Escribe el nombre del barrio.';
+                fb.className = 'prop-modal-feedback is-error';
+                return;
+            }
+            btn.disabled = true;
+            fb.textContent = 'Guardando...';
+            fb.className = 'prop-modal-feedback';
+
+            jQuery.ajax({
+                url: LOC_URLS.quickNeighborhood,
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': CSRF_TOKEN },
+                data: {
+                    neighborhood_name: name,
+                    country_code: jQuery('#country_code').val(),
+                    state_code: jQuery('#state_code').val(),
+                    city_code: jQuery('#city_code').val()
+                },
+                success: function (resp) {
+                    btn.disabled = false;
+                    if (resp && resp.success && resp.neighborhood) {
+                        const nb = resp.neighborhood;
+                        const $sel = jQuery('#neighborhood_code');
+                        if ($sel.find('option[value="' + nb.neighborhood_code + '"]').length === 0) {
+                            $sel.append(new Option(nb.neighborhood_name, nb.neighborhood_code, true, true));
+                        }
+                        $sel.val(nb.neighborhood_code).trigger('change');
+                        closeModal('quickNeighborhoodModal');
+                        updateLivePreviews();
+                    }
+                },
+                error: function (xhr) {
+                    btn.disabled = false;
+                    const msg = xhr.responseJSON?.message || 'No se pudo crear el barrio.';
+                    fb.textContent = msg;
+                    fb.className = 'prop-modal-feedback is-error';
+                }
+            });
+        });
+
+        // Nuevo Complejo
+        document.getElementById('openQuickComplexModal')?.addEventListener('click', function () {
+            const c = jQuery('#country_code').val();
+            const s = jQuery('#state_code').val();
+            const ci = jQuery('#city_code').val();
+            const nb = jQuery('#neighborhood_code').val();
+            if (!c || !s || !ci || !nb) {
+                if (window.Swal) {
+                    Swal.fire({ icon: 'info', title: 'Selecciona el barrio primero', text: 'Elige primero País, Departamento, Ciudad y Barrio antes de crear un complejo.' });
+                } else {
+                    alert('Elige primero País, Departamento, Ciudad y Barrio antes de crear un complejo.');
+                }
+                return;
+            }
+            const fb = document.getElementById('quickComplexFeedback');
+            if (fb) { fb.textContent = ''; fb.className = 'prop-modal-feedback'; }
+            document.getElementById('quick_complex_name').value = '';
+            openModal('quickComplexModal');
+            setTimeout(function () { document.getElementById('quick_complex_name')?.focus(); }, 60);
+        });
+
+        document.getElementById('saveQuickComplexBtn')?.addEventListener('click', function () {
+            const btn = this;
+            const name = (document.getElementById('quick_complex_name')?.value || '').trim();
+            const fb = document.getElementById('quickComplexFeedback');
+            if (!name) {
+                fb.textContent = 'Escribe el nombre del complejo o conjunto.';
+                fb.className = 'prop-modal-feedback is-error';
+                return;
+            }
+            btn.disabled = true;
+            fb.textContent = 'Guardando...';
+            fb.className = 'prop-modal-feedback';
+
+            jQuery.ajax({
+                url: LOC_URLS.quickComplex,
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': CSRF_TOKEN },
+                data: {
+                    complex_name: name,
+                    type_complex_id: jQuery('#type_complex_id').val() || null,
+                    country_code: jQuery('#country_code').val(),
+                    state_code: jQuery('#state_code').val(),
+                    city_code: jQuery('#city_code').val(),
+                    neighborhood_code: jQuery('#neighborhood_code').val()
+                },
+                success: function (resp) {
+                    btn.disabled = false;
+                    if (resp && resp.success && resp.complex) {
+                        const cmp = resp.complex;
+                        const $sel = jQuery('#complex_code');
+                        if ($sel.find('option[value="' + cmp.complex_code + '"]').length === 0) {
+                            $sel.append(new Option(cmp.complex_name, cmp.complex_code, true, true));
+                        }
+                        $sel.val(cmp.complex_code).trigger('change');
+                        closeModal('quickComplexModal');
+                        updateLivePreviews();
+                    }
+                },
+                error: function (xhr) {
+                    btn.disabled = false;
+                    const msg = xhr.responseJSON?.message || 'No se pudo crear el complejo.';
+                    fb.textContent = msg;
+                    fb.className = 'prop-modal-feedback is-error';
+                }
+            });
+        });
+    }
+
+    // ==================== 6. TABS DE EDITORES Y BUSCADOR DE ATRIBUTOS ====================
+    function initEditorTabs() {
+        document.querySelectorAll('.prop-etab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                const target = tab.getAttribute('data-target');
+                document.querySelectorAll('.prop-etab').forEach(function (t) { t.classList.remove('active'); });
+                document.querySelectorAll('.prop-etab-panel').forEach(function (p) { p.classList.remove('active'); });
+                tab.classList.add('active');
+                document.getElementById(target)?.classList.add('active');
+            });
+        });
+    }
+
+    function updateGroupCount(group) {
+        const checked = document.querySelectorAll('.prop-attr-cb[data-group="' + group + '"]:checked').length;
+        const badge = document.getElementById('count-' + group);
+        if (badge) {
+            badge.textContent = checked + (checked === 1 ? ' seleccionado' : ' seleccionados');
+        }
+    }
+
+    function initAttributesTools() {
+        document.querySelectorAll('.prop-attr-cb').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+                cb.closest('.prop-check-chip')?.classList.toggle('is-checked', cb.checked);
+                updateGroupCount(cb.getAttribute('data-group'));
+            });
+        });
+
+        document.querySelectorAll('.prop-attr-search').forEach(function (input) {
+            input.addEventListener('input', function () {
+                const group = input.getAttribute('data-search-group');
+                const term = input.value.trim().toLowerCase();
+                const container = document.querySelector('.prop-attr-group[data-attr-group="' + group + '"]');
+                if (!container) return;
+                container.querySelectorAll('.prop-check-chip').forEach(function (chip) {
+                    const label = chip.getAttribute('data-label') || '';
+                    chip.style.display = (!term || label.indexOf(term) !== -1) ? '' : 'none';
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-clear-group]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const group = btn.getAttribute('data-clear-group');
+                document.querySelectorAll('.prop-attr-cb[data-group="' + group + '"]').forEach(function (cb) {
+                    cb.checked = false;
+                    cb.closest('.prop-check-chip')?.classList.remove('is-checked');
+                });
+                updateGroupCount(group);
+            });
+        });
+    }
+
+    // ==================== 7. FOTO PRINCIPAL Y GALERÍA SORTABLE ====================
+    let galleryItems = [];
+
+    function initMediaManager() {
+        // Foto Principal vista previa
+        const mainInput = document.getElementById('main_photo');
+        const mainImg = document.getElementById('mainPhotoPreviewImg');
+        const mainEmpty = document.getElementById('mainPhotoEmpty');
+        const mainName = document.getElementById('mainPhotoFileName');
+
+        mainInput?.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            if (mainName) mainName.textContent = 'Seleccionada: ' + file.name;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                if (mainImg) {
+                    mainImg.src = ev.target.result;
+                    mainImg.style.display = 'block';
+                }
+                if (mainEmpty) mainEmpty.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Galería múltiple con Drag & Drop + Rotación + Zoom
+        const photosInput = document.getElementById('photos');
+        const preview = document.getElementById('preview');
+        const countBadge = document.getElementById('galleryCountBadge');
+        const clearAllBtn = document.getElementById('clearAllGalleryBtn');
+        const form = document.getElementById('formProperty');
+
+        if (!photosInput || !preview || !form) return;
+
+        if (Array.isArray(INITIAL_PHOTOS)) {
+            INITIAL_PHOTOS.forEach(function (photo, idx) {
+                if (photo && photo.filename && photo.path) {
+                    galleryItems.push({
+                        type: 'existing',
+                        id: photo.id || (idx + 1),
+                        path: photo.path,
+                        filename: photo.filename,
+                        rotation: photo.rotation || 0
+                    });
+                }
+            });
+        }
+
+        function renderGallery() {
+            preview.innerHTML = '';
+            if (countBadge) countBadge.textContent = String(galleryItems.length);
+            if (clearAllBtn) clearAllBtn.style.display = galleryItems.length > 0 ? 'inline-flex' : 'none';
+
+            galleryItems.forEach(function (item, index) {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.dataset.index = String(index);
+                div.dataset.rotation = String(item.rotation || 0);
+
+                div.innerHTML =
+                    '<span class="preview-number">' + (index + 1) + '</span>' +
+                    '<button type="button" class="remove" title="Quitar foto">&times;</button>' +
+                    '<span class="rotate-left" title="Rotar izquierda">&#10226;</span>' +
+                    '<span class="rotate-right" title="Rotar derecha">&#10227;</span>' +
+                    '<img alt="Foto ' + (index + 1) + '" />';
+
+                const img = div.querySelector('img');
+                if (item.type === 'existing') {
+                    img.src = item.path;
+                } else if (item.previewUrl) {
+                    img.src = item.previewUrl;
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        item.previewUrl = ev.target.result;
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(item.file);
+                }
+
+                img.style.transform = 'rotate(' + (item.rotation || 0) + 'deg)';
+                img.addEventListener('click', function () { div.classList.toggle('zoom'); });
+
+                div.querySelector('.remove').addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    galleryItems.splice(index, 1);
+                    renderGallery();
+                });
+
+                div.querySelector('.rotate-left').addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    item.rotation = (item.rotation || 0) - 90;
+                    div.dataset.rotation = String(item.rotation);
+                    img.style.transform = 'rotate(' + item.rotation + 'deg)';
+                });
+
+                div.querySelector('.rotate-right').addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    item.rotation = (item.rotation || 0) + 90;
+                    div.dataset.rotation = String(item.rotation);
+                    img.style.transform = 'rotate(' + item.rotation + 'deg)';
+                });
+
+                preview.appendChild(div);
+            });
+        }
+
+        photosInput.addEventListener('change', function () {
+            Array.from(this.files || []).forEach(function (file) {
+                if (!file.type || !file.type.startsWith('image/')) return;
+                if (galleryItems.length >= 200) return;
+                galleryItems.push({ type: 'new', file: file, rotation: 0 });
+            });
+            renderGallery();
+            this.value = '';
+        });
+
+        clearAllBtn?.addEventListener('click', function () {
+            if (!galleryItems.length) return;
+            galleryItems = [];
+            renderGallery();
+        });
+
+        if (window.Sortable) {
+            Sortable.create(preview, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: function () {
+                    const reordered = [];
+                    preview.querySelectorAll('.preview-item').forEach(function (el) {
+                        const idx = parseInt(el.dataset.index, 10);
+                        if (!isNaN(idx) && galleryItems[idx]) {
+                            reordered.push(galleryItems[idx]);
+                        }
+                    });
+                    galleryItems = reordered;
+                    renderGallery();
+                }
+            });
+        }
+
+        renderGallery();
+
+        // Envío unificado (sincroniza CKEditor, limpia montos, valida, adjunta fotos + orden/rotación)
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // 1. Sincronizar editores CKEditor
+            if (window.CKEDITOR && CKEDITOR.instances) {
+                Object.keys(CKEDITOR.instances).forEach(function (key) {
+                    try { CKEDITOR.instances[key].updateElement(); } catch (err) {}
+                });
+            }
+
+            // 2. Validar campos obligatorios antes de mostrar el loader
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // 3. Limpiar formato visual de montos (dejar solo dígitos)
+            document.querySelectorAll('.prop-money').forEach(function (el) {
+                el.value = String(el.value || '').replace(/[^\d]/g, '');
+            });
+
+            // 4. Armar DataTransfer y JSON de orden + rotaciones
+            const dt = new DataTransfer();
+            const order = [];
+            galleryItems.forEach(function (item) {
+                order.push({
+                    type: item.type,
+                    id: item.id || null,
+                    filename: item.filename || null,
+                    rotation: item.rotation || 0
+                });
+                if (item.type === 'new' && item.file) {
+                    dt.items.add(item.file);
+                }
+            });
+
+            photosInput.files = dt.files;
+
+            const orderInput = document.getElementById('order');
+            if (orderInput) {
+                orderInput.value = JSON.stringify(order);
+            }
+
+            // 5. Mostrar pantalla de carga y enviar
+            const loadingOverlay = document.getElementById('super-loading-overlay');
+            if (loadingOverlay) loadingOverlay.style.display = 'flex';
+
+            const submitBtn = document.getElementById('btnSubmitProperty');
+            if (submitBtn) submitBtn.disabled = true;
+
+            setTimeout(function () {
+                HTMLFormElement.prototype.submit.call(form);
+            }, 80);
+        });
+    }
+
+    // ==================== 8. NAVEGACIÓN SUAVE ENTRE SECCIONES ====================
+    function initStickyNav() {
+        const pills = document.querySelectorAll('.prop-nav-pill');
+        pills.forEach(function (pill) {
+            pill.addEventListener('click', function (e) {
+                const href = pill.getAttribute('href');
+                if (href && href.startsWith('#')) {
+                    const target = document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        pills.forEach(function (p) { p.classList.remove('active'); });
+                        pill.classList.add('active');
+                    }
+                }
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initSelect2();
+        initMoneyInputs();
+        toggleCustomTitle();
+        updateLivePreviews();
+        initLocationCascades();
+        initQuickModals();
+        initEditorTabs();
+        initAttributesTools();
+        initMediaManager();
+        initStickyNav();
+
+        document.getElementById('title_flag_si')?.addEventListener('change', toggleCustomTitle);
+        document.getElementById('title_flag_no')?.addEventListener('change', toggleCustomTitle);
+
+        const previewTriggers = [
+            'status_id', 'category_id', 'type_complex_id', 'complex_code',
+            'type_direction_id', 'complement', 'numeral', 'stripe', 'additional', 'antiquity'
+        ];
+        previewTriggers.forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', updateLivePreviews);
+                el.addEventListener('change', updateLivePreviews);
+            }
+            if (window.jQuery) {
+                jQuery('#' + id).on('change', updateLivePreviews);
+            }
+        });
+    });
+})();
+</script>

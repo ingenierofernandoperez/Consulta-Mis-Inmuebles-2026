@@ -1,88 +1,170 @@
 <?php
 
 namespace App\Http\Requests\Property;
+
 use App\Models\Property;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
+    protected ?Property $resolvedProperty = null;
+
+    public function resolveTargetProperty(): ?Property
+    {
+        if ($this->resolvedProperty !== null) {
+            return $this->resolvedProperty;
+        }
+
+        $routeProp = $this->route('property');
+        if ($routeProp instanceof Property) {
+            return $this->resolvedProperty = $routeProp;
+        }
+
+        if ($routeProp !== null && $routeProp !== '') {
+            $query = Property::withTrashed()->where('slug', $routeProp);
+            if (is_numeric($routeProp)) {
+                $query->orWhere('id', (int) $routeProp);
+            }
+            return $this->resolvedProperty = $query->first();
+        }
+
+        return null;
+    }
+
     public function authorize()
     {
-        $property = $this->route('property');
+        $property = $this->resolveTargetProperty();
+        if (!$property) {
+            return false;
+        }
         return $this->user()->can('update', $property);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    protected function prepareForValidation()
+    {
+        $numericMoneyFields = [
+            'sale_price',
+            'sale_price_old',
+            'sale_price_range',
+            'rental_price',
+            'rental_price_old',
+            'rental_price_range',
+            'administration_price',
+            'swap_price',
+        ];
+
+        $cleaned = [];
+
+        foreach ($numericMoneyFields as $field) {
+            if ($this->has($field)) {
+                $raw = $this->input($field);
+                if ($raw === null || trim((string) $raw) === '') {
+                    $cleaned[$field] = null;
+                } else {
+                    $digits = preg_replace('/[^\d]/', '', (string) $raw);
+                    $cleaned[$field] = $digits === '' ? null : $digits;
+                }
+            }
+        }
+
+        $nullableForeignKeys = [
+            'neighborhood_code',
+            'neighborhood_id',
+            'type_complex_id',
+            'complex_code',
+            'type_direction_id',
+            'agent_id',
+            'referer_id',
+            'owner_id',
+            'tenant_id',
+            'debtor_id',
+        ];
+
+        foreach ($nullableForeignKeys as $field) {
+            if ($this->has($field) && trim((string) $this->input($field)) === '') {
+                $cleaned[$field] = null;
+            }
+        }
+
+        if ($this->has('code') && $this->input('code') !== null) {
+            $cleaned['code'] = trim((string) $this->input('code'));
+        }
+
+        if (!$this->filled('editor_id') && $this->user()) {
+            $cleaned['editor_id'] = $this->user()->id;
+        }
+
+        if (!empty($cleaned)) {
+            $this->merge($cleaned);
+        }
+    }
+
     public function rules()
     {
+        $property = $this->resolveTargetProperty();
+        $ignoreId = $property ? $property->id : 'NULL';
+
         return [
-            'code' => 'required|string|max:20|unique:properties,code,' . $this->route('property')->id,
+            'code' => 'required|string|max:100|unique:properties,code,' . $ignoreId,
             'enrollment' => 'nullable|string|max:255',
             'slug' => 'nullable|string|max:255',
-            'exclusive' => 'nullable', // Ajustado para evitar bloqueos
-            'featured' => 'nullable',
-            'furnished' => 'nullable',
-            'negotiable' => 'nullable',
-            'category_id' => 'required', 'exists:categories,id',
-            'zone_id' => 'required', 'exists:zones,id',
-            'currency_id' => 'required', 'exists:currencies,id',
-            'stratum_id' => 'required', 'exists:stratums,id',
-            'status_id' => 'required', 'exists:statuss,id',
-            'condition_id' => 'required', 'exists:conditions,id',
-            'agent_id' => 'nullable', 'exists:users,id',
-            'referer_id' => 'nullable', 'exists:users,id',
-            'owner_id' => 'nullable', 'exists:users,id',
-
-            'floors' => 'nullable|numeric',
-            'creator_id' => 'nullable', 'exists:users,id',
-            'accepted' => 'nullable',
-
-            'bedrooms' => 'nullable|numeric',
-            'bathrooms' => 'nullable|numeric',
-            'garages' => 'nullable|numeric',
-            'country_code' => 'required|max:3', 'exists:countries,country_code',
-            'state_code' => 'required|max:3', 'exists:states,state_code',
-            'city_code' => 'required|max:6', 'exists:cities,city_code',
-            'type_direction_id' => 'nullable', 'exists:type_directions,id',
+            'exclusive' => 'nullable|in:Si,No',
+            'featured' => 'nullable|in:Si,No',
+            'furnished' => 'nullable|in:Si,No',
+            'negotiable' => 'nullable|in:Si,No',
+            'admin_included' => 'nullable|in:Si,No',
+            'discounted' => 'nullable|in:Si,No',
+            'active' => 'nullable|in:Si,No',
+            'category_id' => 'required|exists:categories,id',
+            'zone_id' => 'required|exists:zones,id',
+            'currency_id' => 'required|exists:currencies,id',
+            'stratum_id' => 'required|exists:stratums,id',
+            'status_id' => 'required|exists:status,id',
+            'condition_id' => 'required|exists:conditions,id',
+            'agent_id' => 'nullable|exists:users,id',
+            'referer_id' => 'nullable|exists:users,id',
+            'owner_id' => 'nullable|exists:users,id',
+            'tenant_id' => 'nullable|exists:users,id',
+            'debtor_id' => 'nullable|exists:users,id',
+            'floors' => 'nullable|numeric|min:0|max:200',
+            'bedrooms' => 'nullable|numeric|min:0|max:200',
+            'bathrooms' => 'nullable|numeric|min:0|max:200',
+            'garages' => 'nullable|numeric|min:0|max:200',
+            'country_code' => 'required|string|max:3|exists:countries,country_code',
+            'state_code' => 'required|string|max:3|exists:states,state_code',
+            'city_code' => 'required|string|max:6|exists:cities,city_code',
+            'neighborhood_code' => 'nullable|string|max:60|exists:neighborhoods,neighborhood_code',
+            'neighborhood_id' => 'nullable|exists:neighborhoods,id',
+            'type_complex_id' => 'nullable|exists:type_complexes,id',
+            'complex_code' => 'nullable|string|max:60|exists:complexes,complex_code',
+            'type_direction_id' => 'nullable|exists:type_directions,id',
             'complement' => 'nullable|string|max:100',
             'numeral' => 'nullable|string|max:100',
             'stripe' => 'nullable|string|max:100',
-            'neighborhood_id' => 'nullable', 'exists:neighborhoods,id',
-            'type_complex_id' => 'nullable', 'exists:type_complexes,id',
-            'complex_code' => 'nullable', 'exists:complexes,complex_code',
-            'additional' => 'nullable|string',
+            'additional' => 'nullable|string|max:255',
             'address' => 'nullable|string',
             'zipcode' => 'nullable|numeric',
-            'sale_price' => 'nullable|numeric',
-            'sale_price_old' => 'nullable|numeric',
-            'sale_price_range' => 'nullable|numeric',
-            'rental_price' => 'nullable|numeric',
-            'rental_price_old' => 'nullable|numeric',
-            'rental_price_range' => 'nullable|numeric',
-            'administration_price' => 'nullable|numeric',
-            'swap_price' => 'nullable|numeric',
+            'sale_price' => 'nullable|numeric|min:0',
+            'sale_price_old' => 'nullable|numeric|min:0',
+            'sale_price_range' => 'nullable|numeric|min:0',
+            'rental_price' => 'nullable|numeric|min:0',
+            'rental_price_old' => 'nullable|numeric|min:0',
+            'rental_price_range' => 'nullable|numeric|min:0',
+            'administration_price' => 'nullable|numeric|min:0',
+            'swap_price' => 'nullable|numeric|min:0',
             'latitude' => 'nullable|string|max:60',
             'longitude' => 'nullable|string|max:60',
             'map_link' => 'nullable|string',
             'map_code' => 'nullable|string',
-            'area' => 'nullable|numeric',
-            'built_area' => 'nullable|numeric',
-            'total_area' => 'required|numeric',
-            'type_area_id' => 'required', 'exists:type_areas,id',
-            'antiquity' => 'required|numeric',
-            'internal_attributes' => 'nullable',
-            'external_attributes' => 'nullable',
-            'industry_attributes' => 'nullable',
-            'entities' => 'nullable',
+            'area' => 'nullable|numeric|min:0',
+            'built_area' => 'nullable|numeric|min:0',
+            'total_area' => 'required|numeric|min:0',
+            'type_area_id' => 'required|exists:type_areas,id',
+            'antiquity' => 'required|numeric|min:1000|max:' . (date('Y') + 5),
+            'internal_attributes' => 'nullable|array',
+            'external_attributes' => 'nullable|array',
+            'industry_attributes' => 'nullable|array',
+            'entities' => 'nullable|array',
             'description' => 'nullable|string',
             'inventory' => 'nullable|string',
             'requirements' => 'nullable|string',
@@ -91,47 +173,77 @@ class UpdateRequest extends FormRequest
             'views' => 'nullable|numeric',
             'stars' => 'nullable|numeric',
             'rating' => 'nullable',
-            'main_document' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,html,zip,rar|max:50048',
-            'documents' => 'nullable',
+            'main_document' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,html,zip,rar|max:51200',
+            'documents' => 'nullable|array',
+            'documents.*' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,html,zip,rar|max:51200',
             'main_photo' => 'nullable|mimes:jpeg,png,jpg,gif,jfif,bmp,svg,webp,tiff,wbmp,avif,heic|max:51200',
             'photos' => 'nullable|array',
             'photos.*' => 'nullable|mimes:jpeg,png,jpg,gif,jfif,bmp,svg,webp,tiff,wbmp,avif,heic|max:51200',
+            'order' => 'nullable',
             'main_plan' => 'nullable|mimes:jpeg,png,jpg,gif,jfif,bmp,svg,webp,tiff,wbmp,avif,heic|max:51200',
-            'plans' => 'nullable',
-            'main_audio' => 'nullable|mimes:mp3,wav,wave,wmv,wma,ogg|max:15048',
-            'audios' => 'nullable',
-            'main_video' => 'nullable|mimes:mp4,mpg,mpeg,wmv,mov,avi|max:50048',
-            'videos' => 'nullable',
-            'link_youtube' => 'nullable|string',
-            'link_facebook' => 'nullable|string',
-            'title_flag' => 'required',
-            'title' => 'nullable|string|max:255',
+            'plans' => 'nullable|array',
+            'plans.*' => 'nullable|mimes:jpeg,png,jpg,gif,jfif,bmp,svg,webp,tiff,wbmp,avif,heic|max:51200',
+            'main_audio' => 'nullable|mimes:mp3,wav,wave,wmv,wma,ogg,m4a|max:20480',
+            'audios' => 'nullable|array',
+            'audios.*' => 'nullable|mimes:mp3,wav,wave,wmv,wma,ogg,m4a|max:20480',
+            'main_video' => 'nullable|mimes:mp4,mpg,mpeg,wmv,mov,avi,webm,mkv|max:51200',
+            'videos' => 'nullable|array',
+            'videos.*' => 'nullable|mimes:mp4,mpg,mpeg,wmv,mov,avi,webm,mkv|max:51200',
+            'link_youtube' => 'nullable|string|max:500',
+            'link_facebook' => 'nullable|string|max:500',
+            'title_flag' => 'required|in:Si,No',
+            'title' => 'required_if:title_flag,Si|nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
             'accepted' => 'nullable',
-            'editor_id' => 'required', 'exists:users,id',
-            'deleter_id' => 'nullable', 'exists:users,id',
+            'creator_id' => 'nullable|exists:users,id',
+            'editor_id' => 'nullable|exists:users,id',
+            'deleter_id' => 'nullable|exists:users,id',
         ];
     }
 
     public function messages()
     {
         return [
-            // (Tus mensajes se mantienen igual)
-            'code.required' => 'El código es automático y requerido',
-            'code.max' => 'Solo se permiten 100 caracteres',
-            'code.unique' => 'El código ya está registrado',
-
-            'antiquity.required' => 'El año de construcción es requerido',
-            'category_id.required' => 'La categoría es requerida',
-            'zone_id.required' => 'La zona es requerida',
-            'currency_id.required' => 'La moneda es requerida',
-            'stratum_id.required' => 'El estrato es requerido',
-            'status_id.required' => 'El estado es requerido',
-            'condition_id.required' => 'La condición es requerida',
-            'country_code.required' => 'El país es requerido',
-            'state_code.required' => 'El departamento es requerido',
-            'city_code.required' => 'La ciudad es requerida',
-            'editor_id.required' => 'El usuario editor es requerido',
+            'code.required' => 'El código del inmueble es requerido.',
+            'code.max' => 'El código solo permite hasta 100 caracteres.',
+            'code.unique' => 'Este código de inmueble ya está registrado.',
+            'category_id.required' => 'La categoría es requerida.',
+            'category_id.exists' => 'La categoría seleccionada no es válida.',
+            'zone_id.required' => 'La zona es requerida.',
+            'zone_id.exists' => 'La zona seleccionada no es válida.',
+            'currency_id.required' => 'La moneda es requerida.',
+            'currency_id.exists' => 'La moneda seleccionada no es válida.',
+            'stratum_id.required' => 'El estrato es requerido.',
+            'stratum_id.exists' => 'El estrato seleccionado no es válido.',
+            'status_id.required' => 'El estado de gestión es requerido.',
+            'status_id.exists' => 'El estado seleccionado no es válido.',
+            'condition_id.required' => 'La condición es requerida.',
+            'condition_id.exists' => 'La condición seleccionada no es válida.',
+            'country_code.required' => 'El país es requerido.',
+            'country_code.exists' => 'El país seleccionado no es válido.',
+            'state_code.required' => 'El departamento es requerido.',
+            'state_code.exists' => 'El departamento seleccionado no es válido.',
+            'city_code.required' => 'La ciudad es requerida.',
+            'city_code.exists' => 'La ciudad seleccionada no es válida.',
+            'neighborhood_code.exists' => 'El barrio seleccionado no es válido.',
+            'complex_code.exists' => 'El complejo seleccionado no es válido.',
+            'total_area.required' => 'El área total es requerida.',
+            'total_area.numeric' => 'El área total debe ser numérica.',
+            'type_area_id.required' => 'La unidad / tipo de área es requerida.',
+            'type_area_id.exists' => 'El tipo de área seleccionado no es válido.',
+            'antiquity.required' => 'El año de construcción es requerido.',
+            'antiquity.numeric' => 'El año de construcción debe ser numérico.',
+            'antiquity.min' => 'Ingresa un año de construcción válido (ej. 2015).',
+            'title_flag.required' => 'Indica si deseas personalizar el título.',
+            'title.required_if' => 'Debes escribir el título personalizado cuando activas "Personalizar Título".',
+            'main_photo.mimes' => 'La foto principal debe ser una imagen válida (jpg, png, webp, gif, etc.).',
+            'main_photo.max' => 'La foto principal no puede superar los 50 MB.',
+            'photos.*.mimes' => 'Una de las fotos de galería no tiene un formato de imagen permitido.',
+            'photos.*.max' => 'Cada foto de galería no puede superar los 50 MB.',
+            'main_document.mimes' => 'El documento principal debe ser pdf, doc, docx, xls, xlsx, ppt, txt, zip o rar.',
+            'main_plan.mimes' => 'El plano principal debe ser una imagen válida.',
+            'main_audio.mimes' => 'El audio principal debe ser mp3, wav, wma, ogg o m4a.',
+            'main_video.mimes' => 'El video principal debe ser mp4, mov, avi, wmv, webm o mkv.',
         ];
     }
 }

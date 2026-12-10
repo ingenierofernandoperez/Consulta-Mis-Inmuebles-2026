@@ -4,47 +4,46 @@ header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=31536000");
 header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
+
+$agentFullname = optional($property->agent)->fullname ?? 'Sin Asignar';
+$cityName = optional($property->city)->city_name ?? '-';
+$stateName = optional($property->state)->state_name ?? '-';
+$countryName = optional($property->country)->country_name ?? '-';
+$categoryName = optional($property->category)->name ?? '-';
+$statusName = optional($property->status)->name ?? '-';
+$zoneName = optional($property->zone)->name ?? '-';
+$stratumName = optional($property->stratum)->name ?? '-';
+$conditionName = optional($property->condition)->name ?? '-';
+$areaSymbol = optional($property->type_area)->symbol ?? 'm²';
+$photosList = $property->photoList();
 @endphp
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Inmueble de {{ ucfirst($property->agent->fullname) }}</title>
+    <meta charset="utf-8">
+    <title>Inmueble {{ $property->code }} - {{ ucfirst($agentFullname) }}</title>
     <style>
-        html {
+        html, body {
             font-family: "ArialNarrow", Arial, sans-serif !important;
         }
-        body {
-            font-family: "ArialNarrow", Arial, sans-serif !important;
-        }
-        .title1 {
-            font-size: 16px;
-        }
-        .info1 {
-            font-size: 11px;
-        }
-        .price1 {
-            font-size: 20px;
-            color:green;
-        }
-        .paging {
-            page-break-before: always;
-        }
+        .title1 { font-size: 16px; }
+        .info1 { font-size: 11px; }
+        .price1 { font-size: 20px; color: green; }
+        .paging { page-break-before: always; }
         table {
-        width: 100%;
-        border-collapse: collapse;
-        border: 1px solid black;
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid black;
         }
-
         th {
-        border: 1px solid black;
-        padding: 8px;
-        text-align: center;
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
         }
-
         td {
-        border: 1px solid white;
-        padding: 8px;
-        text-align: center;
+            border: 1px solid white;
+            padding: 8px;
+            text-align: center;
         }
         .thead {
             background-color: green !important;
@@ -55,34 +54,30 @@ header("Pragma: no-cache");
 </head>
 <body style="background-image:url('https://consultamisinmuebles.com/templates/Formato_Legal_Vertical_Marca_Agua.jpg');background-size:21.6cm 35.6cm; background-repeat:no-repeat;background-position:top -30px !important;background-color:#fff;">
     <header>
-        <div class="info1" style="position:absolute; margin-top:10px; margin-left:500px;"><a href="https://consultamisinmuebles.com" target="_blank" rel="follow" style="color:black;">www.consultamisinmuebles.com</a></div>
-        <div class="info1" style="position:absolute; margin-top:30px; margin-left:500px;"><a href="mailto:consultamisinmuebles.com" target="_blank" rel="follow" style="color:black;">info@consultamisinmuebles.com</a></div>
+        <div class="info1" style="position:absolute; margin-top:10px; margin-left:500px;"><a href="https://consultamisinmuebles.com" target="_blank" style="color:black;">www.consultamisinmuebles.com</a></div>
+        <div class="info1" style="position:absolute; margin-top:30px; margin-left:500px;"><a href="mailto:info@consultamisinmuebles.com" target="_blank" style="color:black;">info@consultamisinmuebles.com</a></div>
         <div class="info1" style="position:absolute; margin-top:50px; margin-left:500px;">Cra 3 #8-39 Edificio El Escorial Oficina T-6</div>
-        <div class="info1" style="position:absolute; margin-top:70px; margin-left:500px;">Ibagué - Colombia / <a href="tel:573203052255" target="_blank" rel="follow" style="color:black;">+57 3203052255</a></div>
-
+        <div class="info1" style="position:absolute; margin-top:70px; margin-left:500px;">Ibagué - Colombia / <a href="tel:573203052255" style="color:black;">+57 3203052255</a></div>
     </header>
     <main>
-        <div class="title1" style="position:absolute; margin-top:115px; margin-left:225px;"><strong>Información Prinicipal del Inmueble</strong></div>
-        {{-- ucfirst($property->title) --}}
-        @if ($property->main_photo != NULL)
-            <div style="position:absolute; margin-top:170px;"><img src="{{ url('properties/photos/'.$property->code.'/'.'main/'.$property->main_photo) }}" style="width:140px !important; height:140px !important; border: 1px solid black;" /></div>
+        <div class="title1" style="position:absolute; margin-top:115px; margin-left:225px;"><strong>Información Principal del Inmueble</strong></div>
+        @if (!empty($property->main_photo) && file_exists(public_path('properties/photos/'.$property->code.'/main/'.$property->main_photo)))
+            <div style="position:absolute; margin-top:170px;"><img src="{{ public_path('properties/photos/'.$property->code.'/main/'.$property->main_photo) }}" style="width:140px !important; height:140px !important; border: 1px solid black;" /></div>
         @endif
-        <div class="info1" style="position:absolute; margin-top:170px; margin-left:150px;"><strong>Ciudad del Inmueble:</strong> {{ $property->city->city_name }}</div>
-        <div class="info1" style="position:absolute; margin-top:190px; margin-left:150px;"><strong>Departamento del Inmueble:</strong> {{ $property->state->state_name }}</div>
+        <div class="info1" style="position:absolute; margin-top:170px; margin-left:150px;"><strong>Ciudad del Inmueble:</strong> {{ $cityName }}</div>
+        <div class="info1" style="position:absolute; margin-top:190px; margin-left:150px;"><strong>Departamento del Inmueble:</strong> {{ $stateName }}</div>
         <div class="info1" style="position:absolute; margin-top:120px; margin-left:620px;">
-            @if (!is_null($property->qrcode))
-                <img src="{{ url('properties/codes/qrcodes/'.$property->qrcode) }}" style="width:60px !important; height:60px !important; text-align: center !important;" />
-            @else
-                <strong style="text-align:left !important;" class="data-forced">No se generó el código qr del inmueble</strong>
+            @if (!empty($property->qrcode) && file_exists(public_path('properties/codes/qrcodes/'.$property->qrcode)))
+                <img src="{{ public_path('properties/codes/qrcodes/'.$property->qrcode) }}" style="width:60px !important; height:60px !important; text-align: center !important;" />
             @endif
         </div>
-        <div class="price1" style="position:absolute; margin-top:190px; margin-left:580px;"><strong>{{ (($property->rental_price != 0)? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</strong></div>
-        <div class="info1" style="position:absolute; margin-top:210px; margin-left:150px;"><strong>País del Inmueble:</strong> {{ $property->country->country_name }}</div>
+        <div class="price1" style="position:absolute; margin-top:190px; margin-left:580px;"><strong>{{ (!empty($property->rental_price) ? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</strong></div>
+        <div class="info1" style="position:absolute; margin-top:210px; margin-left:150px;"><strong>País del Inmueble:</strong> {{ $countryName }}</div>
         <div class="info1" style="position:absolute; margin-top:230px; margin-left:150px;"><strong>Código del Inmueble:</strong> {{ $property->code }}</div>
-        <div class="info1" style="position:absolute; margin-top:250px; margin-left:150px;"><strong>Agente del Inmueble:</strong> {{ $property->agent->fullname }}</div>
+        <div class="info1" style="position:absolute; margin-top:250px; margin-left:150px;"><strong>Agente del Inmueble:</strong> {{ $agentFullname }}</div>
         <div class="info1" style="position:absolute; margin-top:270px; margin-left:150px;"><strong>Fecha de la Publicación:</strong> {{ ucfirst($property->createdData()) }}</div>
         <div class="info1" style="position:absolute; margin-top:290px; margin-left:150px;"><strong>Título de la Publicación:</strong> {{ $property->title }}</div>
-        {{-- <div class="paging"></div> --}}
+
         <div class="card">
             <div class="card-body">
                 <div class="row" style="position:absolute; margin-top:320px; text-align:justify; width:100%;">
@@ -106,15 +101,15 @@ header("Pragma: no-cache");
                             <tbody>
                                 <tr>
                                     <td>{{ $property->code }}</td>
-                                    <td>{{ $property->category->name }}</td>
-                                    <td>{{ $property->status->name }}</td>
-                                    <td>{{ $property->bedrooms }}</td>
-                                    <td>{{ $property->bathrooms }}</td>
-                                    <td>{{ $property->garages }}</td>
-                                    <td>{{ $property->floors }}</td>
-                                    <td>{{ number_format($property->area, 0, ',', '.').' '.$property->type_area->symbol }}</td>
-                                    <td>{{ number_format($property->built_area, 0, ',', '.').' '.$property->type_area->symbol }}</td>
-                                    <td>{{ number_format($property->total_area, 0, ',', '.').' '.$property->type_area->symbol }}</td>
+                                    <td>{{ $categoryName }}</td>
+                                    <td>{{ $statusName }}</td>
+                                    <td>{{ $property->bedrooms ?? 0 }}</td>
+                                    <td>{{ $property->bathrooms ?? 0 }}</td>
+                                    <td>{{ $property->garages ?? 0 }}</td>
+                                    <td>{{ $property->floors ?? 0 }}</td>
+                                    <td>{{ is_numeric($property->area) ? number_format((float)$property->area, 0, ',', '.').' '.$areaSymbol : '-' }}</td>
+                                    <td>{{ is_numeric($property->built_area) ? number_format((float)$property->built_area, 0, ',', '.').' '.$areaSymbol : '-' }}</td>
+                                    <td>{{ is_numeric($property->total_area) ? number_format((float)$property->total_area, 0, ',', '.').' '.$areaSymbol : '-' }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -135,15 +130,15 @@ header("Pragma: no-cache");
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>{{ $property->zone->name }}</td>
-                                    <td>{{ $property->stratum->name }}</td>
-                                    <td>{{ $property->condition->name }}</td>
-                                    <td>{{ 'Año '.$property->antiquity }}</td>
+                                    <td>{{ $zoneName }}</td>
+                                    <td>{{ $stratumName }}</td>
+                                    <td>{{ $conditionName }}</td>
+                                    <td>{{ $property->antiquity ? 'Año '.$property->antiquity : '-' }}</td>
                                     <td>{{ $property->antiquity() }}</td>
-                                    <td>{{ $property->negotiable }}</td>
-                                    <td>{{ $property->furnished }}</td>
-                                    <td>{{ $property->exclusive }}</td>
-                                    <td>{{ $property->featured }}</td>
+                                    <td>{{ $property->negotiable ?? 'No' }}</td>
+                                    <td>{{ $property->furnished ?? 'No' }}</td>
+                                    <td>{{ $property->exclusive ?? 'No' }}</td>
+                                    <td>{{ $property->featured ?? 'No' }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -160,11 +155,17 @@ header("Pragma: no-cache");
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>{{ $property->city->city_name.', '.$property->state->state_name.' - '.$property->country->country_name }}</td>
-                                    <td><a href="{{ $property->map_link }}" target="_blank" rel="follow">Google Map</a></td>
-                                    <td>{{ $property->latitude }}</td>
-                                    <td>{{ $property->longitude }}</td>
-                                    <td>{{ $property->address }}</td>
+                                    <td>{{ $cityName.', '.$stateName.' - '.$countryName }}</td>
+                                    <td>
+                                        @if(!empty($property->map_link))
+                                            <a href="{{ $property->map_link }}" target="_blank">Google Map</a>
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+                                    <td>{{ $property->latitude ?: '-' }}</td>
+                                    <td>{{ $property->longitude ?: '-' }}</td>
+                                    <td>{{ $property->address ?: '-' }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -177,32 +178,27 @@ header("Pragma: no-cache");
             </div>
             <div class="paging"></div>
             <div class="row">
-                @if (!is_null($property->photos) && file_exists(public_path('properties/photos/'.$property->code.'/others')))
+                @php
+                    $validPhotos = array_values(array_filter($photosList, function ($p) use ($property) {
+                        return file_exists(public_path('properties/photos/' . $property->code . '/others/' . $p));
+                    }));
+                @endphp
+                @if (!empty($validPhotos))
                     <div style="position:relative; margin-top:90px; margin-left:3px;">
-                        @php
-                            $photos = glob(public_path('properties/photos/'.$property->code.'/others/*.jpg'));
-                            $count = 1;
-                        @endphp
                         <label class="backGroundGreen title1" style="position:absolute; margin-top:1px; margin-left:270px;">
                             <strong>Fotos del Inmueble</strong>
                         </label>
                         <table style="width:100%; border-collapse: collapse; position:absolute; margin-top:50px; margin-left:3px;">
                             <tr>
-                            @foreach ($photos as $index => $photoPath)
-                                @php
-                                    $photoUrl = url('properties/photos/'.$property->code.'/others/'.$property->code.'-'.$count.'.jpg');
-                                    $count++;
-                                @endphp
+                            @foreach ($validPhotos as $index => $photoName)
                                 <td style="padding: 5px; text-align: center;">
-                                    <img src="{{ $photoUrl }}" alt="{{ $property->code.'('.$count.')' }}" title="{{ $property->code.'('.$count.')' }}"
+                                    <img src="{{ public_path('properties/photos/'.$property->code.'/others/'.$photoName) }}" alt="{{ $property->code }}"
                                         style="width:170px !important; height:150px !important; border: 1px solid black;" />
                                 </td>
-                                {{-- Cierre y nueva fila cada 4 imágenes --}}
                                 @if (($index + 1) % 4 == 0)
                                     </tr><tr>
                                 @endif
-                                {{-- Salto de página cada 20 imágenes --}}
-                                @if (($index + 1) % 20 == 0)
+                                @if (($index + 1) % 20 == 0 && ($index + 1) < count($validPhotos))
                                     </tr>
                                     </table>
                                     <div style="page-break-after: always;"></div>

@@ -1,55 +1,53 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Events\PropertyPublished;
 use App\Events\PropertyUpdated;
-use App\Models\User;
-use App\Models\Property;
-use App\Models\Category;
 use App\Exports\PropertyExport;
-use App\Imports\PropertyImport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Property\StoreRequest;
 use App\Http\Requests\Property\UpdateRequest;
-use App\Models\City;
-use App\Models\Country;
-use App\Models\InternalAttribute;
-use App\Models\ExternalAttribute;
-use App\Models\IndustryAttribute;
-use App\Models\Condition;
-use App\Models\Currency;
-use App\Models\Entity;
-use App\Models\Inspection;
-use App\Models\Neighborhood;
-use App\Models\Complex;
-use App\Models\PropertyDetails;
-use App\Models\State;
-use App\Models\Status;
-use App\Models\Stratum;
-use App\Models\TypeArea;
-use App\Models\TypeDirection;
-use App\Models\TypeComplex;
-use App\Models\Zone;
-use Auth;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
-use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Mail;
-use DataTables;
-use Illuminate\Support\Facades\DB;
-use Response;
-use Illuminate\Support\Facades\Storage;
-use Picqer\Barcode\BarcodeGeneratorPNG;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Imports\PropertyImport;
 use App\Mail\AlertaInmuebleEliminado;
 use App\Mail\AlertaInmuebleRestaurado;
 use App\Models\Agency;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Complex;
+use App\Models\Condition;
+use App\Models\Country;
+use App\Models\Currency;
+use App\Models\Entity;
+use App\Models\ExternalAttribute;
 use App\Models\Index;
+use App\Models\IndustryAttribute;
+use App\Models\InternalAttribute;
+use App\Models\Neighborhood;
+use App\Models\Property;
+use App\Models\Role;
+use App\Models\State;
+use App\Models\Status;
+use App\Models\Stratum;
+use App\Models\SystemNotification;
+use App\Models\TypeArea;
+use App\Models\TypeComplex;
+use App\Models\TypeDirection;
+use App\Models\User;
+use App\Models\Zone;
+use Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Google\Service\Analytics;
+use DataTables;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Spatie\Analytics\Period;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Intervention\Image\Facades\Image;
+use Maatwebsite\Excel\Facades\Excel;
+use Picqer\Barcode\BarcodeGeneratorPNG;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class PropertyController extends Controller
 {
@@ -59,10 +57,57 @@ class PropertyController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Resuelve un inmueble por instancia, slug o ID (incluyendo papelera en backoffice).
      */
+    protected function resolveProperty($identifier, bool $withTrashed = true): Property
+    {
+        if ($identifier instanceof Property) {
+            return $identifier;
+        }
+
+        $query = $withTrashed ? Property::withTrashed() : Property::query();
+
+        $property = (clone $query)->where('slug', $identifier)->first();
+        if ($property) {
+            return $property;
+        }
+
+        if (is_numeric($identifier)) {
+            $property = (clone $query)->where('id', (int) $identifier)->first();
+            if ($property) {
+                return $property;
+            }
+        }
+
+        $property = (clone $query)->where('code', $identifier)->first();
+        if ($property) {
+            return $property;
+        }
+
+        abort(404, 'Inmueble no encontrado.');
+    }
+
+    protected function watermarkPath(): ?string
+    {
+        $candidates = [
+            public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png'),
+            public_path('images/watermarks/MarcaAgua2025CentroColor.png'),
+            public_path('images/watermarks/MarcaAgua.png'),
+        ];
+
+        foreach ($candidates as $path) {
+            if (File::exists($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    protected function adminNotificationEmail(): string
+    {
+        return config('mail.admin_address', 'consultamisinmuebles@gmail.com');
+    }
 
     public function viewAny(Property $property)
     {
@@ -71,7 +116,6 @@ class PropertyController extends Controller
         $properties = Property::select(
             'properties.id',
             'properties.code',
-            'properties.code AS code',
             'properties.main_photo',
             'properties.sale_price',
             'status.name AS statusName',
@@ -97,17 +141,17 @@ class PropertyController extends Controller
             'neighborhoods.neighborhood_slug AS neighborhood',
             'properties.active'
         )
-        ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-        ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-        ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-        ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-        ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-        ->join('users', 'properties.agent_id', '=', 'users.id')
-        ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-        ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-        ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-        ->leftJoin('neighborhoods', 'properties.neighborhood_id', '=', 'neighborhoods.id')
-        ->get();
+            ->leftJoin('status', 'properties.status_id', '=', 'status.id')
+            ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
+            ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
+            ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
+            ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
+            ->leftJoin('users', 'properties.agent_id', '=', 'users.id')
+            ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
+            ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
+            ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
+            ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
+            ->get();
 
         return view('theme.frontoffice.pages.index', [
             'properties' => $properties,
@@ -116,108 +160,56 @@ class PropertyController extends Controller
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function index(Request $request, Property $property)
     {
         $this->authorize('index', $property);
-        if ($request->ajax())
-        {
-            $auth = Auth::user();
-            $properties = Property::withTrashed();
-            if($auth->has_role(config('app.administrador_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code');
-            }elseif($auth->has_role(config('app.secretario_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
+
+        $auth = Auth::user();
+        $isAdmin = $auth->has_role(config('app.administrador_role'));
+
+        if ($request->ajax()) {
+            $properties = $isAdmin ? Property::withTrashed() : Property::query();
+
+            $properties->select(
+                'properties.id',
+                'properties.slug',
+                'properties.code',
+                'properties.main_photo',
+                'status.name AS statusName',
+                'status.slug AS status',
+                'categories.name AS categoryName',
+                'categories.slug AS category',
+                'zones.name AS zoneName',
+                'zones.slug AS zone',
+                'conditions.name AS conditionName',
+                'conditions.slug AS condition',
+                'stratums.name AS stratum',
+                'properties.exclusive',
+                'properties.featured',
+                'agents.fullname AS agent',
+                'referers.fullname AS referer',
+                'owners.fullname AS owner',
+                'creators.fullname AS creator',
+                'editors.fullname AS editor',
+                'deleters.fullname AS deleter',
+                'properties.antiquity',
+                'countries.country_name AS countryName',
+                'countries.country_slug AS country',
+                'states.state_name AS stateName',
+                'states.state_slug AS state',
+                'cities.city_name AS cityName',
+                'cities.city_slug AS city',
+                'neighborhoods.neighborhood_name AS neighborhoodName',
+                'neighborhoods.neighborhood_slug AS neighborhood',
+                'properties.title',
+                'properties.sale_price',
+                'properties.rental_price',
+                'properties.active',
+                'properties.created_at',
+                'properties.updated_at',
+                'properties.deleted_at'
+            )
                 ->leftJoin('status', 'properties.status_id', '=', 'status.id')
                 ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
                 ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
@@ -232,622 +224,133 @@ class PropertyController extends Controller
                 ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
                 ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
                 ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', $auth->id);
-            }elseif($auth->has_role(config('app.agente_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.cliente_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.referente_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.propietario_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.vendedor_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.comprador_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.profesional_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.agencia_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.constructora_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->where('properties.creator_id', Auth::user()->id)
-                ;}elseif($auth->has_role(config('app.visitante_role')))
-            {
-                $properties->select(
-                    'properties.id',
-                    'properties.slug',
-                    'properties.code',
-                    'properties.code AS code',
-                    'properties.main_photo',
-                    'status.name AS statusName',
-                    'status.slug AS status',
-                    'categories.name AS categoryName',
-                    'categories.slug AS category',
-                    'zones.name AS zoneName',
-                    'zones.slug AS zone',
-                    'conditions.name AS conditionName',
-                    'conditions.slug AS condition',
-                    'stratums.name AS stratum',
-                    'properties.exclusive',
-                    'properties.featured',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer',
-                    'owners.fullname AS owner',
-                    'creators.fullname AS creator',
-                    'editors.fullname AS editor',
-                    'deleters.fullname AS deleter',
-                    'properties.antiquity',
-                    'countries.country_name AS countryName',
-                    'countries.country_slug AS country',
-                    'states.state_name AS stateName',
-                    'states.state_slug AS state',
-                    'cities.city_name AS cityName',
-                    'cities.city_slug AS city',
-                    'neighborhoods.neighborhood_name AS neighborhoodName',
-                    'neighborhoods.neighborhood_slug AS neighborhood',
-                    'properties.title',
-                    'properties.active',
-                    'properties.created_at',
-                    'properties.updated_at',
-                    'properties.deleted_at'
-                )
-                ->leftJoin('status', 'properties.status_id', '=', 'status.id')
-                ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
-                ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
-                ->leftJoin('zones', 'properties.zone_id', '=', 'zones.id')
-                ->leftJoin('stratums', 'properties.stratum_id', '=', 'stratums.id')
-                ->leftJoin('users AS agents', 'properties.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'properties.referer_id', '=', 'referers.id')
-                ->leftJoin('users AS owners', 'properties.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS creators', 'properties.creator_id', '=', 'creators.id')
-                ->leftJoin('users AS editors', 'properties.editor_id', '=', 'editors.id')
-                ->leftJoin('users AS deleters', 'properties.deleter_id', '=', 'deleters.id')
-                ->leftJoin('countries', 'properties.country_code', '=', 'countries.country_code')
-                ->leftJoin('states', 'properties.state_code', '=', 'states.state_code')
-                ->leftJoin('cities', 'properties.city_code', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code')
-                ->leftJoin('complexes', 'properties.complex_code', '=', 'complexes.complex_code')
-                ->where('properties.creator_id', $auth->id)
-                ;}
-            return DataTables::of($properties)
-            ->addIndexColumn()
-            ->addColumn('statusName', function($row){
-                return $row->statusName;
-            })
-            ->addColumn('categoryName', function($row){
-                return $row->categoryName;
-            })
-            ->addColumn('stateName', function($row){
-                return $row->stateName;
-            })
-            ->addColumn('cityName', function($row){
-                return $row->cityName;
-            })
-            ->addColumn('city', function($row){
-                return $row->city;
-            })
-            ->addColumn('conditionName', function($row){
-                return $row->conditionName;
-            })
-            ->addColumn('zone', function($row){
-                return $row->zone;
-            })
-            ->addColumn('stratum', function($row){
-                return $row->stratum;
-            })
-            ->addColumn('agent', function($row){
-                return $row->agent;
-            })
-            ->addColumn('action', function($property) use ($auth) {
-                $actions = '<div class="divAcciones">';
-                $safeSlug = $property->slug ?: 'sin-slug';
-                $actions .= '<a href="'.route("backoffice.property.show", $safeSlug).'" data-property="'.htmlspecialchars(json_encode(['id'=>$property->id]), ENT_QUOTES, 'UTF-8').'" data-code="'.$property->code.'" data-id="'.$property->id.'" data-slug="'.$property->slug.'" title="Adjuntar" class="dt-button text-black"><i class="material-icons" style="font-size: 15px;">attach_file</i></a>';
-                $actions .= '<a href="'.route("backoffice.property.show", $safeSlug).'" data-property="'.htmlspecialchars(json_encode(['id'=>$property->id]), ENT_QUOTES, 'UTF-8').'" data-code="'.$property->code.'" data-id="'.$property->id.'" data-slug="'.$property->slug.'" title="Mostrar" class="dt-button text-black"><i class="material-icons" style="font-size: 15px;">remove_red_eye</i></a>';
-                $actions .= '<a href="'.route("backoffice.property.edit", $safeSlug).'" data-property="'.htmlspecialchars(json_encode(['id'=>$property->id]), ENT_QUOTES, 'UTF-8').'" data-code="'.$property->code.'" data-slug="'.$property->slug.'" data-id="'.$property->id.'" title="Editar" class="dt-button text-black"><i class="material-icons" style="font-size: 15px;">edit</i></a>';
-                $actions .= '<a '.(($property->deleted_at != null) ? 'href="'.route("backoffice.property.restore", $safeSlug).'"' : 'javascript:void(0)').' data-title="'.$property->title.'" data-property="'.htmlspecialchars(json_encode(['id'=>$property->id]), ENT_QUOTES, 'UTF-8').'" data-code="'.$property->code.'" data-slug="'.$property->slug.'" data-id="'.$property->id.'" data-title="'.$property->title.'" data-agent="'.$property->agent.'" data-main_photo="'.$property->main_photo.'"
-                '.(($property->deleted_at == NULL) ? 'class="dt-button text-black" disabled readonly' : 'class="dt-button text-black botonRestaurar"').' data-slug="'.$property->slug.'" data-title="'.$property->title.'" data-agent="'.$property->agent.'" data-main_photo="'.$property->main_photo.'">'.(($property->deleted_at != NULL) ? '<i class="material-icons" style="font-size: 15px;" title="Restaurar">restore</i>' : '<i class="material-icons" style="font-size: 15px;" title="Activo">check</i>').'</a>';
-                $actions .= '<a href="javascript:void(0)" data-code="'.$property->code.'" data-property="'.htmlspecialchars(json_encode(['id'=>$property->id]), ENT_QUOTES, 'UTF-8').'" data-id="'.$property->id.'" data-slug="'.$property->slug.'" data-title="'.$property->title.'" data-agent="'.$property->agent.'" data-main_photo="'.$property->main_photo.'" title="Eliminar" class="dt-button text-black botonEliminar"><i class="material-icons" style="font-size: 15px;">delete</i></a>';
-                $actions .= '</div>';
-                return $actions;
-            })->rawColumns(['action'])
-            ->make(true)
-            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+                ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code');
+
+            if (!$isAdmin) {
+                $properties->where(function ($q) use ($auth) {
+                    $q->where('properties.creator_id', $auth->id)
+                        ->orWhere('properties.agent_id', $auth->id)
+                        ->orWhere('properties.owner_id', $auth->id)
+                        ->orWhere('properties.referer_id', $auth->id);
+                });
+            }
+
+            // Filtros opcionales del panel
+            $scopeFilter = $request->get('scope_filter');
+            if ($scopeFilter === 'active') {
+                $properties->whereNull('properties.deleted_at')->where('properties.active', 'Si');
+            } elseif ($scopeFilter === 'inactive') {
+                $properties->whereNull('properties.deleted_at')->where(function ($q) {
+                    $q->where('properties.active', 'No')->orWhereNull('properties.active');
+                });
+            } elseif ($scopeFilter === 'trashed' && $isAdmin) {
+                $properties->whereNotNull('properties.deleted_at');
+            }
+
+            if ($request->filled('status_filter')) {
+                $properties->where('properties.status_id', $request->get('status_filter'));
+            }
+
+            if ($request->filled('category_filter')) {
+                $properties->where('properties.category_id', $request->get('category_filter'));
+            }
+
+            return Datatables::of($properties)
+                ->addIndexColumn()
+                ->filterColumn('statusName', function ($query, $keyword) {
+                    $query->where('status.name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('categoryName', function ($query, $keyword) {
+                    $query->where('categories.name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('stateName', function ($query, $keyword) {
+                    $query->where('states.state_name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('cityName', function ($query, $keyword) {
+                    $query->where('cities.city_name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('conditionName', function ($query, $keyword) {
+                    $query->where('conditions.name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('zoneName', function ($query, $keyword) {
+                    $query->where('zones.name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('stratum', function ($query, $keyword) {
+                    $query->where('stratums.name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('agent', function ($query, $keyword) {
+                    $query->where('agents.fullname', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('neighborhoodName', function ($query, $keyword) {
+                    $query->where('neighborhoods.neighborhood_name', 'like', "%{$keyword}%");
+                })
+                ->addColumn('action', function ($row) use ($auth) {
+                    $routeKey = !empty($row->slug) ? $row->slug : $row->id;
+                    $isTrashed = !is_null($row->deleted_at);
+                    $titleEsc = e($row->title ?? ('Inmueble ' . $row->code));
+                    $agentEsc = e($row->agent ?? 'Sin asignar');
+                    $codeEsc = e($row->code ?? '');
+                    $photoEsc = e($row->main_photo ?? '');
+                    $slugEsc = e($routeKey);
+
+                    $showUrl = route('backoffice.property.show', $routeKey);
+                    $editUrl = route('backoffice.property.edit', $routeKey);
+                    $pdfUrl = route('backoffice.property.catalog', $routeKey);
+                    $destroyUrl = route('backoffice.property.destroy', $routeKey);
+                    $restoreUrl = route('backoffice.property.restore', $routeKey);
+
+                    $actions = '<div class="divAcciones prop-actions-wrap">';
+                    $actions .= '<a href="' . $showUrl . '" title="Ver detalle" class="prop-act-btn prop-act-view"><i class="material-icons">visibility</i></a>';
+
+                    if ($auth->can('update', $row)) {
+                        $actions .= '<a href="' . $editUrl . '" title="Editar inmueble" class="prop-act-btn prop-act-edit"><i class="material-icons">edit</i></a>';
+                    }
+
+                    $actions .= '<a href="' . $pdfUrl . '" target="_blank" title="Ficha PDF" class="prop-act-btn prop-act-pdf"><i class="material-icons">picture_as_pdf</i></a>';
+
+                    if ($isTrashed) {
+                        if ($auth->can('restore', $row)) {
+                            $actions .= '<a href="javascript:void(0)" data-url="' . e($restoreUrl) . '" data-id="' . $row->id . '" data-code="' . $codeEsc . '" data-slug="' . $slugEsc . '" data-title="' . $titleEsc . '" data-agent="' . $agentEsc . '" data-main_photo="' . $photoEsc . '" title="Restaurar inmueble" class="prop-act-btn prop-act-restore botonRestaurar"><i class="material-icons">restore</i></a>';
+                        }
+                    } else {
+                        if ($auth->can('delete', $row)) {
+                            $actions .= '<a href="javascript:void(0)" data-url="' . e($destroyUrl) . '" data-id="' . $row->id . '" data-code="' . $codeEsc . '" data-slug="' . $slugEsc . '" data-title="' . $titleEsc . '" data-agent="' . $agentEsc . '" data-main_photo="' . $photoEsc . '" title="Eliminar inmueble" class="prop-act-btn prop-act-delete botonEliminar"><i class="material-icons">delete</i></a>';
+                        }
+                    }
+
+                    $actions .= '</div>';
+                    return $actions;
+                })
+                ->rawColumns(['action'])
+                ->make(true)
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
-        return view('theme.backoffice.pages.property.index');
+
+        // Resumen rápido para tarjetas KPI y filtros
+        $baseScope = $isAdmin ? Property::withTrashed() : Property::where(function ($q) use ($auth) {
+            $q->where('creator_id', $auth->id)
+                ->orWhere('agent_id', $auth->id)
+                ->orWhere('owner_id', $auth->id)
+                ->orWhere('referer_id', $auth->id);
+        });
+
+        $stats = [
+            'total' => (clone $baseScope)->count(),
+            'active' => (clone $baseScope)->whereNull('deleted_at')->where('active', 'Si')->count(),
+            'inactive' => (clone $baseScope)->whereNull('deleted_at')->where(function ($q) {
+                $q->where('active', 'No')->orWhereNull('active');
+            })->count(),
+            'trashed' => $isAdmin ? Property::onlyTrashed()->count() : 0,
+        ];
+
+        return view('theme.backoffice.pages.property.index', [
+            'stats' => $stats,
+            'isAdmin' => $isAdmin,
+            'statuses' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(['id', 'name']),
+            'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(['id', 'name']),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function verifyCaptcha(Request $request)
     {
         $token = $request->input('g-recaptcha-response');
@@ -855,18 +358,19 @@ class PropertyController extends Controller
         if (!$token) {
             return back()->withErrors(['captcha' => 'reCAPTCHA es obligatorio.']);
         }
-        // Verificar el token con Google
+
         $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
             'secret' => env('RECAPTCHA_SECRET_KEY'),
             'response' => $token,
         ]);
         $result = $response->json();
-        if (!$result['success'] || $result['score'] < 0.5) {
-            return back()->withErrors(['captcha' => 'Fallo la verificación del reCAPTCHA.']);
+        if (empty($result['success']) || ($result['score'] ?? 0) < 0.5) {
+            return back()->withErrors(['captcha' => 'Falló la verificación del reCAPTCHA.']);
         }
-        // Aquí procesas el formulario si pasa la validación
+
         return back()->with('success', 'Formulario enviado correctamente.');
     }
+
     public function search(Request $request, Property $property)
     {
         $this->authorize('search', $property);
@@ -909,932 +413,490 @@ class PropertyController extends Controller
         }
 
         if ($request->filled('neighborhoods')) {
-            $query->where('neighborhood_id', $request->neighborhoods);
+            $nbVal = $request->neighborhoods;
+            $query->where(function ($q) use ($nbVal) {
+                $q->where('neighborhood_code', $nbVal);
+                if (Schema::hasColumn('properties', 'neighborhood_id') && is_numeric($nbVal)) {
+                    $q->orWhere('neighborhood_id', (int) $nbVal);
+                }
+            });
         }
 
         return response()->json($query->get());
     }
 
+    /**
+     * Carga catálogos comunes optimizados para formularios de creación/edición.
+     */
+    protected function loadFormData(?Property $property = null): array
+    {
+        $selectedCountry = old('country_code', optional($property)->country_code);
+        $selectedState = old('state_code', optional($property)->state_code);
+        $selectedCity = old('city_code', optional($property)->city_code);
+        $selectedNeighborhood = old('neighborhood_code', optional($property)->neighborhood_code);
+
+        // Si en edición solo existía neighborhood_id heredado, resolvemos su neighborhood_code
+        if (empty($selectedNeighborhood) && $property && !empty($property->neighborhood_id)) {
+            $nbLegacy = Neighborhood::find($property->neighborhood_id);
+            if ($nbLegacy) {
+                $selectedNeighborhood = $nbLegacy->neighborhood_code;
+            }
+        }
+
+        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+
+        // Por defecto si estamos creando y existe Colombia (COL), pre-seleccionar para agilizar
+        if (!$property && empty($selectedCountry)) {
+            $colombia = $countries->firstWhere('country_code', 'COL');
+            if ($colombia) {
+                $selectedCountry = $colombia->country_code;
+            }
+        }
+
+        $states = $selectedCountry
+            ? State::where('country_code', $selectedCountry)->where('active', 'Si')->orderBy('state_name', 'ASC')->get()
+            : collect();
+
+        $cities = $selectedState
+            ? City::where('state_code', $selectedState)->where('active', 'Si')->orderBy('city_name', 'ASC')->get()
+            : collect();
+
+        $neighborhoods = $selectedCity
+            ? Neighborhood::where('city_code', $selectedCity)->where('active', 'Si')->orderBy('neighborhood_name', 'ASC')->get()
+            : collect();
+
+        // Garantizar que el barrio actual del inmueble siempre aparezca en el listado al editar
+        if (!empty($selectedNeighborhood) && !$neighborhoods->contains('neighborhood_code', $selectedNeighborhood)) {
+            $currentNb = Neighborhood::withTrashed()->where('neighborhood_code', $selectedNeighborhood)->first();
+            if ($currentNb) {
+                $neighborhoods->push($currentNb);
+            }
+        }
+
+        $complexesQuery = Complex::where('active', 'Si')->orderBy('complex_name', 'ASC');
+        if (!empty($selectedNeighborhood)) {
+            $complexes = (clone $complexesQuery)->where('neighborhood_code', $selectedNeighborhood)->get();
+            if ($complexes->isEmpty()) {
+                $complexes = $complexesQuery->get();
+            }
+        } else {
+            $complexes = $complexesQuery->get();
+        }
+
+        $selectedComplex = old('complex_code', optional($property)->complex_code);
+        if (!empty($selectedComplex) && !$complexes->contains('complex_code', $selectedComplex)) {
+            $currentComplex = Complex::withTrashed()->where('complex_code', $selectedComplex)->first();
+            if ($currentComplex) {
+                $complexes->push($currentComplex);
+            }
+        }
+
+        // Una sola consulta de usuarios en lugar de 5 consultas repetidas
+        $users = User::withTrashed()->orderBy('fullname', 'ASC')->get(['id', 'fullname', 'document', 'email']);
+
+        return [
+            'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'countries' => $countries,
+            'states' => $states,
+            'cities' => $cities,
+            'neighborhoods' => $neighborhoods,
+            'type_complexes' => TypeComplex::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'complexes' => $complexes,
+            'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'conditions' => Condition::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'stratums' => Stratum::where('active', 'Si')->orderBy('id', 'ASC')->get(),
+            'status' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'zones' => Zone::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_areas' => TypeArea::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'entities' => Entity::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'internal_attributes' => InternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'external_attributes' => ExternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'industry_attributes' => IndustryAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'agents' => $users,
+            'referers' => $users,
+            'referes' => $users,
+            'owners' => $users,
+            'tenants' => $users,
+            'debtors' => $users,
+            'defaultCountryCode' => $selectedCountry,
+            'resolvedNeighborhoodCode' => $selectedNeighborhood,
+        ];
+    }
+
     public function create(Property $property)
     {
         $this->authorize('create', $property);
-        return view('theme.backoffice.pages.property.create', [
-            'categories' => Category::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'countries' => Country::where('active', 'Si')
-            ->orderBy('country_name', 'ASC')
-            ->get(),
-            'states' => State::where('active', 'Si')
-            ->orderBy('state_name', 'ASC')
-            ->get(),
-            'cities' => City::where('active', 'Si')
-            ->orderBy('city_name', 'ASC')
-            ->get(),
-            'neighborhoods' => Neighborhood::where('active', 'Si')
-            ->orderBy('neighborhood_name', 'ASC')
-            ->get(),
-            'type_complexes' => TypeComplex::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'complexes' => Complex::where('active', 'Si')
-            ->orderBy('complex_name', 'ASC')
-            ->get(),
-            'type_directions' => TypeDirection::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'currencies' => Currency::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'conditions' => Condition::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'stratums' => Stratum::where('active', 'Si')
-            ->orderBy('id', 'ASC')
-            ->get(),
-            'status' => Status::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'zones' => Zone::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'type_areas' => TypeArea::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'entities' => Entity::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'internal_attributes' => InternalAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'external_attributes' => ExternalAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'industry_attributes' => IndustryAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'agents' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'referes' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'owners' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'tenants' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'debtors' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'id' => Property::latest('id')->value('id'),
-            'code' => Property::orderBy('code', 'desc')->value('code'),
+
+        $newProperty = new Property([
+            'title_flag' => 'No',
+            'exclusive' => 'No',
+            'featured' => 'No',
+            'negotiable' => 'Si',
+            'furnished' => 'No',
+            'admin_included' => 'No',
+            'active' => 'Si',
+            'bedrooms' => 0,
+            'bathrooms' => 0,
+            'garages' => 0,
+            'floors' => 1,
+            'antiquity' => date('Y'),
+            'agent_id' => Auth::id(),
         ]);
+
+        $codeUnico = Property::nextUniqueCode();
+
+        return view('theme.backoffice.pages.property.create', array_merge(
+            $this->loadFormData(null),
+            [
+                'property' => $newProperty,
+                'photos' => [],
+                'id' => (int) Property::withTrashed()->max('id'),
+                'code' => $codeUnico,
+                'codeUnico' => $codeUnico,
+            ]
+        ));
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function store(StoreRequest $request, Property $property)
     {
-        $property = $property->store($request);
-        if($request->hasFile('main_photo'))
-        {
-            $photo = $request->file('main_photo');
-            $namePhoto = $property->code.'.jpg';
-            $code = $property->code;
-            $routeImagePhoto = 'properties/photos/'.$code.'/'.'main/';
-            $propertyPhoto = $photo->move(public_path($routeImagePhoto), $namePhoto);
-            $fullPath = $propertyPhoto->getRealPath();
-            $img = Image::make($fullPath)
-            ->resize(1024, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-            $watermarkPath = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-            if (\File::exists($watermarkPath)) {
-                $img->insert($watermarkPath, 'center-center', 5, 5);
-            }
-            $img->encode('jpg', 100)->save($fullPath);
-            $property->main_photo = $namePhoto;
-        }
-       // 1. DEFINIR LA RUTA Y ASEGURAR QUE EL DIRECTORIO EXISTA
-$routeImagePhotos = 'properties/photos/'.$property->code.'/others/';
-$directoryPath = public_path($routeImagePhotos);
-
-if (!\File::exists($directoryPath)) {
-    \File::makeDirectory($directoryPath, 0755, true);
-}
-
-// 2. ASEGURAR QUE $files SEA SIEMPRE UN ARRAY
-$files = $request->hasFile('photos') ? $request->file('photos') : [];
-if (!is_array($files) && $files instanceof \Illuminate\Http\UploadedFile) {
-    $files = [$files];
-}
-
-// 3. PROCESAMIENTO DEPENDIENDO DE SI HAY ORDER O NO
-if ($request->has('order') && $request->order != null) {
-
-    $order = is_string($request->order) ? json_decode($request->order, true) : $request->order;
-    if (!is_array($order)) {
-        $order = [];
-    }
-
-    $uploadedIndex = 0;
-    $commaSeparate = [];
-
-    foreach ($order as $position => $item) {
-        // En el store solo nos importan los 'new', no hay fotos previas
-        if ($item['type'] === 'new' && isset($files[$uploadedIndex])) {
-            $photo = $files[$uploadedIndex];
-            $namePhotos = strtolower($property->code.'-'.time().'-'.$position.'.jpg');
-
-            // 1. Movemos la foto
-            $propertyPhoto = $photo->move($directoryPath, $namePhotos);
-            $fullPath = $propertyPhoto->getRealPath();
-
-            /* 🖼️ INTERVENTION + ROTACIÓN + MARCA */
-            $image = Image::make($fullPath)
-                ->resize(1024, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                });
-
-            if (!empty($item['rotation'])) {
-                $image->rotate(-$item['rotation']);
-            }
-
-            $watermarkPath = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-            if (\File::exists($watermarkPath)) {
-                $image->insert($watermarkPath, 'center-center', 5, 5);
-            }
-
-            $image->encode('jpg', 100)->save($fullPath);
-
-            $commaSeparate[] = $namePhotos;
-            $uploadedIndex++;
-        }
-    }
-
-    $property->photos = empty($commaSeparate) ? null : $commaSeparate;
-    $property->save();
-
-} elseif (!empty($files)) {
-    // Si no enviaron "order" estructurado, procesamos los archivos directamente
-    $commaSeparate = [];
-
-    foreach ($files as $position => $photo) {
-        $namePhotos = strtolower($property->code.'-'.time().'-'.$position.'.jpg');
-
-        $propertyPhoto = $photo->move($directoryPath, $namePhotos);
-        $fullPath = $propertyPhoto->getRealPath();
-
-        $image = Image::make($fullPath)
-            ->resize(1024, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-
-        // Revisar si por casualidad mandaron rotación sin el formato JSON completo
-        if ($request->has('order')) {
-            $orderData = is_string($request->order) ? json_decode($request->order, true) : $request->order;
-            if (is_array($orderData) && isset($orderData[$position]['rotation']) && !empty($orderData[$position]['rotation'])) {
-                $image->rotate(-$orderData[$position]['rotation']);
-            }
-        }
-
-        $watermarkPath = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-        if (\File::exists($watermarkPath)) {
-            $image->insert($watermarkPath, 'center-center', 5, 5);
-        }
-
-        $image->encode('jpg', 100)->save($fullPath);
-
-        $commaSeparate[] = $namePhotos;
-    }
-
-    $property->photos = empty($commaSeparate) ? null : $commaSeparate;
-    $property->save();
-}
-        if($request->hasFile('main_document'))
-        {
-            $document = $request->file('main_document');
-            $code = $property->code;
-            $nameDocument = $code.'.'.$document->getClientOriginalExtension();
-            $routeImageDocument = 'properties/documents/'.$code.'/'.'main/';
-            $document->move($routeImageDocument, $nameDocument);
-            $property->main_document = $nameDocument;
-        }
-        if($request->hasFile('documents'))
-        {
-            $documentsArr = [];
-            $count = 0;
-            foreach($request->file('documents') as $document)
-            {
-                $count = $count + 1;
-                $code = $property->code;
-                $nameDocuments = $code.'-'.$count.'.'.$document->getClientOriginalExtension();
-                $routeImageDocuments = 'properties/documents/'.$code.'/'.'others/';
-                $document->move($routeImageDocuments, $nameDocuments);
-                $documentsArr[] = $nameDocuments;
-            }
-            $property->documents = implode(',', $documentsArr);
-        }
-        if($request->hasFile('main_plan'))
-        {
-            $plan = $request->file('main_plan');
-            $namePlan = $property->code.'.jpg';
-            $code = $property->code;
-            $routeImagePlan = 'properties/plans/'.$code.'/'.'main/';
-            $propertyPlan = $plan->move($routeImagePlan, $namePlan);
-            Image::make($propertyPlan)->resize(1024, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->text(date('Y').' www.consultamisinmuebles.com', 500, 200, function($font) {
-                $font->size(70);
-                $font->color('#ffffff');
-                $font->align('center');
-                $font->valign('bottom');
-            })->insert(public_path('images/watermarks/MarcaAgua2025CentroColor.png'), 'bottom-right', 5, 5)
-            ->encode('jpg', 100)
-            ->save($propertyPlan);
-            $property->main_plan = $namePlan;
-        }
-        if($request->hasFile('plans'))
-        {
-            $plansArr = [];
-            $count = 0;
-            foreach($request->file('plans') as $plan)
-            {
-                $count = $count + 1;
-                $namePlans = $property->code.'-'.$count.'.'.'jpg';
-                $code = $property->code;
-                $routeImagePlans = 'properties/plans/'.$code.'/'.'others/';
-                $propertyPlans = $plan->move($routeImagePlans, $namePlans);
-                $img = Image::make($propertyPlans)->resize(1024, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })->text(date('Y').' www.consultamisinmuebles.com', 500, 200, function($font) {
-                    $font->size(70);
-                    $font->color('#ffffff');
-                    $font->align('center');
-                    $font->valign('bottom');
-                });
-                $wmPath = public_path('images/watermarks/MarcaAgua2025CentroColor.png');
-                if (\File::exists($wmPath)) {
-                    $img->insert($wmPath, 'bottom-right', 5, 5);
-                }
-                $img->encode('jpg', 100)->save($propertyPlans);
-                $plansArr[] = $namePlans;
-            }
-            $property->plans = implode(',', $plansArr);
-        }
-        if($request->hasFile('main_video'))
-        {
-            $video = $request->file('main_video');
-            $code = $property->code;
-            $nameVideo = $code.'.'.$video->getClientOriginalExtension();
-            $routeImageVideo = 'properties/videos/'.$code.'/'.'main/';
-            $video->move($routeImageVideo, $nameVideo);
-            $property->main_video = $nameVideo;
-        }
-        if($request->hasFile('videos'))
-        {
-            $videosArr = [];
-            $count = 0;
-            foreach($request->file('videos') as $video)
-            {
-                $count = $count + 1;
-                $code = $property->code;
-                $nameVideos = $code.'-'.$count.'.'.$video->getClientOriginalExtension();
-                $routeImageVideos = 'properties/videos/'.$code.'/'.'others/';
-                $video->move($routeImageVideos, $nameVideos);
-                $videosArr[] = $nameVideos;
-            }
-            $property->videos = implode(',', $videosArr);
-        }
-        if($request->hasFile('main_audio'))
-        {
-            $audio = $request->file('main_audio');
-            $code = $property->code;
-            $nameAudio = $code.'.'.$audio->getClientOriginalExtension();
-            $routeImageAudio = 'properties/audios/'.$code.'/'.'main/';
-            $audio->move($routeImageAudio, $nameAudio);
-            $property->main_audio = $nameAudio;
-        }
-        if($request->hasFile('audios'))
-        {
-            $audiosArr = [];
-            $count = 0;
-            foreach($request->file('audios') as $audio)
-            {
-                $count = $count + 1;
-                $code = $property->code;
-                $nameAudios = $code.'-'.$count.'.'.$audio->getClientOriginalExtension();
-                $routeImageAudios = 'properties/audios/'.$code.'/'.'others/';
-                $audio->move($routeImageAudios, $nameAudios);
-                $audiosArr[] = $nameAudios;
-            }
-            $property->audios = implode(',', $audiosArr);
-        }
-        $neighborhoodName = $property->neighborhood ? $property->neighborhood->neighborhood_name : '';
-        $cityName = $property->city ? $property->city->city_name : '';
-        $stateName = $property->state ? $property->state->state_name : '';
-        $countryName = $property->country ? $property->country->country_name : '';
-        $typeDirName = $property->type_direction ? $property->type_direction->name : '';
-
-        $property->address = $typeDirName.' '.$property->complement.' # '.$property->numeral.'-'.$property->stripe.' '.$property->additional.' Barrio '.$neighborhoodName.' en '.$cityName.', '.$stateName.' - '.$countryName;
-        $property->neighborhood_code = $property->neighborhood_code;
-        $property->neighborhood_id  = $property->neighborhood_id;
-        if($property->title_flag != 'Si') {
-            $statusName = $property->status ? $property->status->name : '';
-            $catName = $property->category ? $property->category->name : '';
-            $complexName = ($property->type_complex_id != NULL && $property->type_complex && $property->complex) ? ' '. $property->type_complex->name.' '.$property->complex->complex_name : '';
-            $property->title = $statusName.' '.$catName.' '.$neighborhoodName.$complexName.' '.$cityName.', '.$stateName.' de '.$countryName;
-            $property->slug = Str::slug($property->title, '-');
-        } else {
-            $property->title = $request->title;
-            $property->slug = Str::slug($property->title, '-');
-        }
-        $agentName = $property->agent ? $property->agent->fullname : 'Sin Asignar';
-        $property->subtitle = 'Agente Inmobiliario '.$agentName;
-        $statusName = $property->status ? $property->status->name : '';
-        $catName = $property->category ? $property->category->name : '';
-        $property->slug = Str::slug('codigo '.$property->code.' '.$statusName.' '.$catName.' '.$neighborhoodName.' '.$cityName.', '.$stateName.' - '.$countryName);
-        $property->creator_id = Auth::user()->id;
-        $barcode = new BarcodeGeneratorPNG();
-        $barcodecreated = $property->id.$property->slug.$property->code.$property->exclusive.$property->status_id.$property->condition_id.$property->category_id.$property->zone_id.$property->agent_id;
-        $image = $barcode->getBarcode($barcodecreated, $barcode::TYPE_CODE_128);
-        $image = Image::make($image)->resize(null, 300, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
-
-        $barcodePath = public_path('properties/codes/barcodes/');
-        if (!\File::exists($barcodePath)) {
-            \File::makeDirectory($barcodePath, 0755, true);
-        }
         try {
-            $image->save($barcodePath.$barcodecreated.'.png');
-            $property->barcode = $barcodecreated.'.png';
-        } catch (\Exception $e) {
-            \Log::error('Error guardando barcode en store: ' . $e->getMessage());
-        }
+            $property = $property->store($request);
 
-        $agentSlug = $property->agent ? Str::slug($property->agent->name) : 'sin-agente'; // Transforma el nombre del agente a slug
-        $qrcodeUrl = route('frontoffice.detalle-de-inmueble.show', $property);
-        $qrcodecreated = $property->id.$property->slug.$property->code.$property->status_id.$property->condition_id.$property->exclusive.$property->category_id.$property->zone_id.$property->agent_id;
+            // 1. Procesar multimedia (foto principal, galería con orden/rotación, docs, planos, videos, audios)
+            $this->processMainPhoto($request, $property, false);
+            $this->processGalleryPhotos($request, $property, false);
+            $this->processSecondaryMedia($request, $property, false);
 
-        $qrcodePath = public_path('properties/codes/qrcodes/');
-        if (!\File::exists($qrcodePath)) {
-            \File::makeDirectory($qrcodePath, 0755, true);
-        }
+            // 2. Sincronizar barrio, dirección, título, subtítulo y slug único
+            $this->syncLocationAndMetadata($request, $property, false);
 
-        try {
-            QrCode::size(200)->format('png')->generate($qrcodeUrl, $qrcodePath.$qrcodecreated.'.png');
-            $property->qrcode = $qrcodecreated.'.png';
-        } catch (\Exception $e) {
-            \Log::error('Error generando QR/Barcode en store: ' . $e->getMessage());
-        }
-
-        $property->save();
-
-        try {
-            alert()->success('Éxito','El inmueble con código '.$property->code.' se ha creado!.');
-            event(new PropertyPublished("consultamisinmuebles@gmail.com"));
-        } catch (\Exception $e) {
-            \Log::error("Error dispatching PropertyPublished event: " . $e->getMessage());
-        }
-
-        return redirect()->route('backoffice.property.show', $property);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Property  $property
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Property $property)
-    {
-
-        $this->authorize('view', $property);
-        // -----------------------------
-        // CONTADOR DE VISITAS SOLO CON SESIÓN
-        // -----------------------------
-
-        $sessionVisitsKey = 'session_visits_property_' . $property->id;
-
-        // Si NO existe en sesión → asigna valor inicial
-        if (!session()->has($sessionVisitsKey)) {
-
-            $initialValue = rand(46, 100000);
-
-            session([
-                $sessionVisitsKey => $initialValue
-            ]);
-
-        } else {
-            // Si ya existe → incrementa
-            session([
-                $sessionVisitsKey => session($sessionVisitsKey) + 1
-            ]);
-        }
-
-            // Valor final
-            $sessionVisits = session($sessionVisitsKey);
-
-            return view('theme.backoffice.pages.property.show', [
-                'property' => $property->withTrashed()->find($property->id),
-                'visits' => $sessionVisits, // visitas internas finales
-                //'visits' => $property->visits,
-                //'visitasGoogle' => $visitasCount,
-                'internal_attributes' => InternalAttribute::where('active', 'Si')
-                ->orderBy('name', 'ASC')
-                ->get(),
-                'external_attributes' => ExternalAttribute::where('active', 'Si')
-                ->orderBy('name', 'ASC')
-                ->get(),
-                'industry_attributes' => IndustryAttribute::where('active', 'Si')
-                ->orderBy('name', 'ASC')
-                ->get(),
-                'entities' => Entity::where('active', 'Si')
-                ->orderBy('name', 'ASC')
-                ->get(),
-                'complexes' => Complex::where('active', 'Si')
-                ->orderBy('complex_name', 'ASC')
-                ->get(),
-                'agente' => Property::where('agent_id', $property->agent_id)
-                ->get(),
-            ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Property  $property
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Property $property)
-    {
-        $this->authorize('update', $property);
-
-        $photos = [];
-        $code = $property->code;
-
-        if (!empty($property->photos)) {
-            // 🔥 Decodificación segura (incluso si está doblemente encodeado en la base de datos)
-            $photosArray = [];
-            if (is_array($property->photos)) {
-                $photosArray = $property->photos;
-            } elseif (is_string($property->photos)) {
-                $decoded = json_decode($property->photos, true);
-                $photosArray = is_array($decoded) ? $decoded : explode(',', $property->photos);
-            }
-
-            foreach ($photosArray as $index => $photo) {
-                if (!empty($photo)) { // Prevenir items vacíos
-                    $photos[] = [
-                        'id'       => $index + 1,
-                        'path'     => asset('properties/photos/'.$property->code.'/others/'.$photo),
-                        'filename' => $photo, // <-- AÑADIDO: Vital para conservar la foto en el update
-                        'rotation' => 0
-                    ];
-                }
-            }
-        }
-        return view('theme.backoffice.pages.property.edit', [
-            'property' => $property,
-            'photos'   => $photos,
-            'categories' => Category::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'countries' => Country::where('active', 'Si')
-            ->orderBy('country_name', 'ASC')
-            ->get(),
-            'states' => State::where('active', 'Si')
-            ->orderBy('state_name', 'ASC')
-            ->get(),
-            'cities' => City::where('active', 'Si')
-            ->orderBy('city_name', 'ASC')
-            ->get(),
-            'neighborhoods' => Neighborhood::where('active', 'Si')
-            ->orderBy('neighborhood_name', 'ASC')
-            ->get(),
-            'type_complexes' => TypeComplex::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'complexes' => Complex::where('active', 'Si')
-            ->orderBy('complex_name', 'ASC')
-            ->get(),
-            'type_directions' => TypeDirection::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'currencies' => Currency::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'conditions' => Condition::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'stratums' => Stratum::where('active', 'Si')
-            ->orderBy('id', 'ASC')
-            ->get(),
-            'status' => Status::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'zones' => Zone::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'type_areas' => TypeArea::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'entities' => Entity::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'internal_attributes' => InternalAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'external_attributes' => ExternalAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'industry_attributes' => IndustryAttribute::where('active', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'agents' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'referes' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'owners' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'tenants' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
-            'debtors' => User::withTrashed()->orderBy('fullname', 'ASC')->get()
-        ]);
-    }
-
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Property  $property
-     * @return \Illuminate\Http\Response
-     */
-
-    public function update(UpdateRequest $request, Property $property)
-    {
-        try {
-            \Log::info('--- INICIANDO UPDATE INMUEBLE ---', ['property_id' => $property->id]);
-
-            $this->authorize('update', $property);
-
-            // 1. Llenamos el modelo con todo EXCEPTO los campos de archivos para evitar conflictos
-            $property->fill($request->except([
-                'main_photo', 'photos', 'main_document', 'documents',
-                'main_plan', 'plans', 'main_video', 'videos',
-                'main_audio', 'audios'
-            ]));
-            \Log::info('Modelo llenado correctamente con fill()');
-
-        $neighborhoodName = $property->neighborhood ? $property->neighborhood->neighborhood_name : '';
-        $cityName = $property->city ? $property->city->city_name : '';
-        $stateName = $property->state ? $property->state->state_name : '';
-        $countryName = $property->country ? $property->country->country_name : '';
-        $typeDirName = $property->type_direction ? $property->type_direction->name : '';
-
-        $property->address = $typeDirName.' '.$property->complement.' # '.$property->numeral.' - '.$property->stripe.' '.$property->additional.' Barrio '.$neighborhoodName.' en '.$cityName.', '.$stateName.' - '.$countryName;
-
-        if($request->title_flag == 'Si') {
-            $property->title = $request->title;
-        } else {
-            $statusName = $property->status ? $property->status->name : '';
-            $catName = $property->category ? $property->category->name : '';
-            $complexName = ($property->type_complex_id != NULL && $property->type_complex && $property->complex) ? ' '. $property->type_complex->name.' '.$property->complex->complex_name : '';
-            $property->title = $statusName.' '.$catName.' '.$neighborhoodName.$complexName.' '.$cityName.', '.$stateName.' de '.$countryName;
-        }
-        $property->slug = Str::slug($property->title, '-');
-        $agentName = $property->agent ? $property->agent->fullname : 'Sin Asignar';
-        $property->subtitle = 'Agente Inmobiliario '.$agentName;
-
-        // 3. Foto Principal
-        \Log::info('Comprobando main_photo. hasFile: ' . ($request->hasFile('main_photo') ? 'Si' : 'No'));
-        if($request->hasFile('main_photo')) {
-            $photo = $request->file('main_photo');
-            $namePhoto = $property->code . '-' . time() . '.jpg'; // <-- Unique name to break cache
-            $route = 'properties/photos/'.$property->code.'/main/';
-
-            // Borrar foto principal anterior para no acumular basura
-            if (!empty($property->main_photo)) {
-                $oldPath = public_path($route . $property->main_photo);
-                if (\File::exists($oldPath)) {
-                    \File::delete($oldPath);
-                }
-            }
-
-            // 1. Movemos la foto al servidor
-            $photo->move(public_path($route), $namePhoto);
-
-            // 2. Obtenemos la ruta absoluta del archivo que acabamos de mover
-            $fullPath = public_path($route . $namePhoto);
-
-            // 3. Asignamos a $img y usamos la ruta correcta ($fullPath)
-            $img = Image::make($fullPath)->resize(800, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-
-            \Log::info('Procesando marca de agua main_photo');
-            // 4. Marca de agua
-            $watermark = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-            if (\File::exists($watermark)) {
-                $img->insert($watermark, 'center-center', 5, 5);
-            }
-
-            // 5. Guardamos la imagen procesada
-            $img->encode('jpg', 100)->save($fullPath);
-            \Log::info('main_photo guardada exitosamente: ' . $fullPath);
-
-            $property->main_photo = $namePhoto;
-        }
-
-        // 4. Fotos Múltiples
-        \Log::info('Comprobando fotos multiples. has(order): ' . ($request->has('order') ? 'Si' : 'No'));
-
-    // 1. DEFINIR LA RUTA Y DIRECTORIO ANTES DE LAS CONDICIONES
-    $route = 'properties/photos/'.$property->code.'/others/';
-    $directoryPath = public_path($route);
-
-    if (!File::exists($directoryPath)) {
-        File::makeDirectory($directoryPath, 0755, true);
-    }
-
-    // 2. ASEGURAR QUE $files SEA SIEMPRE UN ARRAY
-    $files = $request->hasFile('photos') ? $request->file('photos') : [];
-    if (!is_array($files) && $files instanceof \Illuminate\Http\UploadedFile) {
-        $files = [$files];
-    }
-    // SOLUCIÓN: Garantizar que $files esté indexado de 0 a N, sin huecos
-    $files = array_values($files);
-
-    $newPhotosArray = [];
-
-    // 3. PROCESAMIENTO DE FOTOS MÚLTIPLES (EL "ORDER")
-    if ($request->has('order') && $request->order != null) {
-
-        $order = is_string($request->order) ? json_decode($request->order, true) : $request->order;
-        if (!is_array($order)) {
-            $order = [];
-        }
-
-        $uploadedIndex = 0;
-
-        foreach ($order as $position => $item) {
-            if ($item['type'] === 'new' && isset($files[$uploadedIndex])) {
-                $photo = $files[$uploadedIndex];
-                $name = strtolower($property->code.'-'.time().'-'.$position.'.jpg');
-
-                $photo->move($directoryPath, $name);
-                $fullPath = $directoryPath . $name;
-
-                $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                    $c->aspectRatio();
-                    $c->upsize();
-                });
-
-                if (!empty($item['rotation'])) {
-                    $img->rotate(-$item['rotation']);
-                }
-
-                $watermark = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-                if (\File::exists($watermark)) {
-                    $img->insert($watermark, 'center-center', 5, 5);
-                }
-                // SOLUCIÓN: Igualar al store() usando encode para evitar fallos de formato con webp/png/etc.
-                $img->encode('jpg', 100)->save($fullPath);
-
-                $newPhotosArray[] = $name;
-                $uploadedIndex++;
-            }
-            else if ($item['type'] === 'existing' && !empty($item['filename'])) {
-                $existingName = basename($item['filename']);
-                // Evitamos basura en la BD
-                if ($existingName != '[object Object]') {
-                    $fullPath = $directoryPath . $existingName;
-
-                    if (\File::exists($fullPath) && !empty($item['rotation'])) {
-                        // Cambiamos el nombre para que el navegador no cacheé la imagen vieja
-                        $newName = strtolower($property->code.'-'.time().'-'.$position.'.jpg');
-                        $newPath = $directoryPath . $newName;
-
-                        $img = Image::make($fullPath)->rotate(-$item['rotation'])->encode('jpg', 100)->save($newPath);
-                        \File::delete($fullPath); // Eliminamos la vieja sin rotar
-
-                        $newPhotosArray[] = $newName;
-                    } else {
-                        $newPhotosArray[] = $existingName;
-                    }
-                }
-            }
-        }
-
-        // LIMPIEZA DE SERVIDOR: Eliminar imágenes removidas
-        $oldPhotosArray = [];
-        if (is_array($property->photos)) {
-            $oldPhotosArray = $property->photos;
-        } elseif (is_string($property->photos) && !empty($property->photos)) {
-            $decoded = json_decode($property->photos, true);
-            $oldPhotosArray = is_array($decoded) ? $decoded : explode(',', $property->photos);
-        }
-        $photosToDelete = array_diff($oldPhotosArray, $newPhotosArray);
-
-        foreach ($photosToDelete as $photoToDelete) {
-            if (!empty($photoToDelete)) {
-                $pathToDelete = $directoryPath . $photoToDelete;
-                if (File::exists($pathToDelete)) {
-                    File::delete($pathToDelete);
-                }
-            }
-        }
-
-        $property->photos = empty($newPhotosArray) ? null : $newPhotosArray;
-        \Log::info('Photos array final saved (with order): ' . json_encode($property->photos));
-
-    } elseif (!empty($files)) {
-        // Si no hay order, pero SÍ vienen archivos
-        $existingPhotos = [];
-        if (is_array($property->photos)) {
-            $existingPhotos = $property->photos;
-        } elseif (is_string($property->photos) && !empty($property->photos)) {
-            $decoded = json_decode($property->photos, true);
-            $existingPhotos = is_array($decoded) ? $decoded : explode(',', $property->photos);
-        }
-
-        foreach ($files as $position => $photo) {
-            $name = strtolower($property->code.'-'.time().'-'.$position.'.jpg');
-            $photo->move($directoryPath, $name);
-            $fullPath = $directoryPath . $name;
-
-            $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                $c->aspectRatio();
-                $c->upsize();
-            });
-
-            // Aplicar rotación si llegara a existir un order parcial
-            if ($request->has('order')) {
-                $orderData = is_string($request->order) ? json_decode($request->order, true) : $request->order;
-                if (is_array($orderData) && isset($orderData[$position]['rotation']) && !empty($orderData[$position]['rotation'])) {
-                    $img->rotate(-$orderData[$position]['rotation']);
-                }
-            }
-
-            $watermark = public_path('images/watermarks/12-09-2025/MarcaAgua2025CentroColor.png');
-            if (File::exists($watermark)) {
-                $img->insert($watermark, 'center-center', 5, 5);
-            }
-            $img->save();
-
-            $existingPhotos[] = $name;
-        }
-
-        $property->photos = empty($existingPhotos) ? null : $existingPhotos;
-        \Log::info('Photos array final saved (no order): ' . json_encode($property->photos));
-
-    } else {
-        \Log::info('No order detected and no photos uploaded.');
-    }
-
-        // 5. Documentos, Planos, Videos (Simplificado para evitar errores)
-        if($request->hasFile('main_document')) {
-            $doc = $request->file('main_document');
-            $name = $property->code.'.'.$doc->getClientOriginalExtension();
-            $doc->move(public_path('properties/documents/'.$property->code.'/main/'), $name);
-            $property->main_document = $name;
-        }
-
-        // 6. Códigos QR y de Barras
-        try {
-            $barcode = new BarcodeGeneratorPNG();
-            $barcodecreated = $property->id.$property->slug.$property->code.$property->exclusive.$property->status_id.$property->condition_id.$property->category_id.$property->zone_id.$property->agent_id;
-            $image = $barcode->getBarcode($barcodecreated, $barcode::TYPE_CODE_128);
-            $image = Image::make($image)->resize(null, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-
-            $barcodePath = public_path('properties/codes/barcodes/');
-            if (!\File::exists($barcodePath)) {
-                \File::makeDirectory($barcodePath, 0755, true);
-            }
-            $image->save($barcodePath.$barcodecreated.'.png');
-            $property->barcode = $barcodecreated.'.png';
-
-            // Armamos la URL manualmente para el QR para que nunca falle
-            $propertyUrl = route('frontoffice.detalle-de-inmueble.show', $property);
-            $qrcode = QrCode::format('png')->size(300)->generate($propertyUrl);
-
-            Storage::disk('public')->put('properties/qrcodes/'.$property->code.'/'.$property->code.'.png', $qrcode);
-            $property->qrcode = $property->code.'.png';
-        } catch (\Exception $e) {
-            \Log::error('Error generando QR/Barcode: ' . $e->getMessage());
-            // No detenemos la ejecución, el inmueble se guardará sin actualizar el QR si falla
-        }
-
-            // GUARDADO FINAL
-            \Log::info('Ejecutando property->save()');
+            $property->creator_id = Auth::id();
             $property->save();
-            \Log::info('property->save() ejecutado exitosamente');
 
-            // Notificación y redirección
-            // event(new PropertyUpdated($property));
-            alert('Éxito','Inmueble actualizado correctamente','success');
+            // 3. Generar código de barras y QR con el slug definitivo
+            $this->generateCodes($property);
+            $property->save();
+
+            // 4. Notificaciones (correo + panel interno) sin interrumpir el guardado si SMTP falla
+            try {
+                event(new PropertyPublished($property, $this->adminNotificationEmail(), Auth::user()));
+            } catch (\Throwable $e) {
+                Log::warning('Error despachando PropertyPublished: ' . $e->getMessage(), ['property_id' => $property->id]);
+            }
+
+            $this->notifyInApp('created', $property, Auth::user());
+
+            alert()->success('Éxito', 'El inmueble con código ' . $property->code . ' se ha creado correctamente.');
             return redirect()->route('backoffice.property.show', $property);
-
-        } catch (\Exception $e) {
-            \Log::error('ERROR FATAL EN UPDATE INMUEBLE: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            alert('Error', 'Hubo un problema al guardar: ' . $e->getMessage(), 'error');
+        } catch (\Throwable $e) {
+            Log::error('ERROR FATAL EN STORE INMUEBLE: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            alert('Error', 'Hubo un problema al registrar el inmueble: ' . $e->getMessage(), 'error');
             return redirect()->back()->withInput();
         }
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Property  $property
-     * @return \Illuminate\Http\Response
+     * Display the specified resource.
      */
-    public function destroy(Property $property)
+    public function show($property)
     {
-        $this->authorize('delete', $property);
-        $property->active = 'No';
-        $property->deleter_id = Auth::user()->id;
-        $property->update();
-        $property->delete();
-        Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaInmuebleEliminado($property));
-        return response()->json(['success' => true, 'message' => "Inmueble Eliminado exitosamente."], 200);
-    }
+        $property = $this->resolveProperty($property, true);
+        $this->authorize('view', $property);
 
-    public function restore($property)
-    {
-        Property::where('slug', $property)->withTrashed()->restore();
-        Property::where('slug', $property)->update([
-            'active' => 'Si',
-            'deleted_at' => NULL,
-            'deleter_id' => NULL,
+        $sessionVisitsKey = 'session_visits_property_' . $property->id;
+        if (!session()->has($sessionVisitsKey)) {
+            session([$sessionVisitsKey => rand(46, 100000)]);
+        } else {
+            session([$sessionVisitsKey => session($sessionVisitsKey) + 1]);
+        }
+
+        return view('theme.backoffice.pages.property.show', [
+            'property' => $property,
+            'visits' => session($sessionVisitsKey),
+            'internal_attributes' => InternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'external_attributes' => ExternalAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'industry_attributes' => IndustryAttribute::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'entities' => Entity::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'complexes' => Complex::where('active', 'Si')->orderBy('complex_name', 'ASC')->get(),
+            'agente' => $property->agent_id ? Property::where('agent_id', $property->agent_id)->get() : collect(),
         ]);
-        Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaInmuebleRestaurado($property));
-        return response()->json(['success' => true, 'message' => "Inmueble restaurado exitosamente."], 200);;
     }
 
-    public function forcedelete(Property $property)
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($property)
     {
+        $property = $this->resolveProperty($property, true);
+        $this->authorize('update', $property);
+
+        $photos = [];
+        foreach ($property->photoList() as $index => $photo) {
+            $photos[] = [
+                'id' => $index + 1,
+                'path' => asset('properties/photos/' . $property->code . '/others/' . $photo),
+                'filename' => $photo,
+                'rotation' => 0,
+            ];
+        }
+
+        return view('theme.backoffice.pages.property.edit', array_merge(
+            $this->loadFormData($property),
+            [
+                'property' => $property,
+                'photos' => $photos,
+                'id' => $property->id,
+                'codeUnico' => $property->code,
+            ]
+        ));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateRequest $request, $property)
+    {
+        try {
+            $property = $this->resolveProperty($property, true);
+            $this->authorize('update', $property);
+
+            // 1. Actualizar atributos escalares (excluyendo archivos y controles auxiliares)
+            $property->fill($request->except([
+                '_token', '_method',
+                'main_photo', 'photos', 'order',
+                'main_document', 'documents', 'remove_documents',
+                'main_plan', 'plans', 'remove_plans',
+                'main_video', 'videos', 'remove_videos',
+                'main_audio', 'audios', 'remove_audios',
+            ]));
+
+            // Garantizar que si se desmarcan todos los checkboxes, se limpien correctamente
+            $property->internal_attributes = $request->filled('internal_attributes')
+                ? array_values((array) $request->input('internal_attributes'))
+                : null;
+            $property->external_attributes = $request->filled('external_attributes')
+                ? array_values((array) $request->input('external_attributes'))
+                : null;
+            $property->industry_attributes = $request->filled('industry_attributes')
+                ? array_values((array) $request->input('industry_attributes'))
+                : null;
+            $property->entities = $request->filled('entities')
+                ? array_values((array) $request->input('entities'))
+                : null;
+
+            // Defaults seguros en campos numéricos si vienen vacíos
+            if ($property->area === null || $property->area === '') {
+                $property->area = (int) ($property->total_area ?? 0);
+            }
+            if ($property->built_area === null || $property->built_area === '') {
+                $property->built_area = 0;
+            }
+            if ($property->bedrooms === null || $property->bedrooms === '') {
+                $property->bedrooms = 0;
+            }
+            if ($property->bathrooms === null || $property->bathrooms === '') {
+                $property->bathrooms = 0;
+            }
+            if ($property->garages === null || $property->garages === '') {
+                $property->garages = 0;
+            }
+            if ($property->floors === null || $property->floors === '') {
+                $property->floors = 0;
+            }
+
+            $property->editor_id = Auth::id();
+
+            // 2. Limpiar relaciones cacheadas y recalcular ubicación, título y slug único
+            $property->unsetRelations();
+            $this->syncLocationAndMetadata($request, $property, true);
+
+            // 3. Procesar toda la multimedia (foto principal, galería, documentos, planos, videos, audios)
+            $this->processMainPhoto($request, $property, true);
+            $this->processGalleryPhotos($request, $property, true);
+            $this->processSecondaryMedia($request, $property, true);
+
+            // 4. Guardar cambios y regenerar QR / Código de Barras
+            $property->save();
+            $this->generateCodes($property);
+            $property->save();
+
+            // 5. Notificar actualización sin bloquear respuesta si SMTP falla
+            try {
+                event(new PropertyUpdated($property, $this->adminNotificationEmail(), Auth::user()));
+            } catch (\Throwable $e) {
+                Log::warning('Error despachando PropertyUpdated: ' . $e->getMessage(), ['property_id' => $property->id]);
+            }
+
+            alert('Éxito', 'Inmueble actualizado correctamente.', 'success');
+            return redirect()->route('backoffice.property.show', $property);
+        } catch (\Throwable $e) {
+            Log::error('ERROR FATAL EN UPDATE INMUEBLE: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            alert('Error', 'Hubo un problema al guardar los cambios: ' . $e->getMessage(), 'error');
+            return redirect()->back()->withInput();
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage (SoftDelete).
+     */
+    public function destroy(Request $request, $property)
+    {
+        $property = $this->resolveProperty($property, true);
+        $this->authorize('delete', $property);
+
+        if ($property->trashed()) {
+            $msg = 'El inmueble ya se encontraba eliminado.';
+            return $request->expectsJson()
+                ? response()->json(['success' => true, 'message' => $msg], 200)
+                : redirect()->route('backoffice.property.index');
+        }
+
+        $property->active = 'No';
+        $property->deleter_id = Auth::id();
+        $property->save();
+        $property->delete();
+
+        $this->sendSafeLifecycleMail('deleted', $property, Auth::user());
+        $this->notifyInApp('deleted', $property, Auth::user());
+
+        $message = 'Inmueble con código ' . $property->code . ' eliminado exitosamente.';
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => $message], 200);
+        }
+
+        alert('Éxito', $message, 'success');
+        return redirect()->route('backoffice.property.index');
+    }
+
+    /**
+     * Restore a soft-deleted property.
+     */
+    public function restore(Request $request, $property)
+    {
+        $propertyModel = $this->resolveProperty($property, true);
+        $this->authorize('restore', $propertyModel);
+
+        if ($propertyModel->trashed()) {
+            $propertyModel->restore();
+        }
+
+        $propertyModel->active = 'Si';
+        $propertyModel->deleter_id = null;
+        $propertyModel->editor_id = Auth::id();
+        $propertyModel->save();
+
+        $this->sendSafeLifecycleMail('restored', $propertyModel, Auth::user());
+        $this->notifyInApp('restored', $propertyModel, Auth::user());
+
+        $message = 'Inmueble con código ' . $propertyModel->code . ' restaurado exitosamente.';
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => $message], 200);
+        }
+
+        alert('Éxito', $message, 'success');
+        return redirect()->route('backoffice.property.show', $propertyModel);
+    }
+
+    public function forcedelete($property)
+    {
+        $property = $this->resolveProperty($property, true);
         $this->authorize('force-delete', $property);
+        $property->forceDelete();
+
+        return response()->json(['success' => true, 'message' => 'Inmueble eliminado definitivamente.'], 200);
     }
 
-    public function print(Property $property)
+    public function print()
     {
-        //
+        $this->authorize('print', new Property());
+
+        $properties = Property::with(['category', 'status', 'city', 'state', 'agent'])
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return view('theme.backoffice.pages.property.print', [
+            'properties' => $properties,
+            'cmi' => Agency::first(),
+        ]);
     }
 
-    public function generatePdf(Property $property)
+    public function generate()
     {
+        return $this->listPdfs();
+    }
+
+    public function generatePdf($property)
+    {
+        $property = $this->resolveProperty($property, true);
         $user = auth()->user();
         $cmi = Agency::first();
         $index = Index::first();
 
-        $pdf = Pdf::loadView('theme.backoffice.pages.property.catalog', compact(['property','user','cmi','index']))
-        ->setPaper('letter', 'portrait')
-        ->setOption('margin-top', 1)
-        ->setOption('margin-right', 1)
-        ->setOption('margin-bottom', 1)
-        ->setOption('margin-left', 1);
+        $pdf = Pdf::loadView('theme.backoffice.pages.property.catalog', compact(['property', 'user', 'cmi', 'index']))
+            ->setPaper('letter', 'portrait')
+            ->setOption('margin-top', 1)
+            ->setOption('margin-right', 1)
+            ->setOption('margin-bottom', 1)
+            ->setOption('margin-left', 1);
 
-        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - '.ucfirst('Código: '.$property->code.'.pdf'));
+        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - ' . ucfirst('Código: ' . $property->code . '.pdf'));
     }
 
-    public function technicalSheet(Property $property)
+    public function technicalSheet($property)
     {
+        $property = $this->resolveProperty($property, true);
         $user = auth()->user();
         $cmi = Agency::first();
         $index = Index::first();
 
-        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact(['property','user','cmi','index']))
-        ->setPaper('letter', 'portrait')
-        ->setOption('margin-top', 1)
-        ->setOption('margin-right', 1)
-        ->setOption('margin-bottom', 1)
-        ->setOption('margin-left', 1);
+        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact(['property', 'user', 'cmi', 'index']))
+            ->setPaper('letter', 'portrait')
+            ->setOption('margin-top', 1)
+            ->setOption('margin-right', 1)
+            ->setOption('margin-bottom', 1)
+            ->setOption('margin-left', 1);
 
-        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - '.ucfirst('Código: '.$property->code.'.pdf'));
+        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - ' . ucfirst('Código: ' . $property->code . '.pdf'));
     }
 
-    public function listPdfs(Property $property)
+    public function listPdfs()
     {
+        $this->authorize('index', new Property());
         $user = auth()->user();
+        $properties = Property::with(['category', 'status', 'city', 'state', 'agent'])
+            ->where('active', 'Si')
+            ->orderBy('id', 'desc')
+            ->get();
 
-        $pdf = Pdf::loadView('theme.backoffice.pages.property.catalogs', compact(['property','user']))
-        ->setPaper('letter', 'landscape')
-        ->setOption('margin-top', 1)
-        ->setOption('margin-right', 1)
-        ->setOption('margin-bottom', 1)
-        ->setOption('margin-left', 1);
+        $pdf = Pdf::loadView('theme.backoffice.pages.property.print', [
+            'properties' => $properties,
+            'cmi' => Agency::first(),
+            'user' => $user,
+            'isPdf' => true,
+        ])
+            ->setPaper('letter', 'landscape')
+            ->setOption('margin-top', 10)
+            ->setOption('margin-right', 10)
+            ->setOption('margin-bottom', 10)
+            ->setOption('margin-left', 10);
 
-        return $pdf->download('Catálogo-'.date('Y-m-d').'.pdf');
+        return $pdf->download('Catalogo-Inmuebles-' . date('Y-m-d') . '.pdf');
     }
 
     public function export(Request $request)
     {
         $this->authorize('export', new Property());
-        return Excel::download(new PropertyExport, 'Inmuebles.xlsx');
+        return Excel::download(new PropertyExport, 'Inmuebles-' . date('Y-m-d') . '.xlsx');
     }
 
     public function import(Request $request)
@@ -1846,42 +908,800 @@ if ($request->has('order') && $request->order != null) {
     public function make_import(Request $request)
     {
         $this->authorize('import', new Property());
-        Excel::import(new PropertyImport, $request->file('excel'));
-        alert('Éxito','Inmuebles importados','success');
-        return redirect()->route('backoffice.property.index');
+
+        $request->validate([
+            'excel' => 'required|file|mimes:xlsx,xls,csv|max:20480',
+        ], [
+            'excel.required' => 'Debes seleccionar un archivo Excel o CSV.',
+            'excel.mimes' => 'El archivo debe ser formato .xlsx, .xls o .csv.',
+        ]);
+
+        try {
+            Excel::import(new PropertyImport, $request->file('excel'));
+            alert('Éxito', 'Inmuebles importados correctamente.', 'success');
+            return redirect()->route('backoffice.property.index');
+        } catch (\Throwable $e) {
+            Log::error('Error importando inmuebles: ' . $e->getMessage());
+            alert('Error', 'No se pudo importar el archivo: ' . $e->getMessage(), 'error');
+            return redirect()->back();
+        }
     }
+
+    // ==================== ENDPOINTS DE UBICACIÓN EN CASCADA ====================
 
     public function states($country_id)
     {
-      $country_id = State::where('country_code', $country_id)->orderBy("state_name")->get();
-      return $country_id;
+        return State::where('country_code', $country_id)
+            ->where(function ($q) {
+                $q->where('active', 'Si')->orWhereNull('active');
+            })
+            ->orderBy('state_name', 'ASC')
+            ->get(['id', 'state_code', 'state_name', 'country_code']);
     }
 
     public function cities($state_id)
     {
-      $state_id = City::where('state_code', $state_id)->orderBy("city_name")->get();
-      return $state_id;
+        return City::where('state_code', $state_id)
+            ->where(function ($q) {
+                $q->where('active', 'Si')->orWhereNull('active');
+            })
+            ->orderBy('city_name', 'ASC')
+            ->get(['id', 'city_code', 'city_name', 'state_code']);
     }
 
     public function neighborhoods($city_id)
     {
-      $city_id = Neighborhood::where('city_code', $city_id)->orderBy("neighborhood_name")->get();
-      return $city_id;
+        return Neighborhood::where('city_code', $city_id)
+            ->where(function ($q) {
+                $q->where('active', 'Si')->orWhereNull('active');
+            })
+            ->orderBy('neighborhood_name', 'ASC')
+            ->get(['id', 'neighborhood_code', 'neighborhood_name', 'city_code']);
     }
 
     public function complexes($neighborhood_id)
     {
-      $neighborhood_id = Complex::where('neighborhood_code', $neighborhood_id)->orderBy("complex_name")->get();
-      return $neighborhood_id;
+        return Complex::where('neighborhood_code', $neighborhood_id)
+            ->where(function ($q) {
+                $q->where('active', 'Si')->orWhereNull('active');
+            })
+            ->orderBy('complex_name', 'ASC')
+            ->get(['id', 'complex_code', 'complex_name', 'type_complex_id', 'neighborhood_code']);
     }
-/*
-    public function postStar (Request $request, Property $property)
+
+    /**
+     * Creación rápida de un barrio desde el formulario de inmuebles (AJAX).
+     */
+    public function quickStoreNeighborhood(Request $request)
     {
-        $rating = new Rating;
-        $rating->user_id = Auth::id();
-        $rating->rating = $request->input('star');
-        $post->ratings()->save($rating);
-        return redirect()->back();
-  }
-*/
+        $this->authorize('create', Property::class);
+
+        $validated = $request->validate([
+            'neighborhood_name' => 'required|string|max:120',
+            'country_code' => 'required|string|max:3|exists:countries,country_code',
+            'state_code' => 'required|string|max:3|exists:states,state_code',
+            'city_code' => 'required|string|max:6|exists:cities,city_code',
+        ], [
+            'neighborhood_name.required' => 'Escribe el nombre del barrio.',
+            'country_code.required' => 'Selecciona primero el país.',
+            'state_code.required' => 'Selecciona primero el departamento.',
+            'city_code.required' => 'Selecciona primero la ciudad.',
+        ]);
+
+        $name = ucwords(mb_strtolower(trim($validated['neighborhood_name']), 'UTF-8'));
+
+        $existing = Neighborhood::where('city_code', $validated['city_code'])
+            ->whereRaw('LOWER(neighborhood_name) = ?', [mb_strtolower($name, 'UTF-8')])
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'success' => true,
+                'existing' => true,
+                'neighborhood' => $existing,
+                'message' => 'El barrio ya existía y fue seleccionado automáticamente.',
+            ]);
+        }
+
+        $baseCode = $validated['city_code'] . '-' . strtoupper(Str::slug(Str::limit($name, 20, ''), ''));
+        $code = $baseCode;
+        $counter = 1;
+        while (Neighborhood::withTrashed()->where('neighborhood_code', $code)->exists()) {
+            $code = $baseCode . $counter;
+            $counter++;
+        }
+
+        $data = [
+            'neighborhood_name' => $name,
+            'neighborhood_slug' => Str::slug($name, '-'),
+            'neighborhood_code' => $code,
+            'city_code' => $validated['city_code'],
+            'state_code' => $validated['state_code'],
+            'country_code' => $validated['country_code'],
+            'active' => 'Si',
+        ];
+
+        $neighborhood = Neighborhood::create($data);
+
+        return response()->json([
+            'success' => true,
+            'existing' => false,
+            'neighborhood' => $neighborhood,
+            'message' => 'Barrio creado y seleccionado correctamente.',
+        ]);
+    }
+
+    /**
+     * Creación rápida de un conjunto/complejo desde el formulario de inmuebles (AJAX).
+     */
+    public function quickStoreComplex(Request $request)
+    {
+        $this->authorize('create', Property::class);
+
+        $validated = $request->validate([
+            'complex_name' => 'required|string|max:120',
+            'type_complex_id' => 'nullable|exists:type_complexes,id',
+            'country_code' => 'required|string|max:3|exists:countries,country_code',
+            'state_code' => 'required|string|max:3|exists:states,state_code',
+            'city_code' => 'required|string|max:6|exists:cities,city_code',
+            'neighborhood_code' => 'required|string|max:60|exists:neighborhoods,neighborhood_code',
+        ], [
+            'complex_name.required' => 'Escribe el nombre del conjunto o complejo.',
+            'neighborhood_code.required' => 'Selecciona primero el barrio.',
+        ]);
+
+        $name = ucwords(mb_strtolower(trim($validated['complex_name']), 'UTF-8'));
+
+        $existing = Complex::where('neighborhood_code', $validated['neighborhood_code'])
+            ->whereRaw('LOWER(complex_name) = ?', [mb_strtolower($name, 'UTF-8')])
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'success' => true,
+                'existing' => true,
+                'complex' => $existing,
+                'message' => 'El complejo ya existía y fue seleccionado automáticamente.',
+            ]);
+        }
+
+        $baseCode = 'CMP-' . strtoupper(Str::slug(Str::limit($name, 20, ''), '')) . '-' . rand(100, 999);
+        $code = $baseCode;
+        $counter = 1;
+        while (Complex::withTrashed()->where('complex_code', $code)->exists()) {
+            $code = $baseCode . $counter;
+            $counter++;
+        }
+
+        $complex = Complex::create([
+            'type_complex_id' => $validated['type_complex_id'] ?? null,
+            'complex_name' => $name,
+            'complex_slug' => Str::slug($name, '-'),
+            'complex_code' => $code,
+            'neighborhood_code' => $validated['neighborhood_code'],
+            'city_code' => $validated['city_code'],
+            'state_code' => $validated['state_code'],
+            'country_code' => $validated['country_code'],
+            'active' => 'Si',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'existing' => false,
+            'complex' => $complex,
+            'message' => 'Complejo creado y seleccionado correctamente.',
+        ]);
+    }
+
+    // ==================== HELPERS INTERNOS DE PROCESAMIENTO ====================
+
+    protected function syncLocationAndMetadata(Request $request, Property $property, bool $isUpdate): void
+    {
+        // Sincronizar neighborhood_code y neighborhood_id si existe la columna heredada
+        $hasNbIdCol = Schema::hasColumn('properties', 'neighborhood_id');
+        if ($request->filled('neighborhood_code')) {
+            $nb = Neighborhood::withTrashed()
+                ->where('neighborhood_code', $request->input('neighborhood_code'))
+                ->first();
+            $property->neighborhood_code = $request->input('neighborhood_code');
+            if ($hasNbIdCol) {
+                $property->neighborhood_id = $nb ? $nb->id : null;
+            }
+        } else {
+            $property->neighborhood_code = null;
+            if ($hasNbIdCol) {
+                $property->neighborhood_id = null;
+            }
+        }
+
+        $property->unsetRelations();
+
+        $neighborhoodObj = $property->resolvedNeighborhood();
+        $neighborhoodName = $neighborhoodObj ? $neighborhoodObj->neighborhood_name : '';
+        $cityName = $property->city ? $property->city->city_name : '';
+        $stateName = $property->state ? $property->state->state_name : '';
+        $countryName = $property->country ? $property->country->country_name : '';
+        $typeDirName = $property->type_direction ? $property->type_direction->name : '';
+
+        // Armado limpio de dirección evitando espacios o símbolos colgantes
+        $streetParts = [];
+        if ($typeDirName !== '') {
+            $streetParts[] = $typeDirName;
+        }
+        if (!empty($property->complement)) {
+            $streetParts[] = trim((string) $property->complement);
+        }
+        $numSegment = '';
+        if (!empty($property->numeral) && !empty($property->stripe)) {
+            $numSegment = '# ' . trim((string) $property->numeral) . ' - ' . trim((string) $property->stripe);
+        } elseif (!empty($property->numeral)) {
+            $numSegment = '# ' . trim((string) $property->numeral);
+        }
+        if ($numSegment !== '') {
+            $streetParts[] = $numSegment;
+        }
+        if (!empty($property->additional)) {
+            $streetParts[] = trim((string) $property->additional);
+        }
+
+        $locationSuffix = [];
+        if ($neighborhoodName !== '') {
+            $locationSuffix[] = 'Barrio ' . $neighborhoodName;
+        }
+        $cityState = trim(implode(', ', array_filter([$cityName, $stateName])));
+        if ($cityState !== '') {
+            $locationSuffix[] = ($neighborhoodName !== '' ? 'en ' : '') . $cityState;
+        }
+        if ($countryName !== '') {
+            $locationSuffix[] = '- ' . $countryName;
+        }
+
+        $address = trim(implode(' ', array_merge($streetParts, $locationSuffix)));
+        $property->address = preg_replace('/\s+/', ' ', $address);
+
+        $statusName = $property->status ? $property->status->name : '';
+        $catName = $property->category ? $property->category->name : '';
+        $complexName = ($property->type_complex_id && $property->type_complex && $property->complex)
+            ? $property->type_complex->name . ' ' . $property->complex->complex_name
+            : ($property->complex ? $property->complex->complex_name : '');
+
+        if ($request->input('title_flag') === 'Si' && $request->filled('title')) {
+            $property->title = trim((string) $request->input('title'));
+        } else {
+            $property->title_flag = 'No';
+            $autoTitle = trim(implode(' ', array_filter([
+                $statusName,
+                $catName,
+                $neighborhoodName,
+                $complexName,
+                $cityName ? ($cityName . ($stateName ? ', ' . $stateName : '')) : $stateName,
+                $countryName ? ('de ' . $countryName) : '',
+            ])));
+            $property->title = preg_replace('/\s+/', ' ', $autoTitle) ?: ('Inmueble ' . $property->code);
+        }
+
+        $agentName = $property->agent ? $property->agent->fullname : 'Sin Asignar';
+        $property->subtitle = 'Agente Inmobiliario ' . $agentName;
+
+        // Slug único garantizado incluyendo el código del inmueble
+        $baseSlugSource = ($property->title_flag === 'Si')
+            ? ('codigo ' . $property->code . ' ' . $property->title)
+            : ('codigo ' . $property->code . ' ' . $statusName . ' ' . $catName . ' ' . $neighborhoodName . ' ' . $cityName . ' ' . $stateName . ' ' . $countryName);
+
+        $baseSlug = Str::slug($baseSlugSource, '-');
+        if ($baseSlug === '') {
+            $baseSlug = 'inmueble-' . Str::slug((string) $property->code, '-');
+        }
+
+        $slug = $baseSlug;
+        $suffix = 1;
+        while (
+            Property::withTrashed()
+                ->where('slug', $slug)
+                ->where('id', '!=', $property->id ?? 0)
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+        $property->slug = $slug;
+    }
+
+    protected function processMainPhoto(Request $request, Property $property, bool $isUpdate): void
+    {
+        if (!$request->hasFile('main_photo')) {
+            return;
+        }
+
+        $photo = $request->file('main_photo');
+        if (!$photo->isValid()) {
+            return;
+        }
+
+        $route = 'properties/photos/' . $property->code . '/main/';
+        $dirPath = public_path($route);
+        if (!File::exists($dirPath)) {
+            File::makeDirectory($dirPath, 0755, true);
+        }
+
+        // Eliminar foto principal anterior al actualizar
+        if ($isUpdate && !empty($property->main_photo)) {
+            $oldPath = $dirPath . basename($property->main_photo);
+            if (File::exists($oldPath)) {
+                File::delete($oldPath);
+            }
+        }
+
+        $namePhoto = strtolower($property->code . '-' . time() . '.jpg');
+        $photo->move($dirPath, $namePhoto);
+        $fullPath = $dirPath . $namePhoto;
+
+        try {
+            $img = Image::make($fullPath)->resize(1024, null, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            });
+
+            $wm = $this->watermarkPath();
+            if ($wm) {
+                $img->insert($wm, 'center-center', 5, 5);
+            }
+
+            $img->encode('jpg', 90)->save($fullPath);
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo procesar marca de agua en main_photo: ' . $e->getMessage(), [
+                'property_code' => $property->code,
+            ]);
+        }
+
+        $property->main_photo = $namePhoto;
+    }
+
+    protected function processGalleryPhotos(Request $request, Property $property, bool $isUpdate): void
+    {
+        $route = 'properties/photos/' . $property->code . '/others/';
+        $directoryPath = public_path($route);
+
+        if (!File::exists($directoryPath)) {
+            File::makeDirectory($directoryPath, 0755, true);
+        }
+
+        $files = $request->hasFile('photos') ? $request->file('photos') : [];
+        if (!is_array($files) && $files instanceof \Illuminate\Http\UploadedFile) {
+            $files = [$files];
+        }
+        $files = array_values(array_filter($files, function ($file) {
+            return $file instanceof \Illuminate\Http\UploadedFile && $file->isValid();
+        }));
+
+        $hasOrderParam = $request->has('order') && $request->input('order') !== null && $request->input('order') !== '';
+        $wm = $this->watermarkPath();
+
+        if ($hasOrderParam) {
+            $rawOrder = $request->input('order');
+            $order = is_string($rawOrder) ? json_decode($rawOrder, true) : $rawOrder;
+            if (!is_array($order)) {
+                $order = [];
+            }
+
+            $oldPhotosArray = $isUpdate ? $property->photoList() : [];
+            $newPhotosArray = [];
+            $uploadedIndex = 0;
+
+            foreach ($order as $position => $item) {
+                if (!is_array($item) || empty($item['type'])) {
+                    continue;
+                }
+
+                $rotation = isset($item['rotation']) ? (int) $item['rotation'] : 0;
+
+                if ($item['type'] === 'new' && isset($files[$uploadedIndex])) {
+                    $photo = $files[$uploadedIndex];
+                    $name = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4) . '.jpg');
+
+                    $photo->move($directoryPath, $name);
+                    $fullPath = $directoryPath . $name;
+
+                    try {
+                        $img = Image::make($fullPath)->resize(1024, null, function ($c) {
+                            $c->aspectRatio();
+                            $c->upsize();
+                        });
+
+                        if ($rotation % 360 !== 0) {
+                            $img->rotate(-$rotation);
+                        }
+
+                        if ($wm) {
+                            $img->insert($wm, 'center-center', 5, 5);
+                        }
+
+                        $img->encode('jpg', 90)->save($fullPath);
+                    } catch (\Throwable $e) {
+                        Log::warning('Error procesando foto galería: ' . $e->getMessage());
+                    }
+
+                    $newPhotosArray[] = $name;
+                    $uploadedIndex++;
+                } elseif ($isUpdate && $item['type'] === 'existing' && !empty($item['filename'])) {
+                    $existingName = basename((string) $item['filename']);
+                    if ($existingName !== '' && $existingName !== '[object Object]') {
+                        $fullPath = $directoryPath . $existingName;
+                        if (File::exists($fullPath) && ($rotation % 360 !== 0)) {
+                            $newName = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4) . '.jpg');
+                            $newPath = $directoryPath . $newName;
+                            try {
+                                Image::make($fullPath)
+                                    ->rotate(-$rotation)
+                                    ->encode('jpg', 90)
+                                    ->save($newPath);
+                                File::delete($fullPath);
+                                $newPhotosArray[] = $newName;
+                            } catch (\Throwable $e) {
+                                Log::warning('Error rotando foto existente: ' . $e->getMessage());
+                                $newPhotosArray[] = $existingName;
+                            }
+                        } else {
+                            $newPhotosArray[] = $existingName;
+                        }
+                    }
+                }
+            }
+
+            // Limpiar del servidor las fotos existentes que el usuario quitó de la galería
+            if ($isUpdate && !empty($oldPhotosArray)) {
+                $photosToDelete = array_diff($oldPhotosArray, $newPhotosArray);
+                foreach ($photosToDelete as $photoToDelete) {
+                    $pathToDelete = $directoryPath . basename($photoToDelete);
+                    if (File::exists($pathToDelete)) {
+                        File::delete($pathToDelete);
+                    }
+                }
+            }
+
+            $property->photos = empty($newPhotosArray) ? null : array_values($newPhotosArray);
+        } elseif (!empty($files)) {
+            $photosArray = $isUpdate ? $property->photoList() : [];
+
+            foreach ($files as $position => $photo) {
+                $name = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4) . '.jpg');
+                $photo->move($directoryPath, $name);
+                $fullPath = $directoryPath . $name;
+
+                try {
+                    $img = Image::make($fullPath)->resize(1024, null, function ($c) {
+                        $c->aspectRatio();
+                        $c->upsize();
+                    });
+
+                    if ($wm) {
+                        $img->insert($wm, 'center-center', 5, 5);
+                    }
+
+                    $img->encode('jpg', 90)->save($fullPath);
+                } catch (\Throwable $e) {
+                    Log::warning('Error procesando foto galería directa: ' . $e->getMessage());
+                }
+
+                $photosArray[] = $name;
+            }
+
+            $property->photos = empty($photosArray) ? null : array_values($photosArray);
+        }
+    }
+
+    protected function processSecondaryMedia(Request $request, Property $property, bool $isUpdate): void
+    {
+        $code = $property->code;
+        $wm = $this->watermarkPath();
+
+        // --- Documento Principal ---
+        if ($request->hasFile('main_document') && $request->file('main_document')->isValid()) {
+            $doc = $request->file('main_document');
+            $dir = public_path('properties/documents/' . $code . '/main/');
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            if ($isUpdate && !empty($property->main_document) && File::exists($dir . basename($property->main_document))) {
+                File::delete($dir . basename($property->main_document));
+            }
+            $name = $code . '-' . time() . '.' . strtolower($doc->getClientOriginalExtension());
+            $doc->move($dir, $name);
+            $property->main_document = $name;
+        }
+
+        // --- Documentos Adicionales ---
+        $this->syncMultiFileField($request, $property, 'documents', 'remove_documents', 'properties/documents/' . $code . '/others/', false, $isUpdate);
+
+        // --- Plano Principal ---
+        if ($request->hasFile('main_plan') && $request->file('main_plan')->isValid()) {
+            $plan = $request->file('main_plan');
+            $dir = public_path('properties/plans/' . $code . '/main/');
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            if ($isUpdate && !empty($property->main_plan) && File::exists($dir . basename($property->main_plan))) {
+                File::delete($dir . basename($property->main_plan));
+            }
+            $name = strtolower($code . '-' . time() . '.jpg');
+            $plan->move($dir, $name);
+            $fullPath = $dir . $name;
+            try {
+                $img = Image::make($fullPath)->resize(1024, null, function ($c) {
+                    $c->aspectRatio();
+                    $c->upsize();
+                });
+                if ($wm) {
+                    $img->insert($wm, 'bottom-right', 10, 10);
+                }
+                $img->encode('jpg', 90)->save($fullPath);
+            } catch (\Throwable $e) {
+                Log::warning('Error procesando main_plan: ' . $e->getMessage());
+            }
+            $property->main_plan = $name;
+        }
+
+        // --- Planos Adicionales ---
+        $this->syncMultiFileField($request, $property, 'plans', 'remove_plans', 'properties/plans/' . $code . '/others/', true, $isUpdate);
+
+        // --- Video Principal ---
+        if ($request->hasFile('main_video') && $request->file('main_video')->isValid()) {
+            $video = $request->file('main_video');
+            $dir = public_path('properties/videos/' . $code . '/main/');
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            if ($isUpdate && !empty($property->main_video) && File::exists($dir . basename($property->main_video))) {
+                File::delete($dir . basename($property->main_video));
+            }
+            $name = $code . '-' . time() . '.' . strtolower($video->getClientOriginalExtension());
+            $video->move($dir, $name);
+            $property->main_video = $name;
+        }
+
+        // --- Videos Adicionales ---
+        $this->syncMultiFileField($request, $property, 'videos', 'remove_videos', 'properties/videos/' . $code . '/others/', false, $isUpdate);
+
+        // --- Audio Principal ---
+        if ($request->hasFile('main_audio') && $request->file('main_audio')->isValid()) {
+            $audio = $request->file('main_audio');
+            $dir = public_path('properties/audios/' . $code . '/main/');
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            if ($isUpdate && !empty($property->main_audio) && File::exists($dir . basename($property->main_audio))) {
+                File::delete($dir . basename($property->main_audio));
+            }
+            $name = $code . '-' . time() . '.' . strtolower($audio->getClientOriginalExtension());
+            $audio->move($dir, $name);
+            $property->main_audio = $name;
+        }
+
+        // --- Audios Adicionales ---
+        $this->syncMultiFileField($request, $property, 'audios', 'remove_audios', 'properties/audios/' . $code . '/others/', false, $isUpdate);
+    }
+
+    protected function syncMultiFileField(
+        Request $request,
+        Property $property,
+        string $field,
+        string $removeField,
+        string $relativeDir,
+        bool $isImagePlan,
+        bool $isUpdate
+    ): void {
+        $dir = public_path($relativeDir);
+        $currentList = $isUpdate ? $property->mediaList($field) : [];
+        $changed = false;
+
+        // 1. Eliminar archivos marcados para borrar
+        $toRemove = (array) $request->input($removeField, []);
+        if (!empty($toRemove) && !empty($currentList)) {
+            $toRemoveClean = array_map('basename', array_filter($toRemove, 'is_string'));
+            foreach ($toRemoveClean as $rm) {
+                $path = $dir . $rm;
+                if (File::exists($path)) {
+                    File::delete($path);
+                }
+            }
+            $currentList = array_values(array_diff($currentList, $toRemoveClean));
+            $changed = true;
+        }
+
+        // 2. Subir archivos nuevos
+        if ($request->hasFile($field)) {
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+
+            $uploads = $request->file($field);
+            if (!is_array($uploads)) {
+                $uploads = [$uploads];
+            }
+
+            $wm = $isImagePlan ? $this->watermarkPath() : null;
+            $idx = count($currentList);
+
+            foreach ($uploads as $file) {
+                if (!($file instanceof \Illuminate\Http\UploadedFile) || !$file->isValid()) {
+                    continue;
+                }
+                $idx++;
+                $ext = $isImagePlan ? 'jpg' : strtolower($file->getClientOriginalExtension());
+                $name = strtolower($property->code . '-' . time() . '-' . $idx . '-' . Str::random(3) . '.' . $ext);
+                $file->move($dir, $name);
+
+                if ($isImagePlan) {
+                    $fullPath = $dir . $name;
+                    try {
+                        $img = Image::make($fullPath)->resize(1024, null, function ($c) {
+                            $c->aspectRatio();
+                            $c->upsize();
+                        });
+                        if ($wm) {
+                            $img->insert($wm, 'bottom-right', 10, 10);
+                        }
+                        $img->encode('jpg', 90)->save($fullPath);
+                    } catch (\Throwable $e) {
+                        Log::warning('Error procesando plano adicional: ' . $e->getMessage());
+                    }
+                }
+
+                $currentList[] = $name;
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            $property->{$field} = empty($currentList) ? null : implode(',', $currentList);
+        }
+    }
+
+    protected function generateCodes(Property $property): void
+    {
+        $safeCode = preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $property->code) ?: ('prop-' . $property->id);
+
+        // Código de barras limpio, escaneable y corto (evita nombres de archivo >255 chars)
+        try {
+            $barcodePath = public_path('properties/codes/barcodes/');
+            if (!File::exists($barcodePath)) {
+                File::makeDirectory($barcodePath, 0755, true);
+            }
+
+            $barcodeValue = 'CMI-' . $safeCode;
+            $barcodeFile = 'barcode-' . $safeCode . '.png';
+            $generator = new BarcodeGeneratorPNG();
+            $rawPng = $generator->getBarcode($barcodeValue, $generator::TYPE_CODE_128, 3, 90);
+
+            $img = Image::make($rawPng)->resize(null, 180, function ($c) {
+                $c->aspectRatio();
+                $c->upsize();
+            });
+            $img->save($barcodePath . $barcodeFile);
+            $property->barcode = $barcodeFile;
+        } catch (\Throwable $e) {
+            Log::warning('Error generando código de barras: ' . $e->getMessage(), ['property_code' => $property->code]);
+        }
+
+        // Código QR apuntando a la ruta pública del inmueble en properties/codes/qrcodes/
+        try {
+            $qrcodePath = public_path('properties/codes/qrcodes/');
+            if (!File::exists($qrcodePath)) {
+                File::makeDirectory($qrcodePath, 0755, true);
+            }
+
+            $qrcodeUrl = route('frontoffice.detalle-de-inmueble.show', $property);
+            $qrcodeFile = 'qr-' . $safeCode . '.png';
+            QrCode::size(240)->format('png')->margin(1)->generate($qrcodeUrl, $qrcodePath . $qrcodeFile);
+            $property->qrcode = $qrcodeFile;
+        } catch (\Throwable $e) {
+            Log::warning('Error generando código QR: ' . $e->getMessage(), ['property_code' => $property->code]);
+        }
+    }
+
+    protected function sendSafeLifecycleMail(string $action, Property $property, ?User $actor = null): void
+    {
+        try {
+            $adminEmail = $this->adminNotificationEmail();
+            $mail = Mail::to($adminEmail);
+
+            $agentEmail = optional($property->agent)->email;
+            if ($agentEmail && filter_var($agentEmail, FILTER_VALIDATE_EMAIL) && strtolower($agentEmail) !== strtolower($adminEmail)) {
+                $mail->cc($agentEmail);
+            }
+
+            if ($action === 'deleted') {
+                $mail->send(new AlertaInmuebleEliminado($property, $actor));
+            } elseif ($action === 'restored') {
+                $mail->send(new AlertaInmuebleRestaurado($property, $actor));
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Error enviando correo de inmueble ({$action}): " . $e->getMessage(), [
+                'property_id' => $property->id,
+                'code' => $property->code,
+            ]);
+        }
+    }
+
+    /**
+     * Registra una notificación interna discreta en el panel (sin interrumpir el inicio de sesión)
+     * para administradores y el agente asignado en eventos clave del inmueble.
+     */
+    protected function notifyInApp(string $action, Property $property, ?User $actor = null): void
+    {
+        try {
+            if (!SystemNotification::tablesReady()) {
+                return;
+            }
+
+            $actorName = $actor ? ($actor->fullname ?: $actor->name) : 'Sistema';
+            $metaMap = [
+                'created' => [
+                    'title' => 'Nuevo inmueble registrado (Código ' . $property->code . ')',
+                    'message' => "{$actorName} registró el inmueble \"{$property->title}\" (Código {$property->code}).",
+                    'type' => 'success',
+                    'priority' => 'normal',
+                    'icon' => 'home',
+                ],
+                'deleted' => [
+                    'title' => 'Inmueble enviado a papelera (Código ' . $property->code . ')',
+                    'message' => "{$actorName} eliminó el inmueble \"{$property->title}\" (Código {$property->code}). Puede restaurarse desde el módulo de Inmuebles.",
+                    'type' => 'warning',
+                    'priority' => 'high',
+                    'icon' => 'delete',
+                ],
+                'restored' => [
+                    'title' => 'Inmueble restaurado (Código ' . $property->code . ')',
+                    'message' => "{$actorName} restauró el inmueble \"{$property->title}\" (Código {$property->code}) y volvió a estado activo.",
+                    'type' => 'info',
+                    'priority' => 'normal',
+                    'icon' => 'restore',
+                ],
+            ];
+
+            if (!isset($metaMap[$action])) {
+                return;
+            }
+
+            $meta = $metaMap[$action];
+
+            // Destinatarios: administradores + agente asignado
+            $adminRole = Role::where('slug', config('app.administrador_role'))->first();
+            $recipientIds = [];
+            if ($adminRole) {
+                $recipientIds = User::whereHas('roles', function ($q) use ($adminRole) {
+                    $q->where('roles.id', $adminRole->id);
+                })->pluck('id')->toArray();
+            }
+            if (!empty($property->agent_id)) {
+                $recipientIds[] = (int) $property->agent_id;
+            }
+            $recipientIds = array_values(array_unique(array_filter(array_map('intval', $recipientIds))));
+
+            if (empty($recipientIds)) {
+                return;
+            }
+
+            $notification = SystemNotification::create([
+                'title' => $meta['title'],
+                'message' => $meta['message'],
+                'type' => $meta['type'],
+                'priority' => $meta['priority'],
+                'icon' => $meta['icon'],
+                'action_label' => 'Ver inmueble',
+                'action_url' => route('backoffice.property.show', $property),
+                'target_type' => 'users',
+                'target_role_ids' => null,
+                'show_on_dashboard' => true,
+                'show_on_login_modal' => false,
+                'require_read_confirmation' => false,
+                'active' => 'Si',
+                'created_by' => $actor ? $actor->id : null,
+            ]);
+
+            $notification->syncRecipients([], $recipientIds);
+        } catch (\Throwable $e) {
+            Log::warning("No se pudo crear notificación interna de inmueble ({$action}): " . $e->getMessage());
+        }
+    }
 }

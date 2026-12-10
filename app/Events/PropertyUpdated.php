@@ -3,41 +3,42 @@
 namespace App\Events;
 
 use App\Models\Property;
-use Illuminate\Broadcasting\Channel;
+use App\Models\User;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 class PropertyUpdated
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
-    /**
-     * The property instance.
-     *
-     * @var \App\Models\Property
-     */
 
-    public $email;
+    public ?Property $property = null;
+    public string $email;
+    public ?User $actor = null;
 
     /**
-     * Create a new event instance.
+     * Acepta un modelo Property o un string de correo (compatibilidad heredada).
      *
-     * @param  \App\Models\Property  $email
-     * @return void
+     * @param  \App\Models\Property|string  $propertyOrEmail
+     * @param  string|null  $email
+     * @param  \App\Models\User|null  $actor
      */
-    public function __construct($email)
+    public function __construct($propertyOrEmail, ?string $email = null, ?User $actor = null)
     {
-        $this->email = $email;
+        if ($propertyOrEmail instanceof Property) {
+            $this->property = $propertyOrEmail;
+            $this->email = $email ?: config('mail.admin_address', 'consultamisinmuebles@gmail.com');
+        } else {
+            $this->property = null;
+            $this->email = is_string($propertyOrEmail) && filter_var($propertyOrEmail, FILTER_VALIDATE_EMAIL)
+                ? $propertyOrEmail
+                : config('mail.admin_address', 'consultamisinmuebles@gmail.com');
+        }
+
+        $this->actor = $actor;
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|array
-     */
     public function broadcastOn()
     {
         return new PrivateChannel('channel-name');

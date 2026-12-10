@@ -2,10 +2,9 @@
 
 namespace App\Mail;
 
-use App\Models\User;
 use App\Models\Property;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
@@ -13,25 +12,18 @@ class AlertaInmuebleRestaurado extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
-    public $property;
+    public Property $property;
+    public ?User $actor;
 
-    public function __construct($property)
+    public function __construct(Property $property, ?User $actor = null)
     {
         $this->property = $property;
+        $this->actor = $actor;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
     public function build()
     {
-        return $this->view('mails.alerta_inmueble_restaurado');
+        return $this->subject('Alerta: Inmueble Restaurado - Código ' . $this->property->code)
+            ->view('mails.alerta_inmueble_restaurado');
     }
 }

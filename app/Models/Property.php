@@ -232,6 +232,89 @@ class Property extends Model
       return $this->belongsTo(Neighborhood::class, 'neighborhood_id', 'id');
     }
 
+    public function neighborhoodByCode()
+    {
+      return $this->belongsTo(Neighborhood::class, 'neighborhood_code', 'neighborhood_code');
+    }
+
+    public function resolvedNeighborhood()
+    {
+      if (!empty($this->neighborhood_code)) {
+        $byCode = $this->neighborhoodByCode;
+        if ($byCode) {
+          return $byCode;
+        }
+      }
+      if (!empty($this->neighborhood_id)) {
+        return $this->neighborhood;
+      }
+      return null;
+    }
+
+    public function photoList(): array
+    {
+      return $this->mediaList('photos');
+    }
+
+    public function mediaList(string $field): array
+    {
+      $raw = $this->getAttribute($field);
+      if (empty($raw)) {
+        return [];
+      }
+
+      $items = [];
+      if (is_array($raw)) {
+        $items = $raw;
+      } elseif (is_string($raw)) {
+        $decoded = json_decode($raw, true);
+        if (is_array($decoded)) {
+          $items = $decoded;
+        } else {
+          $items = explode(',', $raw);
+        }
+      }
+
+      return array_values(array_filter(array_map(function ($item) {
+        if (!is_string($item) && !is_numeric($item)) {
+          return null;
+        }
+        $clean = trim((string) $item);
+        if ($clean === '' || $clean === '[object Object]') {
+          return null;
+        }
+        return basename($clean);
+      }, $items)));
+    }
+
+    public static function nextUniqueCode(): string
+    {
+      $maxId = (int) self::withTrashed()->max('id');
+      $candidateNum = $maxId + 1;
+
+      // Revisar también el código numérico más alto existente para evitar colisiones
+      $latestCodes = self::withTrashed()
+        ->whereNotNull('code')
+        ->orderBy('id', 'desc')
+        ->limit(50)
+        ->pluck('code');
+
+      foreach ($latestCodes as $code) {
+        $trimmed = trim((string) $code);
+        if (ctype_digit($trimmed) && (int) $trimmed >= $candidateNum) {
+          $candidateNum = (int) $trimmed + 1;
+        }
+      }
+
+      $code = str_pad((string) $candidateNum, 5, '0', STR_PAD_LEFT);
+      while (self::withTrashed()->where('code', $code)->exists()) {
+        $candidateNum++;
+        $code = str_pad((string) $candidateNum, 5, '0', STR_PAD_LEFT);
+      }
+
+      return $code;
+    }
+
     public function currency()
     {
       return $this->belongsTo(Currency::class, 'currency_id', 'id');
@@ -281,40 +364,55 @@ class Property extends Model
 
     public function store($request)
     {
-        $slug = Str::slug($request->title, '-');
+        $rawTitle = $request->input('title') ?: ('inmueble-' . trim((string) $request->input('code')));
+        $slug = Str::slug($rawTitle, '-');
 
-        // Atributos internos, externos, industria, y entidades ya se guardan como JSON
-        // gracias a la propiedad $casts = ['..._attributes' => 'array'] del modelo.
-        // Solo necesitamos obtenerlos del request.
-        $internal_attributes = $request->input('internal_attributes');
-        $external_attributes = $request->input('external_attributes');
-        $industry_attributes = $request->input('industry_attributes');
-        $entities = $request->input('entities');
-        $property = self::create($request->except([
+        $internal_attributes = $request->input('internal_attributes', []);
+        $external_attributes = $request->input('external_attributes', []);
+        $industry_attributes = $request->input('industry_attributes', []);
+        $entities = $request->input('entities', []);
+
+        $payload = $request->except([
+            '_token', '_method',
             'photos', 'documents', 'plans', 'videos', 'audios',
-            'main_photo', 'main_document', 'main_plan', 'main_video', 'main_audio', 'order'
-        ]) + [
-            'slug' => $slug,
-            'internal_attributes' => $internal_attributes,
-            'external_attributes' => $external_attributes,
-            'industry_attributes' => $industry_attributes,
-            'entities' => $entities,
+            'main_photo', 'main_document', 'main_plan', 'main_video', 'main_audio',
+            'order', 'remove_documents', 'remove_plans', 'remove_videos', 'remove_audios',
         ]);
-        return $property;
+
+        // Garantizar valores por defecto seguros para columnas numéricas o enum
+        $payload['code'] = trim((string) ($payload['code'] ?? self::nextUniqueCode()));
+        $payload['slug'] = $slug ?: ('inmueble-' . $payload['code']);
+        $payload['title'] = $payload['title'] ?? ('Inmueble ' . $payload['code']);
+        $payload['subtitle'] = $payload['subtitle'] ?? 'Agente Inmobiliario';
+        $payload['area'] = ($payload['area'] === null || $payload['area'] === '') ? (int) ($payload['total_area'] ?? 0) : $payload['area'];
+        $payload['built_area'] = ($payload['built_area'] === null || $payload['built_area'] === '') ? 0 : $payload['built_area'];
+        $payload['bedrooms'] = ($payload['bedrooms'] === null || $payload['bedrooms'] === '') ? 0 : $payload['bedrooms'];
+        $payload['bathrooms'] = ($payload['bathrooms'] === null || $payload['bathrooms'] === '') ? 0 : $payload['bathrooms'];
+        $payload['garages'] = ($payload['garages'] === null || $payload['garages'] === '') ? 0 : $payload['garages'];
+        $payload['floors'] = ($payload['floors'] === null || $payload['floors'] === '') ? 0 : $payload['floors'];
+        $payload['admin_included'] = $payload['admin_included'] ?? 'No';
+        $payload['active'] = $payload['active'] ?? 'Si';
+        $payload['title_flag'] = $payload['title_flag'] ?? 'No';
+        $payload['internal_attributes'] = !empty($internal_attributes) ? array_values($internal_attributes) : null;
+        $payload['external_attributes'] = !empty($external_attributes) ? array_values($external_attributes) : null;
+        $payload['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
+        $payload['entities'] = !empty($entities) ? array_values($entities) : null;
+
+        return self::create($payload);
     }
 
     public function my_update($request)
     {
-        $slug = Str::slug($request->title, '-');
+        $rawTitle = $request->input('title') ?: $this->title ?: ('inmueble-' . trim((string) $request->input('code', $this->code)));
+        $slug = Str::slug($rawTitle, '-');
 
-        $internal_attributes = $request->input('internal_attributes');
-        $external_attributes = $request->input('external_attributes');
-        $industry_attributes = $request->input('industry_attributes');
-        $entities = $request->input('entities');
+        $internal_attributes = $request->input('internal_attributes', []);
+        $external_attributes = $request->input('external_attributes', []);
+        $industry_attributes = $request->input('industry_attributes', []);
+        $entities = $request->input('entities', []);
 
-        // Excluimos sólo los archivos subidos del request porque no se pueden mass-assignear directamente.
-        // La lista de fotos reales debe guardarse después de procesar los uploads en el controlador.
         $attributes = $request->except([
+            '_token', '_method',
             'order',
             'photos',
             'main_photo',
@@ -325,14 +423,15 @@ class Property extends Model
             'main_document',
             'main_plan',
             'main_video',
-            'main_audio'
-        ]) + [
-            'slug' => $slug,
-            'internal_attributes' => $internal_attributes,
-            'external_attributes' => $external_attributes,
-            'industry_attributes' => $industry_attributes,
-            'entities' => $entities,
-        ];
+            'main_audio',
+            'remove_documents', 'remove_plans', 'remove_videos', 'remove_audios',
+        ]);
+
+        $attributes['slug'] = $slug ?: $this->slug;
+        $attributes['internal_attributes'] = !empty($internal_attributes) ? array_values($internal_attributes) : null;
+        $attributes['external_attributes'] = !empty($external_attributes) ? array_values($external_attributes) : null;
+        $attributes['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
+        $attributes['entities'] = !empty($entities) ? array_values($entities) : null;
 
         $this->fill($attributes);
         return $this->save();
@@ -345,6 +444,11 @@ class Property extends Model
     public function getRouteKeyName()
     {
         return 'slug';
+    }
+
+    public function getRouteKey()
+    {
+        return !empty($this->slug) ? $this->slug : $this->getKey();
     }
 
     // VISIBILIDAD DE INFORMACION
@@ -662,139 +766,64 @@ class Property extends Model
         return $msj;
     }
 
+    protected function formatMoneyValue($value): string
+    {
+        if ($value !== null && $value !== '' && is_numeric($value)) {
+            return number_format((float) $value, 0, ',', '.');
+        }
+        return 'Indefinido';
+    }
+
     public function money_sale_price()
     {
-        if(!is_null($this->sale_price))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $sale_price = $this->sale_price;
-            $created = number_format($sale_price, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->sale_price);
     }
 
     public function money_sale_price_old()
     {
-        if(!is_null($this->sale_price_old))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $sale_price_old = $this->sale_price_old;
-            $created = number_format($sale_price_old, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->sale_price_old);
     }
 
     public function money_sale_price_range()
     {
-        if(!is_null($this->sale_price_range))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $sale_price_range = $this->sale_price_range;
-            $created = number_format($sale_price_range, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->sale_price_range);
     }
 
     public function money_rental_price()
     {
-        if(!is_null($this->rental_price))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $rental_price = $this->rental_price;
-            $created = number_format($rental_price, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->rental_price);
     }
 
     public function money_rental_price_old()
     {
-        if(!is_null($this->rental_price_old))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $rental_price_old = $this->rental_price_old;
-            $created = number_format($rental_price_old, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->rental_price_old);
     }
 
     public function money_rental_price_range()
     {
-        if(!is_null($this->rental_price_range))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $rental_price_range = $this->rental_price_range;
-            $created = number_format($rental_price_range, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->rental_price_range);
     }
 
     public function money_administration_price()
     {
-        if(!is_null($this->administration_price))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $administration_price = $this->administration_price;
-            $created = number_format($administration_price, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->administration_price);
     }
 
     public function money_swap_price()
     {
-        if(!is_null($this->swap_price))
-        {
-            setlocale(LC_MONETARY, 'es_CO');
-            $swap_price = $this->swap_price;
-            $created = number_format($swap_price, 0, ',', '.');
-            $msj = $created;
-        } else
-        {
-            $msj = 'Indefinido';
-        }
-        return $msj;
+        return $this->formatMoneyValue($this->swap_price);
     }
 
     public function antiquity()
     {
-        if(!is_null($this->antiquity))
-        {
-            $antiquity = $this->antiquity;
-            $built = date('Y') - $antiquity;
-            $concat = (($built > 1)? $built.' Años' : $built.' Año');
-            $msj = $concat;
-        } else
-        {
-            $msj = 'Indefinido';
+        if ($this->antiquity !== null && $this->antiquity !== '' && is_numeric($this->antiquity)) {
+            $built = max(0, (int) date('Y') - (int) $this->antiquity);
+            if ($built === 0) {
+                return 'Estrenar (menos de 1 año)';
+            }
+            return ($built > 1) ? $built . ' Años' : $built . ' Año';
         }
-        return $msj;
+        return 'Indefinido';
     }
 
 
