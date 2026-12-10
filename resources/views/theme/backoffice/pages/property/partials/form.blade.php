@@ -27,6 +27,16 @@
     $valTenant = old('tenant_id', $property->tenant_id);
     $valDebtor = old('debtor_id', $property->debtor_id);
 
+    $defaultAgentIds = method_exists($property, 'resolvedPersonIds') ? $property->resolvedPersonIds('agent') : ($valAgent ? [(int) $valAgent] : []);
+    if (empty($defaultAgentIds) && Auth::id()) {
+        $defaultAgentIds = [(int) Auth::id()];
+    }
+    $valAgentsIds = array_map('strval', (array) old('agents_ids', $defaultAgentIds));
+    $valOwnersIds = array_map('strval', (array) old('owners_ids', method_exists($property, 'resolvedPersonIds') ? $property->resolvedPersonIds('owner') : ($valOwner ? [(int) $valOwner] : [])));
+    $valReferersIds = array_map('strval', (array) old('referers_ids', method_exists($property, 'resolvedPersonIds') ? $property->resolvedPersonIds('referer') : ($valReferer ? [(int) $valReferer] : [])));
+    $valTenantsIds = array_map('strval', (array) old('tenants_ids', method_exists($property, 'resolvedPersonIds') ? $property->resolvedPersonIds('tenant') : ($valTenant ? [(int) $valTenant] : [])));
+    $valDebtorsIds = array_map('strval', (array) old('debtors_ids', method_exists($property, 'resolvedPersonIds') ? $property->resolvedPersonIds('debtor') : ($valDebtor ? [(int) $valDebtor] : [])));
+
     $valExclusive = old('exclusive', $property->exclusive ?: 'No');
     $valFeatured = old('featured', $property->featured ?: 'No');
     $valNegotiable = old('negotiable', $property->negotiable ?: 'Si');
@@ -1124,92 +1134,110 @@
                 <span class="prop-step-num">8</span>
                 <div>
                     <h6>Personas Asociadas al Inmueble</h6>
-                    <small>Asigna el agente responsable y opcionalmente el propietario, referente, arrendatario o deudor.</small>
+                    <small>Asigna uno o varios agentes responsables y opcionalmente propietarios, referentes, arrendatarios o deudores. Puedes buscar por nombre o documento.</small>
                 </div>
             </div>
         </div>
 
         <div class="prop-card-body">
-            <div class="prop-grid prop-grid-3">
-                <div class="prop-field">
-                    <div class="prop-label-row">
-                        <label for="agent_id">Agente Inmobiliario <span class="req">*</span></label>
-                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="agent_id" data-default-role="agente" title="Registrar nuevo agente">+ Nuevo</button>
-                    </div>
-                    <select id="agent_id" name="agent_id" class="select2 browser-default prop-select" required>
-                        <option value="">Selecciona agente...</option>
-                        @foreach($agents as $agent)
-                            <option value="{{ $agent->id }}" {{ (string) $valAgent === (string) $agent->id ? 'selected' : '' }}>
-                                {{ $agent->fullname }}{{ $agent->document ? ' (' . $agent->document . ')' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('agent_id') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
+            <input type="hidden" name="_people_multi_submitted" value="1" />
+            @php
+                $peopleGroups = [
+                    [
+                        'id' => 'agents_ids',
+                        'name' => 'agents_ids[]',
+                        'label' => 'Agente(s) Inmobiliario(s)',
+                        'required' => true,
+                        'role' => 'agente',
+                        'placeholder' => 'Selecciona uno o más agentes...',
+                        'items' => $agents,
+                        'selected' => $valAgentsIds,
+                        'err_keys' => ['agent_id', 'agents_ids'],
+                        'hint' => 'El primer agente seleccionado queda como agente principal en el portal.',
+                    ],
+                    [
+                        'id' => 'owners_ids',
+                        'name' => 'owners_ids[]',
+                        'label' => 'Propietario(s) del Inmueble',
+                        'required' => false,
+                        'role' => 'propietario',
+                        'placeholder' => 'Opcional: selecciona uno o más propietarios...',
+                        'items' => $owners,
+                        'selected' => $valOwnersIds,
+                        'err_keys' => ['owner_id', 'owners_ids'],
+                        'hint' => 'Puedes asociar varios copropietarios.',
+                    ],
+                    [
+                        'id' => 'referers_ids',
+                        'name' => 'referers_ids[]',
+                        'label' => 'Referente(s)',
+                        'required' => false,
+                        'role' => 'referente',
+                        'placeholder' => 'Opcional: selecciona uno o más referentes...',
+                        'items' => $referers,
+                        'selected' => $valReferersIds,
+                        'err_keys' => ['referer_id', 'referers_ids'],
+                        'hint' => '',
+                    ],
+                    [
+                        'id' => 'tenants_ids',
+                        'name' => 'tenants_ids[]',
+                        'label' => 'Arrendatario(s)',
+                        'required' => false,
+                        'role' => 'cliente',
+                        'placeholder' => 'Opcional: selecciona uno o más arrendatarios...',
+                        'items' => $tenants,
+                        'selected' => $valTenantsIds,
+                        'err_keys' => ['tenant_id', 'tenants_ids'],
+                        'hint' => '',
+                    ],
+                    [
+                        'id' => 'debtors_ids',
+                        'name' => 'debtors_ids[]',
+                        'label' => 'Deudor(es) / Codeudor(es)',
+                        'required' => false,
+                        'role' => 'cliente',
+                        'placeholder' => 'Opcional: selecciona uno o más deudores o codeudores...',
+                        'items' => $debtors,
+                        'selected' => $valDebtorsIds,
+                        'err_keys' => ['debtor_id', 'debtors_ids'],
+                        'hint' => '',
+                    ],
+                ];
+            @endphp
 
-                <div class="prop-field">
-                    <div class="prop-label-row">
-                        <label for="owner_id">Propietario del Inmueble</label>
-                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="owner_id" data-default-role="propietario" title="Registrar nuevo propietario">+ Nuevo</button>
-                    </div>
-                    <select id="owner_id" name="owner_id" class="select2 browser-default prop-select">
-                        <option value="">Opcional...</option>
-                        @foreach($owners as $owner)
-                            <option value="{{ $owner->id }}" {{ (string) $valOwner === (string) $owner->id ? 'selected' : '' }}>
-                                {{ $owner->fullname }}{{ $owner->document ? ' (' . $owner->document . ')' : '' }}
-                            </option>
+            <div class="prop-grid prop-grid-2">
+                @foreach($peopleGroups as $pg)
+                    <div class="prop-field">
+                        <div class="prop-label-row">
+                            <label for="{{ $pg['id'] }}">{{ $pg['label'] }} @if($pg['required'])<span class="req">*</span>@endif</label>
+                            <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="{{ $pg['id'] }}" data-default-role="{{ $pg['role'] }}" title="Registrar nueva persona">+ Nuevo</button>
+                        </div>
+                        <select id="{{ $pg['id'] }}" name="{{ $pg['name'] }}" class="select2-person browser-default prop-select" multiple="multiple" data-placeholder="{{ $pg['placeholder'] }}" {{ $pg['required'] ? 'required' : '' }}>
+                            @foreach($pg['items'] as $person)
+                                @php
+                                    $pPhoto = !empty($person->photo) ? asset('images/users/photos/' . $person->photo) : '';
+                                    $pFullname = $person->fullname ?: trim(($person->name ?? '') . ' ' . ($person->last_name ?? ''));
+                                    $pDoc = trim((string) ($person->document ?? ''));
+                                @endphp
+                                <option value="{{ $person->id }}"
+                                    data-photo="{{ $pPhoto }}"
+                                    data-fullname="{{ $pFullname }}"
+                                    data-document="{{ $pDoc }}"
+                                    data-email="{{ $person->email ?? '' }}"
+                                    {{ in_array((string) $person->id, $pg['selected'], true) ? 'selected' : '' }}>
+                                    {{ $pFullname }}{{ $pDoc !== '' ? ' - Doc: ' . $pDoc : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @if(!empty($pg['hint']))
+                            <small class="prop-hint">{{ $pg['hint'] }}</small>
+                        @endif
+                        @foreach($pg['err_keys'] as $ek)
+                            @error($ek) <span class="prop-err">{{ $message }}</span> @enderror
                         @endforeach
-                    </select>
-                    @error('owner_id') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="prop-field">
-                    <div class="prop-label-row">
-                        <label for="referer_id">Referente</label>
-                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="referer_id" data-default-role="referente" title="Registrar nuevo referente">+ Nuevo</button>
                     </div>
-                    <select id="referer_id" name="referer_id" class="select2 browser-default prop-select">
-                        <option value="">Opcional...</option>
-                        @foreach($referers as $referer)
-                            <option value="{{ $referer->id }}" {{ (string) $valReferer === (string) $referer->id ? 'selected' : '' }}>
-                                {{ $referer->fullname }}{{ $referer->document ? ' (' . $referer->document . ')' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('referer_id') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="prop-field">
-                    <div class="prop-label-row">
-                        <label for="tenant_id">Arrendatario</label>
-                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="tenant_id" data-default-role="cliente" title="Registrar nuevo arrendatario">+ Nuevo</button>
-                    </div>
-                    <select id="tenant_id" name="tenant_id" class="select2 browser-default prop-select">
-                        <option value="">Opcional...</option>
-                        @foreach($tenants as $tenant)
-                            <option value="{{ $tenant->id }}" {{ (string) $valTenant === (string) $tenant->id ? 'selected' : '' }}>
-                                {{ $tenant->fullname }}{{ $tenant->document ? ' (' . $tenant->document . ')' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('tenant_id') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="prop-field">
-                    <div class="prop-label-row">
-                        <label for="debtor_id">Deudor / Codeudor</label>
-                        <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="debtor_id" data-default-role="cliente" title="Registrar nuevo deudor o codeudor">+ Nuevo</button>
-                    </div>
-                    <select id="debtor_id" name="debtor_id" class="select2 browser-default prop-select">
-                        <option value="">Opcional...</option>
-                        @foreach($debtors as $debtor)
-                            <option value="{{ $debtor->id }}" {{ (string) $valDebtor === (string) $debtor->id ? 'selected' : '' }}>
-                                {{ $debtor->fullname }}{{ $debtor->document ? ' (' . $debtor->document . ')' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('debtor_id') <span class="prop-err">{{ $message }}</span> @enderror
-                </div>
+                @endforeach
             </div>
         </div>
     </section>

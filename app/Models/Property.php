@@ -74,6 +74,11 @@ class Property extends Model
       'owner_id',
       'tenant_id',
       'debtor_id',
+      'agents_ids',
+      'owners_ids',
+      'referers_ids',
+      'tenants_ids',
+      'debtors_ids',
       'bedrooms',
       'bathrooms',
       'garages',
@@ -153,7 +158,12 @@ class Property extends Model
         'external_attributes' => 'array',
         'industry_attributes' => 'array',
         'entities' => 'array',
-        'photos' => 'array'
+        'photos' => 'array',
+        'agents_ids' => 'array',
+        'owners_ids' => 'array',
+        'referers_ids' => 'array',
+        'tenants_ids' => 'array',
+        'debtors_ids' => 'array',
     ];
 
     // RELACIONES
@@ -304,6 +314,84 @@ class Property extends Model
     }
 
     protected static bool $extendedColumnsEnsured = false;
+
+    public static function extendedPeopleColumns(): array
+    {
+      return [
+        'agents_ids',
+        'owners_ids',
+        'referers_ids',
+        'tenants_ids',
+        'debtors_ids',
+      ];
+    }
+
+    public static function extendedPeopleMap(): array
+    {
+      return [
+        'agent' => ['scalar' => 'agent_id', 'array' => 'agents_ids'],
+        'owner' => ['scalar' => 'owner_id', 'array' => 'owners_ids'],
+        'referer' => ['scalar' => 'referer_id', 'array' => 'referers_ids'],
+        'tenant' => ['scalar' => 'tenant_id', 'array' => 'tenants_ids'],
+        'debtor' => ['scalar' => 'debtor_id', 'array' => 'debtors_ids'],
+      ];
+    }
+
+    /**
+     * Devuelve todos los IDs de personas asociadas a un rol ('agent', 'owner', 'referer', 'tenant', 'debtor')
+     * combinando el campo principal escalar y el arreglo múltiple sin duplicados.
+     */
+    public function resolvedPersonIds(string $role): array
+    {
+      $map = self::extendedPeopleMap();
+      if (!isset($map[$role])) {
+        return [];
+      }
+
+      $ids = [];
+      $arrVal = $this->getAttribute($map[$role]['array']);
+      if (is_string($arrVal)) {
+        $decoded = json_decode($arrVal, true);
+        $arrVal = is_array($decoded) ? $decoded : [];
+      }
+      if (is_array($arrVal)) {
+        foreach ($arrVal as $v) {
+          if (is_numeric($v) && (int) $v > 0) {
+            $ids[] = (int) $v;
+          }
+        }
+      }
+
+      $scalarVal = $this->getAttribute($map[$role]['scalar']);
+      if (is_numeric($scalarVal) && (int) $scalarVal > 0 && !in_array((int) $scalarVal, $ids, true)) {
+        array_unshift($ids, (int) $scalarVal);
+      }
+
+      return array_values(array_unique($ids));
+    }
+
+    /**
+     * Devuelve la colección ordenada de usuarios asociados a un rol de persona del inmueble.
+     */
+    public function resolvedPeople(string $role)
+    {
+      $ids = $this->resolvedPersonIds($role);
+      if (empty($ids)) {
+        return collect();
+      }
+      $users = User::withTrashed()
+        ->whereIn('id', $ids)
+        ->get(['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo'])
+        ->keyBy('id');
+
+      $ordered = collect();
+      foreach ($ids as $id) {
+        if ($users->has($id)) {
+          $ordered->push($users->get($id));
+        }
+      }
+      return $ordered;
+    }
 
     public static function extendedCommercialColumns(): array
     {
@@ -465,17 +553,27 @@ class Property extends Model
       }
 
       try {
-        $missing = [];
+        $missingCommercial = [];
         foreach (self::extendedCommercialColumns() as $col) {
           if (!Schema::hasColumn('properties', $col)) {
-            $missing[] = $col;
+            $missingCommercial[] = $col;
           }
         }
 
-        if (!empty($missing)) {
-          Schema::table('properties', function (Blueprint $table) use ($missing) {
-            foreach ($missing as $col) {
+        $missingPeople = [];
+        foreach (self::extendedPeopleColumns() as $col) {
+          if (!Schema::hasColumn('properties', $col)) {
+            $missingPeople[] = $col;
+          }
+        }
+
+        if (!empty($missingCommercial) || !empty($missingPeople)) {
+          Schema::table('properties', function (Blueprint $table) use ($missingCommercial, $missingPeople) {
+            foreach ($missingCommercial as $col) {
               $table->string($col, 10)->default('No')->nullable();
+            }
+            foreach ($missingPeople as $col) {
+              $table->text($col)->nullable();
             }
           });
         }
@@ -483,7 +581,7 @@ class Property extends Model
         self::$extendedColumnsEnsured = true;
         return true;
       } catch (\Throwable $e) {
-        Log::warning('No se pudieron crear automáticamente columnas comerciales en properties: ' . $e->getMessage());
+        Log::warning('No se pudieron crear automáticamente columnas extendidas en properties: ' . $e->getMessage());
         return false;
       }
     }
@@ -495,7 +593,7 @@ class Property extends Model
     {
       self::ensureExtendedCommercialColumnsExist();
 
-      foreach (self::extendedCommercialColumns() as $col) {
+      foreach (array_merge(self::extendedCommercialColumns(), self::extendedPeopleColumns()) as $col) {
         if (array_key_exists($col, $payload) && !Schema::hasColumn('properties', $col)) {
           unset($payload[$col]);
         }
@@ -621,6 +719,29 @@ class Property extends Model
                 $payload[$col] = ($payload[$col] ?? 'No') === 'Si' ? 'Si' : 'No';
             } else {
                 unset($payload[$col]);
+            }
+        }
+
+        foreach (self::extendedPeopleMap() as $role => $cols) {
+            $arrCol = $cols['array'];
+            $scalarCol = $cols['scalar'];
+            $rawList = $request->input($arrCol);
+            $cleanIds = [];
+            if (is_array($rawList)) {
+                foreach ($rawList as $v) {
+                    if (is_numeric($v) && (int) $v > 0) {
+                        $cleanIds[] = (int) $v;
+                    }
+                }
+            } elseif (!empty($payload[$scalarCol]) && is_numeric($payload[$scalarCol])) {
+                $cleanIds[] = (int) $payload[$scalarCol];
+            }
+            $cleanIds = array_values(array_unique($cleanIds));
+            $payload[$scalarCol] = $cleanIds[0] ?? null;
+            if (Schema::hasColumn('properties', $arrCol)) {
+                $payload[$arrCol] = !empty($cleanIds) ? $cleanIds : null;
+            } else {
+                unset($payload[$arrCol]);
             }
         }
 

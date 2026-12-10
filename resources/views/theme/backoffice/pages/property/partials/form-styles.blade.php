@@ -1450,4 +1450,180 @@
         color: #2e7d32;
         flex-shrink: 0;
     }
+
+    /* ==================== SELECT2 MULTI-PERSONA CON FOTO, DOCUMENTO Y NOMBRE ==================== */
+    .prop-form .select2-container--default .select2-selection--multiple {
+        min-height: 44px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        padding: 4px 6px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 4px;
+    }
+    .prop-form .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: #2e7d32 !important;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.14) !important;
+    }
+    .prop-form .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 5px;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100%;
+    }
+    .prop-form .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background: #f0fdf4 !important;
+        border: 1px solid #86efac !important;
+        color: #14532d !important;
+        border-radius: 999px !important;
+        padding: 3px 9px 3px 5px !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px;
+        max-width: 100%;
+        line-height: 1.25 !important;
+    }
+    .prop-form .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: #166534 !important;
+        font-weight: 800 !important;
+        margin-right: 2px !important;
+        font-size: 15px !important;
+        line-height: 1 !important;
+    }
+    .prop-form .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+        color: #dc2626 !important;
+    }
+    .prop-form .select2-container--default .select2-search--inline {
+        flex: 1 1 120px;
+        min-width: 110px;
+    }
+    .prop-form .select2-container--default .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        padding: 4px 6px !important;
+        height: 30px !important;
+        line-height: 30px !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        font-size: 0.86rem !important;
+        color: #0f172a !important;
+        width: 100% !important;
+    }
+
+    /* Item desplegable de Persona (foto + nombre + documento) */
+    .prop-person-opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 2px;
+    }
+    .prop-person-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #cbd5e1;
+        flex-shrink: 0;
+        background: #f1f5f9;
+    }
+    .prop-person-initials {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #1b5e20;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        letter-spacing: 0.3px;
+    }
+    .prop-person-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.25;
+    }
+    .prop-person-name {
+        font-size: 0.87rem;
+        font-weight: 700;
+        color: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .prop-person-sub {
+        font-size: 0.75rem;
+        opacity: 0.86;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+    }
+    .prop-person-doc {
+        background: rgba(15, 23, 42, 0.08);
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-weight: 700;
+    }
+    .select2-results__option--highlighted .prop-person-doc {
+        background: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+    }
+
+    /* Chip seleccionado de Persona dentro del multi-select */
+    .prop-person-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+    }
+    .prop-person-chip-img {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #86efac;
+        flex-shrink: 0;
+    }
+    .prop-person-chip-init {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #1b5e20;
+        color: #ffffff;
+        font-size: 0.65rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .prop-person-chip-txt {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #14532d;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
+    }
+    .prop-person-chip-doc {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #166534;
+        background: #dcfce7;
+        padding: 1px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
 </style>

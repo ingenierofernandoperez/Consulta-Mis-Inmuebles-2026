@@ -1849,12 +1849,22 @@ class PropertyCatalogController extends Controller
                         $existing->roles()->syncWithoutDetaching([(int) $validated['role_id']]);
                     }
                     $label = $existing->fullname . ($existing->document ? ' (' . $existing->document . ')' : '');
+                    $photoUrl = !empty($existing->photo)
+                        ? asset('images/users/photos/' . $existing->photo)
+                        : '';
 
                     return response()->json([
                         'success' => true,
                         'reused' => true,
-                        'option' => ['value' => (string) $existing->id, 'label' => $label],
-                        'sync_selects' => ['agent_id', 'owner_id', 'referer_id', 'tenant_id', 'debtor_id'],
+                        'option' => [
+                            'value' => (string) $existing->id,
+                            'label' => $label,
+                            'fullname' => $existing->fullname,
+                            'document' => $existing->document ?: '',
+                            'email' => $existing->email ?: '',
+                            'photo' => $photoUrl,
+                        ],
+                        'sync_selects' => ['agents_ids', 'owners_ids', 'referers_ids', 'tenants_ids', 'debtors_ids'],
                         'message' => 'Esta persona ya existía con ese correo; fue activada y seleccionada.',
                     ]);
                 }
@@ -1895,12 +1905,22 @@ class PropertyCatalogController extends Controller
                 }
 
                 $label = $user->fullname . ($user->document ? ' (' . $user->document . ')' : '');
+                $photoUrl = !empty($user->photo)
+                    ? asset('images/users/photos/' . $user->photo)
+                    : '';
 
                 return response()->json([
                     'success' => true,
                     'reused' => false,
-                    'option' => ['value' => (string) $user->id, 'label' => $label],
-                    'sync_selects' => ['agent_id', 'owner_id', 'referer_id', 'tenant_id', 'debtor_id'],
+                    'option' => [
+                        'value' => (string) $user->id,
+                        'label' => $label,
+                        'fullname' => $user->fullname,
+                        'document' => $user->document ?: '',
+                        'email' => $user->email ?: '',
+                        'photo' => $photoUrl,
+                    ],
+                    'sync_selects' => ['agents_ids', 'owners_ids', 'referers_ids', 'tenants_ids', 'debtors_ids'],
                     'message' => 'Persona registrada correctamente y agregada a los listados.',
                 ], 201);
 

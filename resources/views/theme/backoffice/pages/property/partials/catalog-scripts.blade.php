@@ -1549,16 +1549,36 @@
                             const $sel = jQuery('#' + sid);
                             if (!$sel.length) return;
                             const isPrimary = (sid === targetSelectId);
+                            const isMultiple = $sel.prop('multiple') === true;
                             let $existing = $sel.find('option').filter(function () {
                                 return String(jQuery(this).val()) === String(opt.value);
                             });
+
                             if (!$existing.length) {
-                                $sel.append(new Option(opt.label, opt.value, isPrimary, isPrimary));
+                                const newOpt = new Option(opt.label, opt.value, false, false);
+                                if (opt.fullname !== undefined) newOpt.setAttribute('data-fullname', opt.fullname || opt.label);
+                                if (opt.document !== undefined) newOpt.setAttribute('data-document', opt.document || '');
+                                if (opt.email !== undefined) newOpt.setAttribute('data-email', opt.email || '');
+                                if (opt.photo !== undefined) newOpt.setAttribute('data-photo', opt.photo || '');
+                                $sel.append(newOpt);
                             } else {
                                 $existing.text(opt.label);
+                                if (opt.fullname !== undefined) $existing.attr('data-fullname', opt.fullname || opt.label);
+                                if (opt.document !== undefined) $existing.attr('data-document', opt.document || '');
+                                if (opt.email !== undefined) $existing.attr('data-email', opt.email || '');
+                                if (opt.photo !== undefined) $existing.attr('data-photo', opt.photo || '');
                             }
+
                             if (isPrimary) {
-                                $sel.val(String(opt.value)).trigger('change');
+                                if (isMultiple) {
+                                    const currentVals = Array.isArray($sel.val()) ? $sel.val().map(String) : [];
+                                    if (currentVals.indexOf(String(opt.value)) === -1) {
+                                        currentVals.push(String(opt.value));
+                                    }
+                                    $sel.val(currentVals).trigger('change');
+                                } else {
+                                    $sel.val(String(opt.value)).trigger('change');
+                                }
                             }
                         });
 

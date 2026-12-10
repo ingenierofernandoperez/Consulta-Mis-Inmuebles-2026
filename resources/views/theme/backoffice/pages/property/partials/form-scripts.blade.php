@@ -14,7 +14,88 @@
     const INITIAL_PHOTOS = @json($photos ?? []);
     const CURRENT_YEAR = {{ (int) date('Y') }};
 
-    // ==================== 1. SELECT2 ====================
+    // ==================== 1. SELECT2 (ESTÁNDAR + PERSONAS CON FOTO, DOCUMENTO Y NOMBRE) ====================
+    function escHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function personInitials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function formatPersonOption(option) {
+        if (!option.id || !option.element) return option.text;
+        const el = option.element;
+        const fullname = el.getAttribute('data-fullname') || option.text || '';
+        const doc = el.getAttribute('data-document') || '';
+        const email = el.getAttribute('data-email') || '';
+        const photo = el.getAttribute('data-photo') || '';
+        const init = personInitials(fullname);
+
+        const avatarHtml = photo
+            ? '<img src="' + escHtml(photo) + '" class="prop-person-avatar" alt="' + escHtml(fullname) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';">' +
+              '<span class="prop-person-initials" style="display:none;">' + escHtml(init) + '</span>'
+            : '<span class="prop-person-initials">' + escHtml(init) + '</span>';
+
+        const docBadge = '<span class="prop-person-doc">Doc: ' + escHtml(doc || 'Sin documento') + '</span>';
+        const emailSpan = email ? '<span>' + escHtml(email) + '</span>' : '';
+
+        return jQuery(
+            '<div class="prop-person-opt">' +
+                avatarHtml +
+                '<div class="prop-person-info">' +
+                    '<span class="prop-person-name">' + escHtml(fullname) + '</span>' +
+                    '<span class="prop-person-sub">' + docBadge + emailSpan + '</span>' +
+                '</div>' +
+            '</div>'
+        );
+    }
+
+    function formatPersonSelection(option) {
+        if (!option.id || !option.element) return option.text;
+        const el = option.element;
+        const fullname = el.getAttribute('data-fullname') || option.text || '';
+        const doc = el.getAttribute('data-document') || '';
+        const photo = el.getAttribute('data-photo') || '';
+        const init = personInitials(fullname);
+
+        const avatarHtml = photo
+            ? '<img src="' + escHtml(photo) + '" class="prop-person-chip-img" alt="' + escHtml(fullname) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';">' +
+              '<span class="prop-person-chip-init" style="display:none;">' + escHtml(init) + '</span>'
+            : '<span class="prop-person-chip-init">' + escHtml(init) + '</span>';
+
+        const docHtml = doc ? '<span class="prop-person-chip-doc">Doc: ' + escHtml(doc) + '</span>' : '';
+
+        return jQuery(
+            '<span class="prop-person-chip">' +
+                avatarHtml +
+                '<span class="prop-person-chip-txt">' + escHtml(fullname) + '</span>' +
+                docHtml +
+            '</span>'
+        );
+    }
+
+    function matchPersonSearch(params, data) {
+        if (jQuery.trim(params.term) === '') return data;
+        if (!data.element) return null;
+        const term = params.term.toLowerCase();
+        const el = data.element;
+        const haystack = [
+            data.text || '',
+            el.getAttribute('data-fullname') || '',
+            el.getAttribute('data-document') || '',
+            el.getAttribute('data-email') || ''
+        ].join(' ').toLowerCase();
+        return haystack.indexOf(term) > -1 ? data : null;
+    }
+
     function initSelect2() {
         if (window.jQuery && jQuery.fn.select2) {
             jQuery('.prop-form .select2').select2({
@@ -24,6 +105,23 @@
                     noResults: function () { return 'Sin resultados'; },
                     searching: function () { return 'Buscando...'; }
                 }
+            });
+
+            jQuery('.prop-form .select2-person').each(function () {
+                const $el = jQuery(this);
+                $el.select2({
+                    width: '100%',
+                    dropdownAutoWidth: false,
+                    closeOnSelect: false,
+                    placeholder: $el.attr('data-placeholder') || 'Selecciona una o más personas...',
+                    templateResult: formatPersonOption,
+                    templateSelection: formatPersonSelection,
+                    matcher: matchPersonSearch,
+                    language: {
+                        noResults: function () { return 'No se encontraron personas con ese nombre o documento'; },
+                        searching: function () { return 'Buscando personas...'; }
+                    }
+                });
             });
         }
     }

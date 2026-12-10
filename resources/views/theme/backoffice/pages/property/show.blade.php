@@ -405,12 +405,49 @@
                 <h6><i class="material-icons">people</i> Personas y Auditoría</h6>
             </div>
             <div class="pshow-card-body">
+                @php
+                    $peopleRolesShow = [
+                        ['label' => 'Agente(s):', 'people' => $property->resolvedPeople('agent')],
+                        ['label' => 'Propietario(s):', 'people' => $property->resolvedPeople('owner')],
+                        ['label' => 'Referente(s):', 'people' => $property->resolvedPeople('referer')],
+                        ['label' => 'Arrendatario(s):', 'people' => $property->resolvedPeople('tenant')],
+                        ['label' => 'Deudor(es):', 'people' => $property->resolvedPeople('debtor')],
+                    ];
+                @endphp
                 <table class="pshow-kv-table">
-                    <tr><td>Agente Inmobiliario:</td><td><strong>{{ optional($property->agent)->fullname ?? 'Sin asignar' }}</strong></td></tr>
-                    <tr><td>Propietario:</td><td>{{ optional($property->owner)->fullname ?? '-' }}</td></tr>
-                    <tr><td>Referente:</td><td>{{ optional($property->referer)->fullname ?? '-' }}</td></tr>
-                    <tr><td>Arrendatario:</td><td>{{ optional($property->tenant)->fullname ?? '-' }}</td></tr>
-                    <tr><td>Deudor:</td><td>{{ optional($property->debtor)->fullname ?? '-' }}</td></tr>
+                    @foreach($peopleRolesShow as $pr)
+                        <tr>
+                            <td>{{ $pr['label'] }}</td>
+                            <td>
+                                @if($pr['people']->isNotEmpty())
+                                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                        @foreach($pr['people'] as $pIdx => $person)
+                                            @php
+                                                $pName = $person->fullname ?: trim(($person->name ?? '') . ' ' . ($person->last_name ?? ''));
+                                                $pPhoto = !empty($person->photo) ? asset('images/users/photos/' . $person->photo) : '';
+                                            @endphp
+                                            <span style="display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px 3px 4px;font-size:0.8rem;">
+                                                @if($pPhoto)
+                                                    <img src="{{ $pPhoto }}" onerror="this.style.display='none';" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid #86efac;" alt="{{ $pName }}">
+                                                @else
+                                                    <span style="width:22px;height:22px;border-radius:50%;background:#1b5e20;color:#fff;font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">{{ mb_strtoupper(mb_substr($pName, 0, 2, 'UTF-8'), 'UTF-8') }}</span>
+                                                @endif
+                                                <strong>{{ $pName }}</strong>
+                                                @if(!empty($person->document))
+                                                    <span style="color:#475569;font-size:0.74rem;">(Doc: {{ $person->document }})</span>
+                                                @endif
+                                                @if($pIdx === 0 && $pr['people']->count() > 1)
+                                                    <span style="background:#dcfce7;color:#166534;font-size:0.68rem;font-weight:700;padding:1px 6px;border-radius:999px;">Principal</span>
+                                                @endif
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
                     <tr><td>Creado por:</td><td>{{ optional($property->creator)->fullname ?? '-' }} ({{ $property->createdData() }})</td></tr>
                     <tr><td>Última edición:</td><td>{{ optional($property->editor)->fullname ?? '-' }} ({{ $property->updatedData() }})</td></tr>
                     @if($property->trashed())

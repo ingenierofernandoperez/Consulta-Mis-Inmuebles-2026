@@ -86,6 +86,26 @@ class UpdateRequest extends FormRequest
             }
         }
 
+        // Sincronizar listados múltiples de personas con el ID principal escalar (compatibilidad total)
+        foreach (Property::extendedPeopleMap() as $cols) {
+            $arrCol = $cols['array'];
+            $scalarCol = $cols['scalar'];
+            if ($this->has($arrCol)) {
+                $rawArr = (array) $this->input($arrCol, []);
+                $ids = [];
+                foreach ($rawArr as $v) {
+                    if (is_numeric($v) && (int) $v > 0) {
+                        $ids[] = (int) $v;
+                    }
+                }
+                $ids = array_values(array_unique($ids));
+                $cleaned[$arrCol] = $ids;
+                $cleaned[$scalarCol] = $ids[0] ?? null;
+            } elseif ($this->filled($scalarCol) && is_numeric($this->input($scalarCol))) {
+                $cleaned[$arrCol] = [(int) $this->input($scalarCol)];
+            }
+        }
+
         if ($this->has('code') && $this->input('code') !== null) {
             $cleaned['code'] = trim((string) $this->input('code'));
         }
@@ -139,6 +159,16 @@ class UpdateRequest extends FormRequest
             'owner_id' => 'nullable|exists:users,id',
             'tenant_id' => 'nullable|exists:users,id',
             'debtor_id' => 'nullable|exists:users,id',
+            'agents_ids' => 'nullable|array',
+            'agents_ids.*' => 'integer|exists:users,id',
+            'owners_ids' => 'nullable|array',
+            'owners_ids.*' => 'integer|exists:users,id',
+            'referers_ids' => 'nullable|array',
+            'referers_ids.*' => 'integer|exists:users,id',
+            'tenants_ids' => 'nullable|array',
+            'tenants_ids.*' => 'integer|exists:users,id',
+            'debtors_ids' => 'nullable|array',
+            'debtors_ids.*' => 'integer|exists:users,id',
             'floors' => 'nullable|numeric|min:0|max:200',
             'bedrooms' => 'nullable|numeric|min:0|max:200',
             'bathrooms' => 'nullable|numeric|min:0|max:200',

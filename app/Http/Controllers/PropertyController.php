@@ -492,8 +492,8 @@ class PropertyController extends Controller
             }
         }
 
-        // Una sola consulta de usuarios en lugar de 5 consultas repetidas
-        $users = User::withTrashed()->orderBy('fullname', 'ASC')->get(['id', 'fullname', 'document', 'email']);
+        // Una sola consulta de usuarios con foto, documento y nombre completo
+        $users = User::withTrashed()->orderBy('fullname', 'ASC')->get(['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo']);
 
         return [
             'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
@@ -529,6 +529,7 @@ class PropertyController extends Controller
 
     public function create(Property $property)
     {
+        Property::ensureExtendedCommercialColumnsExist();
         $this->authorize('create', $property);
 
         $newProperty = new Property([
@@ -622,6 +623,7 @@ class PropertyController extends Controller
      */
     public function show($property)
     {
+        Property::ensureExtendedCommercialColumnsExist();
         $property = $this->resolveProperty($property, true);
         $this->authorize('view', $property);
 
@@ -698,6 +700,31 @@ class PropertyController extends Controller
             foreach (Property::extendedCommercialColumns() as $optCol) {
                 if (Schema::hasColumn('properties', $optCol) && $request->has($optCol)) {
                     $updatePayload[$optCol] = ($request->input($optCol) === 'Si') ? 'Si' : 'No';
+                }
+            }
+
+            // Sincronizar selección múltiple de Personas Asociadas (y limpiar si quedan vacías)
+            foreach (Property::extendedPeopleMap() as $roleKey => $cols) {
+                $arrCol = $cols['array'];
+                $scalarCol = $cols['scalar'];
+                $rawArr = $request->input($arrCol);
+                $ids = [];
+                if (is_array($rawArr)) {
+                    foreach ($rawArr as $v) {
+                        if (is_numeric($v) && (int) $v > 0) {
+                            $ids[] = (int) $v;
+                        }
+                    }
+                } elseif (!$request->has('_people_multi_submitted') && $request->filled($scalarCol) && is_numeric($request->input($scalarCol))) {
+                    $ids[] = (int) $request->input($scalarCol);
+                }
+                $ids = array_values(array_unique($ids));
+                if ($roleKey === 'agent' && empty($ids) && !empty($property->agent_id)) {
+                    $ids = [(int) $property->agent_id];
+                }
+                $updatePayload[$scalarCol] = $ids[0] ?? null;
+                if (Schema::hasColumn('properties', $arrCol)) {
+                    $updatePayload[$arrCol] = !empty($ids) ? $ids : null;
                 }
             }
 
