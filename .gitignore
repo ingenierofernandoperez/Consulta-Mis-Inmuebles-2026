@@ -20,7 +20,9 @@ docker-compose.override.yml
 Homestead.json
 Homestead.yaml
 
-# Logs
+# Logs y respaldos pesados en la raíz
+/*.log
+/*.sql
 npm-debug.log
 yarn-error.log
 
