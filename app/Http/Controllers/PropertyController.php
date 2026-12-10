@@ -649,6 +649,7 @@ class PropertyController extends Controller
      */
     public function edit($property)
     {
+        Property::ensureExtendedCommercialColumnsExist();
         $property = $this->resolveProperty($property, true);
         $this->authorize('update', $property);
 
@@ -679,10 +680,11 @@ class PropertyController extends Controller
     public function update(UpdateRequest $request, $property)
     {
         try {
+            Property::ensureExtendedCommercialColumnsExist();
             $property = $this->resolveProperty($property, true);
             $this->authorize('update', $property);
 
-            // 1. Actualizar atributos escalares (excluyendo archivos, controles auxiliares y columnas no migradas aún)
+            // 1. Actualizar atributos escalares (excluyendo archivos y controles auxiliares)
             $updatePayload = Property::stripMissingExtendedColumns($request->except([
                 '_token', '_method',
                 'main_photo', 'photos', 'order',
@@ -691,6 +693,14 @@ class PropertyController extends Controller
                 'main_video', 'videos', 'remove_videos',
                 'main_audio', 'audios', 'remove_audios',
             ]));
+
+            // Normalizar explícitamente las 13 opciones comerciales / convivencia (Si / No)
+            foreach (Property::extendedCommercialColumns() as $optCol) {
+                if (Schema::hasColumn('properties', $optCol) && $request->has($optCol)) {
+                    $updatePayload[$optCol] = ($request->input($optCol) === 'Si') ? 'Si' : 'No';
+                }
+            }
+
             $property->fill($updatePayload);
 
             // Garantizar que si se desmarcan todos los checkboxes, se limpien correctamente

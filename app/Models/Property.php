@@ -25,8 +25,10 @@ use Conner\Likeable\Likeable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use willvincent\Rateable\Rating;
 
 class Property extends Model
@@ -301,6 +303,8 @@ class Property extends Model
       }, $items)));
     }
 
+    protected static bool $extendedColumnsEnsured = false;
+
     public static function extendedCommercialColumns(): array
     {
       return [
@@ -447,10 +451,50 @@ class Property extends Model
     }
 
     /**
-     * Elimina de un arreglo las columnas extendidas que aún no existan en BD (compatibilidad previa a migración).
+     * Verifica y crea automáticamente en `properties` las columnas comerciales/convivencia faltantes
+     * si aún no se ejecutó `php artisan migrate` en el servidor (idempotente y con caché por petición).
+     */
+    public static function ensureExtendedCommercialColumnsExist(bool $forceRecheck = false): bool
+    {
+      if (self::$extendedColumnsEnsured && !$forceRecheck) {
+        return true;
+      }
+
+      if (!Schema::hasTable('properties')) {
+        return false;
+      }
+
+      try {
+        $missing = [];
+        foreach (self::extendedCommercialColumns() as $col) {
+          if (!Schema::hasColumn('properties', $col)) {
+            $missing[] = $col;
+          }
+        }
+
+        if (!empty($missing)) {
+          Schema::table('properties', function (Blueprint $table) use ($missing) {
+            foreach ($missing as $col) {
+              $table->string($col, 10)->default('No')->nullable();
+            }
+          });
+        }
+
+        self::$extendedColumnsEnsured = true;
+        return true;
+      } catch (\Throwable $e) {
+        Log::warning('No se pudieron crear automáticamente columnas comerciales en properties: ' . $e->getMessage());
+        return false;
+      }
+    }
+
+    /**
+     * Elimina de un arreglo las columnas extendidas que aún no existan en BD (solo si ALTER fallara).
      */
     public static function stripMissingExtendedColumns(array $payload): array
     {
+      self::ensureExtendedCommercialColumnsExist();
+
       foreach (self::extendedCommercialColumns() as $col) {
         if (array_key_exists($col, $payload) && !Schema::hasColumn('properties', $col)) {
           unset($payload[$col]);
@@ -569,6 +613,8 @@ class Property extends Model
         $payload['external_attributes'] = !empty($external_attributes) ? array_values($external_attributes) : null;
         $payload['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
         $payload['entities'] = !empty($entities) ? array_values($entities) : null;
+
+        self::ensureExtendedCommercialColumnsExist();
 
         foreach (self::extendedCommercialColumns() as $col) {
             if (Schema::hasColumn('properties', $col)) {
