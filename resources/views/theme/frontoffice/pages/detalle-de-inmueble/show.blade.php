@@ -423,30 +423,212 @@
             color: #ffffff !important;
         }
 
-        /* Galería */
-        .cmi-gallery-wrap {
+        /* ==================== GALERÍA / SLIDER MODERNO DE FOTOS ==================== */
+        .cmi-slider-stage {
             position: relative;
+            width: 100%;
+            height: 480px;
+            background: #0f172a;
             border-radius: 10px;
             overflow: hidden;
-            background: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        .cmi-gallery-wrap .property-slide img {
-            width: 100% !important;
-            max-height: 520px;
-            object-fit: cover;
+        @media (max-width: 767px) {
+            .cmi-slider-stage { height: 300px; }
+        }
+        .cmi-slider-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+            will-change: transform;
+        }
+        .cmi-slide-item {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            overflow: hidden;
+        }
+        .cmi-slide-item img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
             display: block;
+            cursor: zoom-in;
+        }
+        /* Barra superior de la galería: contador a la izquierda, ampliar a la derecha (nunca choca con flechas) */
+        .cmi-slider-topbar {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
         }
         .cmi-gallery-counter {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            z-index: 5;
-            background: rgba(15, 23, 42, 0.78);
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(4px);
             color: #ffffff;
-            padding: 5px 12px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .cmi-gallery-counter .fa {
+            color: #86efac;
+        }
+        .cmi-gallery-zoom-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            padding: 6px 12px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+        }
+        .cmi-gallery-zoom-btn:hover {
+            background: #1b5e20;
+            border-color: #6EB04F;
+        }
+        /* Flechas deslizantes centradas verticalmente a izquierda y derecha */
+        .cmi-slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+        }
+        .cmi-slider-arrow:hover {
+            background: #1b5e20;
+            border-color: #6EB04F;
+            transform: translateY(-50%) scale(1.06);
+        }
+        .cmi-slider-arrow.is-prev { left: 14px; }
+        .cmi-slider-arrow.is-next { right: 14px; }
+        @media (max-width: 600px) {
+            .cmi-slider-arrow { width: 36px; height: 36px; font-size: 17px; }
+            .cmi-slider-arrow.is-prev { left: 8px; }
+            .cmi-slider-arrow.is-next { right: 8px; }
+        }
+        /* Tira de miniaturas interactivas */
+        .cmi-slider-thumbs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 2px 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #6EB04F #f1f5f9;
+        }
+        .cmi-thumb-btn {
+            flex: 0 0 auto;
+            width: 82px;
+            height: 60px;
+            padding: 0;
+            border: 2px solid transparent;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #0f172a;
+            cursor: pointer;
+            opacity: 0.62;
+            transition: opacity 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+        }
+        .cmi-thumb-btn:hover { opacity: 0.92; }
+        .cmi-thumb-btn.is-active {
+            opacity: 1;
+            border-color: #6EB04F;
+            box-shadow: 0 0 0 2px rgba(110, 176, 79, 0.28);
+            transform: translateY(-1px);
+        }
+        .cmi-thumb-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* Lightbox pantalla completa */
+        .cmi-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(15, 23, 42, 0.94);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .cmi-lightbox.is-open { display: flex; }
+        .cmi-lightbox-img {
+            max-width: 92vw;
+            max-height: 84vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+        }
+        .cmi-lightbox-close {
+            position: fixed;
+            top: 18px;
+            right: 22px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.8);
+            color: #ffffff;
+            font-size: 22px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100001;
+        }
+        .cmi-lightbox-close:hover { background: #dc2626; border-color: #dc2626; }
+        .cmi-lightbox-counter {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            background: rgba(15, 23, 42, 0.82);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 100001;
         }
 
         /* Strip de precios + KPIs clave */
@@ -870,11 +1052,11 @@
         /* Tarjeta de Agente y Formularios */
         .cmi-agent-box {
             display: grid;
-            grid-template-columns: 140px 1fr;
-            gap: 18px;
+            grid-template-columns: 140px 1fr 160px;
+            gap: 20px;
             align-items: start;
         }
-        @media (max-width: 600px) {
+        @media (max-width: 767px) {
             .cmi-agent-box { grid-template-columns: 1fr; }
         }
         .cmi-agent-avatar {
@@ -884,30 +1066,52 @@
             border-radius: 12px;
             border: 3px solid #6EB04F;
             display: block;
-            margin-bottom: 10px;
+            margin: 0 auto 10px;
+        }
+        .cmi-agent-form-divider {
+            margin: 22px 0 18px;
+            border: 0;
+            border-top: 2px solid #f1f5f9;
         }
         .cmi-form-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
-            padding: 18px;
+            padding: 20px 22px;
         }
         .cmi-form-card h3 {
-            margin: 0 0 12px;
-            font-size: 16.5px;
+            margin: 0 0 14px;
+            font-size: 17px;
             font-weight: 800;
-            color: #0f172a;
+            color: #1b5e20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .cmi-form-card .form-control {
             border-radius: 7px;
             border: 1px solid #cbd5e1;
             box-shadow: none;
             color: #0f172a;
+            height: 40px;
+        }
+        .cmi-form-card textarea.form-control {
+            height: auto;
         }
         .cmi-form-card label {
             color: #334155;
             font-weight: 600;
             font-size: 13px;
+        }
+        .cmi-form-footer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
         }
         .cmi-submit-btn {
             background: #1b5e20 !important;
@@ -1136,34 +1340,77 @@
                                 </div>
                             </div>
 
-                            {{-- 2. GALERÍA DE FOTOS --}}
+                            {{-- 2. GALERÍA DE FOTOS (SLIDER MODERNO CON MINIATURAS Y LIGHTBOX) --}}
+                            @php
+                                $sliderUrls = [];
+                                if (!empty($galleryPhotos)) {
+                                    foreach ($galleryPhotos as $photo) {
+                                        $sliderUrls[] = asset('properties/photos/' . $inmueble->code . '/others/' . $photo);
+                                    }
+                                } else {
+                                    $sliderUrls[] = $mainPhotoUrl;
+                                }
+                                $totalGalleryCount = count($sliderUrls);
+                            @endphp
                             <div class="cmi-card" id="property-gallery" style="padding:14px;">
-                                @php
-                                    $totalGalleryCount = !empty($galleryPhotos) ? count($galleryPhotos) : 1;
-                                @endphp
-                                <div class="cmi-gallery-wrap">
-                                    <span class="cmi-gallery-counter"><i class="fa fa-camera"></i> {{ $totalGalleryCount }} {{ $totalGalleryCount === 1 ? 'foto' : 'fotos' }}</span>
-                                    <div class="owl-carousel property-carousel">
-                                        @if (!empty($galleryPhotos))
-                                            @foreach ($galleryPhotos as $photo)
-                                                <div class="property-slide">
-                                                    <img src="{{ asset('properties/photos/' . $inmueble->code . '/others/' . $photo) }}"
-                                                        onerror="this.onerror=null;this.src='{{ $mainPhotoUrl }}';"
-                                                        alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                        class="image-popup image-responsive" />
-                                                </div>
-                                            @endforeach
-                                        @else
-                                            <div class="property-slide">
-                                                <img src="{{ $mainPhotoUrl }}"
-                                                    onerror="this.onerror=null;this.src='{{ $defaultPhoto }}';"
-                                                    alt="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                    title="{{ $inmueble->title . ' | ' . config('app.name') }}"
-                                                    class="image-popup image-responsive" />
+                                <div class="cmi-slider-stage" id="cmiPhotoSlider" data-total="{{ $totalGalleryCount }}">
+                                    <div class="cmi-slider-topbar">
+                                        <span class="cmi-gallery-counter" id="cmiGalleryCounter">
+                                            <i class="fa fa-camera"></i>
+                                            <span id="cmiSlideCurrent">1</span> / {{ $totalGalleryCount }} {{ $totalGalleryCount === 1 ? 'foto' : 'fotos' }}
+                                        </span>
+                                        <button type="button" class="cmi-gallery-zoom-btn" id="cmiOpenLightboxBtn" title="Ver en pantalla completa">
+                                            <i class="fa fa-expand"></i> Ampliar
+                                        </button>
+                                    </div>
+
+                                    @if($totalGalleryCount > 1)
+                                        <button type="button" class="cmi-slider-arrow is-prev" id="cmiSliderPrev" aria-label="Foto anterior">
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                        <button type="button" class="cmi-slider-arrow is-next" id="cmiSliderNext" aria-label="Foto siguiente">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                    @endif
+
+                                    <div class="cmi-slider-track" id="cmiSliderTrack">
+                                        @foreach ($sliderUrls as $idxSlide => $slideSrc)
+                                            <div class="cmi-slide-item" data-slide-index="{{ $idxSlide }}">
+                                                <img src="{{ $slideSrc }}"
+                                                    onerror="this.onerror=null;this.src='{{ $idxSlide === 0 ? $defaultPhoto : $mainPhotoUrl }}';"
+                                                    alt="{{ $inmueble->title }} - Foto {{ $idxSlide + 1 }} | {{ config('app.name') }}"
+                                                    loading="{{ $idxSlide === 0 ? 'eager' : 'lazy' }}" />
                                             </div>
-                                        @endif
+                                        @endforeach
                                     </div>
                                 </div>
+
+                                @if($totalGalleryCount > 1)
+                                    <div class="cmi-slider-thumbs" id="cmiSliderThumbs">
+                                        @foreach ($sliderUrls as $idxThumb => $thumbSrc)
+                                            <button type="button" class="cmi-thumb-btn {{ $idxThumb === 0 ? 'is-active' : '' }}" data-go-slide="{{ $idxThumb }}" aria-label="Ver foto {{ $idxThumb + 1 }}">
+                                                <img src="{{ $thumbSrc }}"
+                                                    onerror="this.onerror=null;this.src='{{ $mainPhotoUrl }}';"
+                                                    alt="Miniatura {{ $idxThumb + 1 }}" loading="lazy" />
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            {{-- Lightbox de pantalla completa para la galería --}}
+                            <div class="cmi-lightbox" id="cmiGalleryLightbox" aria-hidden="true">
+                                <span class="cmi-lightbox-counter" id="cmiLightboxCounter"><i class="fa fa-camera" style="color:#86efac;margin-right:6px;"></i> 1 / {{ $totalGalleryCount }}</span>
+                                <button type="button" class="cmi-lightbox-close" id="cmiLightboxClose" aria-label="Cerrar">&times;</button>
+                                @if($totalGalleryCount > 1)
+                                    <button type="button" class="cmi-slider-arrow is-prev" id="cmiLightboxPrev" style="position:fixed;z-index:100001;" aria-label="Foto anterior">
+                                        <i class="fa fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" class="cmi-slider-arrow is-next" id="cmiLightboxNext" style="position:fixed;z-index:100001;" aria-label="Foto siguiente">
+                                        <i class="fa fa-chevron-right"></i>
+                                    </button>
+                                @endif
+                                <img src="{{ $sliderUrls[0] }}" id="cmiLightboxImg" class="cmi-lightbox-img" alt="{{ $inmueble->title }}" />
                             </div>
 
                             {{-- 3. PRECIOS Y ESPECIFICACIONES CLAVE --}}
@@ -1725,126 +1972,141 @@
                                 </div>
                             </div>
 
-                            {{-- 14. AGENTE INMOBILIARIO Y FORMULARIO DESKTOP --}}
+                            {{-- 14. AGENTE INMOBILIARIO Y FORMULARIO ABAJO (ANCHO COMPLETO) --}}
                             <div class="cmi-card" id="contact-agent">
                                 <h2 class="cmi-card-title">
                                     <span class="cmi-title-left"><i class="fa fa-user-circle"></i> Agente Inmobiliario Responsable</span>
                                 </h2>
-                                <div class="row">
-                                    <div class="col-md-7 col-sm-12">
-                                        <div class="cmi-agent-box">
-                                            <div style="text-align:center;">
-                                                <a href="{{ $agentUrl }}">
-                                                    @if($agentPhoto)
-                                                        <img src="{{ asset('images/users/photos/' . $agentPhoto) }}"
-                                                            class="cmi-agent-avatar"
-                                                            alt="{{ $agentFullname . ' | ' . config('app.name') }}"
-                                                            title="{{ $agentFullname }}" />
-                                                    @endif
-                                                </a>
-                                                @if($qrAgentSVGClean !== '')
-                                                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:inline-block;" title="QR {{ $agentFullname }}">
-                                                        <div style="font-size:11px;font-weight:700;color:#1b5e20;margin-bottom:5px;">QR del Agente</div>
-                                                        {!! $qrAgentSVGClean !!}
-                                                    </div>
-                                                @endif
-                                            </div>
 
-                                            <div>
-                                                <h3 style="margin:0 0 6px;font-size:19px;font-weight:800;color:#0f172a;">
-                                                    <a href="{{ $agentUrl }}" style="color:#0f172a;text-decoration:none;">{{ $agentFullname }}</a>
-                                                </h3>
-                                                @if($agentDescription)
-                                                    <p style="font-style:italic;color:#475569;margin-bottom:12px;font-size:13px;">"{{ $agentDescription }}"</p>
-                                                @endif
-
-                                                <dl style="margin:0 0 12px;">
-                                                    @if($agentCode)
-                                                        <div class="cmi-kv-row"><dt>Código Agente</dt><dd style="color:#1b5e20;">{{ $agentCode }}</dd></div>
-                                                    @endif
-                                                    <div class="cmi-kv-row">
-                                                        <dt>Celular</dt>
-                                                        <dd>
-                                                            <span id="myphone" style="font-weight:800;margin-right:6px;">{{ $agentPhoneTwo }}</span>
-                                                            <a id="show-hide" href="javascript:void(0)" class="cmi-badge cmi-badge-green" style="text-decoration:none;">Mostrar número</a>
-                                                        </dd>
-                                                    </div>
-                                                    <div class="cmi-kv-row">
-                                                        <dt>Email</dt>
-                                                        <dd><a href="mailto:{{ $agentEmailTwo }}" style="color:#1b5e20;">{{ $agentEmailTwo }}</a></dd>
-                                                    </div>
-                                                </dl>
-
-                                                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                                                    <a href="{{ $waDirectUrl }}" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-wa">
-                                                        <i class="fa fa-whatsapp"></i> Chatear con {{ explode(' ', $agentFullname)[0] }}
-                                                    </a>
-                                                    <a href="https://www.facebook.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
-                                                    <a href="https://www.instagram.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Instagram"><i class="fa fa-instagram"></i></a>
-                                                    <a href="https://www.youtube.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="YouTube"><i class="fa fa-youtube-play"></i></a>
-                                                </div>
-
-                                                @if(!empty($agentBarcode))
-                                                    <div style="margin-top:8px;">
-                                                        <div style="font-size:11.5px;font-weight:700;color:#64748b;margin-bottom:4px;">Código de Barras del Agente</div>
-                                                        <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:100%;height:46px;" alt="{{ $agentFullname }}" />
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </div>
+                                {{-- Perfil del agente arriba --}}
+                                <div class="cmi-agent-box">
+                                    <div style="text-align:center;">
+                                        <a href="{{ $agentUrl }}">
+                                            @if($agentPhoto)
+                                                <img src="{{ asset('images/users/photos/' . $agentPhoto) }}"
+                                                    class="cmi-agent-avatar"
+                                                    alt="{{ $agentFullname . ' | ' . config('app.name') }}"
+                                                    title="{{ $agentFullname }}" />
+                                            @endif
+                                        </a>
                                     </div>
 
-                                    <div class="col-md-5 col-sm-12 hidden-xs hidden-sm">
-                                        <div class="cmi-form-card">
-                                            <h3>Contactar Agente</h3>
-                                            <form id="form-contact-agent" method="POST"
-                                                action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
-                                                class="clearfix">
-                                                @csrf
-                                                <div class="form-group" style="display:none;">
-                                                    <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="main_name">Nombre <em style="color:#dc2626;">*</em></label>
-                                                    <input type="text" class="form-control" id="main_name" name="name" value="{{ old('name') }}" required autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="main_email">Email <em style="color:#dc2626;">*</em></label>
-                                                    <input type="email" class="form-control" id="main_email" name="email" value="{{ old('email') }}" required autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="main_phone">Celular <em style="color:#dc2626;">*</em></label>
-                                                    <input type="number" class="form-control" id="main_phone" name="phone" value="{{ old('phone') }}" required autocomplete="off">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="main_message">Mensaje <em style="color:#dc2626;">*</em></label>
-                                                    <textarea class="form-control" id="main_message" rows="2" name="message" required>{{ old('message') }}</textarea>
-                                                </div>
-                                                <p style="font-size:12px;color:#1b5e20;font-weight:700;margin:6px 0;">
-                                                    <i class="fa fa-calendar-check-o"></i> Agendar visita (24h de anterioridad)
-                                                </p>
-                                                <div class="row">
-                                                    <div class="col-xs-6 form-group">
-                                                        <label for="main_date">Fecha <em style="color:#dc2626;">*</em></label>
-                                                        <input type="date" class="form-control" id="main_date" name="date" value="{{ old('date') }}" required autocomplete="off">
-                                                    </div>
-                                                    <div class="col-xs-6 form-group">
-                                                        <label for="main_time">Hora <em style="color:#dc2626;">*</em></label>
-                                                        <input type="time" class="form-control" id="main_time" name="time" value="{{ old('time') }}" required autocomplete="off">
-                                                    </div>
-                                                </div>
-                                                <button type="button" class="btn cmi-cal-btn" onclick="openGoogleCalendar('form-contact-agent')">
+                                    <div>
+                                        <h3 style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;">
+                                            <a href="{{ $agentUrl }}" style="color:#0f172a;text-decoration:none;">{{ $agentFullname }}</a>
+                                        </h3>
+                                        @if($agentDescription)
+                                            <p style="font-style:italic;color:#475569;margin-bottom:12px;font-size:13.5px;">"{{ $agentDescription }}"</p>
+                                        @endif
+
+                                        <dl style="margin:0 0 14px;">
+                                            @if($agentCode)
+                                                <div class="cmi-kv-row"><dt>Código Agente</dt><dd style="color:#1b5e20;">{{ $agentCode }}</dd></div>
+                                            @endif
+                                            <div class="cmi-kv-row">
+                                                <dt>Celular</dt>
+                                                <dd>
+                                                    <span id="myphone" style="font-weight:800;margin-right:6px;">{{ $agentPhoneTwo }}</span>
+                                                    <a id="show-hide" href="javascript:void(0)" class="cmi-badge cmi-badge-green" style="text-decoration:none;">Mostrar número</a>
+                                                </dd>
+                                            </div>
+                                            <div class="cmi-kv-row">
+                                                <dt>Email</dt>
+                                                <dd><a href="mailto:{{ $agentEmailTwo }}" style="color:#1b5e20;">{{ $agentEmailTwo }}</a></dd>
+                                            </div>
+                                        </dl>
+
+                                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                                            <a href="{{ $waDirectUrl }}" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-wa">
+                                                <i class="fa fa-whatsapp"></i> Chatear con {{ explode(' ', $agentFullname)[0] }}
+                                            </a>
+                                            <a href="https://www.facebook.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
+                                            <a href="https://www.instagram.com/consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="Instagram"><i class="fa fa-instagram"></i></a>
+                                            <a href="https://www.youtube.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="YouTube"><i class="fa fa-youtube-play"></i></a>
+                                        </div>
+
+                                        @if(!empty($agentBarcode))
+                                            <div style="margin-top:8px;">
+                                                <div style="font-size:11.5px;font-weight:700;color:#64748b;margin-bottom:4px;">Código de Barras del Agente</div>
+                                                <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:260px;height:44px;" alt="{{ $agentFullname }}" />
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div style="text-align:center;">
+                                        @if($qrAgentSVGClean !== '')
+                                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;display:inline-block;" title="QR {{ $agentFullname }}">
+                                                <div style="font-size:11.5px;font-weight:700;color:#1b5e20;margin-bottom:6px;"><i class="fa fa-qrcode"></i> QR del Agente</div>
+                                                {!! $qrAgentSVGClean !!}
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <hr class="cmi-agent-form-divider">
+
+                                {{-- Formulario Contactar Agente debajo, amplio y ordenado --}}
+                                <div class="cmi-form-card">
+                                    <h3><i class="fa fa-envelope-o" style="color:#6EB04F;"></i> Contactar Agente Inmobiliario y Agendar Visita</h3>
+                                    <form id="form-contact-agent" method="POST"
+                                        action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
+                                        class="clearfix">
+                                        @csrf
+                                        <div class="form-group" style="display:none;">
+                                            <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 col-sm-12 form-group">
+                                                <label for="main_name">Nombre Completo <em style="color:#dc2626;">*</em></label>
+                                                <input type="text" class="form-control" id="main_name" name="name" value="{{ old('name') }}" placeholder="Tu nombre" required autocomplete="off">
+                                            </div>
+                                            <div class="col-md-4 col-sm-6 form-group">
+                                                <label for="main_email">Correo Electrónico <em style="color:#dc2626;">*</em></label>
+                                                <input type="email" class="form-control" id="main_email" name="email" value="{{ old('email') }}" placeholder="correo@ejemplo.com" required autocomplete="off">
+                                            </div>
+                                            <div class="col-md-4 col-sm-6 form-group">
+                                                <label for="main_phone">Celular / WhatsApp <em style="color:#dc2626;">*</em></label>
+                                                <input type="number" class="form-control" id="main_phone" name="phone" value="{{ old('phone') }}" placeholder="Ej: 3101234567" required autocomplete="off">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="main_message">Mensaje <em style="color:#dc2626;">*</em></label>
+                                            <textarea class="form-control" id="main_message" rows="3" name="message" placeholder="Cuéntanos tus inquietudes sobre el inmueble código {{ $inmueble->code }}..." required>{{ old('message') }}</textarea>
+                                        </div>
+
+                                        <p style="font-size:12.5px;color:#1b5e20;font-weight:700;margin:8px 0 10px;">
+                                            <i class="fa fa-calendar-check-o"></i> Agendar visita al inmueble (requerido con 24 horas de anterioridad)
+                                        </p>
+
+                                        <div class="row">
+                                            <div class="col-md-4 col-sm-6 form-group">
+                                                <label for="main_date">Fecha de visita <em style="color:#dc2626;">*</em></label>
+                                                <input type="date" class="form-control" id="main_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-md-4 col-sm-6 form-group">
+                                                <label for="main_time">Hora de visita <em style="color:#dc2626;">*</em></label>
+                                                <input type="time" class="form-control" id="main_time" name="time" value="{{ old('time') }}" required autocomplete="off">
+                                            </div>
+                                            <div class="col-md-4 col-sm-12 form-group">
+                                                <label class="hidden-xs">&nbsp;</label>
+                                                <button type="button" class="btn cmi-cal-btn" style="height:40px;margin-bottom:0;" onclick="openGoogleCalendar('form-contact-agent')">
                                                     <i class="fa fa-calendar"></i> Guardar en Google Calendar
                                                 </button>
-                                                <div class="form-group form-check" style="margin-top:6px;">
-                                                    <label class="form-check-label" for="main_accepted" style="font-weight:normal;font-size:12px;">
-                                                        <input type="checkbox" class="form-check-input" id="main_accepted" name="accepted" required>
-                                                        <em style="color:#dc2626;">*</em>
-                                                        <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" style="font-weight:700;color:#1b5e20;">
-                                                            Acepto políticas protección de datos
-                                                        </a>
-                                                    </label>
-                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="cmi-form-footer-bar">
+                                            <label class="form-check-label" for="main_accepted" style="font-weight:normal;font-size:12.5px;margin:0;cursor:pointer;">
+                                                <input type="checkbox" class="form-check-input" id="main_accepted" name="accepted" required style="margin-right:5px;">
+                                                <em style="color:#dc2626;">*</em>
+                                                <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" style="font-weight:700;color:#1b5e20;">
+                                                    Acepto políticas de protección de datos personales
+                                                </a>
+                                            </label>
+
+                                            <div style="min-width:210px;">
                                                 <input type="hidden" name="type_form_id" value="12" />
                                                 <input type="hidden" name="property_id" value="{{ $inmueble->id }}" />
                                                 <input type="hidden" name="agent_id" value="{{ $agentId }}" />
@@ -1856,9 +2118,9 @@
                                                     data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}" data-callback="onSubmit" data-action="submit">
                                                     <i class="fa fa-paper-plane"></i> Enviar Mensaje
                                                 </button>
-                                            </form>
+                                            </div>
                                         </div>
-                                    </div>
+                                    </form>
                                 </div>
                             </div>
 
@@ -2153,6 +2415,117 @@
             document.body.removeChild(inputFalso);
             alert("¡Enlace copiado al portapapeles!");
         }
+
+        // Slider moderno de galería de fotos + miniaturas + swipe + lightbox
+        (function () {
+            var stage = document.getElementById('cmiPhotoSlider');
+            var track = document.getElementById('cmiSliderTrack');
+            if (!stage || !track) return;
+
+            var slides = Array.prototype.slice.call(track.querySelectorAll('.cmi-slide-item'));
+            var thumbs = Array.prototype.slice.call(document.querySelectorAll('#cmiSliderThumbs .cmi-thumb-btn'));
+            var currentEl = document.getElementById('cmiSlideCurrent');
+            var prevBtn = document.getElementById('cmiSliderPrev');
+            var nextBtn = document.getElementById('cmiSliderNext');
+            var openLbBtn = document.getElementById('cmiOpenLightboxBtn');
+
+            var lb = document.getElementById('cmiGalleryLightbox');
+            var lbImg = document.getElementById('cmiLightboxImg');
+            var lbCounter = document.getElementById('cmiLightboxCounter');
+            var lbClose = document.getElementById('cmiLightboxClose');
+            var lbPrev = document.getElementById('cmiLightboxPrev');
+            var lbNext = document.getElementById('cmiLightboxNext');
+
+            var total = slides.length;
+            var currentIdx = 0;
+
+            function getSlideSrc(idx) {
+                var img = slides[idx] ? slides[idx].querySelector('img') : null;
+                return img ? (img.currentSrc || img.src) : '';
+            }
+
+            function goToSlide(idx) {
+                if (total <= 0) return;
+                currentIdx = ((idx % total) + total) % total;
+                track.style.transform = 'translateX(-' + (currentIdx * 100) + '%)';
+                if (currentEl) currentEl.textContent = String(currentIdx + 1);
+
+                thumbs.forEach(function (t, i) {
+                    var active = (i === currentIdx);
+                    t.classList.toggle('is-active', active);
+                    if (active && typeof t.scrollIntoView === 'function') {
+                        t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                });
+
+                if (lb && lb.classList.contains('is-open')) {
+                    if (lbImg) lbImg.src = getSlideSrc(currentIdx);
+                    if (lbCounter) lbCounter.innerHTML = '<i class="fa fa-camera" style="color:#86efac;margin-right:6px;"></i> ' + (currentIdx + 1) + ' / ' + total;
+                }
+            }
+
+            function openLightbox() {
+                if (!lb || !lbImg) return;
+                lbImg.src = getSlideSrc(currentIdx);
+                if (lbCounter) lbCounter.innerHTML = '<i class="fa fa-camera" style="color:#86efac;margin-right:6px;"></i> ' + (currentIdx + 1) + ' / ' + total;
+                lb.classList.add('is-open');
+                lb.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                if (!lb) return;
+                lb.classList.remove('is-open');
+                lb.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
+            if (nextBtn) nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+            if (openLbBtn) openLbBtn.addEventListener('click', openLightbox);
+            if (lbClose) lbClose.addEventListener('click', closeLightbox);
+            if (lbPrev) lbPrev.addEventListener('click', function (e) { e.stopPropagation(); goToSlide(currentIdx - 1); });
+            if (lbNext) lbNext.addEventListener('click', function (e) { e.stopPropagation(); goToSlide(currentIdx + 1); });
+
+            if (lb) {
+                lb.addEventListener('click', function (e) {
+                    if (e.target === lb) closeLightbox();
+                });
+            }
+
+            slides.forEach(function (s) {
+                var img = s.querySelector('img');
+                if (img) img.addEventListener('click', openLightbox);
+            });
+
+            thumbs.forEach(function (t) {
+                t.addEventListener('click', function () {
+                    var targetIdx = parseInt(this.getAttribute('data-go-slide'), 10);
+                    if (!isNaN(targetIdx)) goToSlide(targetIdx);
+                });
+            });
+
+            // Soporte táctil (swipe móvil)
+            var touchStartX = 0;
+            stage.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX;
+            }, { passive: true });
+            stage.addEventListener('touchend', function (e) {
+                if (!e.changedTouches || !e.changedTouches.length) return;
+                var diff = touchStartX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) {
+                    goToSlide(diff > 0 ? currentIdx + 1 : currentIdx - 1);
+                }
+            }, { passive: true });
+
+            // Teclado en lightbox (Esc / Izquierda / Derecha)
+            document.addEventListener('keydown', function (e) {
+                if (!lb || !lb.classList.contains('is-open')) return;
+                if (e.key === 'Escape') closeLightbox();
+                else if (e.key === 'ArrowLeft') goToSlide(currentIdx - 1);
+                else if (e.key === 'ArrowRight') goToSlide(currentIdx + 1);
+            });
+        })();
 
         // Filtro interactivo de pestañas en Características (Todas / Internas / Externas / Sector)
         document.querySelectorAll('#cmiAttrFilterTabs .cmi-attr-tab').forEach(function (tabBtn) {
