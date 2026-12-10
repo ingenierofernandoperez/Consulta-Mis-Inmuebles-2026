@@ -293,24 +293,40 @@ class Property extends Model
       if (is_array($raw)) {
         $items = $raw;
       } elseif (is_string($raw)) {
-        $decoded = json_decode($raw, true);
-        if (is_array($decoded)) {
-          $items = $decoded;
+        $trimmedRaw = trim($raw);
+        if ($trimmedRaw === '' || in_array(strtolower($trimmedRaw), ['null', 'undefined', 'none', 'n/a', 'false', '[]', '{}'], true)) {
+          return [];
+        }
+        $decoded = json_decode($trimmedRaw, true);
+        if (json_last_error() === JSON_ERROR_NONE) {
+          if (is_array($decoded)) {
+            $items = $decoded;
+          } elseif (is_string($decoded)) {
+            $items = [$decoded];
+          } else {
+            return [];
+          }
         } else {
-          $items = explode(',', $raw);
+          $items = explode(',', $trimmedRaw);
         }
       }
 
-      return array_values(array_filter(array_map(function ($item) {
+      $invalidSentinels = ['', 'null', 'undefined', 'none', 'n/a', 'false', 'true', '0', '[]', '{}', '[object object]'];
+
+      return array_values(array_unique(array_filter(array_map(function ($item) use ($invalidSentinels) {
         if (!is_string($item) && !is_numeric($item)) {
           return null;
         }
-        $clean = trim((string) $item);
-        if ($clean === '' || $clean === '[object Object]') {
+        $clean = trim((string) $item, " \t\n\r\0\x0B\"'[]\\");
+        if ($clean === '' || in_array(strtolower($clean), $invalidSentinels, true)) {
           return null;
         }
-        return basename($clean);
-      }, $items)));
+        $base = basename($clean);
+        if ($base === '' || in_array(strtolower($base), $invalidSentinels, true) || strpos($base, '.') === false) {
+          return null;
+        }
+        return $base;
+      }, $items))));
     }
 
     protected static bool $extendedColumnsEnsured = false;

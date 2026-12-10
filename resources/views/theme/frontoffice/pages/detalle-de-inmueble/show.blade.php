@@ -38,23 +38,46 @@
     $propertyUrl = url('detalle-de-inmueble', $inmueble);
     $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $inmueble->description)))), 300);
 
-    // Galería de fotos limpia
+    // Galería de fotos limpia (filtrando archivos válidos)
     $galleryPhotos = method_exists($inmueble, 'photoList') ? $inmueble->photoList() : [];
-    // Planos limpios
+
+    // Planos limpios (verificando existencia real del archivo en disco para evitar imágenes rotas)
     $otherPlans = method_exists($inmueble, 'mediaList') ? $inmueble->mediaList('plans') : [];
     $allPlans = [];
-    if (!empty($inmueble->main_plan)) {
-        $allPlans[] = [
-            'url' => asset('properties/plans/' . $inmueble->code . '/main/' . $inmueble->main_plan),
-            'label' => 'Plano Principal',
-        ];
+    $mainPlanFile = trim((string) ($inmueble->main_plan ?? ''), " \t\n\r\0\x0B\"'[]\\");
+    if ($mainPlanFile !== '' && strpos($mainPlanFile, '.') !== false && !in_array(strtolower($mainPlanFile), ['null', 'undefined', 'none'], true)) {
+        $mainPlanRel = 'properties/plans/' . $inmueble->code . '/main/' . basename($mainPlanFile);
+        if (is_file(public_path($mainPlanRel))) {
+            $allPlans[] = [
+                'url' => asset($mainPlanRel),
+                'label' => 'Plano Principal',
+            ];
+        }
     }
-    foreach ($otherPlans as $idxPlan => $planFile) {
-        $allPlans[] = [
-            'url' => asset('properties/plans/' . $inmueble->code . '/others/' . $planFile),
-            'label' => 'Plano ' . ($idxPlan + 2),
-        ];
+    foreach ($otherPlans as $planFile) {
+        $relOthers = 'properties/plans/' . $inmueble->code . '/others/' . $planFile;
+        $relRoot = 'properties/plans/' . $inmueble->code . '/' . $planFile;
+        $resolvedRel = is_file(public_path($relOthers)) ? $relOthers : (is_file(public_path($relRoot)) ? $relRoot : null);
+        if ($resolvedRel !== null) {
+            $allPlans[] = [
+                'url' => asset($resolvedRel),
+                'label' => 'Plano ' . (count($allPlans) + 1),
+            ];
+        }
     }
+
+    // Audio y video principal verificando existencia real del archivo
+    $mainAudioFile = trim((string) ($inmueble->main_audio ?? ''), " \t\n\r\0\x0B\"'[]\\");
+    $mainAudioRel = ($mainAudioFile !== '' && strpos($mainAudioFile, '.') !== false)
+        ? ('properties/audios/' . $inmueble->code . '/main/' . basename($mainAudioFile))
+        : null;
+    $hasMainAudio = $mainAudioRel !== null && is_file(public_path($mainAudioRel));
+
+    $mainVideoFile = trim((string) ($inmueble->main_video ?? ''), " \t\n\r\0\x0B\"'[]\\");
+    $mainVideoRel = ($mainVideoFile !== '' && strpos($mainVideoFile, '.') !== false)
+        ? ('properties/videos/' . $inmueble->code . '/main/' . basename($mainVideoFile))
+        : null;
+    $hasMainVideo = $mainVideoRel !== null && is_file(public_path($mainVideoRel));
 
     // Ubicación resumida legible
     $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
@@ -1672,7 +1695,7 @@
                             </div>
 
                             {{-- 7. DESCRIPCIÓN, AUDIO, REQUISITOS E INVENTARIO --}}
-                            @if($hasDescription || !empty($inmueble->main_audio) || $hasRequirements || $hasInventory)
+                            @if($hasDescription || $hasMainAudio || $hasRequirements || $hasInventory)
                                 <div class="cmi-card" id="description">
                                     @if($hasDescription)
                                         <h2 class="cmi-card-title">
@@ -1683,13 +1706,13 @@
                                         </div>
                                     @endif
 
-                                    @if (!empty($inmueble->main_audio))
+                                    @if ($hasMainAudio)
                                         <div style="margin-top:20px;padding:14px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;">
                                             <div style="font-weight:700;color:#1b5e20;margin-bottom:8px;">
                                                 <i class="fa fa-volume-up"></i> Audio descriptivo del inmueble
                                             </div>
                                             <audio controls style="width:100%;">
-                                                <source src="{{ url('/properties/audios/' . $inmueble->code . '/main/' . $inmueble->main_audio) }}" type="audio/mp3">
+                                                <source src="{{ asset($mainAudioRel) }}" type="audio/mp3">
                                                 Tu navegador no soporta el elemento de audio.
                                             </audio>
                                         </div>
@@ -1848,7 +1871,9 @@
                                         @foreach($allPlans as $planItem)
                                             <div class="cmi-plan-card">
                                                 <a href="{{ $planItem['url'] }}" target="_blank" rel="noopener">
-                                                    <img src="{{ $planItem['url'] }}" alt="{{ $planItem['label'] }} - {{ $inmueble->title }}" class="image-popup">
+                                                    <img src="{{ $planItem['url'] }}"
+                                                        onerror="var card=this.closest('.cmi-plan-card');if(card)card.style.display='none';"
+                                                        alt="{{ $planItem['label'] }} - {{ $inmueble->title }}" class="image-popup">
                                                 </a>
                                                 <div class="cmi-plan-cap">{{ $planItem['label'] }}</div>
                                             </div>
@@ -1858,18 +1883,18 @@
                             @endif
 
                             {{-- 11. VIDEOS (HTML5, YOUTUBE Y FACEBOOK) --}}
-                            @if(!empty($inmueble->main_video) || $youtubeEmbedId || !empty($inmueble->link_facebook))
+                            @if($hasMainVideo || $youtubeEmbedId || !empty($inmueble->link_facebook))
                                 <div class="cmi-card" id="property-videos">
                                     <h2 class="cmi-card-title">
                                         <span class="cmi-title-left"><i class="fa fa-video-camera"></i> Recorrido en Video</span>
                                     </h2>
 
-                                    @if(!empty($inmueble->main_video))
+                                    @if($hasMainVideo)
                                         <div style="margin-bottom:18px;">
                                             <video controls preload="metadata" poster="{{ $mainPhotoUrl }}"
                                                 style="width:100%;max-height:420px;border-radius:10px;background:#000;"
                                                 title="{{ $inmueble->title . ' | ' . config('app.name') }}">
-                                                <source src="{{ url('properties/videos/' . $inmueble->code . '/main/' . $inmueble->main_video) }}" type="video/mp4" />
+                                                <source src="{{ asset($mainVideoRel) }}" type="video/mp4" />
                                                 Tu navegador no soporta HTML5 Video.
                                             </video>
                                         </div>
