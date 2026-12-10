@@ -21,13 +21,8 @@
             ? \Illuminate\Support\Str::limit(strip_tags($agentDescription), 260)
             : ('Perfil profesional del agente inmobiliario ' . $agentFullname . ' en ' . config('app.name') . '. Consulta sus inmuebles disponibles y agenda tu visita.'));
 
-    $waDigits = preg_replace('/\D+/', '', (string) ($agentPhone ?: $agentPhoneTwo));
-    if ($waDigits !== '' && strlen($waDigits) === 10) {
-        $waDigits = '57' . $waDigits;
-    }
-    $waDirectUrl = $waDigits !== ''
-        ? ('https://wa.me/' . $waDigits . '?text=' . rawurlencode("Hola {$agentFullname}, vi tu perfil de agente en Consulta Mis Inmuebles ({$agentUrl}) y deseo asesoría inmobiliaria."))
-        : 'https://wa.me/573157274378';
+    // Línea oficial de WhatsApp (+57 3203052255) conservando el nombre y enlace del agente en el mensaje
+    $waDirectUrl = 'https://wa.me/573203052255?text=' . rawurlencode("Hola {$agentFullname}, vi tu perfil de agente en Consulta Mis Inmuebles ({$agentUrl}) y deseo asesoría inmobiliaria.");
 
     $qrAgentSVGClean = '';
     try {

@@ -177,13 +177,10 @@
         }
     }
 
-    // Mensajes WhatsApp enriquecidos
-    $waPhoneDigits = preg_replace('/\D+/', '', (string) $agentPhone);
-    if ($waPhoneDigits !== '' && strlen($waPhoneDigits) === 10) {
-        $waPhoneDigits = '57' . $waPhoneDigits;
-    }
+    // Mensajes WhatsApp enriquecidos (siempre dirigido a la línea oficial +57 3203052255)
+    $waOfficialNumber = '573203052255';
     $waDirectText = rawurlencode("Hola {$agentFullname}, me interesa el inmueble con código {$inmueble->code} ({$inmueble->title}). Enlace: {$propertyUrl}");
-    $waDirectUrl = "https://wa.me/{$waPhoneDigits}?text={$waDirectText}";
+    $waDirectUrl = "https://wa.me/{$waOfficialNumber}?text={$waDirectText}";
 
     $waShareLines = [
         "🏡 *{$inmueble->title}*",
