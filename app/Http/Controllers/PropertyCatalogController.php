@@ -1390,8 +1390,9 @@ class PropertyCatalogController extends Controller
                 'industry' => $this->buildAttributePayload('industry'),
             ],
             'message' => sprintf(
-                'Catálogo auditado: %d movidos, %d normalizados, %d creados, %d restaurados (%d inmuebles migrados).',
+                'Catálogo auditado: %d movidos, %d duplicados fusionados, %d normalizados, %d creados, %d restaurados (%d inmuebles migrados).',
                 $summary['moved'],
+                $summary['merged'] ?? 0,
                 $summary['renamed'],
                 $summary['created'],
                 $summary['restored'],

@@ -44,7 +44,9 @@ class PropertyAttributeCatalog
                 'Doble ventana / aislamiento acústico',
                 'Domótica / casa inteligente',
                 'Ducha con división en vidrio',
+                'Dúplex',
                 'Electricidad / energía trifásica',
+                'Escaleras internas',
                 'Estudio / biblioteca',
                 'Gas domiciliario',
                 'Habitación de servicio',
@@ -52,6 +54,7 @@ class PropertyAttributeCatalog
                 'Horno y estufa empotrada',
                 'Iluminación natural',
                 'Jacuzzi / tina',
+                'Penthouse',
                 'Puerta de seguridad',
                 'Remodelado',
                 'Sala comedor',
@@ -89,7 +92,9 @@ class PropertyAttributeCatalog
                 'Jardín',
                 'Kiosko',
                 'Nacimiento de agua',
+                'Panel solar / energía renovable',
                 'Parqueadero cubierto',
+                'Parqueadero doble',
                 'Parqueadero de visitantes',
                 'Patio',
                 'Piscina',
@@ -200,6 +205,11 @@ class PropertyAttributeCatalog
             'biblioteca' => ['internal', 'Estudio / biblioteca'],
             'gas-domiciliario' => ['internal', 'Gas domiciliario'],
             'gas-natural' => ['internal', 'Gas domiciliario'],
+            'instalacion-de-gas' => ['internal', 'Gas domiciliario'],
+            'hall' => ['internal', 'Hall de alcobas'],
+            'escaleras' => ['internal', 'Escaleras internas'],
+            'duplex' => ['internal', 'Dúplex'],
+            'penthouse' => ['internal', 'Penthouse'],
             'habitacion-de-servicio' => ['internal', 'Habitación de servicio'],
             'cuarto-de-servicio' => ['internal', 'Habitación de servicio'],
             'internet' => ['internal', 'Conexión a internet / fibra óptica'],
@@ -215,6 +225,8 @@ class PropertyAttributeCatalog
             'vista-panoramica' => ['internal', 'Vista panorámica'],
             'suelo-ceramica-marmol' => ['internal', 'Suelo de cerámica / mármol'],
             'piso-laminado' => ['internal', 'Suelo laminado / madera'],
+            'piso-en-madera' => ['internal', 'Suelo laminado / madera'],
+            'pisos-en-madera' => ['internal', 'Suelo laminado / madera'],
 
             // Externos (edificio / conjunto / lote)
             'acceso-discapacitados' => ['external', 'Acceso para discapacitados / rampa'],
@@ -239,6 +251,12 @@ class PropertyAttributeCatalog
             'club-house' => ['external', 'Club house'],
             'cochera-garaje' => ['external', 'Cochera / garaje independiente'],
             'garaje' => ['external', 'Cochera / garaje independiente'],
+            'doble-garaje' => ['external', 'Parqueadero doble'],
+            'garaje-doble' => ['external', 'Parqueadero doble'],
+            'garaje-cubierto' => ['external', 'Parqueadero cubierto'],
+            'panel-solar' => ['external', 'Panel solar / energía renovable'],
+            'paneles-solares' => ['external', 'Panel solar / energía renovable'],
+            'porteria-vigilancia' => ['external', 'Portería / recepción'],
             'conjunto-cerrado' => ['external', 'Urbanización cerrada'],
             'urbanizacion-cerrada' => ['external', 'Urbanización cerrada'],
             'garita-de-entrada' => ['external', 'Garita de entrada'],
@@ -339,6 +357,7 @@ class PropertyAttributeCatalog
     {
         $summary = [
             'moved' => 0,
+            'merged' => 0,
             'renamed' => 0,
             'created' => 0,
             'restored' => 0,
@@ -383,18 +402,65 @@ class PropertyAttributeCatalog
                     $canonicalName = $rules[$slug]['canonical'];
                     $canonicalSlug = Str::slug($canonicalName, '-');
 
-                    // Caso A: Está en la tabla correcta, pero podemos normalizar capitalización/tildes si no colisiona
+                    // Caso A: Está en la tabla correcta -> normalizar nombre o fusionar duplicado sinónimo en la misma tabla
                     if ($targetType === $sourceType) {
                         if ($row->name !== $canonicalName) {
-                            $collision = $sourceClass::withTrashed()
+                            $existingCanonical = $sourceClass::withTrashed()
                                 ->where('id', '!=', $row->id)
-                                ->where('slug', $canonicalSlug)
-                                ->exists();
-                            if (!$collision) {
+                                ->where(function ($q) use ($canonicalSlug, $canonicalName) {
+                                    $q->where('slug', $canonicalSlug)
+                                        ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($canonicalName, 'UTF-8')]);
+                                })
+                                ->first();
+
+                            if (!$existingCanonical) {
                                 $row->name = $canonicalName;
                                 $row->slug = $canonicalSlug;
                                 $row->save();
                                 $summary['renamed']++;
+                            } else {
+                                // Fusionar referencias de inmuebles del alias hacia el registro canónico y retirar el duplicado
+                                if ($existingCanonical->trashed()) {
+                                    $existingCanonical->restore();
+                                    $summary['restored']++;
+                                }
+                                $existingCanonical->active = 'Si';
+                                $existingCanonical->name = $canonicalName;
+                                $existingCanonical->slug = $canonicalSlug;
+                                $existingCanonical->save();
+
+                                if ($hasPropertiesTable) {
+                                    $col = $sourceInfo['column'];
+                                    $oldId = (int) $row->id;
+                                    $newId = (int) $existingCanonical->id;
+                                    Property::withTrashed()
+                                        ->whereNotNull($col)
+                                        ->select(['id', $col])
+                                        ->chunkById(200, function ($properties) use ($col, $oldId, $newId, &$summary) {
+                                            foreach ($properties as $prop) {
+                                                $arr = is_array($prop->{$col}) ? $prop->{$col} : [];
+                                                $strArr = array_map('strval', $arr);
+                                                if (!in_array((string) $oldId, $strArr, true)) {
+                                                    continue;
+                                                }
+                                                $updated = array_values(array_filter($arr, fn($v) => (string) $v !== (string) $oldId));
+                                                if (!in_array((string) $newId, array_map('strval', $updated), true)) {
+                                                    $updated[] = (string) $newId;
+                                                }
+                                                $prop->{$col} = array_values($updated);
+                                                $prop->save();
+                                                $summary['properties_migrated']++;
+                                            }
+                                        });
+                                }
+
+                                $row->active = 'No';
+                                $row->save();
+                                if (!$row->trashed()) {
+                                    $row->delete();
+                                }
+                                $summary['merged']++;
+                                $summary['details'][] = "{$cleanName} -> fusionado con {$canonicalName}";
                             }
                         }
                         continue;

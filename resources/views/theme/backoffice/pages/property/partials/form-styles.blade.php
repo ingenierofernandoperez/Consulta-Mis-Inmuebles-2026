@@ -522,6 +522,7 @@
     }
     .prop-attr-tools {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
     }
@@ -1029,11 +1030,21 @@
         border-radius: 999px;
     }
     .prop-attr-btn {
-        display: inline-flex;
+        display: inline-flex !important;
         align-items: center;
-        gap: 4px;
+        justify-content: center;
+        gap: 5px;
+        width: auto !important;
+        white-space: nowrap;
+        line-height: 1.2;
     }
-    .prop-attr-btn i { font-size: 15px; }
+    .prop-attr-btn i {
+        font-size: 15px !important;
+        margin: 0 !important;
+        float: none !important;
+        width: auto !important;
+        line-height: 1 !important;
+    }
     .prop-btn-add-inline {
         background: #2e7d32 !important;
         color: #ffffff !important;
@@ -1058,20 +1069,33 @@
         border-color: #f59e0b !important;
     }
 
-    /* Tarjeta de Atributo con acciones CRUD inline */
+    /* Tarjetas adaptables de Atributos según longitud de caracteres (anula fixed-height de Materialize) */
     .prop-attr-grid {
-        grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)) !important;
-        max-height: 340px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+        align-content: flex-start !important;
+        gap: 8px !important;
+        padding: 12px 14px !important;
+        max-height: 400px !important;
+        overflow-y: auto !important;
+        background: #ffffff;
     }
     .prop-item-card {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: 7px 10px;
+        gap: 10px;
+        flex: 0 1 auto;
+        width: auto;
+        max-width: 100%;
+        min-height: 36px;
+        height: auto;
+        padding: 6px 10px;
         border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border-radius: 9px;
         background: #ffffff;
+        box-sizing: border-box;
         transition: all 0.14s ease;
     }
     .prop-item-card:hover { border-color: #86efac; background: #f8fff9; }
@@ -1079,32 +1103,63 @@
     .prop-item-card.is-inactive { border-color: #fde68a; background: #fffbeb; }
     .prop-item-card.is-trashed { border-color: #fecaca; background: #fef2f2; opacity: 0.92; }
     .prop-item-main {
-        display: flex !important;
+        display: inline-flex !important;
         align-items: center;
-        gap: 8px;
-        flex: 1;
+        gap: 7px;
+        flex: 0 1 auto;
         min-width: 0;
         cursor: pointer;
         margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        line-height: 1.35 !important;
     }
     .prop-item-main input[type="checkbox"] {
         position: static !important;
         opacity: 1 !important;
         pointer-events: auto !important;
-        width: 16px;
-        height: 16px;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
         accent-color: #2e7d32;
         flex-shrink: 0;
+    }
+    .prop-item-main [type="checkbox"] + span,
+    .prop-item-main [type="checkbox"] + span.prop-item-text,
+    .prop-inline-check [type="checkbox"] + span,
+    .prop-suggest-chip [type="checkbox"] + span {
+        position: static !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        line-height: 1.35 !important;
+        font-size: 0.84rem !important;
+        color: #1e293b !important;
+        font-weight: 500;
+        display: inline-block !important;
+        vertical-align: middle;
+        white-space: normal !important;
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+    .prop-item-main [type="checkbox"] + span::before,
+    .prop-item-main [type="checkbox"] + span::after,
+    .prop-inline-check [type="checkbox"] + span::before,
+    .prop-inline-check [type="checkbox"] + span::after,
+    .prop-suggest-chip [type="checkbox"] + span::before,
+    .prop-suggest-chip [type="checkbox"] + span::after {
+        display: none !important;
+        content: none !important;
     }
     .prop-item-text {
         font-size: 0.84rem !important;
         color: #1e293b !important;
         font-weight: 500;
-        line-height: 1.25;
-        word-break: break-word;
+        line-height: 1.35 !important;
+        height: auto !important;
+        padding-left: 0 !important;
     }
-    .prop-item-text::before,
-    .prop-item-text::after { display: none !important; content: none !important; }
     .prop-state-tag {
         display: inline-block;
         font-size: 0.67rem;
@@ -1354,17 +1409,20 @@
         padding-bottom: 4px;
     }
     .prop-suggest-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-        gap: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
     }
     .prop-suggest-chip {
-        display: flex !important;
+        display: inline-flex !important;
         align-items: center;
-        gap: 6px;
-        padding: 6px 9px;
+        gap: 7px;
+        flex: 0 1 auto;
+        max-width: 100%;
+        height: auto !important;
+        padding: 6px 10px;
         border: 1px solid #e2e8f0;
-        border-radius: 7px;
+        border-radius: 8px;
         font-size: 0.81rem;
         color: #1e293b;
         cursor: pointer;
