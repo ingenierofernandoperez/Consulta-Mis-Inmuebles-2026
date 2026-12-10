@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 use App\Events\PostPublished;
+use App\Listeners\FlagLoginNotificationsModal;
 use App\Listeners\MessagePostPublished;
+use Illuminate\Auth\Events\Login;
 use App\Events\PropertyPublished;
 use App\Listeners\MessagePropertyPublished;
 use App\Events\PropertyUpdated;
@@ -26,6 +28,9 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         Registered::class => [
             SendEmailVerificationNotification::class,
+        ],
+        Login::class => [
+            FlagLoginNotificationsModal::class,
         ],
         PostPublished::class => [
             MessagePostPublished::class,

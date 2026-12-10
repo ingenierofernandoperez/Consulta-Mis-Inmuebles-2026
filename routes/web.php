@@ -1291,19 +1291,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('message/generate', [MessageController::class, 'generate'])->name('message.generate');
     Route::get('message/print', [MessageController::class, 'print'])->name('message.print');
 // NOTIFICATION
-    Route::resource('notification', NotificationController::class);
-    Route::get('notification', [NotificationController::class, 'index'])->name('notification.index');
-    Route::get('notification/create', [NotificationController::class, 'create'])->name('notification.create');
-    Route::get('notification/{notification}/edit', [NotificationController::class, 'edit'])->name('notification.edit');
-    Route::get('notification/{notification}/show', [NotificationController::class, 'show'])->name('notification.show');
-    Route::delete('notification/{notification}/destroy', [NotificationController::class, 'destroy'])->name('notification.destroy');
+    Route::get('notification/inbox', [NotificationController::class, 'inbox'])->name('notification.inbox');
     Route::get('notification/restore', [NotificationController::class, 'restore'])->name('notification.restore');
-    Route::post('notification_make_restore', [NotificationController::class, 'make_restore'])->name('notification.make_restore');
-    Route::get('notification_export', [NotificationController::class, 'export'])->name('notification.export');
-    Route::get('notification_import', [NotificationController::class, 'import'])->name('notification.import');
-    Route::post('notification_make_import', [NotificationController::class, 'make_import'])->name('notification.make_import');
-    Route::get('notification/generate', [NotificationController::class, 'generate'])->name('notification.generate');
-    Route::get('notification/print', [NotificationController::class, 'print'])->name('notification.print');
+    Route::post('notification_make_restore/{id?}', [NotificationController::class, 'make_restore'])->name('notification.make_restore');
+    Route::post('notification/{id}/read', [NotificationController::class, 'markAsRead'])->name('notification.read');
+    Route::post('notification/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notification.mark_all_read');
+    Route::post('notification/dismiss-modal', [NotificationController::class, 'dismissModal'])->name('notification.dismiss_modal');
+    Route::post('notification/{id}/toggle-active', [NotificationController::class, 'toggleActive'])->name('notification.toggle_active');
+    Route::resource('notification', NotificationController::class);
+    Route::get('notification/{notification}/show', [NotificationController::class, 'show'])->name('notification.show_legacy');
+    Route::delete('notification/{notification}/destroy', [NotificationController::class, 'destroy'])->name('notification.destroy_legacy');
 // TYPE NOTIFICATION
     Route::resource('typenotification', TypeNotificationController::class);
     Route::get('typenotification', [TypeNotificationController::class, 'index'])->name('typenotification.index');

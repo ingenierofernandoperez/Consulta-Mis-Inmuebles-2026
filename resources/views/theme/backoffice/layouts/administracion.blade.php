@@ -24,31 +24,7 @@ header("Pragma: no-cache");
             <div class="col s12">
                 <div class="container">
                     @yield('content')
-                    <div class="section">
-                        {{--@include('theme.backoffice.layouts.includes.row-vertical-modern-dashboard')--}}
-                        <div class="row">
-                            <div class="col s12 l5">
-                                @include('theme.backoffice.layouts.includes.card-user-statistics-card')
-                            </div>
-                            <div class="col s12 l4">
-                                @include('theme.backoffice.layouts.includes.card-recent-buyers-card')
-                            </div>
-                            <div class="col s12 l3">
-                                @include('theme.backoffice.layouts.includes.card-animate-fadeRight')
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col s12 m6 l4">
-                                @include('theme.backoffice.layouts.includes.card-padding-4-animate-fadeLeft')
-                                @include('theme.backoffice.layouts.includes.chartjs')
-                            </div>
-                            <div class="col s12 m6 l8">
-                                @include('theme.backoffice.layouts.includes.card-subscriber-list-card')
-                            </div>
-                        </div>
-                    </div>
                     @include('theme.backoffice.layouts.includes.right-sidebar-nav')
-                    {{--@include('theme.backoffice.layouts.includes.intro')--}}
                 </div>
                 <div class="content-overlay"></div>
             </div>

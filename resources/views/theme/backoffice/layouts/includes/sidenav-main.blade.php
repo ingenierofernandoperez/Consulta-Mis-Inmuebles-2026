@@ -233,6 +233,15 @@
             </div>
         </li>
         <li class="bold"><a class="waves-effect waves-green" href="{{ route('backoffice.pqrsf.index') }}"><i class="material-icons iconosGrandes">support_agent</i><span class="menu-title" data-i18n="PQRSF">Atención al Cliente</span></a></li>
+        <li class="bold"><a class="collapsible-header waves-effect waves-green" href="JavaScript:void(0)"><i class="material-icons iconosGrandes">notifications_active</i><span class="menu-title" data-i18n="Notificaciones">Notificaciones</span></a>
+            <div class="collapsible-body">
+                <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                    <li><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons iconosGrandes">list_alt</i><span>Gestionar Notificaciones</span></a></li>
+                    <li><a href="{{ route('backoffice.notification.create') }}"><i class="material-icons iconosGrandes">add_alert</i><span>Nueva Notificación</span></a></li>
+                    <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">inbox</i><span>Mis Recibidas</span></a></li>
+                </ul>
+            </div>
+        </li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
         <li class="{!! url()->current() == (url('https://consultamisinmuebles.com')) ? 'active' : '' !!}"><a href="{{ url('https://consultamisinmuebles.com') }}" class="{!! url()->current() == (url('https://consultamisinmuebles.com')) ? 'active' : '' !!}"><i class="material-icons">web</i><span data-i18n="Sitio&nbsp;Web">Sitio&nbsp;Web</span></a></li>
@@ -247,6 +256,9 @@
         <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
       </div>
     <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
+        <li><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons iconosGrandes">dashboard</i><span>Panel Principal</span></a></li>
+        <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">inbox</i><span>Mis Notificaciones</span></a></li>
+        <li><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
@@ -261,6 +273,8 @@
         <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
       </div>
     <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
+        <li><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons iconosGrandes">dashboard</i><span>Panel Principal</span></a></li>
+        <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
@@ -268,125 +282,15 @@
     </ul>
     <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
 </aside>
-<!-- CLIENTE -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.cliente_role')))
+<!-- OTROS ROLES (Cliente, Referente, Propietario, Vendedor, Comprador, Profesional, Agencia, Constructora, Visitante, etc.) -->
+@elseif(auth()->check())
 <aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
     <div class="brand-sidebar black">
         <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
       </div>
     <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- REFERENTE -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.referente_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- PROPIETARIO -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.propietario_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- VENDEDOR -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.vendedor_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- COMPRADOR -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.comprador_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- PROFESIONAL -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.profesional_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- AGENCIA -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.agencia_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- CONSTRUCTORA -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.constructora_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
-        <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
-        <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
-    </ul>
-    <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
-</aside>
-<!-- VISITANTE -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.vsitante_role')))
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark navbar-full sidenav-active-rounded black">
-    <div class="brand-sidebar black">
-        <h1 class="logo-wrapper black"><a class="brand-logo darken-1" href="{{ route('backoffice.administracion.show') }}"><img class="hide-on-med-and-down " src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><img class="show-on-medium-and-down hide-on-med-and-up" src="{{ asset('assets/logo.png') }}" style="width:30px; height:30px;" alt="Consulta Mis Inmuebles" title="Consulta Mis Inmuebles"><span class="logo-text hide-on-med-and-down" title="Consulta Mis Inmuebles">Inmobiliaria</span></a><a class="navbar-toggler" href="#"><i class="material-icons iconosGrandes">radio_button_checked</i></a></h1>
-      </div>
-    <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
+        <li><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons iconosGrandes">dashboard</i><span>Panel Principal</span></a></li>
+        <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>

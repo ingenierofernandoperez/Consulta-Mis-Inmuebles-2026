@@ -14,6 +14,8 @@ use App\Models\Property;
 use App\Models\Service;
 use App\Models\Status;
 use App\Models\Speciality;
+use App\Models\SystemNotification;
+use App\Models\SystemNotificationRecipient;
 use App\Models\TypeDocument;
 use App\Models\TypePeople;
 use App\Models\User;
@@ -77,9 +79,7 @@ class AdminController extends Controller
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', 1)
         ->first();
-        $userLogued = User::where('active', 'Si')
-        ->orWhere('id', Auth::user()->id)
-        ->first();
+        $userLogued = Auth::user();
         $activeUsers = User::where('active', 'Si')->get();
         $allUsers = User::withTrashed();
         $activeProperties = Property::where('active', 'Si')->get();
@@ -157,20 +157,59 @@ class AdminController extends Controller
             }
         }
 
+        // Notificaciones del sistema para el Dashboard
+        $dashboardNotifications = collect();
+        $unreadNotificationsCount = 0;
+        $notificationAdminStats = [
+            'total' => 0,
+            'active' => 0,
+            'deliveries' => 0,
+            'read' => 0,
+            'read_rate' => 0,
+        ];
+
+        if (SystemNotification::tablesReady()) {
+            SystemNotification::syncForUser($user);
+            $dashboardNotifications = SystemNotification::forUserDashboard($user, 8);
+            $unreadNotificationsCount = SystemNotification::unreadCountForUser($user);
+
+            if ($user->has_any_role([config('app.administrador_role'), config('app.secretario_role')])) {
+                $totalNotif = SystemNotification::count();
+                $activeNotif = SystemNotification::published()->count();
+                $deliveriesNotif = SystemNotificationRecipient::whereHas('notification')->count();
+                $readNotif = SystemNotificationRecipient::whereHas('notification')->where('is_read', true)->count();
+                $notificationAdminStats = [
+                    'total' => $totalNotif,
+                    'active' => $activeNotif,
+                    'deliveries' => $deliveriesNotif,
+                    'read' => $readNotif,
+                    'read_rate' => $deliveriesNotif > 0 ? round(($readNotif / $deliveriesNotif) * 100, 1) : 0,
+                ];
+            }
+        }
+
+        $dashboardUsers = $user->visible_users();
+        if ($dashboardUsers instanceof \Illuminate\Database\Eloquent\Collection) {
+            $dashboardUsers->loadMissing(['country', 'state', 'city', 'neighborhood']);
+        }
+
         return view('theme.backoffice.pages.administracion.show', [
             'visitors' => $visitors,
             'user' => $user,
             'recentAgents' => $recentAgents,
             'cmi' => $cmi,
             'userLogued' => $userLogued,
-            'users' => $user->visible_users(),
+            'users' => $dashboardUsers,
             'categories' => Category::all(),
             'agencies' => Agency::all(),
             'countries' => Country::all(),
             'states' => State::all(),
             'cities' => City::all(),
             'genders' => Gender::all(),
-            'properties' => Property::withTrashed()->orderBy('created_at', 'DESC')->get(),
+            'properties' => Property::withTrashed()
+                ->with(['status', 'category', 'stratum', 'zone', 'country', 'state', 'city', 'neighborhood'])
+                ->orderBy('created_at', 'DESC')
+                ->get(),
             'type_documents' => TypeDocument::all(),
             'type_peoples' => TypePeople::all(),
             'services' => Service::all(),
@@ -200,6 +239,9 @@ class AdminController extends Controller
             'gaTrafficSources' => $gaTrafficSources,
             'gaDeviceLabels' => json_encode($gaDeviceLabels),
             'gaDeviceData' => json_encode($gaDeviceData),
+            'dashboardNotifications' => $dashboardNotifications,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
+            'notificationAdminStats' => $notificationAdminStats,
         ]);
     }
 }

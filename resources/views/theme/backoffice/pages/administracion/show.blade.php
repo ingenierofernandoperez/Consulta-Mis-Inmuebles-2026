@@ -3,99 +3,804 @@
 @section('title', 'Panel de Administración')
 
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/chartist-js/chartist.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/chartist-js/chartist-plugin-tooltip.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <style>
-        #listado-inmuebles{
-           display:none;
+        /* === DASHBOARD MODERNO CMI === */
+        .cmi-dashboard {
+            padding-top: 14px;
+            padding-bottom: 24px;
         }
-        #listado-usuarios{
-           display:none;
+        .cmi-hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1b4332 100%);
+            border-radius: 14px;
+            padding: 22px 26px;
+            color: #ffffff;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
-        </style>
+        .cmi-hero-title {
+            margin: 0;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+        .cmi-hero-sub {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.78);
+        }
+        .cmi-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cmi-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .cmi-hero-btn:hover { transform: translateY(-1px); }
+        .cmi-hero-btn i { font-size: 18px; }
+        .cmi-hero-btn-primary {
+            background: #6EB04F;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(110, 176, 79, 0.35);
+        }
+        .cmi-hero-btn-ghost {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        /* Títulos de sección */
+        .cmi-section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 22px 0 14px 0;
+        }
+        .cmi-section-heading h5 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .cmi-section-heading h5 i {
+            color: #6EB04F;
+            font-size: 22px;
+        }
+        .cmi-ga-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .cmi-ga-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-block;
+        }
+
+        /* Grids de KPIs */
+        .cmi-kpi-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .cmi-kpi-grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1200px) {
+            .cmi-kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .cmi-kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .cmi-kpi-grid-5,
+            .cmi-kpi-grid-4 { grid-template-columns: 1fr; }
+        }
+
+        .cmi-kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .cmi-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+        }
+        .cmi-kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cmi-kpi-icon i { font-size: 26px; }
+        .cmi-kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+        }
+        .cmi-kpi-lbl {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 3px;
+        }
+        .cmi-kpi-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* Tarjetas unificadas */
+        .cmi-dash-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            height: 100%;
+        }
+        .cmi-dash-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf2f7;
+            background: #fafbfc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .cmi-dash-card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cmi-dash-icon-pill {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cmi-dash-icon-pill i { font-size: 20px; }
+        .cmi-dash-card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .cmi-dash-card-subtitle {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .cmi-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cmi-mini-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .cmi-mini-stat i { font-size: 15px; }
+
+        /* Gráficas */
+        .cmi-chart-grid-2 {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .cmi-chart-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 992px) {
+            .cmi-chart-grid-2,
+            .cmi-chart-grid-3 { grid-template-columns: 1fr; }
+        }
+        .cmi-chart-body {
+            padding: 18px 20px;
+        }
+        .cmi-chart-canvas-wrap {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        /* Listas con barras de progreso (GA4 Fuentes / Países) */
+        .cmi-rank-list {
+            padding: 14px 20px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .cmi-rank-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        .cmi-rank-name { font-weight: 600; color: #1e293b; }
+        .cmi-rank-val {
+            font-weight: 700;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 12px;
+        }
+        .cmi-rank-track {
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .cmi-rank-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        /* Centro Unificado de DataTables (Tabs) */
+        .cmi-dt-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .cmi-dt-tab-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+        .cmi-dt-tab-btn i { font-size: 18px; }
+        .cmi-dt-tab-btn:hover { border-color: #6EB04F; color: #1b5e20; }
+        .cmi-dt-tab-btn.active {
+            background: #6EB04F;
+            color: #ffffff;
+            border-color: #6EB04F;
+            box-shadow: 0 3px 10px rgba(110, 176, 79, 0.28);
+        }
+        .cmi-dt-tab-btn .cmi-tab-count {
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+            padding: 1px 8px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cmi-dt-tab-btn.active .cmi-tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+        .cmi-dt-panel {
+            display: none;
+            padding: 18px 20px;
+        }
+        .cmi-dt-panel.active {
+            display: block;
+        }
+        .cmi-dt-table {
+            width: 100% !important;
+            border-collapse: collapse;
+        }
+        .cmi-dt-table thead th {
+            background: #f8fafc !important;
+            color: #334155 !important;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            border-bottom: 2px solid #e2e8f0 !important;
+            white-space: nowrap;
+        }
+        .cmi-dt-table tbody td {
+            font-size: 12.8px;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 0 10px !important;
+            height: 34px !important;
+            margin-left: 8px !important;
+            background: #fff !important;
+            box-shadow: none !important;
+        }
+        .dataTables_wrapper .dataTables_length select {
+            display: inline-block !important;
+            width: auto !important;
+            height: 34px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            padding: 0 8px !important;
+        }
+
+        /* Widget de Notificaciones en Dashboard */
+        .cmi-dash-notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cmi-dash-notif-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            transition: box-shadow 0.15s ease;
+        }
+        .cmi-dash-notif-item.unread {
+            background: #f8fff9;
+            box-shadow: 0 2px 8px rgba(110, 176, 79, 0.1);
+        }
+        .cmi-dash-notif-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+            min-width: 240px;
+        }
+        .cmi-dash-notif-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cmi-dash-notif-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Agentes recientes */
+        .cmi-agents-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            padding: 18px 20px;
+        }
+        @media (max-width: 992px) {
+            .cmi-agents-grid { grid-template-columns: 1fr; }
+        }
+        .cmi-agent-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .cmi-agent-card img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #6EB04F;
+            flex-shrink: 0;
+        }
+    </style>
 @endsection
 
 @section('content')
-<!-- INICIO ADMINISTRADOR -->
-@if(auth()->check() && auth()->user()->has_role(config('app.administrador_role')))
-    <!-- ESTADISTICAS DE GOOGLE ANALYTICS -->
-    <div class="row">
-        <div class="col s12 m12">
-            <h5 class="mb-3">Google Analytics 4 (Últimos 30 días)</h5>
+@php
+    $isAdmin = auth()->check() && auth()->user()->has_role(config('app.administrador_role'));
+    $isManager = auth()->check() && auth()->user()->has_any_role([config('app.administrador_role'), config('app.secretario_role')]);
+    $loggedUser = $userLogued ?? auth()->user();
+    $userRoleNames = $loggedUser && $loggedUser->roles ? $loggedUser->roles->pluck('name')->implode(', ') : 'Usuario';
+@endphp
+
+<div class="cmi-dashboard">
+    <!-- BANNER DE BIENVENIDA Y ACCIONES RÁPIDAS -->
+    <div class="cmi-hero-banner">
+        <div>
+            <h4 class="cmi-hero-title">
+                Bienvenid{{ ($loggedUser && (int) $loggedUser->gender_id === 1) ? 'a' : 'o' }}, {{ optional($loggedUser)->fullname ?: optional($loggedUser)->name }}
+            </h4>
+            <p class="cmi-hero-sub">
+                {{ optional($cmi)->name ?: 'Consulta Mis Inmuebles S.A.S.' }} · Rol: <strong>{{ $userRoleNames }}</strong> · {{ \Carbon\Carbon::now()->translatedFormat('l, d \d\e F \d\e Y') }}
+            </p>
         </div>
-        <div class="col s6 m4 l2 offset-l1">
-            <div class="card padding-4 animate fadeLeft" style="padding: 15px; background: #e3f2fd;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons mt-5 mb-5 blue-text" style="font-size: 3rem;">groups</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0 blue-text" style="font-weight: bold;">{{ number_format($gaStats['activeUsers'] ?? 0) }}</h5>
-                        <p class="no-margin blue-text text-darken-2" style="font-size: 11px;">Usuarios Activos</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s6 m4 l2">
-            <div class="card padding-4 animate fadeUp" style="padding: 15px; background: #e8f5e9;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons mt-5 mb-5 green-text" style="font-size: 3rem;">timeline</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0 green-text" style="font-weight: bold;">{{ number_format($gaStats['sessions'] ?? 0) }}</h5>
-                        <p class="no-margin green-text text-darken-2" style="font-size: 11px;">Visitas Totales</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s6 m4 l2">
-            <div class="card padding-4 animate fadeRight" style="padding: 15px; background: #fff3e0;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons mt-5 mb-5 orange-text" style="font-size: 3rem;">visibility</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0 orange-text" style="font-weight: bold;">{{ number_format($gaStats['pageViews'] ?? 0) }}</h5>
-                        <p class="no-margin orange-text text-darken-2" style="font-size: 11px;">Vistas Páginas</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s6 m6 l2">
-            <div class="card padding-4 animate fadeLeft" style="padding: 15px; background: #f3e5f5;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons mt-5 mb-5 purple-text" style="font-size: 3rem;">timer</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0 purple-text" style="font-weight: bold;">
-                            @php
-                                $seconds = $gaStats['averageSessionDuration'] ?? 0;
-                                echo gmdate("i:s", (int)$seconds);
-                            @endphp
-                        </h5>
-                        <p class="no-margin purple-text text-darken-2" style="font-size: 11px;">Tiempo Medio</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s12 m6 l2">
-            <div class="card padding-4 animate fadeRight" style="padding: 15px; background: #ffebee;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons mt-5 mb-5 red-text" style="font-size: 3rem;">touch_app</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0 red-text" style="font-weight: bold;">{{ number_format(($gaStats['engagementRate'] ?? 0) * 100, 1) }}%</h5>
-                        <p class="no-margin red-text text-darken-2" style="font-size: 11px;">Interacción</p>
-                    </div>
-                </div>
-            </div>
+        <div class="cmi-hero-actions">
+            @if($isManager)
+                <a href="{{ route('backoffice.notification.create') }}" class="cmi-hero-btn cmi-hero-btn-primary">
+                    <i class="material-icons">add_alert</i> Nueva Notificación
+                </a>
+                <a href="{{ route('backoffice.notification.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
+                    <i class="material-icons">notifications</i> Notificaciones
+                </a>
+            @else
+                <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-hero-btn cmi-hero-btn-primary">
+                    <i class="material-icons">inbox</i> Mis Notificaciones
+                </a>
+            @endif
+            <a href="{{ route('backoffice.property.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
+                <i class="material-icons">home_work</i> Inmuebles
+            </a>
+            <a href="{{ url('/') }}" target="_blank" class="cmi-hero-btn cmi-hero-btn-ghost">
+                <i class="material-icons">public</i> Sitio Web
+            </a>
         </div>
     </div>
 
-    <!-- INMUEBLES MAS VISITADOS (GA4) -->
-    <div class="row vertical-modern-dashboard">
-        <div class="col s12 m12 l12">
-            <div class="card animate fadeUp" style="background: #ffffff;">
-                <div class="card-content pb-1">
-                    <div style="cursor: pointer;"><i class="material-icons float-left">star</i><h6 class="mb-0 mt-0 display-flex justify-content-between"> Todas las Páginas Más Visitadas (Desde el inicio)</h6></div>
+    <!-- CENTRO DE NOTIFICACIONES EN EL DASHBOARD (PARA TODOS LOS ROLES) -->
+    @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+
+    @if($isAdmin)
+        <!-- 1. RESUMEN INMOBILIARIO Y OPERATIVO -->
+        <div class="cmi-section-heading">
+            <h5><i class="material-icons">apartment</i> Resumen Inmobiliario y Operativo</h5>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span class="cmi-mini-stat"><i class="material-icons">people</i> {{ $activeUsers->count() }} usuarios activos</span>
+                <span class="cmi-mini-stat"><i class="material-icons">miscellaneous_services</i> {{ $activeServices->count() }} servicios</span>
+                <span class="cmi-mini-stat"><i class="material-icons">article</i> {{ $activePosts->count() }} noticias</span>
+                <span class="cmi-mini-stat"><i class="material-icons">inventory_2</i> {{ $activeProducts->count() }} enseres</span>
+            </div>
+        </div>
+
+        <div class="cmi-kpi-grid-4">
+            <div class="cmi-kpi-card">
+                <div>
+                    <div class="cmi-kpi-val">{{ number_format($totalProperties) }}</div>
+                    <div class="cmi-kpi-lbl">Total Inmuebles</div>
+                    <div class="cmi-kpi-sub">Registrados en plataforma</div>
                 </div>
-                <table id="ga-pages-table" class="responsive-table highlight" style="background-color: #f5f5f5;">
+                <div class="cmi-kpi-icon" style="background: #f3e8ff; color: #7e22ce;">
+                    <i class="material-icons">home</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #15803d;">{{ number_format($totalActiveProperties) }}</div>
+                    <div class="cmi-kpi-lbl">Inmuebles Activos</div>
+                    <div class="cmi-kpi-sub">{{ $totalProperties > 0 ? round(($totalActiveProperties / $totalProperties) * 100, 1) : 0 }}% del inventario</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #dcfce7; color: #15803d;">
+                    <i class="material-icons">check_circle</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #1d4ed8;">{{ number_format($totalVenta) }}</div>
+                    <div class="cmi-kpi-lbl">En Venta</div>
+                    <div class="cmi-kpi-sub">Portafolio de ventas</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #dbeafe; color: #1d4ed8;">
+                    <i class="material-icons">monetization_on</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #be123c;">{{ number_format($totalArriendo) }}</div>
+                    <div class="cmi-kpi-lbl">En Arriendo</div>
+                    <div class="cmi-kpi-sub">Portafolio de arriendos</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #ffe4e6; color: #be123c;">
+                    <i class="material-icons">vpn_key</i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. GOOGLE ANALYTICS 4 (KPIs) -->
+        <div class="cmi-section-heading">
+            <h5><i class="material-icons">analytics</i> Google Analytics 4 (Últimos 30 días)</h5>
+            <span class="cmi-ga-status-pill">
+                <span class="cmi-ga-dot"></span> Conexión GA4 activa
+            </span>
+        </div>
+
+        <div class="cmi-kpi-grid-5">
+            <div class="cmi-kpi-card" style="border-top: 3px solid #2196f3;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #1565c0;">{{ number_format($gaStats['activeUsers'] ?? 0) }}</div>
+                    <div class="cmi-kpi-lbl">Usuarios Activos</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #e3f2fd; color: #1976d2;">
+                    <i class="material-icons">groups</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card" style="border-top: 3px solid #4caf50;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #2e7d32;">{{ number_format($gaStats['sessions'] ?? 0) }}</div>
+                    <div class="cmi-kpi-lbl">Visitas Totales</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #e8f5e9; color: #2e7d32;">
+                    <i class="material-icons">timeline</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card" style="border-top: 3px solid #ff9800;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #e65100;">{{ number_format($gaStats['pageViews'] ?? 0) }}</div>
+                    <div class="cmi-kpi-lbl">Vistas de Páginas</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #fff3e0; color: #ef6c00;">
+                    <i class="material-icons">visibility</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card" style="border-top: 3px solid #9c27b0;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #6a1b9a;">
+                        {{ gmdate("i:s", (int) ($gaStats['averageSessionDuration'] ?? 0)) }}
+                    </div>
+                    <div class="cmi-kpi-lbl">Tiempo Medio</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #f3e5f5; color: #7b1fa2;">
+                    <i class="material-icons">timer</i>
+                </div>
+            </div>
+            <div class="cmi-kpi-card" style="border-top: 3px solid #f44336;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #c62828;">{{ number_format(($gaStats['engagementRate'] ?? 0) * 100, 1) }}%</div>
+                    <div class="cmi-kpi-lbl">Interacción</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #ffebee; color: #c62828;">
+                    <i class="material-icons">touch_app</i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. GRÁFICAS ESTADÍSTICAS: INVENTARIO DE INMUEBLES -->
+        <div class="cmi-section-heading">
+            <h5><i class="material-icons">bar_chart</i> Gráficas Estadísticas de Inventario y Audiencia</h5>
+        </div>
+
+        <div class="cmi-chart-grid-2">
+            <!-- Gráfico por Categoría -->
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #e8f5e9; color: #2e7d32;">
+                            <i class="material-icons">bar_chart</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Inmuebles por Categoría</h6>
+                            <p class="cmi-dash-card-subtitle">Distribución actual de inmuebles registrados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cmi-chart-body">
+                    <div class="cmi-chart-canvas-wrap">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico por Estado -->
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #fff3e0; color: #ef6c00;">
+                            <i class="material-icons">donut_large</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Inmuebles por Estado</h6>
+                            <p class="cmi-dash-card-subtitle">Proporción de Venta, Arriendo y otros estados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cmi-chart-body">
+                    <div class="cmi-chart-canvas-wrap">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. GRÁFICAS Y RANKINGS DE GOOGLE ANALYTICS 4 -->
+        @php
+            $maxSourceSessions = !empty($gaTrafficSources) ? max(array_column($gaTrafficSources, 'sessions')) : 0;
+            $maxCountrySessions = !empty($gaTopCountries) ? max(array_column($gaTopCountries, 'sessions')) : 0;
+        @endphp
+
+        <div class="cmi-chart-grid-3">
+            <!-- Dispositivos GA4 -->
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #e3f2fd; color: #1976d2;">
+                            <i class="material-icons">devices</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Dispositivos (GA4)</h6>
+                            <p class="cmi-dash-card-subtitle">Sesiones por tipo de dispositivo</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cmi-chart-body">
+                    <div class="cmi-chart-canvas-wrap" style="height: 250px;">
+                        <canvas id="gaDeviceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Fuentes de Tráfico -->
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #e8f5e9; color: #2e7d32;">
+                            <i class="material-icons">share</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Top Fuentes de Tráfico</h6>
+                            <p class="cmi-dash-card-subtitle">Canales de adquisición (GA4)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cmi-rank-list">
+                    @if(isset($gaTrafficSources) && count($gaTrafficSources) > 0)
+                        @foreach ($gaTrafficSources as $source)
+                            @php $pct = $maxSourceSessions > 0 ? round(($source['sessions'] / $maxSourceSessions) * 100) : 0; @endphp
+                            <div>
+                                <div class="cmi-rank-item-head">
+                                    <span class="cmi-rank-name">{{ $source['source'] }}</span>
+                                    <span class="cmi-rank-val">{{ number_format($source['sessions']) }}</span>
+                                </div>
+                                <div class="cmi-rank-track">
+                                    <div class="cmi-rank-fill" style="width: {{ $pct }}%; background: linear-gradient(90deg, #43a047, #6EB04F);"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        <p class="center-align grey-text" style="padding: 40px 0;">Sin datos disponibles de Google Analytics.</p>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Top Países -->
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #ede9fe; color: #6d28d9;">
+                            <i class="material-icons">public</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Top Países</h6>
+                            <p class="cmi-dash-card-subtitle">Sesiones por ubicación geográfica (GA4)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cmi-rank-list">
+                    @if(isset($gaTopCountries) && count($gaTopCountries) > 0)
+                        @foreach ($gaTopCountries as $country)
+                            @php $pctC = $maxCountrySessions > 0 ? round(($country['sessions'] / $maxCountrySessions) * 100) : 0; @endphp
+                            <div>
+                                <div class="cmi-rank-item-head">
+                                    <span class="cmi-rank-name">{{ $country['country'] }}</span>
+                                    <span class="cmi-rank-val">{{ number_format($country['sessions']) }}</span>
+                                </div>
+                                <div class="cmi-rank-track">
+                                    <div class="cmi-rank-fill" style="width: {{ $pctC }}%; background: linear-gradient(90deg, #6366f1, #8b5cf6);"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        <p class="center-align grey-text" style="padding: 40px 0;">Sin datos disponibles de Google Analytics.</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. CENTRO UNIFICADO DE DATATABLES (GA4 + INMUEBLES + USUARIOS) -->
+        <div class="cmi-section-heading">
+            <h5><i class="material-icons">table_chart</i> Explorador de Datos y Tablas Dinámicas</h5>
+        </div>
+
+        <div class="cmi-dash-card" style="margin-bottom: 22px;">
+            <div class="cmi-dt-tabs" role="tablist">
+                <button type="button" class="cmi-dt-tab-btn active" data-tab="tab-ga-pages">
+                    <i class="material-icons">star</i>
+                    Páginas Más Visitadas (GA4)
+                    <span class="cmi-tab-count">{{ isset($gaTopPages) ? count($gaTopPages) : 0 }}</span>
+                </button>
+                <button type="button" class="cmi-dt-tab-btn" data-tab="tab-properties">
+                    <i class="material-icons">home</i>
+                    Listado de Inmuebles
+                    <span class="cmi-tab-count">{{ isset($properties) ? $properties->count() : 0 }}</span>
+                </button>
+                <button type="button" class="cmi-dt-tab-btn" data-tab="tab-users">
+                    <i class="material-icons">people</i>
+                    Listado de Usuarios
+                    <span class="cmi-tab-count">{{ isset($users) ? $users->count() : 0 }}</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: GA4 TOP PAGES -->
+            <div id="tab-ga-pages" class="cmi-dt-panel active">
+                <div style="margin-bottom: 10px; font-size: 12.5px; color: #64748b;">
+                    Todas las páginas más visitadas en Google Analytics 4 desde el inicio.
+                </div>
+                <table id="ga-pages-table" class="cmi-dt-table display highlight">
                     <thead>
-                        <tr class="black-text">
+                        <tr>
                             <th>Título de la Página</th>
                             <th>Ruta</th>
                             <th class="center-align">Vistas (GA4)</th>
@@ -105,110 +810,35 @@
                     <tbody>
                         @if(isset($gaTopPages) && count($gaTopPages) > 0)
                             @foreach ($gaTopPages as $page)
-                            <tr>
-                                <td><strong class="black-text">{{ str_replace(' - Consulta Mis Inmuebles', '', $page['title']) }}</strong></td>
-                                <td><a href="{{ url($page['path']) }}" target="_blank" class="blue-text" title="{{ $page['path'] }}">{{ \Illuminate\Support\Str::limit($page['path'], 45) }}</a></td>
-                                <td class="center-align">
-                                    <span class="badge black-text" style="background-color: #ffffff; font-size: 1.1em; padding: 4px 10px;">{{ number_format($page['views']) }}</span>
-                                </td>
-                                <td class="center-align" title="Ver página"><a href="{{ url($page['path']) }}" target="_blank"><i class="material-icons black-text">open_in_new</i></a></td>
-                            </tr>
+                                <tr>
+                                    <td><strong>{{ str_replace(' - Consulta Mis Inmuebles', '', $page['title']) }}</strong></td>
+                                    <td>
+                                        <a href="{{ url($page['path']) }}" target="_blank" class="blue-text text-darken-2" title="{{ $page['path'] }}">
+                                            {{ \Illuminate\Support\Str::limit($page['path'], 55) }}
+                                        </a>
+                                    </td>
+                                    <td class="center-align" data-order="{{ (int) $page['views'] }}">
+                                        <span class="cmi-badge-pill" style="background: #e3f2fd; color: #1565c0; font-size: 12px; padding: 4px 10px;">
+                                            {{ number_format($page['views']) }}
+                                        </span>
+                                    </td>
+                                    <td class="center-align">
+                                        <a href="{{ url($page['path']) }}" target="_blank" title="Abrir página" style="color: #334155;">
+                                            <i class="material-icons">open_in_new</i>
+                                        </a>
+                                    </td>
+                                </tr>
                             @endforeach
-                        @else
-                            <tr>
-                                <td colspan="4" class="center-align">No hay datos de Google Analytics disponibles o faltan credenciales.</td>
-                            </tr>
                         @endif
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
 
-    <!-- NUEVAS ESTADISTICAS GA4 -->
-    <div class="row vertical-modern-dashboard">
-        <!-- Dispositivos -->
-        <div class="col s12 m4 l4 animate fadeLeft">
-            <div class="card">
-                <div class="card-content">
-                    <h4 class="card-title mb-0 black-text">Dispositivos (GA4)</h4>
-                    <p class="medium-small black-text">Sesiones por dispositivo</p>
-                    <div style="position: relative; height:300px; width:100%; margin-top:20px;">
-                        <canvas id="gaDeviceChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Fuentes de Trafico -->
-        <div class="col s12 m4 l4 animate fadeUp">
-            <div class="card" style="background: #ffffff; min-height: 400px;">
-                <div class="card-content pb-1">
-                    <h4 class="card-title mb-0 black-text">Top Fuentes de Tráfico</h4>
-                </div>
-                <table class="responsive-table highlight" style="background-color: #f5f5f5;">
+            <!-- TAB 2: LISTADO DE INMUEBLES -->
+            <div id="tab-properties" class="cmi-dt-panel">
+                <table id="listado-inmuebles" class="cmi-dt-table display highlight">
                     <thead>
-                        <tr class="black-text">
-                            <th>Fuente / Medio</th>
-                            <th class="center-align">Sesiones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if(isset($gaTrafficSources) && count($gaTrafficSources) > 0)
-                            @foreach ($gaTrafficSources as $source)
-                            <tr>
-                                <td><strong class="black-text">{{ $source['source'] }}</strong></td>
-                                <td class="center-align"><span class="badge black-text" style="background-color: #ffffff; font-size: 1.1em; padding: 4px 10px;">{{ number_format($source['sessions']) }}</span></td>
-                            </tr>
-                            @endforeach
-                        @else
-                            <tr><td colspan="2" class="center-align">Sin datos</td></tr>
-                        @endif
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Paises -->
-        <div class="col s12 m4 l4 animate fadeRight">
-            <div class="card" style="background: #ffffff; min-height: 400px;">
-                <div class="card-content pb-1">
-                    <h4 class="card-title mb-0 black-text">Top Países</h4>
-                </div>
-                <table class="responsive-table highlight" style="background-color: #f5f5f5;">
-                    <thead>
-                        <tr class="black-text">
-                            <th>País</th>
-                            <th class="center-align">Sesiones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if(isset($gaTopCountries) && count($gaTopCountries) > 0)
-                            @foreach ($gaTopCountries as $country)
-                            <tr>
-                                <td><strong class="black-text">{{ $country['country'] }}</strong></td>
-                                <td class="center-align"><span class="badge black-text" style="background-color: #ffffff; font-size: 1.1em; padding: 4px 10px;">{{ number_format($country['sessions']) }}</span></td>
-                            </tr>
-                            @endforeach
-                        @else
-                            <tr><td colspan="2" class="center-align">Sin datos</td></tr>
-                        @endif
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- LISTADO DE INMUEBLES -->
-    <div class="row vertical-modern-dashboard">
-        <div class="col s12 m12 l12">
-            <div class="card animate fadeLeft">
-                <div class="card-content pb-1">
-                    <div id="mostrar-inmuebles" style="cursor: pointer;"><i class="material-icons float-left">home</i><h6 class="mb-0 mt-0 display-flex justify-content-between"> Listado de Inmuebles</h6></div>
-                </div>
-                <table id="listado-inmuebles" class="responsive-table highlight" style="background-color: #f5f5f5;">
-                    <thead>
-                        <tr class="green-text">
+                        <tr>
                             <th>Código</th>
                             <th>Estado</th>
                             <th>Categoría</th>
@@ -219,47 +849,50 @@
                             <th>Departamento</th>
                             <th>Ciudad</th>
                             <th>Barrio</th>
-                            <th>Activo</th>
-                            <th>Acción</th>
+                            <th class="center-align">Activo</th>
+                            <th class="center-align">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($properties as $property)
-                        <tr>
-                            <td><strong class="text-black">{{ $property->code }}</strong></td>
-                            <td>{{ $property->status->name }}</td>
-                            <td>{{ $property->category->name }}</td>
-                            <td>{{ (($property->rental_price != 0)? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</td>
-                            <td>{{ $property->stratum->name }}</td>
-                            <td>{{ $property->zone->name }}</td>
-                            <td>{{ $property->country->country_name }}</td>
-                            <td>{{ $property->state->state_name }}</td>
-                            <td>{{ $property->city->city_name }}</td>
-                            <td>{{ $property->neighborhood->neighborhood_name }}</td>
-                            <td>@if($property->active == 'Si')
-                                <span class="badge green lighten-5 green-text text-accent-4">Si</span>
-                                @else
-                                <span class="badge red lighten-5 red-text text-accent-2">No</span>
-                                @endif
-                            </td>
-                            <td class="center-align" title="Ver inmueble"><a href="{{ route("backoffice.property.show", $property) }}"><i class="material-icons black-text">remove_red_eye</i></a></td>
-                        </tr>
+                            @php
+                                $propPriceNum = ($property->rental_price != 0) ? (float) $property->rental_price : (float) $property->sale_price;
+                                $propPriceFmt = ($property->rental_price != 0) ? '$' . $property->money_rental_price() : '$' . $property->money_sale_price();
+                            @endphp
+                            <tr>
+                                <td><strong>{{ $property->code }}</strong></td>
+                                <td>{{ optional($property->status)->name ?: '—' }}</td>
+                                <td>{{ optional($property->category)->name ?: '—' }}</td>
+                                <td data-order="{{ $propPriceNum }}" style="white-space: nowrap;"><strong>{{ $propPriceFmt }}</strong></td>
+                                <td>{{ optional($property->stratum)->name ?: '—' }}</td>
+                                <td>{{ optional($property->zone)->name ?: '—' }}</td>
+                                <td>{{ optional($property->country)->country_name ?: '—' }}</td>
+                                <td>{{ optional($property->state)->state_name ?: '—' }}</td>
+                                <td>{{ optional($property->city)->city_name ?: '—' }}</td>
+                                <td>{{ optional($property->neighborhood)->neighborhood_name ?: '—' }}</td>
+                                <td class="center-align">
+                                    @if($property->active == 'Si')
+                                        <span class="cmi-badge-pill" style="background: #dcfce7; color: #15803d;">Si</span>
+                                    @else
+                                        <span class="cmi-badge-pill" style="background: #fee2e2; color: #b91c1c;">No</span>
+                                    @endif
+                                </td>
+                                <td class="center-align">
+                                    <a href="{{ route('backoffice.property.show', $property) }}" title="Ver inmueble" style="color: #15803d;">
+                                        <i class="material-icons">remove_red_eye</i>
+                                    </a>
+                                </td>
+                            </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
-    <!-- LISTADO DE USUARIOS -->
-    <div class="row vertical-modern-dashboard">
-        <div class="col s12 m12 l12">
-            <div class="card animate fadeLeft">
-                <div class="card-content pb-1">
-                    <div id="mostrar-usuarios" style="cursor: pointer;"><i class="material-icons float-left">person</i><h6 class="mb-0 mt-0 display-flex justify-content-between">Listado de Usuarios</h6></div>
-                </div>
-                <table id="listado-usuarios" class="responsive-table highlight" style="background-color: #f5f5f5;">
+
+            <!-- TAB 3: LISTADO DE USUARIOS -->
+            <div id="tab-users" class="cmi-dt-panel">
+                <table id="listado-usuarios" class="cmi-dt-table display highlight">
                     <thead>
-                        <tr class="green-text">
+                        <tr>
                             <th>Código</th>
                             <th>Nombre</th>
                             <th>Email</th>
@@ -270,409 +903,341 @@
                             <th>Departamento</th>
                             <th>Ciudad</th>
                             <th>Barrio</th>
-                            <th>Activo</th>
-                            <th>Acción</th>
+                            <th class="center-align">Activo</th>
+                            <th class="center-align">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($users as $user)
-                        <tr>
-                            <td><strong class="text-black">{{ $user->code }}</strong></td>
-                            <td>{{ $user->fullname }}</td>
-                            <td>{{ $user->email }}</td>
-                            <td>{{ $user->phone }}</td>
-                            <td>{{ $user->document }}</td>
-                            <td>{{ $user->fulladdress }}</td>
-                            <td>{{ $user->country->country_name }}</td>
-                            <td>{{ $user->state->state_name }}</td>
-                            <td>{{ $user->city->city_name }}</td>
-                            <td>{{ $user->neighborhood->neighborhood_name }}</td>
-                            <td>@if($user->active == 'Si')
-                                <span class="badge green lighten-5 green-text text-accent-4">Si</span>
-                                @else
-                                <span class="badge red lighten-5 red-text text-accent-2">No</span>
-                                @endif
-                            </td>
-                            <td class="center-align" title="Ver inmueble"><a href="{{ route("backoffice.user.show", $property) }}"><i class="material-icons black-text">remove_red_eye</i></a></td>
-                        </tr>
+                        @foreach ($users as $listUser)
+                            <tr>
+                                <td><strong>{{ $listUser->code }}</strong></td>
+                                <td>{{ $listUser->fullname }}</td>
+                                <td>{{ $listUser->email }}</td>
+                                <td>{{ $listUser->phone ?: '—' }}</td>
+                                <td>{{ $listUser->document ?: '—' }}</td>
+                                <td>{{ $listUser->fulladdress ?: '—' }}</td>
+                                <td>{{ optional($listUser->country)->country_name ?: '—' }}</td>
+                                <td>{{ optional($listUser->state)->state_name ?: '—' }}</td>
+                                <td>{{ optional($listUser->city)->city_name ?: '—' }}</td>
+                                <td>{{ optional($listUser->neighborhood)->neighborhood_name ?: '—' }}</td>
+                                <td class="center-align">
+                                    @if($listUser->active == 'Si')
+                                        <span class="cmi-badge-pill" style="background: #dcfce7; color: #15803d;">Si</span>
+                                    @else
+                                        <span class="cmi-badge-pill" style="background: #fee2e2; color: #b91c1c;">No</span>
+                                    @endif
+                                </td>
+                                <td class="center-align">
+                                    <a href="{{ route('backoffice.user.show', $listUser) }}" title="Ver usuario" style="color: #1565c0;">
+                                        <i class="material-icons">remove_red_eye</i>
+                                    </a>
+                                </td>
+                            </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
-    <!-- ESTADISTICAS DE INMUEBLES -->
-    <div class="row">
-        <div class="col s12 m3">
-            <div class="card padding-4 animate fadeLeft" style="padding: 15px;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons background-round mt-5 mb-5 gradient-45deg-purple-amber gradient-shadow white-text" style="padding: 10px; border-radius: 50%;">home</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0" style="font-weight: bold;">{{ $totalProperties }}</h5>
-                        <p class="no-margin" style="font-size: 12px;">Total Inmuebles</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s12 m3">
-            <div class="card padding-4 animate fadeLeft" style="padding: 15px;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons background-round mt-5 mb-5 gradient-45deg-green-teal gradient-shadow white-text" style="padding: 10px; border-radius: 50%;">check_circle</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0" style="font-weight: bold;">{{ $totalActiveProperties }}</h5>
-                        <p class="no-margin" style="font-size: 12px;">Activos</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s12 m3">
-            <div class="card padding-4 animate fadeRight" style="padding: 15px;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons background-round mt-5 mb-5 gradient-45deg-indigo-light-blue gradient-shadow white-text" style="padding: 10px; border-radius: 50%;">monetization_on</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0" style="font-weight: bold;">{{ $totalVenta }}</h5>
-                        <p class="no-margin" style="font-size: 12px;">En Venta</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col s12 m3">
-            <div class="card padding-4 animate fadeRight" style="padding: 15px;">
-                <div class="row" style="margin-bottom: 0;">
-                    <div class="col s5 m5"><i class="material-icons background-round mt-5 mb-5 gradient-45deg-red-pink gradient-shadow white-text" style="padding: 10px; border-radius: 50%;">vpn_key</i></div>
-                    <div class="col s7 m7 right-align">
-                        <h5 class="mb-0" style="font-weight: bold;">{{ $totalArriendo }}</h5>
-                        <p class="no-margin" style="font-size: 12px;">En Arriendo</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- GRAFICOS DE INMUEBLES -->
-    <div class="row vertical-modern-dashboard">
-        <!-- Gráfico por Categoría (Barras) -->
-        <div class="col s12 m8 l8 animate fadeLeft">
-            <div class="card">
-                <div class="card-content">
-                    <h4 class="card-title mb-0">Inmuebles por Categoría</h4>
-                    <p class="medium-small">Distribución de inmuebles registrados</p>
-                    <div style="position: relative; height:300px; width:100%; margin-top:20px;">
-                        <canvas id="categoryChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Gráfico por Estado (Dona) -->
-        <div class="col s12 m4 l4 animate fadeRight">
-            <div class="card">
-                <div class="card-content">
-                    <h4 class="card-title mb-0">Inmuebles por Estado</h4>
-                    <p class="medium-small">Proporción de Venta, Arriendo, etc.</p>
-                    <div style="position: relative; height:300px; width:100%; margin-top:20px;">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-    <!-- VENTA DE BIENVENIDA -->
-    <div id="intro">
-        <div class="row">
-            <div class="col s12">
-                <div id="img-modal" class="modal white">
-                    <div class="modal-content">
-                        <div class="bg-img-div"></div>
-                        <p class="modal-header right modal-close">
-                            {{ __('Cerrar') }} <span class="right"><i class="material-icons right-align">clear</i></span>
-                        </p>
-                        <div class="carousel carousel-slider center intro-carousel">
-                            <div class="carousel-fixed-item center middle-indicator">
-                                <div class="left">
-                                    <button class="movePrevCarousel middle-indicator-text btn btn-flat white-text waves-effect waves-light btn-prev" style="background-color:black;">
-                                        <i class="material-icons">navigate_before</i> <span class="hide-on-small-only">Anterior</span>
-                                    </button>
-                                </div>
-                                <div class="right">
-                                    <button class=" moveNextCarousel middle-indicator-text btn btn-flat white-text waves-effect waves-light btn-next" style="background-color:black;">
-                                        <span class="hide-on-small-only">Siguiente</span> <i class="material-icons">navigate_next</i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="carousel-item slide-1">
-                                <img src="{{ url('images/agencies/long_logo/'.$cmi->long_logo) }}" style="width:auto; height:150px;" alt="{{ config('app.name', 'Consulta Mis Inmuebles | Tu nuevo comienzo, empieza hoy!') }}" class="responsive-img animated fadeInUp slide-1-img" />
-                                <h5 class="intro-step-title mt-7 center animated fadeInUp" style="color:black;">Bienvenid{{ (($user->gender_id != 1)? 'o' : 'a') }}, {{ $userLogued->fullname }}<br />a nuestro Sistema&nbsp;Integral&nbsp;Inmobiliario<br />{{ $cmi->name }}</h5>
-                                <p class="intro-step-text mt-5 animated fadeInUp">"{{ $cmi->slogan }}"
-                                Lo primero de nosotros que seguro te sorprenderá es la manera más fácil para crecer como agencia, agente, constructora o profesional independiente en áreas relacionadas.
-                                <br /><br />En <strong>{{ $cmi->name }}</strong> estarás a cargo de tus inmuebles para comercializarlos fácilmente.</p>
-                            </div>
-                            <div class="carousel-item slide-2">
-                                <img src="{{ asset('assets/backoffice/images/gallery/intro-features.png') }}" alt="" class="responsive-img slide-2-img">
-                                <h5 class="intro-step-title mt-7 center">Example Request Information</h5>
-                                <p class="intro-step-text mt-5">Lorem ipsum dolor sit amet consectetur,
-                                    adipisicing elit.
-                                    Aperiam deserunt nulla
-                                    repudiandae odit quisquam incidunt, maxime explicabo.</p>
-                                <div class="row">
-                                    <div class="col s6">
-                                        <div class="input-field">
-                                            <label for="name">Nombres</label>
-                                            <input placeholder="Nombres" id="name" type="text" class="validate">
-                                        </div>
-                                    </div>
-                                    <div class="col s6">
-                                        <div class="input-field">
-                                            <select>
-                                                <option value="" disabled selected>Choose your option</option>
-                                                <option value="1">Option 1</option>
-                                                <option value="2">Option 2</option>
-                                                <option value="3">Option 3</option>
-                                            </select>
-                                            <label>Materialize Select</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="carousel-item slide-3">
-                                <img src="{{ asset('assets/backoffice/images/gallery/intro-app.png') }}" alt="" class="responsive-img slide-1-img">
-                                <h5 class="intro-step-title mt-7 center">Showcase App Features</h5>
-                                <div class="row">
-                                    <div class="col m5 offset-m1 s12">
-                                        <ul class="feature-list left-align">
-                                            <li><i class="material-icons">check</i> Email Application</li>
-                                            <li><i class="material-icons">check</i> Chat Application</li>
-                                            <li><i class="material-icons">check</i> Todo Application</li>
-                                        </ul>
-                                    </div>
-                                    <div class="col m6 s12">
-                                        <ul class="feature-list left-align">
-                                            <li><i class="material-icons">check</i>Contacts Application</li>
-                                            <li><i class="material-icons">check</i>Full Calendar</li>
-                                            <li><i class="material-icons">check</i> Ecommerce Application</li>
-                                        </ul>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col s12 center">
-                                            <button class="get-started btn waves-effect waves-light gradient-45deg-green-deep-orange mt-3 modal-close">Empieza administrar</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+        <!-- 6. AGENTES INMOBILIARIOS RECIENTES -->
+        @if(isset($recentAgents) && $recentAgents->count() > 0)
+            <div class="cmi-dash-card">
+                <div class="cmi-dash-card-header">
+                    <div class="cmi-dash-card-title-group">
+                        <div class="cmi-dash-icon-pill" style="background: #e8f5e9; color: #2e7d32;">
+                            <i class="material-icons">support_agent</i>
+                        </div>
+                        <div>
+                            <h6 class="cmi-dash-card-title">Agentes Inmobiliarios Recientes</h6>
+                            <p class="cmi-dash-card-subtitle">Últimos agentes activos registrados en la plataforma</p>
                         </div>
                     </div>
+                    <a href="{{ route('backoffice.user.index') }}" class="btn-flat btn-small" style="color: #2e7d32; font-weight: 600; text-transform: none;">
+                        Ver todos los usuarios →
+                    </a>
+                </div>
+                <div class="cmi-agents-grid">
+                    @foreach ($recentAgents as $recentAgent)
+                        <div class="cmi-agent-card">
+                            <img src="{{ $recentAgent->photo ? url('images/users/photos/' . $recentAgent->photo) : url('images/users/photos/photo_default.jpg') }}"
+                                 alt="{{ $recentAgent->fullname }}">
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-weight: 700; color: #0f172a; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ $recentAgent->fullname }}
+                                </div>
+                                <div style="font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ $recentAgent->email }}
+                                </div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">
+                                    {{ $recentAgent->createdData() }}
+                                </div>
+                            </div>
+                            <a href="{{ route('backoffice.user.show', $recentAgent) }}" title="Ver perfil" style="color: #6EB04F;">
+                                <i class="material-icons">chevron_right</i>
+                            </a>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
-    </div>
-<!-- FIN ADMINISTRADOR -->
-<!-- INICIO VISITANTE -->
-@elseif(auth()->check() && auth()->user()->has_role(config('app.visitante_role')))
-<div id="intro">
-    <div class="row">
-        <div class="col s12">
-            <div id="img-modal" class="modal white">
-                <div class="modal-content">
-                    <div class="bg-img-div"></div>
-                    <p class="modal-header right modal-close">
-                        {{ __('Cerrar') }} <span class="right"><i class="material-icons right-align">clear</i></span>
-                    </p>
-                    <div class="carousel carousel-slider center intro-carousel">
-                        <div class="carousel-fixed-item center middle-indicator">
-                            <div class="left">
-                                <button class="movePrevCarousel middle-indicator-text btn btn-flat white-text waves-effect waves-light btn-prev" style="background-color:black;">
-                                    <i class="material-icons">navigate_before</i> <span class="hide-on-small-only">Anterior</span>
-                                </button>
-                            </div>
-                            <div class="right">
-                                <button class=" moveNextCarousel middle-indicator-text btn btn-flat white-text waves-effect waves-light btn-next" style="background-color:black;">
-                                    <span class="hide-on-small-only">Siguiente</span> <i class="material-icons">navigate_next</i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="carousel-item slide-1">
-                            <img src="{{ url('images/agencies/long_logo/'.$cmi->long_logo) }}" style="width:auto; height:150px;" alt="{{ config('app.name', 'Consulta Mis Inmuebles | Tu nuevo comienzo, empieza hoy!') }}" class="responsive-img animated fadeInUp slide-1-img" />
-                            <h5 class="intro-step-title mt-7 center animated fadeInUp" style="color:black;">Bienvenid{{ (($user->gender_id != 1)? 'o' : 'a') }}, {{ 'visitante '.$userLogued->fullname }}<br />a nuestro Sistema&nbsp;Integral&nbsp;Inmobiliario<br />{{ $cmi->name }}</h5>
-                            <p class="intro-step-text mt-5 animated fadeInUp">Estamos muy contentos que te hayas registrado en nuestro sitio web!
-                            <br /><br />En <strong>{{ $cmi->name }}</strong> estarás a cargo de tus inmuebles para comercializarlos fácilmente.</p>
-                        </div>
-                        <div class="carousel-item slide-2">
-                            <img src="{{ asset('assets/backoffice/images/gallery/intro-features.png') }}" alt="" class="responsive-img slide-2-img">
-                            <h5 class="intro-step-title mt-7 center">Example Request Information</h5>
-                            <p class="intro-step-text mt-5">Lorem ipsum dolor sit amet consectetur,
-                                adipisicing elit.
-                                Aperiam deserunt nulla
-                                repudiandae odit quisquam incidunt, maxime explicabo.</p>
-                            <div class="row">
-                                <div class="col s6">
-                                    <div class="input-field">
-                                        <label for="name">Nombres</label>
-                                        <input placeholder="Nombres" id="name" type="text" class="validate">
-                                    </div>
-                                </div>
-                                <div class="col s6">
-                                    <div class="input-field">
-                                        <select>
-                                            <option value="" disabled selected>Choose your option</option>
-                                            <option value="1">Option 1</option>
-                                            <option value="2">Option 2</option>
-                                            <option value="3">Option 3</option>
-                                        </select>
-                                        <label>Materialize Select</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="carousel-item slide-3">
-                            <img src="{{ asset('assets/backoffice/images/gallery/intro-app.png') }}" alt="" class="responsive-img slide-1-img">
-                            <h5 class="intro-step-title mt-7 center">Showcase App Features</h5>
-                            <div class="row">
-                                <div class="col m5 offset-m1 s12">
-                                    <ul class="feature-list left-align">
-                                        <li><i class="material-icons">check</i> Email Application</li>
-                                        <li><i class="material-icons">check</i> Chat Application</li>
-                                        <li><i class="material-icons">check</i> Todo Application</li>
-                                    </ul>
-                                </div>
-                                <div class="col m6 s12">
-                                    <ul class="feature-list left-align">
-                                        <li><i class="material-icons">check</i>Contacts Application</li>
-                                        <li><i class="material-icons">check</i>Full Calendar</li>
-                                        <li><i class="material-icons">check</i> Ecommerce Application</li>
-                                    </ul>
-                                </div>
-                                <div class="row">
-                                    <div class="col s12 center">
-                                        <button class="get-started btn waves-effect waves-light gradient-45deg-green-deep-orange mt-3 modal-close">Empieza administrar</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+        @endif
+    @else
+        <!-- PANEL PARA OTROS ROLES (Secretario, Agente, Cliente, Propietario, Visitante, etc.) -->
+        <div class="cmi-kpi-grid-4">
+            <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-kpi-card" style="text-decoration: none;">
+                <div>
+                    <div class="cmi-kpi-val cmi-notif-unread-badge" style="color: #ef6c00;">{{ $unreadNotificationsCount ?? 0 }}</div>
+                    <div class="cmi-kpi-lbl">Notificaciones Pendientes</div>
+                    <div class="cmi-kpi-sub">Ir a mi bandeja</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #fff3e0; color: #ef6c00;">
+                    <i class="material-icons">mark_email_unread</i>
+                </div>
+            </a>
+            <a href="{{ route('backoffice.property.index') }}" class="cmi-kpi-card" style="text-decoration: none;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #2e7d32;">{{ number_format($totalActiveProperties ?? 0) }}</div>
+                    <div class="cmi-kpi-lbl">Inmuebles Activos</div>
+                    <div class="cmi-kpi-sub">Gestionar inmuebles</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #e8f5e9; color: #2e7d32;">
+                    <i class="material-icons">home_work</i>
+                </div>
+            </a>
+            <a href="{{ route('backoffice.user.profile') }}" class="cmi-kpi-card" style="text-decoration: none;">
+                <div>
+                    <div class="cmi-kpi-val" style="color: #1565c0;"><i class="material-icons" style="font-size: 28px;">person</i></div>
+                    <div class="cmi-kpi-lbl">Mi Perfil</div>
+                    <div class="cmi-kpi-sub">Ver o actualizar datos</div>
+                </div>
+                <div class="cmi-kpi-icon" style="background: #e3f2fd; color: #1565c0;">
+                    <i class="material-icons">badge</i>
+                </div>
+            </a>
+            @if($isManager)
+                <a href="{{ route('backoffice.notification.index') }}" class="cmi-kpi-card" style="text-decoration: none;">
+                    <div>
+                        <div class="cmi-kpi-val" style="color: #6d28d9;">{{ $notificationAdminStats['active'] ?? 0 }}</div>
+                        <div class="cmi-kpi-lbl">Gestionar Comunicados</div>
+                        <div class="cmi-kpi-sub">Crear o auditar lecturas</div>
                     </div>
-                </div>
-            </div>
+                    <div class="cmi-kpi-icon" style="background: #ede9fe; color: #6d28d9;">
+                        <i class="material-icons">campaign</i>
+                    </div>
+                </a>
+            @endif
         </div>
-    </div>
+    @endif
 </div>
-<!-- FIN VISITANTE -->
-@endif
 @endsection
 
 @section('foot')
-    <script type="text/javascript"src="{{ asset('assets/backoffice/vendors/chartjs/chart.min.js') }}"></script>
-    <script type="text/javascript"src="{{ asset('assets/backoffice/vendors/chartist-js/chartist.min.js') }}"></script>
-    <script type="text/javascript"src="{{ asset('assets/backoffice/vendors/chartist-js/chartist-plugin-tooltip.js') }}"></script>
-    <script src="{{ asset('assets/backoffice/vendors/chartist-js/chartist-plugin-fill-donut.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/vendors/chartjs/chart.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+
     <script>
-        // Data passed from controller
-        var statusLabels = {!! $statusLabels !!};
-        var statusData = {!! $statusData !!};
-        var categoryLabels = {!! $categoryLabels !!};
-        var categoryData = {!! $categoryData !!};
-
-        // Render Category Bar Chart
-        var ctxCategory = document.getElementById('categoryChart').getContext('2d');
-        var categoryChart = new Chart(ctxCategory, {
-            type: 'bar',
-            data: {
-                labels: categoryLabels,
-                datasets: [{
-                    label: 'Cantidad de Inmuebles',
-                    data: categoryData,
-                    backgroundColor: 'rgba(76, 175, 80, 0.7)',
-                    borderColor: 'rgba(76, 175, 80, 1)',
-                    borderWidth: 1,
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    yAxes: [{
-                        ticks: {
-                            beginAtZero: true,
-                            stepSize: 1
+        $(document).ready(function () {
+            // Confirmación rápida de lectura desde el Widget del Dashboard
+            $('body').on('click', '.btn-dash-confirm-read', function () {
+                var btn = $(this);
+                var item = btn.closest('.cmi-dash-notif-item');
+                btn.prop('disabled', true);
+                $.ajax({
+                    url: btn.data('url'),
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    success: function (resp) {
+                        if (resp && resp.success) {
+                            item.removeClass('unread').addClass('read');
+                            item.css('border-left-color', '#cbd5e1');
+                            item.find('.dash-notif-status')
+                                .css({ background: '#dcfce7', color: '#15803d' })
+                                .text('✓ Confirmada');
+                            btn.remove();
+                            if (typeof window.cmiUpdateNotificationBadges === 'function') {
+                                window.cmiUpdateNotificationBadges(resp.unread_count);
+                            }
+                            if (typeof M !== 'undefined' && M.toast) {
+                                M.toast({ html: 'Lectura confirmada', classes: 'green darken-1' });
+                            }
                         }
-                    }]
-                }
-            }
-        });
-
-        // Render Status Doughnut Chart
-        var ctxStatus = document.getElementById('statusChart').getContext('2d');
-        var statusChart = new Chart(ctxStatus, {
-            type: 'doughnut',
-            data: {
-                labels: statusLabels,
-                datasets: [{
-                    data: statusData,
-                    backgroundColor: [
-                        '#4CAF50', // Verde
-                        '#FF9800', // Naranja
-                        '#2196F3', // Azul
-                        '#F44336', // Rojo
-                        '#9C27B0'  // Morado
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutoutPercentage: 70,
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        });
-
-        $('#mostrar-inmuebles').click(function(){
-            $('#listado-inmuebles').toggle(1000);
-        });
-        $('#mostrar-usuarios').click(function(){
-            $('#listado-usuarios').toggle(1000);
-        });
-
-        // DataTable for GA4 Pages
-        $(document).ready(function() {
-            if ($.fn.DataTable) {
-                $('#ga-pages-table').DataTable({
-                    "pageLength": 15,
-                    "lengthChange": false,
-                    "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.10.20/i18n/Spanish.json"
                     },
-                    "order": [[ 2, "desc" ]] // Order by views descending
+                    error: function () {
+                        btn.prop('disabled', false);
+                    }
+                });
+            });
+
+            @if($isAdmin)
+            // === GRÁFICAS CHART.JS ===
+            var statusLabels = {!! $statusLabels !!};
+            var statusData = {!! $statusData !!};
+            var categoryLabels = {!! $categoryLabels !!};
+            var categoryData = {!! $categoryData !!};
+            var gaDeviceLabels = {!! isset($gaDeviceLabels) ? $gaDeviceLabels : '[]' !!};
+            var gaDeviceData = {!! isset($gaDeviceData) ? $gaDeviceData : '[]' !!};
+
+            if (document.getElementById('categoryChart')) {
+                var ctxCategory = document.getElementById('categoryChart').getContext('2d');
+                new Chart(ctxCategory, {
+                    type: 'bar',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            label: 'Cantidad de Inmuebles',
+                            data: categoryData,
+                            backgroundColor: 'rgba(110, 176, 79, 0.82)',
+                            borderColor: 'rgba(46, 125, 50, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        legend: { display: false },
+                        scales: {
+                            yAxes: [{
+                                ticks: { beginAtZero: true, stepSize: 1 },
+                                gridLines: { color: 'rgba(148, 163, 184, 0.18)' }
+                            }],
+                            xAxes: [{
+                                gridLines: { display: false }
+                            }]
+                        }
+                    }
                 });
             }
-        });
 
-        // GA4 Additional Charts
-        var gaDeviceLabels = {!! isset($gaDeviceLabels) ? $gaDeviceLabels : '[]' !!};
-        var gaDeviceData = {!! isset($gaDeviceData) ? $gaDeviceData : '[]' !!};
+            if (document.getElementById('statusChart')) {
+                var ctxStatus = document.getElementById('statusChart').getContext('2d');
+                new Chart(ctxStatus, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusLabels,
+                        datasets: [{
+                            data: statusData,
+                            backgroundColor: ['#4CAF50', '#FF9800', '#2196F3', '#F44336', '#9C27B0', '#009688'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutoutPercentage: 68,
+                        legend: { position: 'bottom' }
+                    }
+                });
+            }
 
-        if (gaDeviceLabels.length > 0) {
-            var ctxGaDevice = document.getElementById('gaDeviceChart').getContext('2d');
-            new Chart(ctxGaDevice, {
-                type: 'doughnut',
-                data: {
-                    labels: gaDeviceLabels,
-                    datasets: [{
-                        data: gaDeviceData,
-                        backgroundColor: ['#2196F3', '#FF9800', '#4CAF50', '#9C27B0'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutoutPercentage: 70,
-                    legend: { position: 'bottom' }
+            if (document.getElementById('gaDeviceChart') && gaDeviceLabels.length > 0) {
+                var ctxGaDevice = document.getElementById('gaDeviceChart').getContext('2d');
+                new Chart(ctxGaDevice, {
+                    type: 'doughnut',
+                    data: {
+                        labels: gaDeviceLabels,
+                        datasets: [{
+                            data: gaDeviceData,
+                            backgroundColor: ['#2196F3', '#6EB04F', '#FF9800', '#8B5CF6'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutoutPercentage: 68,
+                        legend: { position: 'bottom' }
+                    }
+                });
+            } else if (document.getElementById('gaDeviceChart')) {
+                $('#gaDeviceChart').parent().html('<p class="center-align grey-text" style="padding-top: 90px;">Sin datos de dispositivos disponibles en GA4.</p>');
+            }
+
+            // === DATATABLES UNIFICADOS POR PESTAÑAS ===
+            var dtSpanishUrl = "{{ asset('assets/backoffice/js/scripts/es_es.json') }}";
+            var dtInstances = {};
+
+            function initDataTable(tabId) {
+                if (!$.fn.DataTable) return;
+
+                if (tabId === 'tab-ga-pages' && !dtInstances.gaPages && $('#ga-pages-table').length) {
+                    dtInstances.gaPages = $('#ga-pages-table').DataTable({
+                        pageLength: 10,
+                        lengthMenu: [[10, 15, 25, 50, 100], ['10', '15', '25', '50', '100']],
+                        order: [[2, 'desc']],
+                        scrollX: true,
+                        dom: 'Blfrtip',
+                        buttons: [
+                            { extend: 'excelHtml5', text: 'Excel', className: 'dt-button' },
+                            { extend: 'print', text: 'Imprimir', className: 'dt-button' }
+                        ],
+                        language: { url: dtSpanishUrl },
+                        columnDefs: [{ orderable: false, targets: [3] }]
+                    });
                 }
+
+                if (tabId === 'tab-properties' && !dtInstances.properties && $('#listado-inmuebles').length) {
+                    dtInstances.properties = $('#listado-inmuebles').DataTable({
+                        pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], ['10', '25', '50', '100', 'Todos']],
+                        order: [[0, 'desc']],
+                        scrollX: true,
+                        dom: 'Blfrtip',
+                        buttons: [
+                            { extend: 'excelHtml5', text: 'Excel', className: 'dt-button' },
+                            { extend: 'print', text: 'Imprimir', className: 'dt-button' },
+                            { extend: 'colvis', text: 'Columnas', className: 'dt-button' }
+                        ],
+                        language: { url: dtSpanishUrl },
+                        columnDefs: [{ orderable: false, targets: [11] }]
+                    });
+                }
+
+                if (tabId === 'tab-users' && !dtInstances.users && $('#listado-usuarios').length) {
+                    dtInstances.users = $('#listado-usuarios').DataTable({
+                        pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], ['10', '25', '50', '100', 'Todos']],
+                        order: [[0, 'desc']],
+                        scrollX: true,
+                        dom: 'Blfrtip',
+                        buttons: [
+                            { extend: 'excelHtml5', text: 'Excel', className: 'dt-button' },
+                            { extend: 'print', text: 'Imprimir', className: 'dt-button' },
+                            { extend: 'colvis', text: 'Columnas', className: 'dt-button' }
+                        ],
+                        language: { url: dtSpanishUrl },
+                        columnDefs: [{ orderable: false, targets: [11] }]
+                    });
+                }
+
+                // Ajustar anchos al mostrar pestaña
+                setTimeout(function () {
+                    Object.keys(dtInstances).forEach(function (k) {
+                        if (dtInstances[k]) {
+                            dtInstances[k].columns.adjust();
+                        }
+                    });
+                }, 40);
+            }
+
+            // Inicializar primera pestaña (GA4) al cargar
+            initDataTable('tab-ga-pages');
+
+            // Cambio de pestañas
+            $('.cmi-dt-tab-btn').on('click', function () {
+                var target = $(this).data('tab');
+                $('.cmi-dt-tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('.cmi-dt-panel').removeClass('active');
+                $('#' + target).addClass('active');
+                initDataTable(target);
             });
-        }
+            @endif
+        });
     </script>
 @endsection

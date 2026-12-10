@@ -88,4 +88,7 @@
         crossorigin="anonymous"></script>
     <!-- End Google Tag Manager (noscript) -->
     @include('theme.frontoffice.layouts.includes.whatsapp-float')
+    @if(auth()->check() && session()->get('show_login_notifications_modal', false))
+        @include('theme.backoffice.layouts.includes.notifications-modal')
+    @endif
     @yield('foot')

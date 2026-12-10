@@ -86,4 +86,5 @@
     }
 </script>
 
+@include('theme.backoffice.layouts.includes.notifications-modal')
 @yield('foot')
