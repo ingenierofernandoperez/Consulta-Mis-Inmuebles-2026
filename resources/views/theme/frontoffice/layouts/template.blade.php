@@ -12,9 +12,10 @@
     <title>@yield('title', config('app.name', 'Consulta Mis Inmuebles S.A.S. | Tu nuevo comienzo empieza hoy!'))</title>
     @include('theme.frontoffice.layouts.includes.meta')
     @include('theme.frontoffice.layouts.includes.head')
+    @yield('head')
 </head>
 
-<body class="page-sub-page" id="page-top">
+<body class="page-sub-page @yield('body_class')" id="page-top">
     <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MWC5KBX"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

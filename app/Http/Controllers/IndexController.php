@@ -197,87 +197,64 @@ class IndexController extends Controller
 		return $pdf->download('Inmueble de Consulta Mis Inmuebles S.A.S. - '.ucfirst('Código: '.$property->code.'.pdf'));
 	}
 
+    private function propertyCardRelations(): array
+    {
+        return [
+            'status',
+            'category',
+            'city',
+            'state',
+            'country',
+            'neighborhood',
+            'neighborhoodByCode',
+            'type_area',
+            'currency',
+        ];
+    }
+
     public function search(Request $request, Property $property, Index $index)
     {
-        $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        $cardRelations = $this->propertyCardRelations();
+
+        $properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->orderBy('created_at', 'DESC')
         ->get();
         $products = Product::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->inRandomOrder()
         ->get();
-        $sale_properties = Property::where('active', 'Si')
+        $sale_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 2)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $renta_properties = Property::where('active', 'Si')
+        $renta_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 1)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $recentProperties = Property::where('active', 'Si')
+        $recentProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
-        $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->take(3)
         ->get();
-        $users = User::where('active', 'Si')
-        ->orderBy('id', 'ASC')
+        $featuredProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(6)
         ->get();
-        $services = Service::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $posts = Post::where('active', 'Si')
-        ->orderBy('id', 'DESC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', '=', 1)
-        ->first();
-        $agencies = Agency::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $neighborhoods = Neighborhood::where('active', 'Si')
-        ->orderBy('neighborhood_name', 'ASC')
-        ->get();
-        $products = Product::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get();
-        $sale_properties = Property::where('active', 'Si')
-        ->where('status_id', 2)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $renta_properties = Property::where('active', 'Si')
-        ->where('status_id', 1)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $recentProperties = Property::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
-        $recentPosts = Post::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
-        $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get();
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::with($cardRelations)
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(6)
+            ->get();
+        }
         $users = User::where('active', 'Si')
         ->orderBy('id', 'ASC')
         ->get();
@@ -323,19 +300,13 @@ class IndexController extends Controller
         $conditions = Condition::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        $research = request('search');
+        $research = trim((string) (request('search') ?: request('code')));
         $searchs = Property::query()
-            ->with([
-                'category',
+            ->with(array_merge($cardRelations, [
                 'zone',
-                'status',
                 'stratum',
                 'condition',
-                'country',
-                'state',
-                'city'
-            ])
+            ]))
             ->where('active', 'Si')
             ->when(request('category_id'), function ($query, $categoryId) {
                 return $query->where('category_id', $categoryId);
@@ -369,11 +340,14 @@ class IndexController extends Controller
                     ->orWhere('address', 'like', '%' . $research . '%')
                     ->orWhereHas('category', function ($qc) use ($research) {
                         $qc->where('name', 'like', '%' . $research . '%');
+                    })
+                    ->orWhereHas('city', function ($qc) use ($research) {
+                        $qc->where('city_name', 'like', '%' . $research . '%');
                     });
                 });
             })
             ->orderBy('id', 'DESC')
-            ->paginate(20)
+            ->paginate(24)
             ->withQueryString();
             return view('theme.frontoffice.pages.consulta-de-inmuebles.index', [
                 'searchs' => $searchs,
@@ -403,41 +377,56 @@ class IndexController extends Controller
 
     public function index(Request $request, Banner $banner, Property $property, Index $index)
     {
+        $cardRelations = $this->propertyCardRelations();
+
         $banners = Banner::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->inRandomOrder()
         ->get();
         $type_banners = TypeBanner::where('active', 'Si')
         ->get();
-        $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        $properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->inRandomOrder()
         ->get();
         $products = Product::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->inRandomOrder()
         ->get();
         $glossaries = Glossary::where('glossaries.active', 'Si')
         ->join('type_glossaries', 'glossaries.type_glossary_id', '=', 'type_glossaries.id')
         ->orderBy('glossaries.name', 'ASC')
         ->get();
-        $sale_properties = Property::where('active', 'Si')
+        $sale_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 2)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $renta_properties = Property::where('active', 'Si')
+        $renta_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 1)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $recentProperties = Property::where('active', 'Si')
-        ->orderBy('created_at', 'ASC')
-        ->get()
-        ->take(3);
-        $recentPosts = Post::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(3);
-        $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        $recentProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->orderBy('created_at', 'DESC')
+        ->take(3)
         ->get();
+        $recentPosts = Post::where('active', 'Si')
+        ->inRandomOrder()
+        ->take(3)
+        ->get();
+        $featuredProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(6)
+        ->get();
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::with($cardRelations)
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(6)
+            ->get();
+        }
         $users = User::where('active', 'Si')
         ->orderBy('id', 'ASC')
         ->get();
@@ -478,12 +467,11 @@ class IndexController extends Controller
         ->orderBy('name', 'ASC')
         ->get();
         $stratums = Stratum::where('active', 'Si')
-        ->orderBy('name', 'ASC')
+        ->orderBy('id', 'ASC')
         ->get();
         $conditions = Condition::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
         return view('theme.frontoffice.pages.index.index', [
             'cmi' => $cmi,
             'type_banners' => $type_banners,
@@ -514,29 +502,44 @@ class IndexController extends Controller
 
     public function index_sales_properties(Property $property, Index $index)
     {
-        $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        $cardRelations = $this->propertyCardRelations();
+
+        $properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->orderBy('created_at', 'DESC')
         ->get();
-        $sale_properties = Property::where('active', 'Si')
+        $sale_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 2)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $renta_properties = Property::where('active', 'Si')
+        $renta_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->where('status_id', 1)
         ->orderBy('created_at', 'DESC')
         ->get();
-        $recentProperties = Property::where('active', 'Si')
+        $recentProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
-        $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->take(3)
         ->get();
+        $featuredProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::with($cardRelations)
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
+        }
         $users = User::where('active', 'Si')
         ->orderBy('id', 'ASC')
         ->get();
@@ -573,7 +576,15 @@ class IndexController extends Controller
         $status = Status::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        $conditions = Condition::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
+        $stratums = Stratum::where('active', 'Si')
+        ->orderBy('id', 'ASC')
+        ->get();
+        $zones = Zone::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
         return view('theme.frontoffice.pages.inmuebles-en-venta.index', [
             'cmi' => $cmi,
             'properties' => $properties,
@@ -589,6 +600,9 @@ class IndexController extends Controller
             'neighborhoods' => $neighborhoods,
             'categories' => $categories,
             'status' => $status,
+            'conditions' => $conditions,
+            'stratums' => $stratums,
+            'zones' => $zones,
             'recentProperties' => $recentProperties,
             'recentPosts' => $recentPosts,
             'featuredProperties' => $featuredProperties
@@ -597,29 +611,44 @@ class IndexController extends Controller
 
     public function index_rental_properties(Property $property, Index $index)
     {
-        $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get();
-        $sale_properties = Property::where('active', 'Si')
-        ->where('status_id', 2)
-        ->orderBy('created_at', 'ASC')
-        ->get();
-        $renta_properties = Property::where('active', 'Si')
-        ->where('status_id', 1)
-        ->orderBy('created_at', 'ASC')
-        ->get();
-        $recentProperties = Property::where('active', 'Si')
+        $cardRelations = $this->propertyCardRelations();
+
+        $properties = Property::with($cardRelations)
+        ->where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
+        ->get();
+        $sale_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('status_id', 2)
+        ->orderBy('created_at', 'DESC')
+        ->get();
+        $renta_properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('status_id', 1)
+        ->orderBy('created_at', 'DESC')
+        ->get();
+        $recentProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->orderBy('created_at', 'DESC')
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get()
-        ->take(3);
-        $featuredProperties = Property::where('active', 'Si')
-        ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->take(3)
         ->get();
+        $featuredProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::with($cardRelations)
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
+        }
         $users = User::where('active', 'Si')
         ->orderBy('id', 'ASC')
         ->get();
@@ -656,7 +685,15 @@ class IndexController extends Controller
         $status = Status::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        $conditions = Condition::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
+        $stratums = Stratum::where('active', 'Si')
+        ->orderBy('id', 'ASC')
+        ->get();
+        $zones = Zone::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
         return view('theme.frontoffice.pages.inmuebles-en-arriendo.index', [
             'cmi' => $cmi,
             'properties' => $properties,
@@ -672,6 +709,9 @@ class IndexController extends Controller
             'neighborhoods' => $neighborhoods,
             'categories' => $categories,
             'status' => $status,
+            'conditions' => $conditions,
+            'stratums' => $stratums,
+            'zones' => $zones,
             'recentProperties' => $recentProperties,
             'recentPosts' => $recentPosts,
             'featuredProperties' => $featuredProperties
@@ -2845,20 +2885,74 @@ class IndexController extends Controller
 
     public function properties()
     {
-        $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        $cardRelations = $this->propertyCardRelations();
+
+        $properties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->orderBy('created_at', 'DESC')
         ->get();
+        $sale_properties = $properties->where('status_id', 2)->values();
+        $renta_properties = $properties->where('status_id', 1)->values();
+        $featuredProperties = Property::with($cardRelations)
+        ->where('active', 'Si')
+        ->where('featured', 'Si')
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::with($cardRelations)
+            ->where('active', 'Si')
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
+        }
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', '=', 1)
         ->first();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(3);
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        ->take(3)
+        ->get();
+        $countries = Country::where('active', 'Si')
+        ->orderBy('country_name', 'ASC')
+        ->get();
+        $states = State::where('active', 'Si')
+        ->orderBy('state_name', 'ASC')
+        ->get();
+        $cities = City::where('active', 'Si')
+        ->whereIn('city_code', function($query) {
+            $query->select('city_code')->from('properties')->where('active', 'Si');
+        })
+        ->orderBy('city_name', 'ASC')
+        ->get();
+        $categories = Category::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
+        $status = Status::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
+        $conditions = Condition::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
+        $stratums = Stratum::where('active', 'Si')
+        ->orderBy('id', 'ASC')
+        ->get();
+        $zones = Zone::where('active', 'Si')
+        ->orderBy('name', 'ASC')
+        ->get();
         return view('theme.frontoffice.pages.inmuebles.index', [
             'properties' => $properties,
+            'sale_properties' => $sale_properties,
+            'renta_properties' => $renta_properties,
+            'featuredProperties' => $featuredProperties,
+            'countries' => $countries,
+            'states' => $states,
+            'cities' => $cities,
+            'categories' => $categories,
+            'status' => $status,
+            'conditions' => $conditions,
+            'stratums' => $stratums,
+            'zones' => $zones,
             'cmi' => $cmi,
             'recentPosts' => $recentPosts
         ]);

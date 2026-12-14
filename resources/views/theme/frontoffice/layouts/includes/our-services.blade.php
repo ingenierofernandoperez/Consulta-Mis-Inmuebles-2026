@@ -1,49 +1,50 @@
-<section id="our-services" class="block" style="width: 100%; max-width: 100%;">
-    <div style="width: 100%; max-width: 100%; padding: 0 15px;">
-        <div id="mycontainer" style="width: 100%; max-width: 100%;"><br /><br />
-            <header class="section-title center"><h2 class="green-text">Nuestros Servicios</h2></header>
-            <div class="row">
-                <div class="col-md-3 col-sm-3">
-                    <div class="feature-box equal-height">
-                        <figure class="icon"><i class="fa fa-home"></i></figure>
-                        <aside class="description">
-                            <header><h3 class="black-text center">Venta de Inmuebles</h3></header>
-                            <p class="black-text" style="font-size:12px !important; text-align:center;">Destaca en el mercado con nuestra estrategia de ventas. Te acompañamos desde la promoción hasta el cierre para alcanzar el éxito. ¡Contáctanos y logra tus objetivos de ventas!</p>
-                            <a href="https://api.whatsapp.com/send?text=Hola,%20necesito%20vender%20mi%20inmueble.%20Más%20información%20por%20favor,%20gracias!" target="_blank" rel="follow"><img src="{{ url('/images/whatsapp.png') }}" style="width:120px !important; height:auto !important;" alt="Contratar servicio de venta"/></a>
-                            </aside>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-3">
-                    <div class="feature-box equal-height">
-                        <figure class="icon"><i class="fa fa-star"></i></figure>
-                        <aside class="description">
-                            <header><h3 class="black-text center">Administración de Arriendos</h3></header>
-                            <p class="black-text" style="font-size:12px !important; text-align:center;">
-                            Maximiza tus ganancias y ahorra tiempo con nuestra gestión de arriendos. Nos ocupamos de todo, desde los inquilinos hasta el mantenimiento. ¡Optimiza tu inversión y disfruta de la tranquilidad!</p>
-                                <a href="https://api.whatsapp.com/send?text=Hola,%20necesito%20arrendar%20mi%20inmueble.%20Más%20información%20por%20favor,%20gracias!" target="_blank" rel="follow"><img src="{{ url('/images/whatsapp.png') }}" style="width:120px !important; height:auto !important;" alt="Contratar servicio de arriendo"/></a>
-                        </aside>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-3">
-                    <div class="feature-box equal-height">
-                        <figure class="icon"><i class="fa fa-dollar"></i></figure>
-                        <aside class="description">
-                            <header><h3 class="black-text center">Avalúos Certificados</h3></header>
-                            <p class="black-text" style="font-size:12px !important; text-align:center;">Estamos certificados en 13 categorías de avalúos, inscritos en el A.N.A. y con registro vigente en el R.A.A., según el Decreto 556 de 2014 que regula la actividad del avaluador (Ley 1673 de 2013).</p>
-                                <a href="https://api.whatsapp.com/send?text=Hola,%20necesito%20avaluar%20mi%20inmueble.%20Más%20información%20por%20favor,%20gracias!" target="_blank" rel="follow"><img src="{{ url('/images/whatsapp.png') }}" style="width:120px !important; height:auto !important;" alt="Contratar servicio de avalúo"/></a>
-                        </aside>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-3">
-                    <div class="feature-box equal-height">
-                        <figure class="icon"><i class="fa fa-glass"></i></figure>
-                        <aside class="description">
-                            <header><h3 class="black-text center">Asesorías Inmobiliarias</h3></header>
-                            <p class="black-text" style="font-size:12px !important; text-align:center;">Te asesoramos y te acompañamos en cada paso, desde identificar oportunidades hasta maximizar beneficios. Haz realidad tus sueños inmobiliarios con nosotros.</p>
-                                <a href="https://api.whatsapp.com/send?text=Hola,%20necesito%20asesoría%20inmobiliaria.%20Más%20información%20por%20favor,%20gracias!" target="_blank" rel="follow"><img src="{{ url('/images/whatsapp.png') }}" style="width:120px !important; height:auto !important;" alt="Contratar servicio de asesoría"/></a>
-                        </aside>
-                    </div>
-                </div>
+<section id="our-services" class="cmi-band cmi-band-soft">
+    <div class="cmi-fluid">
+        <div class="cmi-sec-header cmi-sec-header-center">
+            <span class="cmi-eyebrow-pill"><i class="fa fa-check-circle"></i> Soluciones Integrales</span>
+            <h2>Nuestros Servicios Inmobiliarios</h2>
+            <p class="cmi-sec-sub">Acompañamiento profesional de principio a fin con respaldo jurídico, técnico y comercial.</p>
+        </div>
+
+        <div class="cmi-services-grid">
+            <div class="cmi-service-card">
+                <div class="cmi-service-icon"><i class="fa fa-home"></i></div>
+                <h3>Venta de Inmuebles</h3>
+                <p>Destaca en el mercado con nuestra estrategia comercial integral. Te acompañamos desde la promoción digital hasta la escrituración y cierre.</p>
+                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito vender mi inmueble. Más información por favor.') }}"
+                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
+                    <i class="fa fa-whatsapp"></i> Cotizar Venta
+                </a>
+            </div>
+
+            <div class="cmi-service-card">
+                <div class="cmi-service-icon"><i class="fa fa-key"></i></div>
+                <h3>Administración de Arriendos</h3>
+                <p>Maximiza tu rentabilidad y ahorra tiempo. Nos ocupamos del estudio de arrendatarios, contratos, recaudo y mantenimiento preventivo.</p>
+                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito arrendar o administrar mi inmueble. Más información por favor.') }}"
+                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
+                    <i class="fa fa-whatsapp"></i> Administrar Inmueble
+                </a>
+            </div>
+
+            <div class="cmi-service-card">
+                <div class="cmi-service-icon"><i class="fa fa-certificate"></i></div>
+                <h3>Avalúos Certificados</h3>
+                <p>Certificados en 13 categorías de avalúos, inscritos en el A.N.A. y con registro vigente en el R.A.A. (Ley 1673 de 2013 y Decreto 556 de 2014).</p>
+                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito un avalúo certificado para mi inmueble. Más información por favor.') }}"
+                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
+                    <i class="fa fa-whatsapp"></i> Solicitar Avalúo
+                </a>
+            </div>
+
+            <div class="cmi-service-card">
+                <div class="cmi-service-icon"><i class="fa fa-briefcase"></i></div>
+                <h3>Asesorías Inmobiliarias</h3>
+                <p>Te asesoramos y acompañamos en cada etapa, desde identificar oportunidades de inversión hasta estructurar negocios seguros y rentables.</p>
+                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito asesoría inmobiliaria personalizada. Más información por favor.') }}"
+                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
+                    <i class="fa fa-whatsapp"></i> Pedir Asesoría
+                </a>
             </div>
         </div>
     </div>

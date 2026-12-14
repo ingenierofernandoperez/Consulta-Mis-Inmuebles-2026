@@ -2,14 +2,1251 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    <title>{{ config('app.name', 'Inmobiliaria en Ibagué: Arriendos, Ventas y Avalúos | Consulta Mis Inmuebles') }}
-    </title>
+    <title>{{ config('app.name', 'Inmobiliaria en Ibagué: Arriendos, Ventas y Avalúos | Consulta Mis Inmuebles') }}</title>
     @include('theme.frontoffice.layouts.includes.meta')
     @include('theme.frontoffice.layouts.includes.head')
+    @include('theme.frontoffice.layouts.includes.property-card-styles')
+    <style>
+        /* =====================================================================
+           CMI HOMEPAGE — FULL-WIDTH EXECUTIVE REAL ESTATE DESIGN
+           ===================================================================== */
+        body.cmi-home-body {
+            background: #ffffff;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        body.cmi-home-body #page-content {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        /* Hero Dynamic Carousel Banner */
+        .cmi-hero-banner {
+            width: 100%;
+            margin-top: 138px;
+            background: #0b1f14;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 991px) {
+            .cmi-hero-banner {
+                margin-top: 96px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .cmi-hero-banner {
+                margin-top: 0;
+            }
+        }
+
+        .cmi-hero-slide {
+            position: relative;
+            width: 100%;
+            height: 490px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0b1f14;
+        }
+
+        .cmi-hero-backdrop {
+            position: absolute;
+            inset: -24px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(22px) brightness(0.42) saturate(1.1);
+            transform: scale(1.08);
+            z-index: 1;
+        }
+
+        .cmi-hero-slide::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 110px;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0));
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .cmi-hero-slide-link {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cmi-hero-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .cmi-hero-ctrl {
+            background-image: none !important;
+            width: 68px !important;
+            opacity: 1 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            z-index: 5 !important;
+        }
+
+        .cmi-hero-arrow {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            backdrop-filter: blur(6px);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .cmi-hero-ctrl:hover .cmi-hero-arrow {
+            background: #1b5e20;
+            transform: scale(1.08);
+        }
+
+        .cmi-hero-indicators {
+            bottom: 58px !important;
+            z-index: 5 !important;
+        }
+
+        .cmi-hero-indicators li {
+            width: 10px !important;
+            height: 10px !important;
+            border-radius: 999px !important;
+            border: none !important;
+            background: rgba(255, 255, 255, 0.5) !important;
+            margin: 0 4px !important;
+            transition: all 0.25s ease;
+        }
+
+        .cmi-hero-indicators li.active {
+            width: 28px !important;
+            height: 10px !important;
+            background: #6eb04f !important;
+        }
+
+        @media (max-width: 991px) {
+            .cmi-hero-slide {
+                height: 360px;
+            }
+
+            .cmi-hero-indicators {
+                bottom: 20px !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .cmi-hero-slide {
+                height: 230px;
+            }
+
+            .cmi-hero-ctrl {
+                width: 46px !important;
+            }
+
+            .cmi-hero-arrow {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+        }
+
+        /* Fallback Hero */
+        .cmi-hero-fallback {
+            background: linear-gradient(135deg, #0f172a 0%, #14532d 55%, #1b5e20 100%);
+            padding: 78px 0 96px;
+            color: #ffffff;
+        }
+
+        .cmi-hero-fallback-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .cmi-hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fef08a;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .cmi-hero-fallback h1 {
+            color: #ffffff !important;
+            font-size: 38px;
+            font-weight: 900;
+            margin: 0 0 12px !important;
+            border: none !important;
+            line-height: 1.15;
+        }
+
+        .cmi-hero-fallback p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin: 0 0 24px;
+            line-height: 1.55;
+        }
+
+        .cmi-hero-fallback-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Executive Overlapping Search Shell */
+        .cmi-search-shell {
+            position: relative;
+            z-index: 25;
+            margin-top: -46px;
+            padding-bottom: 24px;
+        }
+
+        @media (max-width: 991px) {
+            .cmi-search-shell {
+                margin-top: 18px;
+            }
+        }
+
+        .cmi-search-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px 24px 22px;
+            box-shadow: 0 18px 48px rgba(15, 23, 42, 0.11);
+        }
+
+        .cmi-search-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .cmi-search-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-search-tab {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cmi-search-tab:hover {
+            color: #0f172a;
+        }
+
+        .cmi-search-tab.active {
+            background: #1b5e20;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(27, 94, 32, 0.25);
+        }
+
+        .cmi-search-shortcuts {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-shortcut-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1b5e20 !important;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            text-decoration: none !important;
+            transition: all 0.18s ease;
+        }
+
+        .cmi-shortcut-link:hover {
+            background: #1b5e20;
+            color: #ffffff !important;
+            border-color: #1b5e20;
+        }
+
+        .cmi-search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1.15fr 0.85fr 1.35fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        @media (max-width: 1199px) {
+            .cmi-search-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            .cmi-search-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-field label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin: 0 0 6px;
+        }
+
+        .cmi-input,
+        .cmi-select {
+            width: 100%;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 0 12px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .cmi-input:focus,
+        .cmi-select:focus {
+            border-color: #1b5e20;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12);
+        }
+
+        .cmi-search-submit {
+            height: 44px;
+            padding: 0 24px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            width: 100%;
+        }
+
+        .cmi-search-submit:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 10px 22px rgba(27, 94, 32, 0.32);
+        }
+
+        /* Trust KPI Strip */
+        .cmi-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 991px) {
+            .cmi-kpi-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .cmi-kpi-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-decoration: none !important;
+            color: inherit !important;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .cmi-kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #86efac;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .cmi-kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            background: #ecfdf5;
+            color: #1b5e20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .cmi-kpi-icon-gold {
+            background: #fefce8;
+            color: #a16207;
+        }
+
+        .cmi-kpi-num {
+            display: block;
+            font-size: 20px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .cmi-kpi-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        /* Alternating Full-Bleed Bands */
+        .cmi-band {
+            padding: 54px 0;
+            width: 100%;
+        }
+
+        @media (max-width: 767px) {
+            .cmi-band {
+                padding: 36px 0;
+            }
+        }
+
+        .cmi-band-soft {
+            background: #f8fafc;
+            border-top: 1px solid #eef2f6;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .cmi-band-white {
+            background: #ffffff;
+        }
+
+        /* Section Headers */
+        .cmi-sec-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-sec-header-center {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 34px;
+        }
+
+        .cmi-sec-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .cmi-sec-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.22);
+        }
+
+        .cmi-sec-badge-gold {
+            background: linear-gradient(135deg, #b45309, #eab308);
+            box-shadow: 0 6px 16px rgba(180, 83, 9, 0.22);
+        }
+
+        .cmi-sec-heading-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-sec-header h2 {
+            font-size: 26px !important;
+            font-weight: 900 !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            line-height: 1.2 !important;
+            letter-spacing: -0.02em;
+        }
+
+        @media (max-width: 767px) {
+            .cmi-sec-header h2 {
+                font-size: 22px !important;
+            }
+        }
+
+        .cmi-sec-count {
+            display: inline-flex;
+            align-items: center;
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #c8e6c9;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .cmi-sec-sub {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .cmi-eyebrow-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ecfdf5;
+            color: #1b5e20;
+            border: 1px solid #bbf7d0;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .cmi-sec-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #1b5e20;
+            color: #1b5e20 !important;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-decoration: none !important;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .cmi-sec-link:hover {
+            background: #1b5e20;
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+        /* Section Interactive Filter Toolbar */
+        .cmi-filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .cmi-filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-pill {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .cmi-pill:hover {
+            border-color: #6eb04f;
+            color: #1b5e20;
+            background: #f0fdf4;
+        }
+
+        .cmi-pill.active {
+            background: #1b5e20;
+            border-color: #1b5e20;
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(27, 94, 32, 0.2);
+        }
+
+        .cmi-filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-ctrl-select {
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 0 11px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .cmi-ctrl-select:focus {
+            border-color: #1b5e20;
+        }
+
+        /* Load More Bar */
+        .cmi-load-more-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .cmi-btn-load-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            background: #1b5e20;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.2);
+            transition: all 0.18s ease;
+        }
+
+        .cmi-btn-load-more:hover {
+            background: #14532d;
+            transform: translateY(-1px);
+        }
+
+        .cmi-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 11px 20px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a !important;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .cmi-btn-outline:hover {
+            border-color: #1b5e20;
+            color: #1b5e20 !important;
+            background: #f0fdf4;
+        }
+
+        .cmi-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: #6eb04f;
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 14px;
+            text-decoration: none !important;
+        }
+
+        .cmi-btn-gold {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: #eab308;
+            color: #0f172a !important;
+            font-weight: 800;
+            font-size: 14px;
+            text-decoration: none !important;
+        }
+
+        /* Executive Mid-Page CTA Band */
+        .cmi-cta-band {
+            padding: 26px 0;
+            background: linear-gradient(135deg, #0f172a 0%, #14532d 55%, #1b5e20 100%);
+        }
+
+        .cmi-cta-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+
+        .cmi-cta-copy {
+            max-width: 780px;
+        }
+
+        .cmi-cta-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(254, 240, 138, 0.16);
+            color: #fde047;
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .cmi-cta-copy h3 {
+            margin: 0 0 6px !important;
+            font-size: 24px !important;
+            font-weight: 900 !important;
+            color: #ffffff !important;
+            line-height: 1.25;
+        }
+
+        .cmi-cta-copy p {
+            margin: 0;
+            font-size: 14.5px;
+            color: rgba(255, 255, 255, 0.86);
+            line-height: 1.5;
+        }
+
+        .cmi-cta-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-cta-btn-light {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #0f172a !important;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            transition: transform 0.18s ease;
+        }
+
+        .cmi-cta-btn-light:hover {
+            transform: translateY(-2px);
+        }
+
+        .cmi-cta-btn-wa {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            background: #25d366;
+            color: #ffffff !important;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none !important;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.3);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .cmi-cta-btn-wa:hover {
+            background: #1ebe57;
+            transform: translateY(-2px);
+        }
+
+        /* Google CSE Card */
+        .cmi-gcse-card {
+            margin-top: 34px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .cmi-gcse-label {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Interactive Map */
+        .cmi-map-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cmi-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .cmi-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .cmi-dot-rent {
+            background: #1b5e20;
+        }
+
+        .cmi-dot-sale {
+            background: #eab308;
+        }
+
+        .cmi-map-shell {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #dbe4ee;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+            background: #e2e8f0;
+        }
+
+        #home-properties-map {
+            height: 520px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        @media (max-width: 767px) {
+            #home-properties-map {
+                height: 360px;
+            }
+        }
+
+        /* Credit Simulators Hub */
+        .cmi-disclaimer {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 26px;
+        }
+
+        .cmi-disclaimer i {
+            font-size: 20px;
+            color: #1b5e20;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .cmi-disclaimer p {
+            margin: 0;
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .cmi-sim-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        @media (max-width: 1320px) {
+            .cmi-sim-hub-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 820px) {
+            .cmi-sim-hub-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 540px) {
+            .cmi-sim-hub-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-sim-hub-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .cmi-sim-hub-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+            border-color: #86efac;
+        }
+
+        .cmi-sim-hub-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #1b5e20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .cmi-sim-hub-card h4 {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+
+        .cmi-sim-hub-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.55;
+            flex: 1 1 auto;
+        }
+
+        .cmi-sim-hub-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: 1px solid #1b5e20;
+            color: #1b5e20 !important;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none !important;
+            transition: all 0.18s ease;
+        }
+
+        .cmi-sim-hub-btn:hover {
+            background: #1b5e20;
+            color: #ffffff !important;
+        }
+
+        .cmi-sim-hub-btn.disabled {
+            border-color: #cbd5e1;
+            color: #94a3b8 !important;
+            background: #f8fafc;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* Services Showcase */
+        .cmi-services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 1120px) {
+            .cmi-services-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cmi-services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-service-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #1b5e20;
+            border-radius: 14px;
+            padding: 26px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cmi-service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+        }
+
+        .cmi-service-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ecfdf5, #dcfce7);
+            color: #1b5e20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .cmi-service-card h3 {
+            margin: 0 !important;
+            font-size: 17px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+        }
+
+        .cmi-service-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.6;
+            flex: 1 1 auto;
+        }
+
+        .cmi-service-wa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 9px;
+            background: #25d366;
+            color: #ffffff !important;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-decoration: none !important;
+            margin-top: 6px;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .cmi-service-wa:hover {
+            background: #1ebe57;
+            transform: translateY(-1px);
+        }
+
+        /* Testimonials */
+        .cmi-testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 1120px) {
+            .cmi-testimonials-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cmi-testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-tcard {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cmi-tcard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+            background: #ffffff;
+        }
+
+        .cmi-tcard-stars {
+            color: #f59e0b;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .cmi-tcard-quote {
+            margin: 0;
+            font-size: 13.5px;
+            color: #334155;
+            line-height: 1.65;
+            font-style: italic;
+            flex: 1 1 auto;
+        }
+
+        .cmi-tcard-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .cmi-tcard-author img {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #6eb04f;
+            flex-shrink: 0;
+        }
+
+        .cmi-tcard-author strong {
+            display: block;
+            font-size: 14px;
+            color: #0f172a;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .cmi-tcard-author span {
+            display: block;
+            font-size: 12px;
+            color: #1b5e20;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* AdSense Wrapper */
+        .cmi-adsense-band {
+            padding: 18px 0 30px;
+            background: #ffffff;
+        }
+    </style>
 </head>
 
-<body class="page-homepage navigation-fixed-top page-slider page-slider-search-box" id="page-top" data-spy="scroll"
-    data-target=".navigation" data-offset="100">
+<body class="page-homepage navigation-fixed-top page-slider page-slider-search-box cmi-fullwidth-page cmi-home-body"
+    id="page-top" data-spy="scroll" data-target=".navigation" data-offset="100">
     <div id="fb-root"></div>
     <div class="wrapper">
         <div class="navigation">
@@ -28,187 +1265,432 @@
                 @include('theme.frontoffice.layouts.includes.header')
             </div>
         </div>
-        {{-- @include('theme.frontoffice.layouts.includes.slider')
-        @include('theme.frontoffice.layouts.includes.search-box-wrapper') --}}
+
         <div id="page-content">
             @yield('content')
+
+            {{-- 1. HERO BANNER FULL-BLEED --}}
             @include('theme.frontoffice.layouts.includes.banner')
-            @include('theme.frontoffice.layouts.includes.advertising')
-            @include('theme.frontoffice.layouts.includes.price-drop')
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12">
-                        <!-- INICIO SECCIÓN TIPOS DE CRÉDITO (Full ancho dentro del contenedor, 3 columnas) -->
-                        <section id="tipos-de-credito" class="clearfix"
-                            style="margin-top: 40px; margin-bottom: 40px; width: 100%;">
-                            <div
-                                style="border: 1px solid #ccc; padding: 15px; border-radius: 5px; margin-bottom: 30px; display: flex; align-items: center;">
-                                <i class="fa fa-info-circle"
-                                    style="font-size: 24px; margin-right: 15px; color: #555;"></i>
-                                <p
-                                    style="margin: 0; color: #555; font-size: 13px; text-align: justify; line-height: 1.4;">
-                                    El resultado de la simulación mostrará las posibles opciones de crédito de nuestros
-                                    aliados bancarios. Valor referencial. Sujeto a las políticas de crédito y riesgo de
-                                    la entidad financiera. No incluyen costos adicionales.</p>
+
+            {{-- 2. BUSCADOR EJECUTIVO FLOTANTE + INDICADORES CLAVE --}}
+            <section class="cmi-search-shell" aria-label="Buscador de inmuebles">
+                <div class="cmi-fluid">
+                    <div class="cmi-search-card">
+                        <div class="cmi-search-top">
+                            <div class="cmi-search-tabs" role="tablist" aria-label="Tipo de operación">
+                                <button type="button" class="cmi-search-tab active" data-home-status="">
+                                    <i class="fa fa-th-large"></i> Todos
+                                </button>
+                                <button type="button" class="cmi-search-tab" data-home-status="1">
+                                    <i class="fa fa-key"></i> Arriendo ({{ ($renta_properties ?? collect())->count() }})
+                                </button>
+                                <button type="button" class="cmi-search-tab" data-home-status="2">
+                                    <i class="fa fa-home"></i> Venta ({{ ($sale_properties ?? collect())->count() }})
+                                </button>
+                            </div>
+                            <div class="cmi-search-shortcuts">
+                                <a href="#properties-map-section" class="cmi-shortcut-link">
+                                    <i class="fa fa-map-marker"></i> Ver Mapa Interactivo
+                                </a>
+                                <a href="#tipos-de-credito" class="cmi-shortcut-link">
+                                    <i class="fa fa-calculator"></i> Simuladores de Crédito
+                                </a>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET" class="cmi-search-grid">
+                            <div class="cmi-field cmi-select-wrap">
+                                <label for="home_status_id">Operación</label>
+                                <select id="home_status_id" name="status_id" class="cmi-select cmi-native-select">
+                                    <option value="">Arriendo o Venta</option>
+                                    @foreach ($status ?? [] as $statu)
+                                        <option value="{{ $statu->id }}">{{ $statu->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
 
-                            <header>
-                                <h2 class="green-text"
-                                    style="align-items: center; font-weight: bold;font-size: 24px; margin-bottom: 25px;">
-                                    Conoce sobre los diferentes tipos de crédito</h2>
-                            </header>
-
-                            <div class="row">
-                                <!-- Crédito hipotecario -->
-                                <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <div
-                                            style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                            <i class="fa fa-home" style="font-size: 24px; color: #0f5132;"></i>
-                                        </div>
-                                        <h4
-                                            style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">
-                                            Crédito hipotecario</h4>
-                                    </div>
-                                    <p
-                                        style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                        Financiación a mediano o largo plazo para la compra de vivienda, puedes
-                                        financiar hasta el 70% del valor del inmueble que deseas comprar quedando este
-                                        como garantía de pago.
-                                    </p>
-                                    <a href="{{ route('frontoffice.simulador-hipotecario') }}"
-                                        style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';"
-                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                        Simula tu crédito &nbsp; >
-                                    </a>
-                                </div>
-
-                                <!-- Leasing habitacional -->
-                                <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <div
-                                            style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                            <i class="fa fa-building" style="font-size: 24px; color: #0f5132;"></i>
-                                        </div>
-                                        <h4
-                                            style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">
-                                            Leasing habitacional</h4>
-                                    </div>
-                                    <p
-                                        style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                        Financiación de vivienda a mediano o largo plazo a través de un contrato de
-                                        arrendamiento con opción de compra, puedes financiar hasta el 80% del valor del
-                                        inmueble.
-                                    </p>
-                                    <a href="{{ route('frontoffice.simulador-leasing') }}"
-                                        style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';"
-                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                        Simula tu crédito &nbsp; >
-                                    </a>
-                                </div>
-
-                                <!-- Compra de cartera hipotecaria -->
-                                <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <div
-                                            style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                            <i class="fa fa-exchange" style="font-size: 24px; color: #0f5132;"></i>
-                                        </div>
-                                        <h4
-                                            style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">
-                                            Compra de cartera hipotecaria</h4>
-                                    </div>
-                                    <p
-                                        style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                        Reduce tu cuota mensual y mejora tus tasas de interés con solo un clic. ¡Simula
-                                        y solicita tu compra de cartera ahora, descubre cuánto puedes ahorrar!
-                                    </p>
-                                    <a href="{{ route('frontoffice.simulador-cartera') }}"
-                                        style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';"
-                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                        Simula tu compra de cartera &nbsp; >
-                                    </a>
-                                </div>
-
-                                <!-- Simulador de gastos notariales -->
-                                <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <div
-                                            style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                            <i class="fa fa-file-text-o" style="font-size: 24px; color: #0f5132;"></i>
-                                        </div>
-                                        <h4
-                                            style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">
-                                            Simulador de gastos notariales</h4>
-                                    </div>
-                                    <p
-                                        style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                        Nuestro simulador te muestra los costos legales al comprar un inmueble. Ahorra
-                                        dinero y evita confusiones en el proceso de compra.
-                                    </p>
-                                    <a href="{{ route('frontoffice.simulador-gastos') }}"
-                                        style="color: #0f5132; border: 1px solid #0f5132; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; transition: all 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#0f5132'; this.style.color='#ffffff';"
-                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0f5132';">
-                                        Simula tus gastos notariales &nbsp; >
-                                    </a>
-                                </div>
-
-                                <!-- Libre inversión -->
-                                <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <div
-                                            style="background: #e6f0ff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 12px; flex-shrink: 0;">
-                                            <i class="fa fa-money" style="font-size: 24px; color: #0f5132;"></i>
-                                        </div>
-                                        <h4
-                                            style="font-weight: bold; margin: 0; color: black; font-size: 15px; line-height: 1.2;">
-                                            Libre inversión</h4>
-                                    </div>
-                                    <p
-                                        style="text-align: justify; color: #555; font-size: 13px; min-height: 100px; line-height: 1.5;">
-                                        Préstamo de dinero a corto plazo con cuotas fijas en pesos, que te permitirá
-                                        financiar gastos o proyectos para tu inmueble.
-                                    </p>
-                                    <a href="javascript:void(0)" class="text-muted"
-                                        style="border: 1px solid #ccc; padding: 8px 12px; display: inline-block; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 13px; cursor: default; color: #999;">
-                                        Próximamente &nbsp; >
-                                    </a>
-                                </div>
+                            <div class="cmi-field cmi-select-wrap">
+                                <label for="home_category_id">Tipo de Inmueble</label>
+                                <select id="home_category_id" name="category_id" class="cmi-select cmi-native-select">
+                                    <option value="">Todas las categorías</option>
+                                    @foreach ($categories ?? [] as $category)
+                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
-                        </section>
-                        <!-- FIN SECCIÓN TIPOS DE CRÉDITO -->
+
+                            <div class="cmi-field cmi-select-wrap">
+                                <label for="home_city_id">Ciudad</label>
+                                <select id="home_city_id" name="city_id" class="cmi-select cmi-native-select">
+                                    <option value="">Todas las ciudades</option>
+                                    @foreach ($cities ?? [] as $city)
+                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="cmi-field cmi-select-wrap">
+                                <label for="home_stratum_id">Estrato</label>
+                                <select id="home_stratum_id" name="stratum_id" class="cmi-select cmi-native-select">
+                                    <option value="">Cualquiera</option>
+                                    @foreach ($stratums ?? [] as $stratum)
+                                        <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="cmi-field">
+                                <label for="home_search_term">Código, Barrio o Palabra Clave</label>
+                                <input type="text" id="home_search_term" name="search" class="cmi-input"
+                                    placeholder="Ej: 00125, Salado, Casa campestre..." autocomplete="off">
+                            </div>
+
+                            <div class="cmi-field">
+                                <button type="submit" class="cmi-search-submit">
+                                    <i class="fa fa-search"></i> Buscar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="cmi-kpi-strip">
+                        <a href="{{ route('frontoffice.inmuebles.index') }}" class="cmi-kpi-card">
+                            <span class="cmi-kpi-icon"><i class="fa fa-building-o"></i></span>
+                            <span>
+                                <strong class="cmi-kpi-num">{{ ($properties ?? collect())->count() }}</strong>
+                                <span class="cmi-kpi-label">Inmuebles Activos Disponibles</span>
+                            </span>
+                        </a>
+                        <a href="#seccion-arriendos" class="cmi-kpi-card">
+                            <span class="cmi-kpi-icon"><i class="fa fa-key"></i></span>
+                            <span>
+                                <strong class="cmi-kpi-num">{{ ($renta_properties ?? collect())->count() }}</strong>
+                                <span class="cmi-kpi-label">Opciones en Arriendo</span>
+                            </span>
+                        </a>
+                        <a href="#seccion-ventas" class="cmi-kpi-card">
+                            <span class="cmi-kpi-icon cmi-kpi-icon-gold"><i class="fa fa-home"></i></span>
+                            <span>
+                                <strong class="cmi-kpi-num">{{ ($sale_properties ?? collect())->count() }}</strong>
+                                <span class="cmi-kpi-label">Oportunidades en Venta</span>
+                            </span>
+                        </a>
+                        <a href="#our-services" class="cmi-kpi-card">
+                            <span class="cmi-kpi-icon"><i class="fa fa-certificate"></i></span>
+                            <span>
+                                <strong class="cmi-kpi-num">R.A.A. / A.N.A.</strong>
+                                <span class="cmi-kpi-label">{{ ($cities ?? collect())->count() }} ciudades · Avalúos Certificados</span>
+                            </span>
+                        </a>
                     </div>
                 </div>
-            </div>
-            @include('theme.frontoffice.layouts.includes.our-services')
+            </section>
+
+            {{-- 3. CATÁLOGOS FULL-ANCHO: ARRIENDOS + CTA + VENTAS + GOOGLE CSE --}}
+            @include('theme.frontoffice.layouts.includes.price-drop')
+
+            {{-- 4. MAPA INTERACTIVO FULL-ANCHO --}}
             @include('theme.frontoffice.layouts.includes.properties-map')
+
+            {{-- 5. SIMULADORES DE CRÉDITO FULL-ANCHO --}}
+            <section id="tipos-de-credito" class="cmi-band cmi-band-white">
+                <div class="cmi-fluid">
+                    <div class="cmi-sec-header">
+                        <div class="cmi-sec-title-group">
+                            <div class="cmi-sec-badge"><i class="fa fa-calculator"></i></div>
+                            <div>
+                                <div class="cmi-sec-heading-row">
+                                    <h2>Conoce sobre los diferentes tipos de crédito</h2>
+                                </div>
+                                <p class="cmi-sec-sub">Calcula cuotas estimadas, financiación y costos notariales antes de comprar tu vivienda.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cmi-disclaimer">
+                        <i class="fa fa-info-circle"></i>
+                        <p>El resultado de la simulación mostrará las posibles opciones de crédito de nuestros aliados bancarios. Valor referencial. Sujeto a las políticas de crédito y riesgo de la entidad financiera. No incluyen costos adicionales.</p>
+                    </div>
+
+                    <div class="cmi-sim-hub-grid">
+                        <div class="cmi-sim-hub-card">
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-home"></i></div>
+                            <h4>Crédito hipotecario</h4>
+                            <p>Financiación a mediano o largo plazo para la compra de vivienda; puedes financiar hasta el 70% del valor del inmueble quedando éste como garantía.</p>
+                            <a href="{{ route('frontoffice.simulador-hipotecario') }}" class="cmi-sim-hub-btn">
+                                Simula tu crédito <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card">
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-building"></i></div>
+                            <h4>Leasing habitacional</h4>
+                            <p>Financiación de vivienda a mediano o largo plazo mediante contrato de arrendamiento con opción de compra hasta por el 80% del valor del inmueble.</p>
+                            <a href="{{ route('frontoffice.simulador-leasing') }}" class="cmi-sim-hub-btn">
+                                Simula tu crédito <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card">
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-exchange"></i></div>
+                            <h4>Compra de cartera hipotecaria</h4>
+                            <p>Reduce tu cuota mensual y mejora tus tasas de interés en pocos pasos. Simula tu compra de cartera y descubre cuánto puedes ahorrar.</p>
+                            <a href="{{ route('frontoffice.simulador-cartera') }}" class="cmi-sim-hub-btn">
+                                Simula tu cartera <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card">
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-file-text-o"></i></div>
+                            <h4>Simulador de gastos notariales</h4>
+                            <p>Calcula de manera transparente los costos legales, notariales y de registro al comprar un inmueble y planifica tu inversión sin sorpresas.</p>
+                            <a href="{{ route('frontoffice.simulador-gastos') }}" class="cmi-sim-hub-btn">
+                                Simula tus gastos <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card">
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-money"></i></div>
+                            <h4>Libre inversión</h4>
+                            <p>Préstamo de dinero a corto plazo con cuotas fijas en pesos para financiar remodelaciones, dotación o proyectos para tu inmueble.</p>
+                            <a href="javascript:void(0)" class="cmi-sim-hub-btn disabled">
+                                Próximamente <i class="fa fa-clock-o"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 6. NUESTROS SERVICIOS FULL-ANCHO --}}
+            @include('theme.frontoffice.layouts.includes.our-services')
+
+            {{-- 7. TESTIMONIOS FULL-ANCHO --}}
             @include('theme.frontoffice.layouts.includes.testimonials')
+
+            {{-- 8. ANUNCIOS & GOOGLE ADSENSE --}}
             @include('theme.frontoffice.layouts.includes.advertisements')
-            <script async
-                src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-                crossorigin="anonymous"></script>
-            <ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-86+eo+0+2-1"
-                data-ad-client="ca-pub-2525109382075091" data-ad-slot="6681435050"></ins>
-            <script>
-                (adsbygoogle = window.adsbygoogle || []).push({});
-            </script>
-            {{--
-            @include('theme.frontoffice.layouts.includes.partners')
-            @include('theme.frontoffice.layouts.includes.builders') --}}
+            <div class="cmi-adsense-band">
+                <div class="cmi-fluid">
+                    <script async
+                        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
+                        crossorigin="anonymous"></script>
+                    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+                        data-ad-layout-key="-86+eo+0+2-1" data-ad-client="ca-pub-2525109382075091"
+                        data-ad-slot="6681435050"></ins>
+                    <script>
+                        (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+            </div>
         </div>
+
         @include('theme.frontoffice.layouts.includes.page-footer')
         @include('theme.frontoffice.layouts.includes.intro')
         @include('theme.frontoffice.layouts.includes.foot')
+
         <script>
-            $(window).on('load', function () {
-                setTimeout(function () {
-                    $('#introModal').modal('show');
-                }, 500);
-            });
+            (function() {
+                function syncHeroTopOffset() {
+                    var nav = document.querySelector('.navigation');
+                    var banner = document.getElementById('banner');
+                    if (!nav || !banner) return;
+                    var pos = window.getComputedStyle(nav).position;
+                    if (pos === 'fixed') {
+                        banner.style.marginTop = nav.offsetHeight + 'px';
+                    } else {
+                        banner.style.marginTop = '0px';
+                    }
+                }
+
+                function restoreNativeSelects() {
+                    if (!window.jQuery || !jQuery.fn.selectpicker) return;
+                    jQuery('.cmi-native-select').each(function() {
+                        var $el = jQuery(this);
+                        if ($el.data('selectpicker')) {
+                            try {
+                                $el.selectpicker('destroy');
+                            } catch (err) {}
+                        }
+                    });
+                }
+
+                function initSearchTabs() {
+                    var statusSelect = document.getElementById('home_status_id');
+                    var tabs = document.querySelectorAll('[data-home-status]');
+                    if (!statusSelect || !tabs.length) return;
+
+                    tabs.forEach(function(tab) {
+                        tab.addEventListener('click', function() {
+                            var val = this.getAttribute('data-home-status') || '';
+                            statusSelect.value = val;
+                            tabs.forEach(function(t) { t.classList.remove('active'); });
+                            this.classList.add('active');
+                        });
+                    });
+
+                    statusSelect.addEventListener('change', function() {
+                        var currentVal = this.value;
+                        tabs.forEach(function(t) {
+                            t.classList.toggle('active', (t.getAttribute('data-home-status') || '') === currentVal);
+                        });
+                    });
+                }
+
+                function initPropertySection(section) {
+                    var grid = section.querySelector('[data-section-grid]');
+                    if (!grid) return;
+
+                    var cards = Array.prototype.slice.call(grid.querySelectorAll('.cmi-pcard'));
+                    var pills = section.querySelectorAll('[data-filter-cat]');
+                    var citySelect = section.querySelector('[data-filter-city]');
+                    var sortSelect = section.querySelector('[data-filter-sort]');
+                    var countBadge = section.querySelector('[data-section-count]');
+                    var emptyBox = section.querySelector('[data-section-empty]');
+                    var resetBtn = section.querySelector('[data-section-reset]');
+                    var moreWrap = section.querySelector('[data-section-more-wrap]');
+                    var toggleBtn = section.querySelector('[data-section-toggle]');
+                    var initialLimit = parseInt(section.getAttribute('data-initial-limit') || '12', 10);
+
+                    var state = {
+                        cat: '',
+                        city: '',
+                        sort: 'newest',
+                        expanded: false
+                    };
+
+                    function applyFilterAndSort() {
+                        var isFiltered = state.cat !== '' || state.city !== '';
+
+                        cards.sort(function(a, b) {
+                            var pa = parseFloat(a.getAttribute('data-price') || '0');
+                            var pb = parseFloat(b.getAttribute('data-price') || '0');
+                            var aa = parseFloat(a.getAttribute('data-area') || '0');
+                            var ab = parseFloat(b.getAttribute('data-area') || '0');
+                            var da = parseInt(a.getAttribute('data-date') || '0', 10);
+                            var db = parseInt(b.getAttribute('data-date') || '0', 10);
+
+                            if (state.sort === 'price-asc') {
+                                if (pa === 0 && pb > 0) return 1;
+                                if (pb === 0 && pa > 0) return -1;
+                                return pa - pb;
+                            }
+                            if (state.sort === 'price-desc') return pb - pa;
+                            if (state.sort === 'area-desc') return ab - aa;
+                            return db - da;
+                        });
+
+                        var visibleMatched = 0;
+                        cards.forEach(function(card) {
+                            grid.appendChild(card);
+
+                            var cCat = card.getAttribute('data-category-name') || '';
+                            var cCity = card.getAttribute('data-city-name') || '';
+                            var matches = (state.cat === '' || cCat === state.cat) &&
+                                          (state.city === '' || cCity === state.city);
+
+                            if (!matches) {
+                                card.classList.add('cmi-hidden-item');
+                                card.classList.remove('cmi-collapsed-item');
+                            } else {
+                                card.classList.remove('cmi-hidden-item');
+                                visibleMatched++;
+                                if (!isFiltered && !state.expanded && visibleMatched > initialLimit) {
+                                    card.classList.add('cmi-collapsed-item');
+                                } else {
+                                    card.classList.remove('cmi-collapsed-item');
+                                }
+                            }
+                        });
+
+                        if (countBadge) {
+                            countBadge.textContent = visibleMatched + (visibleMatched === 1 ? ' disponible' : ' disponibles');
+                        }
+                        if (emptyBox) {
+                            emptyBox.style.display = visibleMatched === 0 ? 'block' : 'none';
+                        }
+                        if (moreWrap && toggleBtn) {
+                            if (isFiltered || visibleMatched <= initialLimit) {
+                                toggleBtn.style.display = 'none';
+                            } else {
+                                toggleBtn.style.display = 'inline-flex';
+                                var span = toggleBtn.querySelector('span');
+                                var icon = toggleBtn.querySelector('i');
+                                if (span) {
+                                    span.textContent = state.expanded
+                                        ? toggleBtn.getAttribute('data-label-less')
+                                        : toggleBtn.getAttribute('data-label-more');
+                                }
+                                if (icon) {
+                                    icon.className = state.expanded ? 'fa fa-minus-circle' : 'fa fa-plus-circle';
+                                }
+                            }
+                        }
+                    }
+
+                    pills.forEach(function(pill) {
+                        pill.addEventListener('click', function() {
+                            state.cat = this.getAttribute('data-filter-cat') || '';
+                            pills.forEach(function(p) { p.classList.remove('active'); });
+                            this.classList.add('active');
+                            applyFilterAndSort();
+                        });
+                    });
+
+                    if (citySelect) {
+                        citySelect.addEventListener('change', function() {
+                            state.city = this.value || '';
+                            applyFilterAndSort();
+                        });
+                    }
+
+                    if (sortSelect) {
+                        sortSelect.addEventListener('change', function() {
+                            state.sort = this.value || 'newest';
+                            applyFilterAndSort();
+                        });
+                    }
+
+                    if (toggleBtn) {
+                        toggleBtn.addEventListener('click', function() {
+                            state.expanded = !state.expanded;
+                            applyFilterAndSort();
+                        });
+                    }
+
+                    if (resetBtn) {
+                        resetBtn.addEventListener('click', function() {
+                            state.cat = '';
+                            state.city = '';
+                            state.sort = 'newest';
+                            pills.forEach(function(p, idx) { p.classList.toggle('active', idx === 0); });
+                            if (citySelect) citySelect.value = '';
+                            if (sortSelect) sortSelect.value = 'newest';
+                            applyFilterAndSort();
+                        });
+                    }
+                }
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    syncHeroTopOffset();
+                    setTimeout(restoreNativeSelects, 50);
+                    initSearchTabs();
+                    document.querySelectorAll('[data-cmi-section]').forEach(initPropertySection);
+                });
+
+                window.addEventListener('resize', syncHeroTopOffset);
+
+                if (window.jQuery) {
+                    jQuery(window).on('load', function() {
+                        syncHeroTopOffset();
+                        restoreNativeSelects();
+                        setTimeout(function() {
+                            if (jQuery('#introModal').length) {
+                                jQuery('#introModal').modal('show');
+                            }
+                        }, 500);
+                    });
+                }
+            })();
         </script>
     </div>
     <div id="overlay"></div>
