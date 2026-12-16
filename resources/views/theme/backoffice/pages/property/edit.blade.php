@@ -39,6 +39,9 @@
             <p>{{ $property->title }}</p>
         </div>
         <div class="prop-header-actions">
+            <a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank" class="prop-header-btn" title="Abrir guía interactiva paso a paso">
+                <i class="material-icons">menu_book</i> Manual Interactivo
+            </a>
             <a href="{{ route('backoffice.property.show', $property) }}" class="prop-header-btn">
                 <i class="material-icons">visibility</i> Ver Detalle
             </a>

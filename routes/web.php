@@ -214,6 +214,7 @@ Route::group(['as' => 'frontoffice.'], function () {
         ->middleware('throttle:5,1');
     Route::get('index/create', [IndexController::class, 'create'])->name('index.create');
     Route::get('inmuebles', [IndexController::class, 'properties'])->name('inmuebles.index');
+    Route::get('manual/ingresar-inmueble', [IndexController::class, 'manual_ingresar_inmueble'])->name('manual.ingresar-inmueble');
     Route::get('inmuebles-en-venta', [IndexController::class, 'index_sales_properties'])->name('index.inmuebles-en-venta');
     Route::get('inmuebles-en-arriendo', [IndexController::class, 'index_rental_properties'])->name('index.inmuebles-en-arriendo');
     Route::get('inmuebles/destacados', [IndexController::class, 'featured'])->name('inmuebles.destacados.index');

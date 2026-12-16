@@ -29,6 +29,9 @@
             <p>Diligencia las secciones en orden o salta directamente a cualquier bloque desde la barra superior.</p>
         </div>
         <div class="prop-header-actions">
+            <a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank" class="prop-header-btn" title="Abrir guía interactiva paso a paso">
+                <i class="material-icons">menu_book</i> Manual Interactivo
+            </a>
             <a href="{{ route('backoffice.property.index') }}" class="prop-header-btn">
                 <i class="material-icons">list</i> Listado de Inmuebles
             </a>

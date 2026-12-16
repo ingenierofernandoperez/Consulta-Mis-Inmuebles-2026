@@ -242,7 +242,7 @@
                 </ul>
             </div>
         </li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
+        <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
         <li class="{!! url()->current() == (url('https://consultamisinmuebles.com')) ? 'active' : '' !!}"><a href="{{ url('https://consultamisinmuebles.com') }}" class="{!! url()->current() == (url('https://consultamisinmuebles.com')) ? 'active' : '' !!}"><i class="material-icons">web</i><span data-i18n="Sitio&nbsp;Web">Sitio&nbsp;Web</span></a></li>
         <li class="{!! url()->current() == (url('https://consultamisinmuebles.com/depurar')) ? 'active' : '' !!}"><a href="{{ url('https://consultamisinmuebles.com/depurar') }}" class="{!! url()->current() == (url('https://consultamisinmuebles.com/depurar')) ? 'active' : '' !!}"><i class="material-icons">cached</i><span data-i18n="Depurar">Depurar</span></a></li>
@@ -261,7 +261,7 @@
         <li><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
+        <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
     </ul>
     <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
@@ -277,7 +277,7 @@
         <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
+        <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
     </ul>
     <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>
@@ -293,7 +293,7 @@
         <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
-        <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
+        <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
     </ul>
     <div class="navigation-background"></div><a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only" href="#" data-target="slide-out"><i class="material-icons iconosGrandes">menu</i></a>

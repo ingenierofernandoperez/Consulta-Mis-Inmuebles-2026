@@ -3063,4 +3063,13 @@ class IndexController extends Controller
         alert()->success('Éxito', 'Tus respuestas han sido enviadas. ¡Gracias por participar!');
         return redirect()->back();
     }
+
+    public function manual_ingresar_inmueble()
+    {
+        $cmi = Agency::where('active', 'Si')->orWhere('id', '=', 1)->first();
+
+        return view('theme.frontoffice.pages.manuales.ingresar-inmueble', [
+            'cmi' => $cmi,
+        ]);
+    }
 }
