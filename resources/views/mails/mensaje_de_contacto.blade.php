@@ -7,29 +7,20 @@
 </head>
 <body>
     <p><a href="{{ url('https://consultamisinmuebles.com') }}"><img src="https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png" class="img-responsive" style="width:250px !important; height:auto !important;" alt="{{ config('app.name') }}" title="{{ config('app.name') }}" /></a></p>
-    <p>Hola! Se ha enviado un nuevo mensaje desde el {{ strtolower($index->type_form->name) }} con fecha {{ strtolower($index->createdData()) }}.</p>
+    <p>Hola! Se ha enviado un nuevo mensaje desde el {{ strtolower(optional($index->type_form)->name ?? 'formulario de contáctenos') }} con fecha {{ strtolower($index->createdData()) }}.</p>
     <p>Estos son los datos del contacto que ha realizado el mensaje:</p>
     <ul style="list-style: none;">
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Nombres:</span> <span style="color:black !important;">{{ ucwords(strtolower($index->name)) }}</span><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Celular:</span> <span style="color:black !important;">{{ $index->phone }}</span><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Email:</span> <span style="color:black !important;"><a href="mailto:{{ $index->email }}" target="_blank">{{ $index->email }}</a></span><br /></li>
-        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Servicio:</span> <span style="color:black !important;">{{ $index->service->name }}</span><br /><br /></li>
+        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Servicio:</span> <span style="color:black !important;">{{ optional($index->service)->name ?? 'Consulta general' }}</span><br /><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Mensaje:</span> <span style="color:black !important;">{{ $index->message }}</span><br /><br /></li>
         @if(!is_null($index->date) || !is_null($index->time))
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Fecha:</span> <span style="color:black !important;">{{ $index->date }}</span><br /><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Hora:</span> <span style="color:black !important;">{{ $index->time }}</span><br /><br /></li>
         @endif
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Tipo:</span> <span style="color:black !important;">{{ $index->subject }}</span><br /></li>
-        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Ip:</span> <span style="color:black !important;"><a href="https://{{ $index->address_ip }}" target="_blank" rel="nofollow">{{ $index->address_ip }}</a></span><br /><br /></li>
-        @if($index->attachments != 'b:1;' || $index->attachments != 'Array')
-            <li><span style="color:#6EB04F !important; font-weight:bold !important;">Adjunto(s):</span> <span style="color:black !important;">
-                @php $count = 1; @endphp
-                    @foreach (glob('archives/contact_form/attachments/'.$index->attachments.'/*') as $attachment)
-                        <iframe  src="{{ url('archives/contact_form/attachments/'.$index->attachments.'/'.$index->attachment) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
-                    @php $count = $count + 1; @endphp
-                @endforeach
-            </span></li>
-        @endif
+        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Ip:</span> <span style="color:black !important;">{{ $index->address_ip }}</span><br /><br /></li>
     </ul>
     <div>&nbsp;</div>
 <div>&nbsp;</div>
@@ -55,7 +46,7 @@
 <td>
 <div style="text-align: center;"><span style="font-size: 10pt;"><strong>Consulta Mis Inmuebles S.A.S.</strong></span></div>
 <div style="text-align: center;"><span style="font-size: 10pt;"><strong>Nit:</strong>&nbsp;901575056-8</span></div>
-<div style="text-align: center;"><span style="font-size: 10pt;"><strong>Sitio&nbsp;Web:</strong>&nbsp;<a href="https://www.consultamisimuebles.com/" rel="noopener noreferrer" style="color:#6EB04F !important; font-weight:bold !important;">www.consultamisimuebles.com</a></span></div>
+<div style="text-align: center;"><span style="font-size: 10pt;"><strong>Sitio&nbsp;Web:</strong>&nbsp;<a href="https://consultamisinmuebles.com/" rel="noopener noreferrer" style="color:#6EB04F !important; font-weight:bold !important;">www.consultamisinmuebles.com</a></span></div>
 <div style="text-align: center;"><span style="font-size: 10pt;"><strong>Email:&nbsp;</strong><a href="mailto:info@consultamisimuebles.com" rel="noreferrer" style="color:#6EB04F !important; font-weight:bold !important;">info@consultamisimuebles.com</a></span></div>
 </td>
 <td style="text-align: center;">

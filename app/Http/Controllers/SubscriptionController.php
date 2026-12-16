@@ -20,13 +20,33 @@ class SubscriptionController extends Controller
 {
     public function store(Request $request)
     {
+        if (!auth()->check()) {
+            $shield = \App\Services\FormSpamShield::inspect($request, 'subscription', [
+                'require_message' => false,
+                'require_phone' => false,
+                'min_seconds' => 2,
+            ]);
+            if (!$shield['allowed']) {
+                if ($request->ajax()) {
+                    if ($shield['silent']) {
+                        return response()->json(['success' => true, 'message' => '¡Gracias por suscribirte!']);
+                    }
+                    return response()->json(['success' => false, 'message' => $shield['user_message']], 422);
+                }
+                if ($shield['silent']) {
+                    return redirect()->back()->with('success', '¡Gracias por suscribirte!');
+                }
+                return redirect()->back()->withErrors(['email' => $shield['user_message']])->withInput();
+            }
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:subscriptions,email',
             'active' => 'nullable|in:Si,No'
         ]);
 
-        Subscription::create($request->all());
+        Subscription::create($request->only(['name', 'email', 'active']));
 
         if ($request->ajax()) {
             return response()->json(['success' => true, 'message' => '¡Gracias por suscribirte!']);

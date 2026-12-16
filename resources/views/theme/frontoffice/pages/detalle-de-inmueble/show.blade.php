@@ -2080,9 +2080,7 @@
                                         action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
                                         class="clearfix">
                                         @csrf
-                                        <div class="form-group" style="display:none;">
-                                            <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                        </div>
+                                        @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'agent'])
 
                                         <div class="row">
                                             <div class="col-md-4 col-sm-12 form-group">
@@ -2111,7 +2109,7 @@
                                         <div class="row">
                                             <div class="col-md-4 col-sm-6 form-group">
                                                 <label for="main_date">Fecha de visita <em style="color:#dc2626;">*</em></label>
-                                                <input type="date" class="form-control" id="main_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                                <input type="date" class="form-control" id="main_date" name="date" min="{{ date('Y-m-d') }}" value="{{ old('date') }}" required autocomplete="off">
                                             </div>
                                             <div class="col-md-4 col-sm-6 form-group">
                                                 <label for="main_time">Hora de visita <em style="color:#dc2626;">*</em></label>
@@ -2222,9 +2220,7 @@
                                     action="{{ route('frontoffice.detalle-de-inmueble.store_agent', $inmueble) }}"
                                     class="clearfix">
                                     @csrf
-                                    <div class="form-group" style="display:none;">
-                                        <input type="text" name="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                    </div>
+                                    @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'agent'])
                                     <div class="form-group">
                                         <label for="side_name">Nombre <em style="color:#dc2626;">*</em></label>
                                         <input type="text" class="form-control" id="side_name" name="name" value="{{ old('name') }}" required autocomplete="off">
@@ -2246,7 +2242,7 @@
                                     </p>
                                     <div class="form-group">
                                         <label for="side_date">Fecha <em style="color:#dc2626;">*</em></label>
-                                        <input type="date" class="form-control" id="side_date" name="date" value="{{ old('date') }}" required autocomplete="off">
+                                        <input type="date" class="form-control" id="side_date" name="date" min="{{ date('Y-m-d') }}" value="{{ old('date') }}" required autocomplete="off">
                                     </div>
                                     <div class="form-group">
                                         <label for="side_time">Hora <em style="color:#dc2626;">*</em></label>
@@ -2393,17 +2389,33 @@
                 });
             }
         }
-        function onSubmit(token) {
+        function submitFormWithRecaptcha(formId, token) {
+            var form = document.getElementById(formId);
+            if (!form) return;
+            if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
+                return;
+            }
+            if (token) {
+                var input = form.querySelector('input[name="g-recaptcha-response"]');
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'g-recaptcha-response';
+                    form.appendChild(input);
+                }
+                input.value = token;
+            }
             trackLeadEvent();
-            document.getElementById("form-contact-agent").submit();
+            form.submit();
+        }
+        function onSubmit(token) {
+            submitFormWithRecaptcha("form-contact-agent", token);
         }
         function onSubmitSidebar(token) {
-            trackLeadEvent();
-            document.getElementById("form-contact-agent-sidebar").submit();
+            submitFormWithRecaptcha("form-contact-agent-sidebar", token);
         }
         function onSubmitMobile(token) {
-            trackLeadEvent();
-            document.getElementById("form-contact-agent-mobile").submit();
+            submitFormWithRecaptcha("form-contact-agent-mobile", token);
         }
 
         $("#myphone").hide();

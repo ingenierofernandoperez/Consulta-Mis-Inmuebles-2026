@@ -48,6 +48,7 @@
 
         <form id="subscription-form" action="{{ route('frontoffice.subscription.store') }}" method="POST" style="max-width: 400px; margin: 0 auto; padding-bottom: 10px;">
             @csrf
+            @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'subscription'])
             <div id="subscription-message" style="display: none; margin-bottom: 15px; padding: 10px; border-radius: 4px; font-size: 14px;"></div>
 
             <div class="form-group" style="margin-bottom: 15px;">

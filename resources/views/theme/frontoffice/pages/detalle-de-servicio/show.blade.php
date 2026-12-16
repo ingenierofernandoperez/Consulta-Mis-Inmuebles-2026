@@ -138,14 +138,7 @@
                             <header><h3 class="green-text">Diligencia este formulario para solicitar este servicio: <span class="black-text">{{ $servicio->name }}</span></h3></header>
                             <form id="form-contact-service" action="{{ route('frontoffice.detalle-de-servicio.store_service', $servicio) }}" method="POST" class="clearfix">
                                 @csrf
-                                <div class="row" style="display:none;">
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <label for="honeypot_agent_name">Leave this empty:</label>
-                                            <input type="text" name="honeypot_agent_name" id="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                        </div>
-                                    </div>
-                                </div>
+                                @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'service'])
                                 <div class="row">
                                     <div class="col-md-4">
                                         <div class="form-group">
@@ -186,7 +179,7 @@
                                     <input type="hidden" id="service_id" name="service_id" value="{{ $servicio->id }}"/>
                                     <input type="hidden" id="address_ip" name="address_ip" value="{{ Request::ip() }}"/>
                                     <input type="hidden" id="subject" name="subject" value="{{ $servicio->name }}"/>
-                                    <button type="submit" class="g-recaptcha btn pull-right btn-default" id="submitButton" data-sitekey="6LdVvwYqAAAAALgsFZcPT8Xtl8amyRVc5ucRpLd7" data-callback='onSubmit' data-action='submit'><strong>Solicitar servicio</strong></button>
+                                    <button type="submit" class="g-recaptcha btn pull-right btn-default" id="submitButton" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}" data-callback='onSubmit' data-action='submit'><strong>Solicitar servicio</strong></button>
                                 </div>
                                 <div id="form-status"></div>
                             </form>
@@ -254,7 +247,22 @@
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script type="text/javascript">
     function onSubmit(token) {
-        document.getElementById("form-contact-service").submit();
+        var form = document.getElementById("form-contact-service");
+        if (!form) return;
+        if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
+            return;
+        }
+        if (token) {
+            var input = form.querySelector('input[name="g-recaptcha-response"]');
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'g-recaptcha-response';
+                form.appendChild(input);
+            }
+            input.value = token;
+        }
+        form.submit();
     }
     function display() {
         window.print();

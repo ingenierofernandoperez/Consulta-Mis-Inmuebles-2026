@@ -43,6 +43,7 @@
                     </header>
                     <form id="form-pqrsf" action="{{ route('frontoffice.atencion-al-cliente.store') }}" method="POST" class="clearfix">
                         @csrf
+                        @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'pqrsf', 'withSlider' => true, 'sliderTokenId' => 'cmi_slider_token_pqrsf'])
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -169,12 +170,18 @@
                         return 'https://picsum.photos/280/150/?image=' + Math.round(Math.random() * 99);
                     },
                     onSuccess: function() {
+                        var st = document.getElementById('cmi_slider_token_pqrsf');
+                        if (st) st.value = st.getAttribute('data-proof') || '';
                         document.getElementById('form-pqrsf-submit').removeAttribute('disabled');
                     },
                     onFail: function() {
+                        var st = document.getElementById('cmi_slider_token_pqrsf');
+                        if (st) st.value = '';
                         document.getElementById('form-pqrsf-submit').setAttribute('disabled', 'disabled');
                     },
                     onRefresh: function() {
+                        var st = document.getElementById('cmi_slider_token_pqrsf');
+                        if (st) st.value = '';
                         document.getElementById('form-pqrsf-submit').setAttribute('disabled', 'disabled');
                     }
                 });

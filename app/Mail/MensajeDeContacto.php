@@ -32,25 +32,35 @@ class MensajeDeContacto extends Mailable
     public function build()
     {
         $index = $this->index;
-        return $this->from(env('MAIL_FROM_ADDRESS'))
+        $senderName = ucwords(strtolower((string) $index->name));
+        $typeFormName = optional($index->type_form)->name ?: 'Formulario De Contáctenos';
+        $serviceName = optional($index->service)->name ?: 'Consulta general';
+
+        $mail = $this->from(config('mail.from.address') ?: env('MAIL_FROM_ADDRESS'))
+            ->to('consultamisinmuebles@gmail.com', $typeFormName)
             ->cc('gerente@consultamisinmuebles.com')
             ->bcc('administrativa@consultamisinmuebles.com')
             ->view('mails.mensaje_de_contacto')
-            ->subject('Mensaje de '.ucwords(strtolower($index->name)))
-            ->to('consultamisinmuebles@gmail.com', $index->type_form->name)
+            ->subject('Mensaje de ' . $senderName)
             ->with([
-                'type_form' => $index->type_form->name,
-                'name' => ucwords(strtolower($index->name)),
+                'type_form' => $typeFormName,
+                'name' => $senderName,
                 'phone' => $index->phone,
                 'email' => $index->email,
                 'subject' => $index->subject,
                 'date' => $index->date,
                 'time' => $index->time,
-                'service' => $index->service->name,
+                'service' => $serviceName,
                 'message' => $index->message,
                 'redirect' => $index->email,
                 'address_ip' => $index->address_ip,
                 'attachments' => $index->attachments,
             ]);
+
+        if (!empty($index->email) && filter_var($index->email, FILTER_VALIDATE_EMAIL)) {
+            $mail->replyTo($index->email, $senderName);
+        }
+
+        return $mail;
     }
 }

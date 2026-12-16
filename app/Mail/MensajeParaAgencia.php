@@ -32,22 +32,33 @@ class MensajeParaAgencia extends Mailable
     public function build()
     {
         $index = $this->index;
-        return $this->from(env('MAIL_FROM_ADDRESS'))
+        $senderName = ucwords(strtolower((string) $index->name));
+        $typeFormName = optional($index->type_form)->name ?: 'Solicitud de Servicio';
+        $agencyEmail = optional($index->agency)->email ?: 'consultamisinmuebles@gmail.com';
+        $serviceName = optional($index->service)->name ?: 'Servicio Inmobiliario';
+
+        $mail = $this->from(config('mail.from.address') ?: env('MAIL_FROM_ADDRESS'))
+            ->to($agencyEmail, $typeFormName)
             ->cc('consultamisinmuebles@gmail.com')
             ->bcc('administrativa@consultamisinmuebles.com')
             ->view('mails.mensaje_para_agencia')
-            ->subject('Mensaje de '.ucwords(strtolower($index->name)))
-            ->to($index->agency->email, $index->type_form->name)
+            ->subject('Mensaje de ' . $senderName)
             ->with([
-                'type_form' => $index->type_form->name,
-                'name' => ucwords(strtolower($index->name)),
+                'type_form' => $typeFormName,
+                'name' => $senderName,
                 'phone' => $index->phone,
                 'email' => $index->email,
                 'subject' => $index->subject,
-                'service' => $index->service->name,
+                'service' => $serviceName,
                 'message' => $index->message,
                 'redirect' => $index->email,
                 'address_ip' => $index->address_ip,
             ]);
+
+        if (!empty($index->email) && filter_var($index->email, FILTER_VALIDATE_EMAIL)) {
+            $mail->replyTo($index->email, $senderName);
+        }
+
+        return $mail;
     }
 }

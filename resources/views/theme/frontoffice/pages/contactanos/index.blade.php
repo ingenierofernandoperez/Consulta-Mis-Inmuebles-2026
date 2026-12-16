@@ -103,14 +103,7 @@
                         <form id="form-contact" action="{{ route('frontoffice.contactanos.store_contact', $contact) }}"
                             method="POST" enctype="multipart/form-data" class="clearfix">
                             @csrf
-                            <div class="row" style="display:none;">
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="honeypot_agent_name">Leave this empty:</label>
-                                        <input type="text" name="honeypot_agent_name" id="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                    </div>
-                                </div>
-                            </div>
+                            @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'contact', 'withSlider' => true, 'sliderTokenId' => 'cmi_slider_token'])
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
@@ -160,7 +153,7 @@
                                     <div class="form-group">
                                         <label for="date">Fecha</label>
                                         <input type="date" class="form-control datepicker" id="date"
-                                            name="date" value="{{ old('date') }}" autocomplete="off">
+                                            name="date" min="{{ date('Y-m-d') }}" value="{{ old('date') }}" autocomplete="off">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -176,7 +169,7 @@
                                     <div class="form-group">
                                         <label for="message">Tu mensaje lo más importante<em
                                                 style="color: red;">*</em></label>
-                                        <textarea class="form-control" id="message" rows="8" name="message" required>{{ old('name') }}</textarea>
+                                        <textarea class="form-control" id="message" rows="8" name="message" required>{{ old('message') }}</textarea>
                                     </div>
                                 </div>
                                 <div class="col-md-12">
@@ -338,13 +331,19 @@
                             return 'https://picsum.photos/280/150/?image=' + Math.round(Math.random() * 99);
                         },
                         onSuccess: function() {
+                            var st = document.getElementById('cmi_slider_token');
+                            if (st) st.value = st.getAttribute('data-proof') || '';
                             document.getElementById('submitButton').removeAttribute('disabled');
                         },
                         onFail: function() {
+                            var st = document.getElementById('cmi_slider_token');
+                            if (st) st.value = '';
                             document.getElementById('submitButton').setAttribute('disabled',
                                 'disabled');
                         },
                         onRefresh: function() {
+                            var st = document.getElementById('cmi_slider_token');
+                            if (st) st.value = '';
                             document.getElementById('submitButton').setAttribute('disabled',
                                 'disabled');
                         }

@@ -50,14 +50,7 @@
                         <form id="form-contact" action="{{ route('frontoffice.pagos.store') }}"
                             method="POST" enctype="multipart/form-data" class="clearfix">
                             @csrf
-                            <div class="row" style="display:none;">
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="honeypot_agent_name">Leave this empty:</label>
-                                        <input type="text" name="honeypot_agent_name" id="honeypot_agent_name" value="" autocomplete="off" tabindex="-1">
-                                    </div>
-                                </div>
-                            </div>
+                            @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'payment', 'withSlider' => true, 'sliderTokenId' => 'cmi_slider_token_pay'])
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
@@ -291,13 +284,19 @@
                             return 'https://picsum.photos/280/150/?image=' + Math.round(Math.random() * 99);
                         },
                         onSuccess: function() {
+                            var st = document.getElementById('cmi_slider_token_pay');
+                            if (st) st.value = st.getAttribute('data-proof') || '';
                             document.getElementById('submitButton').removeAttribute('disabled');
                         },
                         onFail: function() {
+                            var st = document.getElementById('cmi_slider_token_pay');
+                            if (st) st.value = '';
                             document.getElementById('submitButton').setAttribute('disabled',
                                 'disabled');
                         },
                         onRefresh: function() {
+                            var st = document.getElementById('cmi_slider_token_pay');
+                            if (st) st.value = '';
                             document.getElementById('submitButton').setAttribute('disabled',
                                 'disabled');
                         }

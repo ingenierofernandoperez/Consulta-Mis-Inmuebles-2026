@@ -222,10 +222,10 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('nosotros', [IndexController::class, 'aboutus'])->name('nosotros.index');
     // PAGOS
     Route::get('pagos', [IndexController::class, 'pagos'])->name('pagos.index');
-    Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store');
-    Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user');
+    Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store')->middleware('throttle:5,1');
+    Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user')->middleware('throttle:15,1');
     
-    Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store');
+    Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store')->middleware('throttle:5,1');
     Route::get('unsubscribe/{id}/{email}', [SubscriptionController::class, 'unsubscribe'])->name('subscription.unsubscribe');
     Route::get('noticias', [IndexController::class, 'posts'])->name('noticias.index');
     Route::get('detalle-de-noticia/{post}', [IndexController::class, 'show_post'])->name('detalle-de-noticia.show');
@@ -246,10 +246,10 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('terminos-y-condiciones', [IndexController::class, 'terms'])->name('terminos-y-condiciones.index');
     Route::get('encuestas', [IndexController::class, 'index_survey'])->name('encuestas.index');
     Route::get('encuestas/{slug}', [IndexController::class, 'show_survey'])->name('encuestas.show');
-    Route::post('encuestas/{survey_id}', [IndexController::class, 'store_survey_response'])->name('encuestas.store');
+    Route::post('encuestas/{survey_id}', [IndexController::class, 'store_survey_response'])->name('encuestas.store')->middleware('throttle:5,1');
 // PQRSF
     Route::get('atencion-al-cliente', [IndexController::class, 'pqrsf'])->name('atencion-al-cliente.index');
-    Route::post('atencion-al-cliente', [IndexController::class, 'store_pqrsf'])->name('atencion-al-cliente.store');
+    Route::post('atencion-al-cliente', [IndexController::class, 'store_pqrsf'])->name('atencion-al-cliente.store')->middleware('throttle:5,1');
 // CONTACT
     //Route::get('contactanos/index', [ContactController::class, 'create'])->name('index.create');
     //Route::get('contactanos/create', [ContactController::class, 'create'])->name('contactanos.create');

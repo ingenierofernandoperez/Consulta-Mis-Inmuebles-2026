@@ -117,9 +117,18 @@ class IndexController extends Controller
 
     public function store_payment(Request $request)
     {
-        if ($request->filled('honeypot_agent_name')) {
-            alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente.</p>', 'success')->autoClose(60000);
-            return redirect()->back();
+        $shield = \App\Services\FormSpamShield::inspect($request, 'payment', [
+            'require_slider' => true,
+            'require_phone' => true,
+            'require_message' => true,
+        ]);
+        if (!$shield['allowed']) {
+            if ($shield['silent']) {
+                alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente.</p>', 'success')->autoClose(60000);
+                return redirect()->back();
+            }
+            alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
+            return redirect()->back()->withInput();
         }
 
         // Logic to store the payment, similar to how store_contact is done, but using the Payment model
@@ -2673,25 +2682,45 @@ class IndexController extends Controller
 
     public function store_agent(Request $request, Index $index, Property $inmueble)
     {
-        if ($request->filled('honeypot_agent_name')) {
-            alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente al agente.</p>', 'success')->autoClose(60000);
-            return redirect()->back();
+        $shield = \App\Services\FormSpamShield::inspect($request, 'agent', [
+            'require_recaptcha' => true,
+            'require_phone' => true,
+            'require_message' => true,
+        ]);
+        if (!$shield['allowed']) {
+            if ($shield['silent']) {
+                alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente al agente.</p>', 'success')->autoClose(60000);
+                return redirect()->back();
+            }
+            alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
+            return redirect()->back()->withInput();
         }
 
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        $request->merge(['address_ip' => $request->ip()]);
+
         $index = $index->store($request);
-        Mail::to($index->agent->email)->queue(new MensajeParaAgente($index));
+        $agentEmail = optional($index->agent)->email;
+        $recipient = (!empty($agentEmail) && filter_var($agentEmail, FILTER_VALIDATE_EMAIL))
+            ? $agentEmail
+            : 'consultamisinmuebles@gmail.com';
+        Mail::to($recipient)->queue(new MensajeParaAgente($index));
         $index->save();
+
+        $propTitle = e(optional($index->property)->title ?? '');
+        $propAddress = e(optional($index->property)->address ?? '');
+        $propNb = optional($index->property && method_exists($index->property, 'resolvedNeighborhood')
+            ? $index->property->resolvedNeighborhood()
+            : optional($index->property)->neighborhood)->neighborhood_name ?? '';
         $html = '<div style="text-align:left; font-size:14px; margin-top:15px;">
-            <p><strong>Nombres:</strong> '.ucwords(strtolower($index->name)).'</p>
-            <p><strong>Celular:</strong> '.$index->phone.'</p>
-            <p><strong>Email:</strong> '.$index->email.'</p>
-            <p><strong>Inmueble:</strong> '.$index->property->title.'</p>
-            <p><strong>Dirección:</strong> '.$index->property->address.', '.$index->property->neighborhood->neighborhood_name.'</p>
-            <p><strong>Mensaje:</strong> '.$index->message.'</p>';
+            <p><strong>Nombres:</strong> '.e(ucwords(strtolower($index->name))).'</p>
+            <p><strong>Celular:</strong> '.e($index->phone).'</p>
+            <p><strong>Email:</strong> '.e($index->email).'</p>
+            <p><strong>Inmueble:</strong> '.$propTitle.'</p>
+            <p><strong>Dirección:</strong> '.$propAddress.($propNb !== '' ? ', '.e($propNb) : '').'</p>
+            <p><strong>Mensaje:</strong> '.e($index->message).'</p>';
         if ($index->date && $index->time) {
-            $html .= '<p><strong>Fecha:</strong> '.$index->date.'</p>
-                      <p><strong>Hora:</strong> '.$index->time.'</p>';
+            $html .= '<p><strong>Fecha:</strong> '.e($index->date).'</p>
+                      <p><strong>Hora:</strong> '.e($index->time).'</p>';
         }
         $html .= '<hr><p style="color:#d9534f; font-size:0.95em;"><strong>Nota importante:</strong><br>Cita sin confirmar 30 min o 1 hora antes no se atiende. Y esta cita debe ser agendada con 24 horas de anticipación.</p></div>';
 
@@ -2701,12 +2730,22 @@ class IndexController extends Controller
 
     public function store_service(Request $request, Index $index, Property $inmueble)
     {
-        if ($request->filled('honeypot_agent_name')) {
-            alert()->success('Éxito','Hola '.ucwords(strtolower($request->name)).'!, tu mensaje se ha enviado con éxito. Gracias por escribirnos!');
-            return redirect()->back();
+        $shield = \App\Services\FormSpamShield::inspect($request, 'service', [
+            'require_recaptcha' => true,
+            'require_phone' => true,
+            'require_message' => true,
+        ]);
+        if (!$shield['allowed']) {
+            if ($shield['silent']) {
+                alert()->success('Éxito','Hola '.ucwords(strtolower((string) $request->name)).'!, tu mensaje se ha enviado con éxito. Gracias por escribirnos!');
+                return redirect()->back();
+            }
+            alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
+            return redirect()->back()->withInput();
         }
 
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        $request->merge(['address_ip' => $request->ip()]);
+
         $index = $index->store($request);
         Mail::to('consultamisinmuebles@gmail.com')->queue(new MensajeParaAgencia($index));
         $index->save();
@@ -2791,32 +2830,26 @@ class IndexController extends Controller
 
     public function store_contact(Request $request, Index $index, Contact $contact)
     {
-        if ($request->filled('honeypot_agent_name')) {
-            alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente.</p>', 'success')->autoClose(60000);
-            return redirect()->back();
+        $shield = \App\Services\FormSpamShield::inspect($request, 'contact', [
+            'require_slider' => true,
+            'require_phone' => true,
+            'require_message' => true,
+        ]);
+        if (!$shield['allowed']) {
+            if ($shield['silent']) {
+                alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente.</p>', 'success')->autoClose(60000);
+                return redirect()->back();
+            }
+            alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
+            return redirect()->back()->withInput();
         }
 
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        // Nunca confiar en IP enviada por el navegador
+        $request->merge(['address_ip' => $request->ip()]);
+
         $index = $index->store($request);
-        Mail::to($index->email)->queue(new MensajeDeContacto($index));
-        if ($request->hasFile('attachments'))
-        {
-            $attachments[] = $index->attachments;
-            foreach ($attachments as $attachment) {
-                $filename = $request->file('attachments');
-                $extension = $filename->extension();
-                $getFileExt = $filename + '.' + $extension;
-                $routeFilesAttachment = 'archives/contact_form/attachments/';
-                $saveFile = $attachment->move($routeFilesAttachment, $getFileExt);
-                $index->attachments[] = $saveFile;
-            }
-        }
-        /*$img = $index->img;
-        if($request->hasfile('img')){
-            $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
-            $img = 'img-' .time().".".$extension; $file->move('figmafile/setting/',$img);
-        }*/
+        // IMPORTANTE: Enviar SOLO a la agencia (nunca al email ingresado por el visitante para evitar relay/phishing)
+        Mail::to('consultamisinmuebles@gmail.com')->queue(new MensajeDeContacto($index));
         $index->save();
         alert()->success('Éxito','Hola '.ucwords(strtolower($index->name)).'!, tu mensaje se ha enviado con éxito. Gracias por escribirnos!');
         return redirect()->back();
@@ -2846,6 +2879,20 @@ class IndexController extends Controller
 
     public function store_pqrsf(Request $request)
     {
+        $shield = \App\Services\FormSpamShield::inspect($request, 'pqrsf', [
+            'require_slider' => true,
+            'require_phone' => false,
+            'require_message' => true,
+        ]);
+        if (!$shield['allowed']) {
+            if ($shield['silent']) {
+                alert()->success('Éxito', 'Tu solicitud de PQRSF ha sido enviada con éxito. Pronto nos pondremos en contacto contigo.');
+                return redirect()->back();
+            }
+            alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
+            return redirect()->back()->withInput();
+        }
+
         $request->validate([
             'type' => 'required|in:Petición,Queja,Reclamo,Sugerencia,Felicitación',
             'name' => 'required|string|max:255',
