@@ -247,7 +247,12 @@
     <meta name="resource-type" content="document" />
     <meta name="audience" content="all" />
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta http-equiv="cache-control" content="no-cache" />
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com" />
+    <link rel="dns-prefetch" href="//www.googletagmanager.com" />
     <meta name="google-signin-scope" content="profile email" />
     <meta name="revisit-after" content="2 days" />
     <meta name="rating" content="General" />
@@ -292,10 +297,98 @@
     <meta name="twitter:data1" content="{{ $agentFullname }}" />
     <meta name="twitter:label2" content="{{ $inmueble->title }}" />
     <meta name="twitter:data2" content="3 minutos" />
-    <link rel="canonical" href="{{ $propertyUrl }}" />
+    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', $propertyUrl) }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
         crossorigin="anonymous"></script>
+    @php
+        $ldCanonical = preg_replace('/^http:\/\//i', 'https://', $propertyUrl);
+        $ldPrice = $hasRentalPrice ? (float) $inmueble->rental_price : ($hasSalePrice ? (float) $inmueble->sale_price : null);
+        $ldOffer = [
+            '@type' => 'Offer',
+            'url' => $ldCanonical,
+            'priceCurrency' => $currencyIso ?: 'COP',
+            'availability' => 'https://schema.org/InStock',
+            'seller' => [
+                '@type' => 'RealEstateAgent',
+                'name' => 'Consulta Mis Inmuebles S.A.S.',
+                'url' => 'https://consultamisinmuebles.com/',
+                'telephone' => '+573203052255',
+            ],
+        ];
+        if ($ldPrice !== null) {
+            $ldOffer['price'] = $ldPrice;
+        }
+        $ldListing = [
+            '@type' => 'RealEstateListing',
+            'name' => (string) $inmueble->title,
+            'description' => (string) $cleanMetaDesc,
+            'url' => $ldCanonical,
+            'image' => $mainPhotoUrl,
+            'datePosted' => optional($inmueble->created_at)->toIso8601String(),
+            'offers' => $ldOffer,
+        ];
+        $ldPlace = [
+            '@type' => 'Place',
+            'name' => $locationSummary ?: ($cityName ?: 'Ibagué, Tolima'),
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => $cityName ?: 'Ibagué',
+                'addressRegion' => $stateName ?: 'Tolima',
+                'addressCountry' => 'CO',
+            ],
+        ];
+        if (!empty($neighborhoodName)) {
+            $ldPlace['address']['streetAddress'] = $neighborhoodName;
+        }
+        if ($hasCoords) {
+            $ldPlace['geo'] = [
+                '@type' => 'GeoCoordinates',
+                'latitude' => (float) $inmueble->latitude,
+                'longitude' => (float) $inmueble->longitude,
+            ];
+        }
+        $ldListing['contentLocation'] = $ldPlace;
+        if (!empty($inmueble->total_area) && is_numeric($inmueble->total_area)) {
+            $ldListing['floorSize'] = [
+                '@type' => 'QuantitativeValue',
+                'value' => (float) $inmueble->total_area,
+                'unitText' => $areaSymbol ?: 'm²',
+            ];
+        }
+        if (!empty($inmueble->bedrooms) && is_numeric($inmueble->bedrooms)) {
+            $ldListing['numberOfRooms'] = (int) $inmueble->bedrooms;
+        }
+        if (!empty($inmueble->bathrooms) && is_numeric($inmueble->bathrooms)) {
+            $ldListing['numberOfBathroomsTotal'] = (int) $inmueble->bathrooms;
+        }
+        $ldBreadcrumbs = [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                [
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => 'Inicio',
+                    'item' => 'https://consultamisinmuebles.com/',
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'name' => $hasRentalPrice ? 'Inmuebles en Arriendo' : 'Inmuebles en Venta',
+                    'item' => $hasRentalPrice ? 'https://consultamisinmuebles.com/inmuebles-en-arriendo' : 'https://consultamisinmuebles.com/inmuebles-en-venta',
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 3,
+                    'name' => (string) $inmueble->title,
+                    'item' => $ldCanonical,
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">
+        {!! json_encode(['@context' => 'https://schema.org', '@graph' => [$ldListing, $ldBreadcrumbs]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
     @include('theme.frontoffice.layouts.includes.head')
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/backoffice/vendors/magnific-popup/magnific-popup.css') }}">
@@ -1405,7 +1498,9 @@
                                                 <img src="{{ $slideSrc }}"
                                                     onerror="this.onerror=null;this.src='{{ $idxSlide === 0 ? $defaultPhoto : $mainPhotoUrl }}';"
                                                     alt="{{ $inmueble->title }} - Foto {{ $idxSlide + 1 }} | {{ config('app.name') }}"
-                                                    loading="{{ $idxSlide === 0 ? 'eager' : 'lazy' }}" />
+                                                    loading="{{ $idxSlide === 0 ? 'eager' : 'lazy' }}"
+                                                    fetchpriority="{{ $idxSlide === 0 ? 'high' : 'low' }}"
+                                                    decoding="async" />
                                             </div>
                                         @endforeach
                                     </div>
@@ -1686,9 +1781,9 @@
                                 </div>
                             </div>
 
-                            {{-- BLOQUE ADSENSE PRESERVADO --}}
-                            <div style="margin-bottom:20px;text-align:center;">
-                                <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+                            {{-- BLOQUE ADSENSE PRESERVADO (altura reservada para evitar CLS) --}}
+                            <div style="margin-bottom:20px;text-align:center;min-height:120px;">
+                                <ins class="adsbygoogle" style="display:block;min-height:100px;" data-ad-format="fluid"
                                     data-ad-layout-key="-gw-3+1f-3d+2z" data-ad-client="ca-pub-2525109382075091"
                                     data-ad-slot="3384940803"></ins>
                                 <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>

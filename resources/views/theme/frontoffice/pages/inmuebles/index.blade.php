@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Catálogo de Inmuebles | ' . config('app.name'))
+@section('title', 'Catálogo de Inmuebles en Arriendo y Venta | ' . config('app.name'))
+@section('meta_description', 'Explora todo el catálogo actualizado de inmuebles en arriendo y venta en Ibagué, Tolima y Colombia. Filtra por tipo de propiedad, ciudad, precio y características.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

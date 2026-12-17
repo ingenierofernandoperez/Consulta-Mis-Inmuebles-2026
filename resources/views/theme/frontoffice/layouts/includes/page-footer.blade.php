@@ -33,6 +33,7 @@
                                         <div class="property-image">
                                             <img src="{{ url('/posts/images/' . $post->id . '/' . 'main/' . $post->image) }}"
                                                 alt="{{ $post->title . ' - ' . config('app.name') }}"
+                                                loading="lazy" decoding="async"
                                                 class="image-responsive"
                                                 style="width: 100% !important; height: 100% !important; object-fit: cover;" />
                                         </div>

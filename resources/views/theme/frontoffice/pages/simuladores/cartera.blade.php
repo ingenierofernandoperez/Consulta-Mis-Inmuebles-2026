@@ -1,14 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Simulador de Compra de Cartera Hipotecaria | Consulta Mis Inmuebles')
+@section('meta_description', 'Calcula tu ahorro al cambiar de banco con nuestro simulador de compra de cartera hipotecaria. Conoce la nueva cuota mensual y el ahorro total en intereses.')
 
 @section('meta')
-<meta name="description" content="Calcula tu ahorro al cambiar de banco con nuestro simulador de compra de cartera hipotecaria. Conoce la nueva cuota mensual y el ahorro total en intereses." />
 <meta name="keywords" content="simulador compra de cartera, compra de cartera hipotecaria, calcular ahorro hipoteca, mejorar tasa de interes vivienda" />
-<meta property="og:title" content="Simulador de Compra de Cartera Hipotecaria | Consulta Mis Inmuebles" />
-<meta property="og:description" content="Calcula tu ahorro al cambiar de banco con nuestro simulador de compra de cartera hipotecaria. Conoce la nueva cuota mensual y el ahorro total en intereses." />
-<meta name="twitter:title" content="Simulador de Compra de Cartera Hipotecaria | Consulta Mis Inmuebles" />
-<meta name="twitter:description" content="Calcula tu ahorro al cambiar de banco con nuestro simulador de compra de cartera hipotecaria. Conoce la nueva cuota mensual y el ahorro total en intereses." />
 @endsection
 
 @section('content')

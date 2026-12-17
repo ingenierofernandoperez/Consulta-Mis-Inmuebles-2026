@@ -16,7 +16,12 @@
     <meta name="resource-type" content="document"/>
     <meta name="audience" content="all"/>
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta http-equiv="cache-control" content="no-cache"/>
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
+    <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
     <meta name="google-signin-scope" content="profile email"/>
     <meta name="revisit-after" content="2 days"/>
     <meta name="rating" content="General"/>
@@ -34,8 +39,7 @@
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
     <meta property="og:title" content="{{ $producto->name }}"/>
     <meta property="og:description" content="{{ $producto->name.' '.$producto->description }}"/>
-    <meta property="og:url" content="{{ url('detalle-de-enser', $producto) }}"/>
-    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-enser', $producto)) }}"/>
     <meta property="og:image" content="{{ url('images/products/image/'.$producto->image) }}"/>
     <meta property="og:image:width" content="400"/>
 	<meta property="og:image:height" content="200"/>
@@ -44,7 +48,6 @@
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
     <meta property="article:published_time" content="{{ $producto->created_at }}"/>
     <meta property="article:modified_time" content="{{ $producto->updated_at }}"/>
-    <meta property="og:description" content="{{ $producto->name.' '.$producto->description }}"/>
     <meta name="theme-color" content="#6EB04F"/>
     <meta name="brand_video_player_color" content="#6EB04F"/>
     <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
@@ -61,7 +64,7 @@
 	<meta name="twitter:data1" content="{{-- $cmi->ceo->fullname --}}"/>
 	<meta name="twitter:label2" content="{{ $producto->name }}"/>
 	<meta name="twitter:data2" content="3 minutos"/>
-    <link rel="canonical" href="{{ url('detalle-de-enser', $producto) }}"/>
+    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-enser', $producto)) }}"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
      crossorigin="anonymous"></script>

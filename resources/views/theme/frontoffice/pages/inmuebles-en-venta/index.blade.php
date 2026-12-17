@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Inmuebles en Venta | ' . config('app.name'))
+@section('title', 'Inmuebles en Venta en Ibagué y el Tolima | ' . config('app.name'))
+@section('meta_description', 'Compra casas, apartamentos, lotes, fincas y locales comerciales en venta en Ibagué y el Tolima. Acompañamiento legal, avalúos certificados y asesoría experta en Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

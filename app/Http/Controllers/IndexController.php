@@ -47,6 +47,7 @@ use App\Models\Survey;
 use App\Models\SurveyResponse;
 use App\Models\SurveyAnswer;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cache;
 use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -221,6 +222,31 @@ class IndexController extends Controller
         ];
     }
 
+    /**
+     * Catálogos públicos cacheados 5 minutos para reducir TTFB y consultas repetitivas.
+     * Se limpia automáticamente al ejecutar php artisan optimize:clear o visitar /depurar.
+     */
+    private function cachedPublicLookups(): array
+    {
+        return Cache::remember('cmi_public_lookups_v1', 300, function () {
+            return [
+                'cmi' => Agency::where('active', 'Si')->orWhere('id', '=', 1)->first(),
+                'banners' => Banner::where('active', 'Si')->get(),
+                'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+                'status' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+                'stratums' => Stratum::where('active', 'Si')->orderBy('id', 'ASC')->get(),
+                'states' => State::where('active', 'Si')->orderBy('state_name', 'ASC')->get(),
+                'cities' => City::where('active', 'Si')
+                    ->whereIn('city_code', function ($query) {
+                        $query->select('city_code')->from('properties')->where('active', 'Si');
+                    })
+                    ->orderBy('city_name', 'ASC')
+                    ->get(),
+                'recentPosts' => Post::where('active', 'Si')->orderBy('created_at', 'DESC')->take(3)->get(),
+            ];
+        });
+    }
+
     public function search(Request $request, Property $property, Index $index)
     {
         $cardRelations = $this->propertyCardRelations();
@@ -387,343 +413,139 @@ class IndexController extends Controller
     public function index(Request $request, Banner $banner, Property $property, Index $index)
     {
         $cardRelations = $this->propertyCardRelations();
+        $lookups = $this->cachedPublicLookups();
 
-        $banners = Banner::where('active', 'Si')
-        ->inRandomOrder()
-        ->get();
-        $type_banners = TypeBanner::where('active', 'Si')
-        ->get();
-        $properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->inRandomOrder()
-        ->get();
-        $products = Product::where('active', 'Si')
-        ->inRandomOrder()
-        ->get();
-        $glossaries = Glossary::where('glossaries.active', 'Si')
-        ->join('type_glossaries', 'glossaries.type_glossary_id', '=', 'type_glossaries.id')
-        ->orderBy('glossaries.name', 'ASC')
-        ->get();
-        $sale_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 2)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $renta_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 1)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $recentProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $recentPosts = Post::where('active', 'Si')
-        ->inRandomOrder()
-        ->take(3)
-        ->get();
-        $featuredProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('featured', 'Si')
-        ->inRandomOrder()
-        ->take(6)
-        ->get();
-        if ($featuredProperties->isEmpty()) {
-            $featuredProperties = Property::with($cardRelations)
+        // Una sola consulta con eager loading en lugar de 5 consultas repetidas a properties
+        $allProperties = Property::with($cardRelations)
             ->where('active', 'Si')
-            ->inRandomOrder()
-            ->take(6)
+            ->orderBy('created_at', 'DESC')
             ->get();
-        }
-        $users = User::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $services = Service::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $posts = Post::where('active', 'Si')
-        ->orderBy('id', 'DESC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', '=', 1)
-        ->first();
-        $agencies = Agency::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $neighborhoods = Neighborhood::where('active', 'Si')
-        ->orderBy('neighborhood_name', 'ASC')
-        ->get();
-        $categories = Category::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $status = Status::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $zones = Zone::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $stratums = Stratum::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $conditions = Condition::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
+
+        $sale_properties = $allProperties->where('status_id', 2)->values();
+        $renta_properties = $allProperties->where('status_id', 1)->values();
+        $recentProperties = $allProperties->take(3)->values();
+
+        $featuredPool = $allProperties->where('featured', 'Si')->values();
+        $featuredProperties = ($featuredPool->isNotEmpty() ? $featuredPool : $allProperties)
+            ->shuffle()
+            ->take(6)
+            ->values();
+
+        $banners = $lookups['banners']->shuffle()->values();
+
         return view('theme.frontoffice.pages.index.index', [
-            'cmi' => $cmi,
-            'type_banners' => $type_banners,
+            'cmi' => $lookups['cmi'],
+            'type_banners' => collect(),
             'banners' => $banners,
-            'products' => $products,
-            'properties' => $properties,
+            'products' => collect(),
+            'properties' => $allProperties,
             'sale_properties' => $sale_properties,
             'renta_properties' => $renta_properties,
-            'users' => $users,
-            'glossaries' => $glossaries,
-            'agencies' => $agencies,
-            'services' => $services,
-            'posts' => $posts,
-            'countries' => $countries,
-            'states' => $states,
-            'cities' => $cities,
-            'neighborhoods' => $neighborhoods,
-            'categories' => $categories,
-            'conditions' => $conditions,
-            'status' => $status,
-            'stratums' => $stratums,
-            'zones' => $zones,
+            'users' => collect(),
+            'glossaries' => collect(),
+            'agencies' => collect(),
+            'services' => collect(),
+            'posts' => collect(),
+            'countries' => collect(),
+            'states' => $lookups['states'],
+            'cities' => $lookups['cities'],
+            'neighborhoods' => collect(),
+            'categories' => $lookups['categories'],
+            'conditions' => collect(),
+            'status' => $lookups['status'],
+            'stratums' => $lookups['stratums'],
+            'zones' => collect(),
             'recentProperties' => $recentProperties,
-            'recentPosts' => $recentPosts,
-            'featuredProperties' => $featuredProperties
+            'recentPosts' => $lookups['recentPosts'],
+            'featuredProperties' => $featuredProperties,
         ]);
     }
 
     public function index_sales_properties(Property $property, Index $index)
     {
         $cardRelations = $this->propertyCardRelations();
+        $lookups = $this->cachedPublicLookups();
 
         $properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $sale_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 2)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $renta_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 1)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $recentProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $recentPosts = Post::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $featuredProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('featured', 'Si')
-        ->inRandomOrder()
-        ->take(5)
-        ->get();
-        if ($featuredProperties->isEmpty()) {
-            $featuredProperties = Property::with($cardRelations)
             ->where('active', 'Si')
-            ->inRandomOrder()
-            ->take(5)
+            ->orderBy('created_at', 'DESC')
             ->get();
-        }
-        $users = User::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $services = Service::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $posts = Post::where('active', 'Si')
-        ->orderBy('id', 'DESC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', '=', 1)
-        ->first();
-        $agencies = Agency::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $neighborhoods = Neighborhood::where('active', 'Si')
-        ->orderBy('neighborhood_name', 'ASC')
-        ->get();
-        $categories = Category::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $status = Status::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $conditions = Condition::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $stratums = Stratum::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $zones = Zone::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
+
+        $sale_properties = $properties->where('status_id', 2)->values();
+        $renta_properties = $properties->where('status_id', 1)->values();
+        $recentProperties = $properties->take(3)->values();
+
+        $featuredPool = $properties->where('featured', 'Si')->values();
+        $featuredProperties = ($featuredPool->isNotEmpty() ? $featuredPool : $properties)
+            ->shuffle()
+            ->take(5)
+            ->values();
+
         return view('theme.frontoffice.pages.inmuebles-en-venta.index', [
-            'cmi' => $cmi,
+            'cmi' => $lookups['cmi'],
             'properties' => $properties,
             'sale_properties' => $sale_properties,
             'renta_properties' => $renta_properties,
-            'users' => $users,
-            'agencies' => $agencies,
-            'services' => $services,
-            'posts' => $posts,
-            'countries' => $countries,
-            'states' => $states,
-            'cities' => $cities,
-            'neighborhoods' => $neighborhoods,
-            'categories' => $categories,
-            'status' => $status,
-            'conditions' => $conditions,
-            'stratums' => $stratums,
-            'zones' => $zones,
+            'users' => collect(),
+            'agencies' => collect(),
+            'services' => collect(),
+            'posts' => collect(),
+            'countries' => collect(),
+            'states' => $lookups['states'],
+            'cities' => $lookups['cities'],
+            'neighborhoods' => collect(),
+            'categories' => $lookups['categories'],
+            'status' => $lookups['status'],
+            'conditions' => collect(),
+            'stratums' => $lookups['stratums'],
+            'zones' => collect(),
             'recentProperties' => $recentProperties,
-            'recentPosts' => $recentPosts,
-            'featuredProperties' => $featuredProperties
+            'recentPosts' => $lookups['recentPosts'],
+            'featuredProperties' => $featuredProperties,
         ]);
     }
 
     public function index_rental_properties(Property $property, Index $index)
     {
         $cardRelations = $this->propertyCardRelations();
+        $lookups = $this->cachedPublicLookups();
 
         $properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $sale_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 2)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $renta_properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('status_id', 1)
-        ->orderBy('created_at', 'DESC')
-        ->get();
-        $recentProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $recentPosts = Post::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $featuredProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('featured', 'Si')
-        ->inRandomOrder()
-        ->take(5)
-        ->get();
-        if ($featuredProperties->isEmpty()) {
-            $featuredProperties = Property::with($cardRelations)
             ->where('active', 'Si')
-            ->inRandomOrder()
-            ->take(5)
+            ->orderBy('created_at', 'DESC')
             ->get();
-        }
-        $users = User::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $services = Service::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $posts = Post::where('active', 'Si')
-        ->orderBy('id', 'DESC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', '=', 1)
-        ->first();
-        $agencies = Agency::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $neighborhoods = Neighborhood::where('active', 'Si')
-        ->orderBy('neighborhood_name', 'ASC')
-        ->get();
-        $categories = Category::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $status = Status::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $conditions = Condition::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $stratums = Stratum::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $zones = Zone::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
+
+        $sale_properties = $properties->where('status_id', 2)->values();
+        $renta_properties = $properties->where('status_id', 1)->values();
+        $recentProperties = $properties->take(3)->values();
+
+        $featuredPool = $properties->where('featured', 'Si')->values();
+        $featuredProperties = ($featuredPool->isNotEmpty() ? $featuredPool : $properties)
+            ->shuffle()
+            ->take(5)
+            ->values();
+
         return view('theme.frontoffice.pages.inmuebles-en-arriendo.index', [
-            'cmi' => $cmi,
+            'cmi' => $lookups['cmi'],
             'properties' => $properties,
             'sale_properties' => $sale_properties,
             'renta_properties' => $renta_properties,
-            'users' => $users,
-            'agencies' => $agencies,
-            'services' => $services,
-            'posts' => $posts,
-            'countries' => $countries,
-            'states' => $states,
-            'cities' => $cities,
-            'neighborhoods' => $neighborhoods,
-            'categories' => $categories,
-            'status' => $status,
-            'conditions' => $conditions,
-            'stratums' => $stratums,
-            'zones' => $zones,
+            'users' => collect(),
+            'agencies' => collect(),
+            'services' => collect(),
+            'posts' => collect(),
+            'countries' => collect(),
+            'states' => $lookups['states'],
+            'cities' => $lookups['cities'],
+            'neighborhoods' => collect(),
+            'categories' => $lookups['categories'],
+            'status' => $lookups['status'],
+            'conditions' => collect(),
+            'stratums' => $lookups['stratums'],
+            'zones' => collect(),
             'recentProperties' => $recentProperties,
-            'recentPosts' => $recentPosts,
-            'featuredProperties' => $featuredProperties
+            'recentPosts' => $lookups['recentPosts'],
+            'featuredProperties' => $featuredProperties,
         ]);
     }
 
@@ -2933,75 +2755,39 @@ class IndexController extends Controller
     public function properties()
     {
         $cardRelations = $this->propertyCardRelations();
+        $lookups = $this->cachedPublicLookups();
 
         $properties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->get();
+            ->where('active', 'Si')
+            ->orderBy('created_at', 'DESC')
+            ->get();
+
         $sale_properties = $properties->where('status_id', 2)->values();
         $renta_properties = $properties->where('status_id', 1)->values();
-        $featuredProperties = Property::with($cardRelations)
-        ->where('active', 'Si')
-        ->where('featured', 'Si')
-        ->inRandomOrder()
-        ->take(5)
-        ->get();
-        if ($featuredProperties->isEmpty()) {
-            $featuredProperties = Property::with($cardRelations)
-            ->where('active', 'Si')
-            ->inRandomOrder()
+        $recentProperties = $properties->take(3)->values();
+
+        $featuredPool = $properties->where('featured', 'Si')->values();
+        $featuredProperties = ($featuredPool->isNotEmpty() ? $featuredPool : $properties)
+            ->shuffle()
             ->take(5)
-            ->get();
-        }
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', '=', 1)
-        ->first();
-        $recentPosts = Post::where('active', 'Si')
-        ->orderBy('created_at', 'DESC')
-        ->take(3)
-        ->get();
-        $countries = Country::where('active', 'Si')
-        ->orderBy('country_name', 'ASC')
-        ->get();
-        $states = State::where('active', 'Si')
-        ->orderBy('state_name', 'ASC')
-        ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
-        $categories = Category::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $status = Status::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $conditions = Condition::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
-        $stratums = Stratum::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $zones = Zone::where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->get();
+            ->values();
+
         return view('theme.frontoffice.pages.inmuebles.index', [
             'properties' => $properties,
             'sale_properties' => $sale_properties,
             'renta_properties' => $renta_properties,
             'featuredProperties' => $featuredProperties,
-            'countries' => $countries,
-            'states' => $states,
-            'cities' => $cities,
-            'categories' => $categories,
-            'status' => $status,
-            'conditions' => $conditions,
-            'stratums' => $stratums,
-            'zones' => $zones,
-            'cmi' => $cmi,
-            'recentPosts' => $recentPosts
+            'recentProperties' => $recentProperties,
+            'countries' => collect(),
+            'states' => $lookups['states'],
+            'cities' => $lookups['cities'],
+            'categories' => $lookups['categories'],
+            'status' => $lookups['status'],
+            'conditions' => collect(),
+            'stratums' => $lookups['stratums'],
+            'zones' => collect(),
+            'cmi' => $lookups['cmi'],
+            'recentPosts' => $lookups['recentPosts'],
         ]);
     }
 

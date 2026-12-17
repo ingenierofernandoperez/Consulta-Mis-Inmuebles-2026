@@ -21,7 +21,12 @@
     <meta name="resource-type" content="document"/>
     <meta name="audience" content="all"/>
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta http-equiv="cache-control" content="no-cache"/>
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
+    <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
     <meta name="google-signin-scope" content="profile email"/>
     <meta name="revisit-after" content="2 days"/>
     <meta name="rating" content="General"/>
@@ -81,7 +86,7 @@
 	<meta name="twitter:data1" content="{{ $user->ceo->fullname }}"/>
 	<meta name="twitter:label2" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
 	<meta name="twitter:data2" content="3 minutos"/>
-    <link rel="canonical" href="{{ url('glosario') }}"/>
+    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('glosario')) }}"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
      crossorigin="anonymous"></script>

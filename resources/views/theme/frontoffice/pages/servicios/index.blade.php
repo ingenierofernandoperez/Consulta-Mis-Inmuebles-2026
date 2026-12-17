@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Nuestros Servicios | ' . config('app.name'))
+@section('title', 'Servicios Inmobiliarios y Avalúos Certificados | ' . config('app.name'))
+@section('meta_description', 'Descubre nuestros servicios inmobiliarios en Ibagué y el Tolima: administración de arriendos, corretaje de ventas, avalúos certificados R.A.A. / A.N.A. y asesoría jurídica inmobiliaria.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

@@ -1,6 +1,8 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Consulta de Inmuebles | ' . config('app.name'))
+@section('title', 'Resultados de Búsqueda de Inmuebles | ' . config('app.name'))
+@section('meta_description', 'Resultados personalizados de búsqueda de inmuebles en arriendo y venta en Consulta Mis Inmuebles S.A.S. Filtra por ciudad, categoría, habitaciones y rango de precio.')
+@section('meta_robots', 'noindex, follow')
 
 @section('body_class', 'cmi-fullwidth-page')
 

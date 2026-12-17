@@ -1,14 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Simulador de Leasing Habitacional en Colombia | Consulta Mis Inmuebles')
+@section('meta_description', 'Simulador de leasing habitacional. Calcula el canon mensual y la opción de compra de tu vivienda financiada mediante leasing en Colombia.')
 
 @section('meta')
-<meta name="description" content="Simulador de leasing habitacional. Calcula el canon mensual y la opción de compra de tu vivienda financiada mediante leasing en Colombia." />
 <meta name="keywords" content="simulador leasing habitacional, calcular leasing vivienda, canon mensual leasing, opcion de compra leasing" />
-<meta property="og:title" content="Simulador de Leasing Habitacional en Colombia | Consulta Mis Inmuebles" />
-<meta property="og:description" content="Simulador de leasing habitacional. Calcula el canon mensual y la opción de compra de tu vivienda financiada mediante leasing en Colombia." />
-<meta name="twitter:title" content="Simulador de Leasing Habitacional en Colombia | Consulta Mis Inmuebles" />
-<meta name="twitter:description" content="Simulador de leasing habitacional. Calcula el canon mensual y la opción de compra de tu vivienda financiada mediante leasing en Colombia." />
 @endsection
 
 @section('content')

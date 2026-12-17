@@ -1,12 +1,13 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Contáctanos | ' . config('app.name'))
+@section('title', 'Contáctanos - Atención Inmobiliaria en Ibagué | ' . config('app.name'))
+@section('meta_description', 'Comunícate con Consulta Mis Inmuebles S.A.S. en Ibagué. Solicita asesoría para arrendar, vender, comprar o avaluar tu inmueble por WhatsApp, teléfono o formulario.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
 @section('head')
     @include('theme.frontoffice.layouts.includes.module-pages-styles')
-    <link href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v={{ time() }}" rel="stylesheet" />
+    <link href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v=2026" rel="stylesheet" />
     <style>
         .cmi-contact-top {
             display: grid;

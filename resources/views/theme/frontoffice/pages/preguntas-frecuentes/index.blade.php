@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Preguntas Frecuentes')
+@section('title', 'Preguntas Frecuentes Inmobiliarias | ' . config('app.name'))
+@section('meta_description', 'Resuelve tus dudas sobre arriendos, requisitos, compra y venta de inmuebles, avalúos certificados y administración de propiedades en Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

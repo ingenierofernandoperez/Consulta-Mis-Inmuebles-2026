@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Inmuebles en Arriendo | ' . config('app.name'))
+@section('title', 'Inmuebles en Arriendo en Ibagué y el Tolima | ' . config('app.name'))
+@section('meta_description', 'Encuentra casas, apartamentos, locales comerciales, oficinas y fincas en arriendo en Ibagué y el Tolima. Inmuebles verificados con respaldo jurídico de Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

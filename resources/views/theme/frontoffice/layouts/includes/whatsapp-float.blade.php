@@ -111,8 +111,9 @@
         if ($__waSvcType !== '' && strcasecmp($__waSvcType, $__waSvcLine) !== 0) {
             $__waSvcLine .= ' (' . $__waSvcType . ')';
         }
-        if (!empty($__waService->sale_price) && (float) $__waService->sale_price > 0) {
-            $__waSvcLine .= ' | ' . $__waService->sale_price();
+        $__waSvcRawPrice = method_exists($__waService, 'getRawOriginal') ? $__waService->getRawOriginal('sale_price') : ($__waService->getAttributes()['sale_price'] ?? null);
+        if (is_numeric($__waSvcRawPrice) && (float) $__waSvcRawPrice > 0) {
+            $__waSvcLine .= ' | $' . number_format((float) $__waSvcRawPrice, 0, ',', '.');
         }
         if ($__waSvcLine !== '') {
             $__waDetails[] = '*Servicio:* ' . $__waSvcLine;

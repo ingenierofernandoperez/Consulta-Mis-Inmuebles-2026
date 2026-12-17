@@ -23,7 +23,9 @@
                                 target="{{ $bannerHref !== 'javascript:void(0)' ? '_blank' : '_self' }}"
                                 class="cmi-hero-slide-link">
                                 <img src="{{ $bannerSrc }}" alt="{{ $banner->name ?? config('app.name') }}"
-                                    class="cmi-hero-img">
+                                    class="cmi-hero-img"
+                                    decoding="async"
+                                    @if($key == 0) fetchpriority="high" @else loading="lazy" @endif>
                             </a>
                         </div>
                     </div>

@@ -37,9 +37,50 @@
     <meta name="twitter:title" content="{{ $noticia->title }}"/>
     <meta name="twitter:description" content="{{ $postMetaDesc }}"/>
     <meta name="twitter:image" content="{{ $postMainImg }}"/>
-    <link rel="canonical" href="{{ url('detalle-de-noticia', $noticia) }}"/>
+    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-noticia', $noticia)) }}"/>
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
+    <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091" crossorigin="anonymous"></script>
+    @php
+        $newsCanonical = preg_replace('/^http:\/\//i', 'https://', url('detalle-de-noticia', $noticia));
+        $newsSchema = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'NewsArticle',
+                    'headline' => (string) $noticia->title,
+                    'description' => (string) $postMetaDesc,
+                    'image' => [$postMainImg],
+                    'datePublished' => optional($noticia->created_at)->toIso8601String(),
+                    'dateModified' => optional($noticia->updated_at ?? $noticia->created_at)->toIso8601String(),
+                    'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $newsCanonical],
+                    'author' => ['@type' => 'Person', 'name' => (string) $postAuthor],
+                    'publisher' => [
+                        '@type' => 'Organization',
+                        'name' => 'Consulta Mis Inmuebles S.A.S.',
+                        'logo' => [
+                            '@type' => 'ImageObject',
+                            'url' => 'https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png',
+                        ],
+                    ],
+                ],
+                [
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => 'https://consultamisinmuebles.com/'],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Noticias', 'item' => 'https://consultamisinmuebles.com/noticias'],
+                        ['@type' => 'ListItem', 'position' => 3, 'name' => (string) $noticia->title, 'item' => $newsCanonical],
+                    ],
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($newsSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @include('theme.frontoffice.layouts.includes.head')
     @include('theme.frontoffice.layouts.includes.module-pages-styles')
 </head>
@@ -104,6 +145,7 @@
                             <article class="cmi-surface">
                                 <div style="border-radius:12px;overflow:hidden;margin-bottom:22px;background:#0f172a;">
                                     <img src="{{ $postMainImg }}" alt="{{ $noticia->title }}"
+                                        fetchpriority="high" decoding="async"
                                         onerror="this.onerror=null;this.src='{{ url('properties/images/main_photo/image_default.png') }}';"
                                         style="width:100%;max-height:480px;object-fit:cover;display:block;">
                                 </div>

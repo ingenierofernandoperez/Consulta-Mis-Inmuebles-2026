@@ -91,6 +91,7 @@
             @endif
             <img src="{{ $cardImg }}"
                 loading="lazy"
+                decoding="async"
                 onerror="this.onerror=null;this.src='{{ $cardDefaultPhoto }}';"
                 alt="{{ ($inmueble->title ?: $cardHeading) . ' | ' . config('app.name') }}" />
             <div class="cmi-pcard-price-stack">

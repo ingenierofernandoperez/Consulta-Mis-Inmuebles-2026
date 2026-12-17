@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Términos y Condiciones')
+@section('title', 'Términos y Condiciones | ' . config('app.name'))
+@section('meta_description', 'Consulta los términos y condiciones de uso del portal inmobiliario y servicios digitales de Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

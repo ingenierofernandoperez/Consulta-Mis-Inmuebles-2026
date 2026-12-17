@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Nosotros | ' . config('app.name'))
+@section('title', 'Nosotros - Agencia Inmobiliaria en Ibagué | ' . config('app.name'))
+@section('meta_description', 'Conoce a Consulta Mis Inmuebles S.A.S., agencia inmobiliaria en Ibagué con experiencia en arriendos, ventas, administración de propiedades y avalúos certificados R.A.A. / A.N.A.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

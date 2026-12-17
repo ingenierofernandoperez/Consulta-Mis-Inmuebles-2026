@@ -1,10 +1,11 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Atención al Cliente - PQRSF')
+@section('title', 'Atención al Cliente y PQRSF | ' . config('app.name'))
+@section('meta_description', 'Radica peticiones, quejas, reclamos, sugerencias o felicitaciones (PQRSF) ante Consulta Mis Inmuebles S.A.S. Atención rápida y transparente.')
 
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('public/assets/frontoffice/css/custom/custom.css') }}">
-    <link href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v={{ time() }}" rel="stylesheet" />
+    <link href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v=2026" rel="stylesheet" />
     <style>
         #captcha-slider {
             touch-action: none;

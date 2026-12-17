@@ -195,6 +195,8 @@ Route::get('api', [ApiController::class, 'index']);
 
 // MAILS
 
+Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap.xml');
+
 // FRONTOFFICE
 Route::group(['as' => 'frontoffice.'], function () {
     Route::get('public-states/{country_id}', [UserController::class, 'states']);

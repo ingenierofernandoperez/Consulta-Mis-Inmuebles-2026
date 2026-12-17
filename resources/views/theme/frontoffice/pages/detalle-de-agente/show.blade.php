@@ -68,9 +68,44 @@
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="theme-color" content="#6EB04F"/>
     <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-    <link rel="canonical" href="{{ $agentUrl }}"/>
+    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', $agentUrl) }}"/>
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
+    <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091" crossorigin="anonymous"></script>
+    @php
+        $agentCanonical = preg_replace('/^http:\/\//i', 'https://', $agentUrl);
+        $agentSchema = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Person',
+                    'name' => (string) $agentFullname,
+                    'jobTitle' => 'Agente Inmobiliario',
+                    'description' => (string) $metaDesc,
+                    'image' => $agentPhotoUrl,
+                    'url' => $agentCanonical,
+                    'worksFor' => [
+                        '@type' => 'RealEstateAgent',
+                        'name' => 'Consulta Mis Inmuebles S.A.S.',
+                        'url' => 'https://consultamisinmuebles.com/',
+                    ],
+                ],
+                [
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => 'https://consultamisinmuebles.com/'],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Agente Inmobiliario', 'item' => $agentCanonical],
+                    ],
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($agentSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @include('theme.frontoffice.layouts.includes.head')
     <style>
         .cmi-agent-page { color: #1e293b; font-size: 14px; line-height: 1.6; }

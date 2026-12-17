@@ -1,36 +1,96 @@
-<meta name="description" content="¿Buscas o tienes un inmueble en Ibagué? Somos tu agencia inmobiliaria experta en arriendos seguros, ventas rápidas y avalúos. ¡Tu nuevo comienzo empieza hoy!"/>
-
+@php
+    $seoTitle = trim($__env->yieldContent('title')) ?: config('app.name', 'Inmobiliaria en Ibagué: Arriendos, Ventas y Avalúos | Consulta Mis Inmuebles');
+    $seoDesc = trim($__env->yieldContent('meta_description')) ?: '¿Buscas o tienes un inmueble en Ibagué y el Tolima? Somos tu agencia inmobiliaria experta en arriendos seguros, ventas rápidas y avalúos certificados R.A.A. / A.N.A.';
+    $seoRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+    $seoType = trim($__env->yieldContent('meta_type')) ?: 'website';
+    $seoImage = trim($__env->yieldContent('meta_image')) ?: 'https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png';
+    $seoCanonical = trim($__env->yieldContent('canonical')) ?: preg_replace('/^http:\/\//i', 'https://', url()->current());
+@endphp
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="theme-color" content="#6EB04F"/>
+<meta name="description" content="{{ $seoDesc }}"/>
+<meta name="robots" content="{{ $seoRobots }}"/>
+<meta name="theme-color" content="#1b5e20"/>
 <meta name="language" content="es"/>
-<link rel="canonical" href="https://consultamisinmuebles.com"/>
+<meta name="author" content="Consulta Mis Inmuebles S.A.S."/>
+<link rel="canonical" href="{{ $seoCanonical }}"/>
 
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+{{-- Preconnect / DNS Prefetch para mejorar LCP y TTFB de recursos externos --}}
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+<link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
+<link rel="dns-prefetch" href="//www.googletagmanager.com"/>
 
+{{-- Open Graph / Redes Sociales --}}
 <meta property="og:locale" content="es_CO"/>
-<meta property="og:type" content="website"/>
+<meta property="og:type" content="{{ $seoType }}"/>
 <meta property="og:site_name" content="Consulta Mis Inmuebles S.A.S."/>
-<meta property="og:title" content="Inmobiliaria experta en Ibagué | Consulta Mis Inmuebles"/>
-<meta property="og:description" content="Administramos, arrendamos y vendemos tu propiedad con total seguridad y transparencia. Descubre las mejores opciones de vivienda en Ibagué."/>
-<meta property="og:url" content="https://consultamisinmuebles.com"/>
-<meta property="og:image" content="https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png"/>
+<meta property="og:title" content="{{ $seoTitle }}"/>
+<meta property="og:description" content="{{ $seoDesc }}"/>
+<meta property="og:url" content="{{ $seoCanonical }}"/>
+<meta property="og:image" content="{{ $seoImage }}"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 
+{{-- Twitter / X Cards --}}
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:site" content="@InmueblesCMI"/>
-<meta name="twitter:title" content="Inmobiliaria experta en Ibagué | Consulta Mis Inmuebles"/>
-<meta name="twitter:description" content="Administramos, arrendamos y vendemos tu propiedad con total seguridad. ¡Encuentra tu hogar ideal o rentabiliza tu inversión en Ibagué!"/>
-<meta name="twitter:image" content="https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png"/>
+<meta name="twitter:title" content="{{ $seoTitle }}"/>
+<meta name="twitter:description" content="{{ $seoDesc }}"/>
+<meta name="twitter:image" content="{{ $seoImage }}"/>
 
+{{-- Verificaciones de plataforma y AdSense (carga única asíncrona) --}}
 <meta property="fb:app_id" content="131647651863800"/>
 <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-<meta name="google-signin-scope" content="profile email"/>
-<meta name="google-adsense-account" content="ca-pub-2525109382075091">
-<meta name="turbo-visit-control" content="reload"/>
-<meta name="author" content="Ingeniero Fernando Pérez - Consulta Mis Inmuebles S.A.S."/>
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-     crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
+<meta name="csrf-token" content="{{ csrf_token() }}"/>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091" crossorigin="anonymous"></script>
+
+{{-- Datos Estructurados Schema.org (RealEstateAgent + WebSite SearchAction) --}}
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'RealEstateAgent',
+            '@id' => 'https://consultamisinmuebles.com/#organization',
+            'name' => 'Consulta Mis Inmuebles S.A.S.',
+            'url' => 'https://consultamisinmuebles.com/',
+            'logo' => 'https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png',
+            'image' => 'https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png',
+            'telephone' => '+573203052255',
+            'email' => 'info@consultamisinmuebles.com',
+            'priceRange' => '$$',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => 'Cra 3 # 8-39 Edificio El Escorial Of. T6, Barrio La Pola',
+                'addressLocality' => 'Ibagué',
+                'addressRegion' => 'Tolima',
+                'addressCountry' => 'CO',
+            ],
+            'sameAs' => [
+                'https://www.facebook.com/consultamisinmuebles/',
+                'https://www.instagram.com/consultamisinmuebles/',
+                'https://www.youtube.com/@consultamisinmuebles',
+                'https://www.linkedin.com/in/consulta-mis-inmuebles-s-a-s-64a896201',
+            ],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => 'https://consultamisinmuebles.com/#website',
+            'url' => 'https://consultamisinmuebles.com/',
+            'name' => 'Consulta Mis Inmuebles S.A.S.',
+            'inLanguage' => 'es-CO',
+            'publisher' => ['@id' => 'https://consultamisinmuebles.com/#organization'],
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => 'https://consultamisinmuebles.com/consulta-de-inmuebles?search={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
 @yield('meta')

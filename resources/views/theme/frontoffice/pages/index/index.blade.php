@@ -1470,11 +1470,8 @@
             {{-- 8. ANUNCIOS & GOOGLE ADSENSE --}}
             @include('theme.frontoffice.layouts.includes.advertisements')
             <div class="cmi-adsense-band">
-                <div class="cmi-fluid">
-                    <script async
-                        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-                        crossorigin="anonymous"></script>
-                    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid"
+                <div class="cmi-fluid" style="min-height:120px;">
+                    <ins class="adsbygoogle" style="display:block;min-height:100px;" data-ad-format="fluid"
                         data-ad-layout-key="-86+eo+0+2-1" data-ad-client="ca-pub-2525109382075091"
                         data-ad-slot="6681435050"></ins>
                     <script>

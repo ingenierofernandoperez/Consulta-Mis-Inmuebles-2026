@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Protección de Datos')
+@section('title', 'Política de Protección de Datos Personales | ' . config('app.name'))
+@section('meta_description', 'Política de tratamiento y protección de datos personales (Ley 1581 de 2012) de Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Noticias de Interés | ' . config('app.name'))
+@section('title', 'Noticias y Blog del Sector Inmobiliario | ' . config('app.name'))
+@section('meta_description', 'Actualidad, guías, consejos legales y noticias del mercado inmobiliario en Ibagué, Tolima y Colombia. Aprende sobre arriendos, compraventa, hipotecas y avalúos.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

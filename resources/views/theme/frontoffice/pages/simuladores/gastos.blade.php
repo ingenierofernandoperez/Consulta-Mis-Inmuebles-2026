@@ -1,14 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Simulador de Gastos Notariales y de Registro | Consulta Mis Inmuebles')
+@section('meta_description', 'Calcula los gastos de escrituración, derechos notariales, beneficencia y registro al comprar o vender un inmueble en Colombia.')
 
 @section('meta')
-<meta name="description" content="Calcula los gastos de escrituración, derechos notariales, beneficencia y registro al comprar o vender un inmueble en Colombia." />
 <meta name="keywords" content="simulador gastos notariales, calcular gastos de escrituracion, gastos de registro inmueble colombia, retencion en la fuente venta inmueble" />
-<meta property="og:title" content="Simulador de Gastos Notariales y de Registro | Consulta Mis Inmuebles" />
-<meta property="og:description" content="Calcula los gastos de escrituración, derechos notariales, beneficencia y registro al comprar o vender un inmueble en Colombia." />
-<meta name="twitter:title" content="Simulador de Gastos Notariales y de Registro | Consulta Mis Inmuebles" />
-<meta name="twitter:description" content="Calcula los gastos de escrituración, derechos notariales, beneficencia y registro al comprar o vender un inmueble en Colombia." />
 @endsection
 
 @section('content')

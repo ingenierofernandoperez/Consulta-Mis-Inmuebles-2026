@@ -1,14 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Simulador de Crédito Hipotecario en Colombia | Consulta Mis Inmuebles')
+@section('meta_description', 'Calcula la cuota mensual de tu crédito hipotecario en Colombia. Simula tu préstamo de vivienda con diferentes tasas de interés y plazos.')
 
 @section('meta')
-<meta name="description" content="Calcula la cuota mensual de tu crédito hipotecario en Colombia. Simula tu préstamo de vivienda con diferentes tasas de interés y plazos." />
 <meta name="keywords" content="simulador credito hipotecario, credito de vivienda colombia, calcular cuota hipoteca, prestamo vivienda" />
-<meta property="og:title" content="Simulador de Crédito Hipotecario en Colombia | Consulta Mis Inmuebles" />
-<meta property="og:description" content="Calcula la cuota mensual de tu crédito hipotecario en Colombia. Simula tu préstamo de vivienda con diferentes tasas de interés y plazos." />
-<meta name="twitter:title" content="Simulador de Crédito Hipotecario en Colombia | Consulta Mis Inmuebles" />
-<meta name="twitter:description" content="Calcula la cuota mensual de tu crédito hipotecario en Colombia. Simula tu préstamo de vivienda con diferentes tasas de interés y plazos." />
 @endsection
 
 @section('content')
