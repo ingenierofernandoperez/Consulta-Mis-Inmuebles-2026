@@ -1446,6 +1446,10 @@
                                     <a href="{{ url('/detalle-de-inmueble/' . $inmueble->slug . '/inmueble') }}" target="_blank" class="cmi-act-btn cmi-act-btn-pdf">
                                         <i class="fa fa-file-pdf-o"></i> Descargar Ficha PDF
                                     </a>
+                                    <a href="{{ route('frontoffice.catalogo.inmueble', $inmueble->slug ?: $inmueble->id) }}#page/1" target="_blank" rel="noopener" class="cmi-act-btn"
+                                        style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff;border-color:#1b5e20;">
+                                        <i class="fa fa-book"></i> Revista 3D (Flipbook)
+                                    </a>
                                     <a href="{{ $waShareUrl }}" target="_blank" rel="noopener" class="cmi-act-btn">
                                         <i class="fa fa-share-alt"></i> Compartir WhatsApp
                                     </a>

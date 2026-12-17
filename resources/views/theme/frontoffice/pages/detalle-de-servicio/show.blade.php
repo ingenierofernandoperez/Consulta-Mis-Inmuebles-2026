@@ -121,6 +121,9 @@
                             </div>
                         </div>
                         <div class="cmi-mod-hero-pills">
+                            <a href="{{ route('frontoffice.catalogo.servicio', $servicio->slug ?: $servicio->id) }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip" style="background:#fde047;color:#0f172a;border-color:#fde047;font-weight:800;">
+                                <i class="fa fa-book"></i> Brochure 3D
+                            </a>
                             <a href="#solicitar-servicio" class="cmi-hero-chip"><i class="fa fa-paper-plane"></i> Solicitar Servicio</a>
                             <a href="javascript:void(0)" onclick="display()" class="cmi-hero-chip"><i class="fa fa-print"></i> Imprimir</a>
                             <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, deseo solicitar el servicio: ' . $servicio->name . ' (' . url('detalle-de-servicio', $servicio) . ')') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
@@ -242,6 +245,10 @@
                             <div class="cmi-side-box">
                                 <h3><i class="fa fa-compass"></i> Accesos Rápidos</h3>
                                 <div style="display:flex;flex-direction:column;gap:9px;">
+                                    <a href="{{ route('frontoffice.catalogo.servicios') }}#page/1" target="_blank" rel="noopener" class="cmi-btn-wa-soft" style="border-color:#fde047;color:#854d0e !important;background:#fefce8;justify-content:space-between;">
+                                        <span><i class="fa fa-book" style="color:#ca8a04;"></i> Catálogo 3D de Servicios</span>
+                                        <i class="fa fa-external-link"></i>
+                                    </a>
                                     <a href="{{ route('frontoffice.servicios.index') }}" class="cmi-btn-wa-soft" style="border-color:#cbd5e1;color:#0f172a !important;background:#f8fafc;justify-content:space-between;">
                                         <span><i class="fa fa-briefcase" style="color:#1b5e20;"></i> Todos los Servicios</span>
                                         <i class="fa fa-angle-right"></i>

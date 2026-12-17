@@ -24,6 +24,9 @@
                     <p class="cmi-mod-hero-sub">Soluciones integrales en venta, administración de arriendos, avalúos certificados R.A.A. / A.N.A. y asesoría legal inmobiliaria.</p>
                 </div>
                 <div class="cmi-mod-hero-pills">
+                    <a href="{{ route('frontoffice.catalogo.servicios') }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip" style="background:#fde047;color:#0f172a;border-color:#fde047;font-weight:800;">
+                        <i class="fa fa-book"></i> Catálogo 3D (Flipbook)
+                    </a>
                     <a href="{{ url('/contactanos') }}" class="cmi-hero-chip"><i class="fa fa-envelope-o"></i> Solicitar Cotización</a>
                     <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, deseo información sobre sus servicios inmobiliarios.') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
                         <i class="fa fa-whatsapp"></i> WhatsApp Directo
@@ -63,6 +66,10 @@
                                         <div class="cmi-ed-actions">
                                             <a href="{{ url('detalle-de-servicio/' . $service->slug) }}" class="cmi-btn-emerald">
                                                 Ver detalle <i class="fa fa-arrow-right"></i>
+                                            </a>
+                                            <a href="{{ route('frontoffice.catalogo.servicio', $service->slug ?: $service->id) }}#page/1" target="_blank" rel="noopener" class="cmi-btn-wa-soft"
+                                                style="background:#fefce8;border-color:#fde047;color:#854d0e !important;">
+                                                <i class="fa fa-book"></i> Brochure 3D
                                             </a>
                                             <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, me interesa el servicio: ' . $service->name . ' (' . url('detalle-de-servicio/' . $service->slug) . ')') }}"
                                                 target="_blank" rel="noopener noreferrer" class="cmi-btn-wa-soft">

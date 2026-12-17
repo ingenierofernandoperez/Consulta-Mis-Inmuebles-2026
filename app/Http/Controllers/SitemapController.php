@@ -13,7 +13,7 @@ class SitemapController extends Controller
 {
     public function index(): Response
     {
-        $xml = Cache::remember('cmi_sitemap_xml_v1', 3600, function () {
+        $xml = Cache::remember('cmi_sitemap_xml_v2', 3600, function () {
             $baseUrl = rtrim((string) config('app.url', 'https://consultamisinmuebles.com'), '/');
             if ($baseUrl === '' || strpos($baseUrl, 'localhost') !== false) {
                 $baseUrl = rtrim(url('/'), '/');
@@ -41,6 +41,9 @@ class SitemapController extends Controller
                 ['loc' => $baseUrl . '/simulador-compra-cartera', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.75'],
                 ['loc' => $baseUrl . '/simulador-gastos-notariales', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.75'],
                 ['loc' => $baseUrl . '/manual/ingresar-inmueble', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.60'],
+                ['loc' => $baseUrl . '/catalogo/arriendos', 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.88'],
+                ['loc' => $baseUrl . '/catalogo/ventas', 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.88'],
+                ['loc' => $baseUrl . '/catalogo/servicios', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.82'],
                 ['loc' => $baseUrl . '/politicas-de-privacidad', 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.40'],
                 ['loc' => $baseUrl . '/terminos-y-condiciones', 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.40'],
                 ['loc' => $baseUrl . '/proteccion-de-datos', 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.40'],

@@ -47,5 +47,15 @@
                 </a>
             </div>
         </div>
+
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;">
+            <a href="{{ route('frontoffice.catalogo.servicios') }}#page/1" target="_blank" rel="noopener" class="cmi-sec-link"
+                style="background:linear-gradient(135deg,#10192b,#1b5e20);color:#ffffff;border-color:#1b5e20;">
+                <i class="fa fa-book"></i> Ver Catálogo 3D de Servicios (Flipbook)
+            </a>
+            <a href="{{ route('frontoffice.servicios.index') }}" class="cmi-sec-link">
+                Explorar todos los servicios <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
     </div>
 </section>
