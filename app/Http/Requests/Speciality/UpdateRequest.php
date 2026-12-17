@@ -24,9 +24,11 @@ class UpdateRequest extends FormRequest
      */
     public function rules()
     {
+        $specialityId = optional($this->route('speciality'))->id;
         return [
-            'name' => 'required|unique:specialities,name,' . $this->route('speciality')->id. '|max:255',
-            'description' => 'nullable',
+            'name' => 'required|string|unique:specialities,name,' . $specialityId . '|max:255',
+            'description' => 'nullable|string',
+            'active' => 'nullable|in:Si,No',
         ];
     }
 

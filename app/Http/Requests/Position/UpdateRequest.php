@@ -24,9 +24,11 @@ class UpdateRequest extends FormRequest
      */
     public function rules()
     {
+        $positionId = optional($this->route('position'))->id;
         return [
-            'name' => 'required|unique:positions,name,' . $this->route('position')->id. '|max:255',
-            'description' => 'nullable',
+            'name' => 'required|string|unique:positions,name,' . $positionId . '|max:255',
+            'description' => 'nullable|string',
+            'active' => 'nullable|in:Si,No',
         ];
     }
 

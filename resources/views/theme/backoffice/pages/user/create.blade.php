@@ -1,481 +1,383 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Usuarios')
+@section('title', 'Nuevo Usuario | Módulo: Usuarios')
 
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.user.index') }}" style="color:black;">Usuarios</a></li>
-    <li class="breadcrumb-item active">Ingresar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.create') }}">Ingresar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.generate') }}">Pdf</a></li>
+    <li class="breadcrumb-item active">Nuevo Usuario</li>
 @endsection
 
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <form method="post" action="{{ route('backoffice.user.store') }}" enctype="multipart/form-data">
-                            {{ csrf_field() }}
-						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de usuario ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="role" name="role" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($roles as $role)
-                                                <option value="{{ $role->id }}">{{ $role->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="role">{{ __('Rol') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('role'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('role') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'person_add',
+        'title' => 'Registrar Nuevo Usuario',
+        'subtitle' => 'Completa los datos de acceso, identificación, contacto y ubicación del usuario.',
+        'actions' => [
+            ['url' => route('backoffice.user.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="type_people_id" name="type_people_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($type_peoples as $type_people)
-                                                <option value="{{ $type_people->id }}">{{ $type_people->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="type_people_id">{{ __('Tipo Persona') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('type_people_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('type_people_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="phone" type="number" name="phone" value="{{ old('phone') }}">
-                                        <label for="phone">{{ __('Celular') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('phone'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('phone') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div id="exclu" class="input-field col s12 m10 l2">
-                                        <span>Es&nbsp;WhatsApp <strong class="data-forced"> *</strong><br />
-                                            <label>
-                                                <input type="radio" class="with-gap" id="is_whatsapp" name="is_whatsapp" value="Si">
-                                                <span>Si</span>
-                                            </label>
-                                            <label>
-                                                <input type="radio" class="with-gap" id="is_whatsapp" name="is_whatsapp" value="No">
-                                                <span>No</span>
-                                            </label>
-                                        </span>
-                                        @if ($errors->has('is_whatsapp'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('is_whatsapp') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="phone_two" type="number" name="phone_two" value="{{ old('phone_two') }}">
-                                        <label for="phone_two">Celular&nbsp;Corporativo</label>
-                                        @if ($errors->has('phone_two'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('phone_two') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div id="exclu" class="input-field col s12 m10 l2">
-                                        <span>Es&nbsp;WhatsApp<br />
-                                            <label>
-                                                <input type="radio" class="with-gap" id="is_whatsapp_two" name="is_whatsapp_two" value="Si">
-                                                <span>Si</span>
-                                            </label>
-                                            <label>
-                                                <input type="radio" class="with-gap" id="is_whatsapp_two" name="is_whatsapp_two" value="No">
-                                                <span>No</span>
-                                            </label>
-                                        </span>
-                                        @if ($errors->has('is_whatsapp_two'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('is_whatsapp_two') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="email_two" type="email" name="email_two" value="{{ old('email_two') }}">
-                                        <label for="email_two">Email&nbsp;Corporativo</label>
-                                        @if ($errors->has('email_two'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('email_two') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="email" type="email" name="email" value="{{ old('email') }}">
-                                        <label for="email">Email&nbsp;Particular<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('email'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('email') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="password" type="password" name="password">
-                                        <label for="password">{{ __('Nueva Contraseña') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('password'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('password') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="password_confirmation" type="password" name="password_confirmation">
-                                        <label for="password_confirmation">{{ __('Confirma contraseña') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('password_confirmation'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('password_confirmation') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="currency_id" name="currency_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($currencies as $currency)
-                                                <option value="{{ $currency->id }}">{{ $currency->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="currency_id">{{ __('Moneda del Usuario') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('currency_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('currency_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </fieldset>
-                            <p>&nbsp;</p>
-                            <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Información básica ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="name" type="text" name="name" value="{{ old('name') }}">
-                                        <label for="name">{{ __('Nombres') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="last_name" type="text" name="last_name" value="{{ old('last_name') }}">
-                                        <label for="last_name">{{ __('Apellidos') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('last_name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('last_name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="dob" type="date" class="datepicker" name="dob" value="{{ old('dob') }}" />
-                                        <label for="dob">{{ __('Fecha Nacimiento') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('dob'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('dob') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="gender_id" name="gender_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($genders as $gender)
-                                                <option value="{{ $gender->id }}">{{ $gender->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="gender_id">{{ __('Género') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('gender_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('gender_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="type_document_id" name="type_document_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($type_documents as $type_document)
-                                                <option value="{{ $type_document->id }}">{{ $type_document->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="type_document_id">{{ __('Tipo Documento') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('type_document_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('type_document_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="document" type="number" name="document" value="{{ old('document') }}">
-                                        <label for="document">{{ __('Número Documento') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('document'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('document') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="country_id" name="country_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($countries as $country)
-                                                <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="country_id">{{ __('País Domicilio') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('country_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('country_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="state_id" name="state_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                        </select>
-                                        <label for="state_id">{{ __('Departamento Domicilio') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('state_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('state_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="city_id" name="city_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                        </select>
-                                        <label for="city_id">{{ __('Ciudad Domicilio') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('city_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('city_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="type_direction_id" name="type_direction_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($type_directions as $type_direction)
-                                                <option value="{{ $type_direction->id }}">{{ $type_direction->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="type_direction_id">{{ __('Tipo Dirección') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('type_direction_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('type_direction_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="complement" type="text" name="complement" value="{{ old('complement') }}">
-                                        <label for="complement">{{ __('Complemento') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('complement'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('complement') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l1">
-                                        <input id="numeral" type="text" name="numeral" value="{{ old('numeral') }}">
-                                        <label for="numeral">{{ __(' # ') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('numeral'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('numeral') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l1">
-                                        <input id="stripe" type="text" name="stripe" value="{{ old('stripe') }}">
-                                        <label for="stripe">{{ __(' - ') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('stripe'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('stripe') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="neighborhood_id" name="neighborhood_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            @foreach($neighborhoods as $neighborhood)
-                                                <option value="{{ $neighborhood->id }}">{{ $neighborhood->neighborhood_name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="neighborhood_id">{{ __('Barrio') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('neighborhood_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('neighborhood_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="additional" type="text" name="additional" value="{{ old('additional') }}">
-                                        <label for="additional">{{ __('Adicional') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('additional'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('additional') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="zipcode" type="number" name="zipcode" value="{{ old('zipcode') }}">
-                                        <label for="zipcode">{{ __('Código Postal') }}</label>
-                                        @if ($errors->has('zipcode'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('zipcode') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="description" name="description" class="ckeditor" cols="50" rows="10">{{ old('description') }}</textarea>
-                                        <label for="description" style="font-size: 1rem; color: #9e9e9e;">{{ __('Tu mejor frase') }}</label><br /><br />
-                                        @if ($errors->has('description'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('description') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="active" name="active" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">Selecciona</option>
-                                            <option value="Si" selected='selected'> {{ __('Si') }}</option>
-                                            <option value="No" selected='selected'> {{ __('No') }}</option>
-                                        </select>
-                                    <label for="active">{{ __('Activo') }}<strong class="data-forced"> *</strong></label>
-                                    @if ($errors->has('active'))
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong style="color:red;">{{ $errors->first('active') }}</strong>
-                                        </span>
-                                    @endif
-                                    </div>
-
-                                    <div class="file-field input-field col s12 m10 l2">
-                                        <div class="btn">
-                                            <span>{{ __('Cargar') }}</span>
-                                            <input type="file" id="photo" name="photo" value="{{ old('photo') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
-                                            <label for="photo" class="text-white">{{ __('Foto') }}</label>
-                                        </div>
-                                        <div class="file-path-wrapper">
-                                            <input class="file-path validate" type="text">
-                                        </div>
-                                        @if ($errors->has('photo'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong class="text-red">{{ $errors->first('photo') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field right col s12 m10 l8">
-                                        <input type="hidden" id="online" name="online" value="0">
-                                        <button class="btn waves-effect waves-light right" type="submit">Ingresar</button>
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+    @if($errors->any())
+        <div class="card-panel" style="background:#fef2f2 !important;border:1px solid #fecaca !important;color:#991b1b !important;margin-bottom:16px;padding:14px 18px !important;">
+            <strong style="display:block;margin-bottom:6px;">Por favor revisa los siguientes campos:</strong>
+            <ul style="margin:0;padding-left:18px;list-style:disc;">
+                @foreach($errors->all() as $err)
+                    <li style="font-size:0.85rem;">{{ $err }}</li>
+                @endforeach
+            </ul>
         </div>
-	</div>
+    @endif
+
+    <form method="post" action="{{ route('backoffice.user.store') }}" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="online" value="0">
+
+        {{-- 1. Acceso, Rol y Estado --}}
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">security</i>
+                <div>
+                    <h6>1. Cuenta, Rol y Seguridad</h6>
+                    <p>Define el rol principal, credenciales de ingreso y estado inicial de la cuenta.</p>
+                </div>
+            </div>
+            <div class="cmi-form-grid">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="role">Rol Principal <span class="req">*</span></label>
+                    <select id="role" name="role" class="cmi-select select2 browser-default" required>
+                        <option value="">Selecciona un rol...</option>
+                        @foreach($roles as $role)
+                            <option value="{{ $role->id }}" {{ old('role') == $role->id ? 'selected' : '' }}>{{ $role->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('role')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="email">Email Particular <span class="req">*</span></label>
+                    <input id="email" type="email" name="email" class="cmi-input browser-default" value="{{ old('email') }}" required placeholder="usuario@correo.com">
+                    @error('email')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="email_two">Email Corporativo</label>
+                    <input id="email_two" type="email" name="email_two" class="cmi-input browser-default" value="{{ old('email_two') }}" placeholder="opcional@consultamisinmuebles.com">
+                    @error('email_two')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="password">Contraseña <span class="req">*</span></label>
+                    <input id="password" type="password" name="password" class="cmi-input browser-default" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+                    @error('password')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="password_confirmation">Confirmar Contraseña <span class="req">*</span></label>
+                    <input id="password_confirmation" type="password" name="password_confirmation" class="cmi-input browser-default" required minlength="8" autocomplete="new-password" placeholder="Repite la contraseña">
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="active">Estado de Cuenta <span class="req">*</span></label>
+                    <select id="active" name="active" class="cmi-select browser-default" required>
+                        <option value="Si" {{ old('active', 'Si') === 'Si' ? 'selected' : '' }}>Activo (Sí)</option>
+                        <option value="No" {{ old('active') === 'No' ? 'selected' : '' }}>Inactivo (No)</option>
+                    </select>
+                    @error('active')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- 2. Identificación y Contacto --}}
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">badge</i>
+                <div>
+                    <h6>2. Información Personal y Contacto</h6>
+                    <p>Nombres completos, documento de identidad y teléfonos de contacto.</p>
+                </div>
+            </div>
+            <div class="cmi-form-grid">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="name">Nombres <span class="req">*</span></label>
+                    <input id="name" type="text" name="name" class="cmi-input browser-default" value="{{ old('name') }}" required maxlength="60">
+                    @error('name')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="last_name">Apellidos <span class="req">*</span></label>
+                    <input id="last_name" type="text" name="last_name" class="cmi-input browser-default" value="{{ old('last_name') }}" required maxlength="60">
+                    @error('last_name')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="type_people_id">Tipo de Persona</label>
+                    <select id="type_people_id" name="type_people_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona...</option>
+                        @foreach($type_peoples as $tp)
+                            <option value="{{ $tp->id }}" {{ old('type_people_id') == $tp->id ? 'selected' : '' }}>{{ $tp->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('type_people_id')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="type_document_id">Tipo de Documento</label>
+                    <select id="type_document_id" name="type_document_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona...</option>
+                        @foreach($type_documents as $td)
+                            <option value="{{ $td->id }}" {{ old('type_document_id') == $td->id ? 'selected' : '' }}>{{ $td->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('type_document_id')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="document">Número de Documento <span class="req">*</span></label>
+                    <input id="document" type="text" name="document" class="cmi-input browser-default" value="{{ old('document') }}" required maxlength="30" placeholder="Ej. 1110456789">
+                    @error('document')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="gender_id">Género</label>
+                    <select id="gender_id" name="gender_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona...</option>
+                        @foreach($genders as $g)
+                            <option value="{{ $g->id }}" {{ old('gender_id') == $g->id ? 'selected' : '' }}>{{ $g->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('gender_id')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="dob">Fecha de Nacimiento</label>
+                    <input id="dob" type="date" name="dob" class="cmi-input browser-default" value="{{ old('dob') }}">
+                    @error('dob')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="phone">Celular Particular <span class="req">*</span></label>
+                    <input id="phone" type="tel" name="phone" class="cmi-input browser-default" value="{{ old('phone') }}" required maxlength="20" placeholder="Ej. 3203052255">
+                    @error('phone')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl">¿Celular Particular tiene WhatsApp?</label>
+                    <div class="cmi-radio-row">
+                        <label><input type="radio" class="with-gap" name="is_whatsapp" value="Si" {{ old('is_whatsapp', 'Si') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label><input type="radio" class="with-gap" name="is_whatsapp" value="No" {{ old('is_whatsapp') === 'No' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="phone_two">Celular Corporativo</label>
+                    <input id="phone_two" type="tel" name="phone_two" class="cmi-input browser-default" value="{{ old('phone_two') }}" maxlength="20">
+                    @error('phone_two')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl">¿Celular Corporativo tiene WhatsApp?</label>
+                    <div class="cmi-radio-row">
+                        <label><input type="radio" class="with-gap" name="is_whatsapp_two" value="Si" {{ old('is_whatsapp_two') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
+                        <label><input type="radio" class="with-gap" name="is_whatsapp_two" value="No" {{ old('is_whatsapp_two', 'No') === 'No' ? 'checked' : '' }}><span>No</span></label>
+                    </div>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="currency_id">Moneda Preferida</label>
+                    <select id="currency_id" name="currency_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona...</option>
+                        @foreach($currencies as $cur)
+                            <option value="{{ $cur->id }}" {{ old('currency_id') == $cur->id ? 'selected' : '' }}>{{ $cur->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        {{-- 3. Ubicación y Dirección --}}
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">location_on</i>
+                <div>
+                    <h6>3. Ubicación y Domicilio</h6>
+                    <p>Selecciona país, departamento, ciudad y barrio (carga dinámica automática).</p>
+                </div>
+            </div>
+            <div class="cmi-form-grid">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="country_id">País</label>
+                    <select id="country_id" name="country_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona país...</option>
+                        @foreach($countries as $country)
+                            <option value="{{ $country->country_code }}" {{ old('country_id', $defaultCountry ?? '') == $country->country_code ? 'selected' : '' }}>{{ $country->country_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="state_id">Departamento</label>
+                    <select id="state_id" name="state_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona departamento...</option>
+                        @foreach($states as $st)
+                            <option value="{{ $st->state_code }}" {{ old('state_id') == $st->state_code ? 'selected' : '' }}>{{ $st->state_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="city_id">Ciudad</label>
+                    <select id="city_id" name="city_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona ciudad...</option>
+                        @foreach($cities as $ct)
+                            <option value="{{ $ct->city_code }}" {{ old('city_id') == $ct->city_code ? 'selected' : '' }}>{{ $ct->city_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="neighborhood_id">Barrio / Sector</label>
+                    <select id="neighborhood_id" name="neighborhood_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona barrio...</option>
+                        @foreach($neighborhoods as $nb)
+                            <option value="{{ $nb->id }}" {{ old('neighborhood_id') == $nb->id ? 'selected' : '' }}>{{ $nb->neighborhood_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="type_direction_id">Tipo de Vía</label>
+                    <select id="type_direction_id" name="type_direction_id" class="cmi-select select2 browser-default">
+                        <option value="">Selecciona...</option>
+                        @foreach($type_directions as $td)
+                            <option value="{{ $td->id }}" {{ old('type_direction_id') == $td->id ? 'selected' : '' }}>{{ $td->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="complement">Vía / Complemento</label>
+                    <input id="complement" type="text" name="complement" class="cmi-input browser-default" value="{{ old('complement') }}" placeholder="Ej. 3">
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="numeral">Número (#)</label>
+                    <input id="numeral" type="text" name="numeral" class="cmi-input browser-default" value="{{ old('numeral') }}" placeholder="Ej. 8">
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="stripe">Placa (-)</label>
+                    <input id="stripe" type="text" name="stripe" class="cmi-input browser-default" value="{{ old('stripe') }}" placeholder="Ej. 39">
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="additional">Referencia Adicional</label>
+                    <input id="additional" type="text" name="additional" class="cmi-input browser-default" value="{{ old('additional') }}" placeholder="Edificio, apto, torre...">
+                </div>
+
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="zipcode">Código Postal</label>
+                    <input id="zipcode" type="text" name="zipcode" class="cmi-input browser-default" value="{{ old('zipcode') }}" maxlength="20">
+                </div>
+            </div>
+        </div>
+
+        {{-- 4. Foto y Perfil Profesional --}}
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">photo_camera</i>
+                <div>
+                    <h6>4. Foto de Perfil y Frase / Biografía</h6>
+                    <p>Imagen visible en carnet, fichas de inmuebles y directorio de agentes.</p>
+                </div>
+            </div>
+            <div class="cmi-form-grid cols-2">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="photo">Foto de Perfil (JPG, PNG, WEBP — máx. 4 MB)</label>
+                    <input type="file" id="photo" name="photo" class="cmi-input browser-default" style="padding-top:8px !important;" accept="image/*">
+                    @error('photo')<span class="cmi-err">{{ $message }}</span>@enderror
+                    <div style="margin-top:10px;">
+                        <img id="photoPreview" src="{{ url('images/users/photos/photo_default.jpg') }}" alt="Vista previa" class="cmi-avatar-lg">
+                    </div>
+                </div>
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="description">Tu mejor frase / Biografía</label>
+                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="4" placeholder="Breve descripción o perfil profesional...">{{ old('description') }}</textarea>
+                    @error('description')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+            </div>
+
+            <div class="cmi-form-footer">
+                <a href="{{ route('backoffice.user.index') }}" class="cmi-btn-cancel">Cancelar</a>
+                <button type="submit" class="cmi-btn-save"><i class="material-icons">save</i> Guardar Usuario</button>
+            </div>
+        </div>
+    </form>
 </div>
 @endsection
 
 @section('foot')
-    <script>
-
-    </script>
-
     <script type="text/javascript" src="{{ asset('assets/backoffice/vendors/select2/select2.full.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/form-select2.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('states/states.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('cities/cities.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('neighborhoods/neighborhoods.js') }}"></script>
     <script type="text/javascript">
-        $(function(){
-            $(".select2").select2({
-                dropdownAutoWidth: true,
-                width: '100%'
-            });
-            $('.datepicker').datepicker({
-                container: '#dob',
-                firstDay: true,
-                autoClose: false,
-                isOpen: true,
-                format: 'dd/mm/yyyy',
-                i18n: {
-                    monthsFull: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
-                    months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
-                    monthsShort: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
-                    weekdays: ["Domingo","Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-                    weekdaysFull: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
-                    weekdaysShort: ["Domingo","Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-                    weekdaysAbbrev: ["D","L", "M", "M", "J", "V", "S"],
-                    selectMonths: true,
-                    selectYears: 100,
-                    cancel: 'Cancelar',
-                    done: 'OK',
-                    today: 'Hoy',
-                    clear: 'Limpiar',
-                    close: 'Ok',
-                    labelMonthNext: 'Siguiente mes',
-                    labelMonthPrev: 'Mes anterior',
-                    labelMonthSelect: 'Seleccionar mes',
-                    labelYearSelect: 'Seleccionar año',
-                    formatSubmit: 'yyyy-mm-dd'
-                }
+    $(function () {
+        $('.select2').select2({ width: '100%' });
 
+        $('#photo').on('change', function () {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) { $('#photoPreview').attr('src', e.target.result); };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        $('#country_id').on('change', function () {
+            var code = $(this).val();
+            $('#state_id').html('<option value="">Cargando...</option>').trigger('change.select2');
+            $('#city_id').html('<option value="">Selecciona ciudad...</option>').trigger('change.select2');
+            $('#neighborhood_id').html('<option value="">Selecciona barrio...</option>').trigger('change.select2');
+            if (!code) return;
+            $.get("{{ url('states') }}/" + encodeURIComponent(code), function (data) {
+                var html = '<option value="">Selecciona departamento...</option>';
+                $.each(data || [], function (_, item) {
+                    html += '<option value="' + item.state_code + '">' + item.state_name + '</option>';
+                });
+                $('#state_id').html(html).trigger('change.select2');
             });
         });
+
+        $('#state_id').on('change', function () {
+            var code = $(this).val();
+            $('#city_id').html('<option value="">Cargando...</option>').trigger('change.select2');
+            $('#neighborhood_id').html('<option value="">Selecciona barrio...</option>').trigger('change.select2');
+            if (!code) return;
+            $.get("{{ url('cities') }}/" + encodeURIComponent(code), function (data) {
+                var html = '<option value="">Selecciona ciudad...</option>';
+                $.each(data || [], function (_, item) {
+                    html += '<option value="' + item.city_code + '">' + item.city_name + '</option>';
+                });
+                $('#city_id').html(html).trigger('change.select2');
+            });
+        });
+
+        $('#city_id').on('change', function () {
+            var code = $(this).val();
+            $('#neighborhood_id').html('<option value="">Cargando...</option>').trigger('change.select2');
+            if (!code) return;
+            $.get("{{ url('neighborhoods') }}/" + encodeURIComponent(code), function (data) {
+                var html = '<option value="">Selecciona barrio...</option>';
+                $.each(data || [], function (_, item) {
+                    html += '<option value="' + item.id + '">' + item.neighborhood_name + '</option>';
+                });
+                $('#neighborhood_id').html(html).trigger('change.select2');
+            });
+        });
+    });
     </script>
 @endsection

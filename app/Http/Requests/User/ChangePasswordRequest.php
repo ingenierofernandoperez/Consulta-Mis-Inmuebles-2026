@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Requests\User;
-use Illuminate\support\Facades\Hash;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ChangePasswordRequest extends FormRequest
@@ -36,17 +36,17 @@ class ChangePasswordRequest extends FormRequest
                     }
                 }
             ],
-            'password' => 'required', 'string', 'min:8', 'confirmed'
+            'password' => 'required|string|min:8|confirmed',
         ];
     }
 
     public function messages()
     {
         return [
-            'old_password.required' => 'La antigua contraseña es requerida',
-            'old_password.string' => 'El valor no es correcto',
-            'old_password.min' => 'Solo se permiten 8 caracteres mínimo',
-            'old_password.confirmed' => 'La contraseña no ha sido confirmada',
+            'old_password.required' => 'La contraseña actual es requerida',
+            'password.required' => 'La nueva contraseña es requerida',
+            'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres',
+            'password.confirmed' => 'La confirmación de contraseña no coincide',
         ];
     }
 }

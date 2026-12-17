@@ -233,35 +233,101 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         parent::boot();
         static::created(function($user){
-            Mail::to('consultamisinmuebles@gmail.com')->send(new NuevoUsuarioRegistrado($user));
-            Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioEliminado($user));
-            Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioRestaurado($user));
+            try {
+                if (config('mail.default') && config('mail.default') !== 'array') {
+                    Mail::to('consultamisinmuebles@gmail.com')->send(new NuevoUsuarioRegistrado($user));
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('No se pudo enviar correo de nuevo usuario: ' . $e->getMessage());
+            }
         });
     }
 
     // ALMACENAMIENTO
 
+    public static function generateUniqueSlug(string $baseName, ?int $ignoreId = null): string
+    {
+        $base = Str::slug(trim($baseName), '-');
+        if ($base === '') {
+            $base = 'usuario-' . time();
+        }
+        $slug = $base;
+        $counter = 2;
+        while (
+            self::withTrashed()
+                ->where('slug', $slug)
+                ->when($ignoreId !== null, function ($q) use ($ignoreId) {
+                    $q->where('id', '!=', $ignoreId);
+                })
+                ->exists()
+        ) {
+            $slug = $base . '-' . $counter;
+            $counter++;
+        }
+        return $slug;
+    }
+
     public function store($request)
     {
-      $slug = Str::slug($request->name.'-'.$request->last_name, '-');
-      $user = self::create($request->all() + [
-        'slug' => $slug
-      ]);
-      $user->update(['password' => Hash::make($request->password)]);
-      $roles = [$request->role];
-      $user->role_assignment(null, $roles);
-      alert('Éxito', 'Usuario creado con éxito', 'success');
-      return $user;
+        $slug = self::generateUniqueSlug(trim($request->name . ' ' . $request->last_name));
+        $payload = $request->except(['_token', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo']);
+        $payload['slug'] = $slug;
+        $payload['password'] = Hash::make($request->password);
+        $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
+        $payload['active'] = $request->input('active', 'Si') ?: 'Si';
+        if (empty($payload['dob'])) {
+            $payload['dob'] = null;
+        }
+        if (empty($payload['creator_id']) && Auth::check()) {
+            $payload['creator_id'] = Auth::id();
+        }
+
+        $user = self::create($payload);
+
+        $roles = $request->input('roles', []);
+        if (!is_array($roles)) {
+            $roles = [$roles];
+        }
+        if ($request->filled('role')) {
+            $roles[] = $request->input('role');
+        }
+        $roles = array_values(array_unique(array_filter($roles)));
+        if (!empty($roles)) {
+            $user->role_assignment(null, $roles);
+        }
+
+        if ($request->has('positions')) {
+            $positions = array_values(array_filter((array) $request->input('positions', [])));
+            $user->positions()->sync($positions);
+        }
+        if ($request->has('specialities')) {
+            $specialities = array_values(array_filter((array) $request->input('specialities', [])));
+            $user->specialities()->sync($specialities);
+        }
+
+        alert('Éxito', 'Usuario creado con éxito', 'success');
+        return $user;
     }
 
     public function my_update($request)
     {
-      $slug = Str::slug($request->name.'-'.$request->last_name, '-');
-      alert('Éxito','Usuario actualizado','success');
-      $user = self::update($request->all() + [
-        'slug' => $slug,
-      ]);
-      return $user;
+        $slug = self::generateUniqueSlug(trim($request->name . ' ' . $request->last_name), $this->id);
+        $payload = $request->except(['_token', '_method', 'password', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo']);
+        $payload['slug'] = $slug;
+        $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
+        if (array_key_exists('dob', $payload) && (empty($payload['dob']) || $payload['dob'] === '0000-00-00')) {
+            $payload['dob'] = null;
+        }
+        if ($request->filled('password')) {
+            $payload['password'] = Hash::make($request->password);
+        }
+        if (Auth::check()) {
+            $payload['editor_id'] = Auth::id();
+        }
+
+        $updated = $this->update($payload);
+        alert('Éxito', 'Usuario actualizado correctamente', 'success');
+        return $updated;
     }
 
     public function show_phone()
@@ -294,20 +360,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function role_assignment($request, array $roles = null)
     {
-      $roles = (is_null($roles)) ? $request->roles : $roles;
-      $this->permission_mass_assignment($roles);
-      $this->roles()->sync($roles);
-      $this->verify_permission_integrity($roles);
-      alert('Éxito','Roles asignados', 'success');
+        $roles = is_null($roles) ? (array) optional($request)->input('roles', []) : $roles;
+        $roles = array_values(array_unique(array_filter($roles)));
+        $this->permission_mass_assignment($roles);
+        $this->roles()->sync($roles);
+        $this->unsetRelation('roles');
+        $this->verify_permission_integrity($roles);
+        $this->unsetRelation('permissions');
+        alert('Éxito', 'Roles asignados correctamente', 'success');
     }
 
     public function position_assignment($request, array $positions = null)
     {
-      $positions = (is_null($positions)) ? $request->positions : $positions;
-      $this->permission_mass_assignment($positions);
-      $this->positions()->sync($positions);
-      $this->verify_permission_integrity($positions);
-      alert('Éxito','Cargos asignados', 'success');
+        $positions = is_null($positions) ? (array) optional($request)->input('positions', []) : $positions;
+        $positions = array_values(array_unique(array_filter($positions)));
+        $this->positions()->sync($positions);
+        $this->unsetRelation('positions');
+        alert('Éxito', 'Cargos asignados correctamente', 'success');
     }
 
     public function days_off()
@@ -651,9 +720,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function visible_roles()
     {
-      if($this->has_role(config('app.administrador_role'))) $roles = Role::all();
-        if($this->has_any_role([
-            config('app.administrador_role'),
+        if ($this->has_role(config('app.administrador_role'))) {
+            return Role::orderBy('name', 'ASC')->get();
+        }
+        if ($this->has_any_role([
             config('app.secretario_role'),
             config('app.agente_role'),
             config('app.referente_role'),
@@ -666,73 +736,46 @@ class User extends Authenticatable implements MustVerifyEmail
             config('app.agencia_role'),
             config('app.constructora_role'),
             config('app.visitante_role'),
-        ]))
-      {
-        $roles = Role::whereIn('slug', [
-            config('app.propietario_role'),
-            config('app.arrendatario_role'),
-            config('app.deudor_role'),
-            config('app.agente_role'),
-            config('app.referente_role')
-        ])->get();
-      }
-      return $roles;
+        ])) {
+            return Role::whereIn('slug', [
+                config('app.propietario_role'),
+                config('app.arrendatario_role'),
+                config('app.deudor_role'),
+                config('app.agente_role'),
+                config('app.referente_role'),
+            ])->orderBy('name', 'ASC')->get();
+        }
+        return collect();
     }
 
     public function visible_positions()
     {
-      if($this->has_role(config('app.administrador_role'))) $positions = Position::all();
-        if($this->has_any_role([
-            config('app.administrador_role'),
-            config('app.secretario_role'),
-            config('app.agente_role'),
-            config('app.referente_role'),
-            config('app.propietario_role'),
-            config('app.arrendatario_role'),
-            config('app.deudor_role'),
-            config('app.vendedor_role'),
-            config('app.comprador_role'),
-            config('app.profesional_role'),
-            config('app.agencia_role'),
-            config('app.constructora_role'),
-            config('app.visitante_role'),
-        ]))
-      {
-        $positions = Position::whereIn('slug', [
-            config('app.propietario_role'),
-            config('app.arrendatario_role'),
-            config('app.deudor_role'),
-            config('app.agente_role'),
-            config('app.referente_role')
-        ])->get();
-      }
-      return $positions;
+        return Position::orderBy('name', 'ASC')->get();
     }
 
     // OTRAS OPERACIONES
 
     public function verify_permission_integrity(array $roles)
     {
-        $permissions = $this->permissions;
-        foreach($permissions as $permission)
-        {
-        if(!in_array($permission->role->id, $roles))
-        {
-            $this->permissions()->detach($permission->id);
-        }
+        $roleIds = array_map('intval', $roles);
+        $permissions = $this->permissions()->with('role')->get();
+        foreach ($permissions as $permission) {
+            $permRoleId = (int) optional($permission->role)->id;
+            if ($permRoleId > 0 && !in_array($permRoleId, $roleIds, true)) {
+                $this->permissions()->detach($permission->id);
+            }
         }
     }
 
     public function permission_mass_assignment(array $roles)
     {
-        foreach($roles as $role)
-        {
-        if(!$this->has_role($role))
-        {
-            $role_obj = Role::findOrFail($role);
-            $permissions = $role_obj->permissions;
-            $this->permissions()->syncWithoutDetaching($permissions);
-        }
+        foreach ($roles as $roleId) {
+            if (!$this->has_role($roleId)) {
+                $roleObj = Role::with('permissions')->find($roleId);
+                if ($roleObj && $roleObj->permissions->isNotEmpty()) {
+                    $this->permissions()->syncWithoutDetaching($roleObj->permissions->pluck('id')->all());
+                }
+            }
         }
     }
 

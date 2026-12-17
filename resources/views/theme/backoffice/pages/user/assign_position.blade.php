@@ -1,121 +1,107 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Asignación de Cargos')
+@section('title', 'Asignar Cargos | ' . $user->fullname)
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.index') }}" class="black-text">Asignación de Cargos</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.create') }}">Crear</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.edit', $user) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.index') }}" style="color:black;">Usuarios</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.show', $user) }}" style="color:black;">{{ $user->fullname }}</a></li>
+    <li class="breadcrumb-item active">Cargos</li>
 @endsection
 
 @section('content')
-<div class="section users-view">
-    <div class="card-panel">
-        <div class="row">
-            <div class="col s12 m7">
-                <div class="display-flex media">
-                    <a href="javascript:void(0);" class="avatar">
-                        @if ($user->photo != NULL)
-                            <img src="{{ url('images/users/photos/'.$user->photo) }}" class="z-depth-6 circle" height="80" width="80" />
-                        @else
-                            <img src="{{ url('images/users/photos/photo_default.jpg') }}" class="z-depth-6 circle" height="80" width="80" />
-                        @endif
-                    </a>
-                    <div class="media-body">
-                        <h6 class="media-heading">
-                            <span class="users-view-name black-text">&nbsp;&nbsp;&nbsp;{{ $user->fullname }} </span>
-                            <span class="green-text">@</span>
-                            <span class="users-view-username black-text">{{ $user->document }}</span>
-                        </h6>
-                        <span class="green-text">&nbsp;&nbsp;&nbsp;ID:</span>
-                        <span class="users-view-id black-text">{{ $user->id }}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="app-email.html" class="btn-small btn-light-green"><i class="material-icons">mail_outline</i></a>
-            @if(auth()->check() && Auth::user()->has_role(config('app.administrador_role')))
-                <a href="{{ route('backoffice.user.assign_role', $user) }}" style="background-color: black; color:white !important;" class="btn-small btn-light-green">Roles</a>
-                <a href="{{ route('backoffice.user.assign_permission', $user) }}" style="background-color: green; color:white !important;" class="btn-small btn-light-green">Permisos</a>
-                <a href="{{ route('backoffice.user.assign_position', $user) }}" style="background-color: green; color:white !important;" class="btn-small btn-light-green">Cargos</a>
-            @endif
-                <a href="{{ route('backoffice.user.profile', $user) }}" style="background-color: black; color:white !important;" class="btn-small btn-light-green">Perfíl</a>
-                <a href="{{ route('backoffice.user.edit', $user) }}" class="btn-small green">Editar</a>
-            </div>
-        </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'work_outline',
+        'title' => 'Asignación de Cargos: ' . $user->fullname,
+        'subtitle' => 'Selecciona los cargos organizacionales que desempeña este usuario sin alterar sus permisos.',
+        'actions' => [
+            ['url' => route('backoffice.position.create'), 'label' => 'Nuevo Cargo', 'icon' => 'add'],
+            ['url' => route('backoffice.user.show', $user), 'label' => 'Volver a la Ficha', 'icon' => 'arrow_back'],
+        ],
+    ])
+
+    <div class="cmi-subnav-tabs">
+        <a href="{{ route('backoffice.user.show', $user) }}" class="cmi-subnav-tab"><i class="material-icons">person</i> Ficha General</a>
+        <a href="{{ route('backoffice.user.assign_role', $user) }}" class="cmi-subnav-tab"><i class="material-icons">security</i> Roles</a>
+        <a href="{{ route('backoffice.user.assign_permission', $user) }}" class="cmi-subnav-tab"><i class="material-icons">vpn_key</i> Permisos</a>
+        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab is-active"><i class="material-icons">work_outline</i> Cargos</a>
+        <a href="{{ route('backoffice.user.assign_speciality', $user) }}" class="cmi-subnav-tab"><i class="material-icons">school</i> Especialidades</a>
     </div>
 
     <div class="card">
         <div class="card-content">
-            <div class="row">
-                <div class="col s12 m3">
-                    <table class="striped">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Registrado:</td>
-                                <td title="{{ $user->created_at->diffForHumans() }}">{{ $user->created_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Actualizado:</td>
-                                <td title="{{ $user->updated_at->diffForHumans() }}" class="users-view-latest-activity black-text">{{ $user->updated_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Verificado:</td>
-                                <td class="users-view-verified black-text">Si</td>
-                            </tr>
-                            <tr>
-                                <td>Cargos:</td>
-                                <td class="users-view-role black-text">{{ $user->list_positions() }}</td>
-                            </tr>
-                            <tr>
-                                <td>Estado:</td>
-                                <td><span class=" users-view-status chip green lighten-5 green-text">Activo</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <form method="post" action="{{ route('backoffice.user.position_assignment', $user) }}">
+                @csrf
+                <div class="cmi-filter-bar">
+                    <div>
+                        <strong style="color:#0f172a;font-size:0.95rem;">Cargos disponibles</strong>
+                        <span class="cmi-badge-green" id="posCounter" style="margin-left:8px;">0 seleccionados</span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="text" id="searchPosBox" class="cmi-filter-select browser-default" placeholder="Buscar cargo...">
+                        <button type="button" class="cmi-btn-cancel" id="btnPosAll" style="padding:6px 12px;font-size:0.8rem;">Marcar todos</button>
+                        <button type="button" class="cmi-btn-cancel" id="btnPosNone" style="padding:6px 12px;font-size:0.8rem;">Limpiar</button>
+                    </div>
                 </div>
-                <div class="col s12 m9">
-                    <h6 class="green-text"><strong>{{ __('Cargos de Usuarios') }}</strong></h6><br />
-                    <form method="post" action="{{ route('backoffice.user.position_assignment', $user) }}">
-                        {{ csrf_field() }}
+
+                @if($positions->isEmpty())
+                    <p class="cmi-muted">No hay cargos registrados. Crea uno primero desde el módulo de Cargos.</p>
+                @else
+                    <div class="cmi-check-grid" id="posCardsGrid">
                         @foreach($positions as $position)
-                        <p>
-                          <label for="{{ $position->id }}">
-                            <input type="checkbox" class="filled-in" id="{{ $position->id }}" name="positions[]" value="{{ $position->id }}" @if(isset($user) && $user->has_role($position->id)) checked @endif />
-                            <span>{{ $position->name }}</span>
-                          </label>
-                        </p>
+                            @php $checked = $user->has_position($position->id); @endphp
+                            <label class="cmi-check-card {{ $checked ? 'is-checked' : '' }}" data-search="{{ mb_strtolower($position->name . ' ' . strip_tags((string) $position->description), 'UTF-8') }}">
+                                <input type="checkbox" class="pos-chk" name="positions[]" value="{{ $position->id }}" {{ $checked ? 'checked' : '' }}>
+                                <div class="cmi-check-card-body">
+                                    <strong>{{ $position->name }}</strong>
+                                    @if(!empty(trim(strip_tags((string) $position->description))))
+                                        <small>{{ \Illuminate\Support\Str::limit(strip_tags((string) $position->description), 85) }}</small>
+                                    @endif
+                                </div>
+                            </label>
                         @endforeach
-                        <div class="row" align="right">
-                            <div class="input-field col x12 s10 m6 l4">
-                                <button class="btn waves-effect waves-light right" type="submit">Asignar</button>
-                            </div>
-                        </div>
-                    </form>
+                    </div>
+                @endif
+
+                <div class="cmi-form-footer" style="margin-top:20px;">
+                    <a href="{{ route('backoffice.user.show', $user) }}" class="cmi-btn-cancel">Cancelar</a>
+                    <button type="submit" class="cmi-btn-save"><i class="material-icons">save</i> Guardar Cargos Asignados</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
 @endsection
 
 @section('foot')
-    <script type="text/javascript">
-        $(function() {
-            $('input#description, textarea#description').characterCounter();
+<script type="text/javascript">
+$(function () {
+    function refreshPos() {
+        var c = $('.pos-chk:checked').length;
+        $('#posCounter').text(c + (c === 1 ? ' seleccionado' : ' seleccionados'));
+    }
+    $('.pos-chk').on('change', function () {
+        $(this).closest('.cmi-check-card').toggleClass('is-checked', this.checked);
+        refreshPos();
+    });
+    $('#btnPosAll').on('click', function () {
+        $('#posCardsGrid .cmi-check-card:visible .pos-chk').prop('checked', true).trigger('change');
+    });
+    $('#btnPosNone').on('click', function () {
+        $('.pos-chk').prop('checked', false).trigger('change');
+    });
+    $('#searchPosBox').on('input', function () {
+        var q = $(this).val().toLowerCase().trim();
+        $('#posCardsGrid .cmi-check-card').each(function () {
+            $(this).toggle(!q || ($(this).data('search') || '').indexOf(q) !== -1);
         });
-    </script>
+    });
+    refreshPos();
+});
+</script>
 @endsection

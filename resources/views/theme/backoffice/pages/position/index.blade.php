@@ -6,7 +6,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/css/custom/custom.css') }}">
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -16,327 +16,212 @@
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.print') }}">Imprimir</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.generate') }}">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.restore') }}">Restaurar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.create') }}">Nuevo cargo</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.import') }}">Importar Excel</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.export') }}">Exportar Excel</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.position.restore') }}">Papelera</a></li>
 @endsection
 
 @section('content')
-<section class="users-list-wrapper section">
-    <div class="users-list-table">
-        <div class="card">
-            <div class="card-content">
-                <div class="responsive-table">
-                    <table id="positions" class="display black-text" role="grid" aria-describedby="positions_info" style="width:100%">
-                        <thead>
-                            <tr class="green-text">
-                                <th class="centraTh">Id</th>
-                                <th class="centraTh">Cargo</th>
-                                <th class="centraTh">Prefijo</th>
-                                <th class="centraTh">Descripción</th>
-                                <th class="centraTh">Creado</th>
-                                <th class="centraTh">Editado</th>
-                                <th class="centraTh">Eliminado</th>
-                                <th class="centraTh">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'work_outline',
+        'title' => 'Gestión de Cargos',
+        'subtitle' => 'Catálogo de cargos organizacionales asignables a los colaboradores y agentes.',
+        'actions' => [
+            ['url' => route('backoffice.position.create'), 'label' => 'Nuevo Cargo', 'icon' => 'add_circle', 'primary' => true],
+            ['url' => route('backoffice.user.index'), 'label' => 'Ver Usuarios', 'icon' => 'group'],
+            ['url' => route('backoffice.position.export'), 'label' => 'Exportar', 'icon' => 'download'],
+            ['url' => route('backoffice.position.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
+        ],
+    ])
+
+    <div class="cmi-kpi-grid">
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-green"><i class="material-icons">work</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $activeCount ?? 0 }}</div>
+                <div class="cmi-kpi-lbl">Cargos Activos</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-blue"><i class="material-icons">assignment_ind</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $assignedCount ?? 0 }}</div>
+                <div class="cmi-kpi-lbl">Con Usuarios Asignados</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete_outline</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $trashedCount ?? 0 }}</div>
+                <div class="cmi-kpi-lbl">En Papelera</div>
             </div>
         </div>
     </div>
-</section>
+
+    <div class="card">
+        <div class="card-content">
+            <div class="cmi-filter-bar">
+                <div class="cmi-pill-group" id="posStatusTabs">
+                    <button type="button" class="cmi-pill-btn {{ ($initialStatus ?? 'active') === 'active' ? 'is-active' : '' }}" data-status="active">
+                        Activos <span class="cmi-pill-cnt">{{ $activeCount ?? 0 }}</span>
+                    </button>
+                    <button type="button" class="cmi-pill-btn {{ ($initialStatus ?? 'active') === 'trashed' ? 'is-active' : '' }}" data-status="trashed">
+                        Papelera <span class="cmi-pill-cnt">{{ $trashedCount ?? 0 }}</span>
+                    </button>
+                    <button type="button" class="cmi-pill-btn {{ ($initialStatus ?? 'active') === 'all' ? 'is-active' : '' }}" data-status="all">
+                        Todos
+                    </button>
+                </div>
+            </div>
+
+            <div class="responsive-table">
+                <table id="positions" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cargo</th>
+                            <th>Descripción</th>
+                            <th>Usuarios Asignados</th>
+                            <th>Estado</th>
+                            <th>Creado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('foot')
     <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8">
-    $('body').on('click', '.botonEliminar', function(e) {
-        e.preventDefault();
-        var id = $(this).data('id');
-        var position = $(this).data('position');
-        var name = $(this).data('name');
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-        Swal.fire({
-            text: "¿Está seguro de eliminar el cargo con nombre: "+ name +"?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: 'green',
-            cancelButtonColor: 'red',
-            confirmButtonText: 'Si, eliminar',
-            cancelButtonText: 'Cancelar',
-            width: 400,
-            allowOutsideClick: false,
-            reverseButtons: true
-        }).then(function(result) {
-            if (result.value) {
-                $.ajax({
-                    url: 'position/' + id + '/destroy',
-                    method: 'DELETE',
-                    dataType:'json',
-                    success: function(resp) {
-                        if (resp.success) {
-                            Swal.fire({
-                                text: resp.message,
-                                icon: 'success',
-                                confirmButtonColor: 'green',
-                                confirmButtonText: 'Aceptar',
-                                width: 400,
-                                allowOutsideClick: false,
-                                reverseButtons: true
-                            }).then(function(result) {
-                                if (result.value) {
-                                    $("#fila"+id).remove();
-                                    window.location.reload();
-                                }
-                            });
-                        } else {
-                            toastr.error(resp.message);
-                        }
-                    },
-                    error: function(response, status, xhr) {
-                        Swal.fire({
-                            text: response.responseJSON.message,
-                            icon: 'warning',
-                            confirmButtonText: 'Aceptar',
-                        }).then(() => {
-                            $("#fila"+id).remove();
-                            //window.location.reload();
-                        });
-                    }
-                });
-            }
-        });
-    });
+    <script type="text/javascript">
     $(function () {
-        var table = $('#positions').DataTable({
-            "responsive": true,
-            "destroy": true,
-            "dom": 'Bfrtip',
-            "rowId": 'id',
-            "processing": true,
-            "serverSide": true,
-            "stateSave": false,
-            "altEditor": true,
-            "ordering": true,
-            "paging": true,
-            "info": true,
-            "type": 'POST',
-            "renderer": 'bootstrap',
-            "fixedColumns": true,
-            "searching": true,
-            "autoWidth": true,
-            "lengthMenu": [
-                [ 10, 25, 50, -1 ],
-                [ '10', '25', '50', 'Todos' ],
-            ],
-            "pageLength": 10,
-            "select": true,
-            "pagingType": "full_numbers",
-            "ajax": "{{ route('backoffice.position.index') }}",
-            "columns": [
-                {"data": 'id', "name": 'id'},
-                {"data": 'name', "name": 'name'},
-                {"data": 'slug', "name": 'slug'},
-                {"data": 'description', "name": 'description'},
-                {"data": 'created_at', "name": 'created_at'},
-                {"data": 'updated_at', "name": 'updated_at'},
-                {"data": 'deleted_at', "name": 'deleted_at'},
-                {"data": 'action', "name": 'action', "orderable": false, "searchable": false},
-            ],
-            "targets": [0, 1, 2, 3, 4, 5, 6],
-            "buttons": [
-            {
-                "text": '<u>I</u>ngresar',
-                "className": "dt-button",
-                "key": {
-                    "key": 'i',
-                    "altKey": true
-                },
-                action: function ( e, dt, node, config )
-                {
-                    window.location = "{{ route('backoffice.position.create') }}";
-                }
-            },
-            {
-                "extend": 'pdfHtml5',
-                "className": "dt-button",
-                "text": 'Pd<u>f</u>',
-                "key": {
-                    "key": 'f',
-                    "altKey": true
-                }
-            },
-            {
-                "extend": 'csvHtml5',
-                "className": "dt-button",
-                "text": 'Cs<u>v</u>',
-                "key": {
-                    "key": 'v',
-                    "altKey": true
-                }
-            },
-            {
-                "text": 'E<u>x</u>portar',
-                "className": "dt-button",
-                "key": {
-                    "key": 'x',
-                    "altKey": true
-                },
-                action: function ( e, dt, node, config )
-                {
-                    window.location = "{{ route('backoffice.position.export') }}";
-                }
-            },
-            {
-                "text": 'Impo<u>r</u>tar',
-                "className": "dt-button",
-                "key": {
-                    "key": 'r',
-                    "altKey": true
-                },
-                action: function ( e, dt, node, config )
-                {
-                    window.location = "{{ route('backoffice.position.import') }}";
-                }
-            },
-            {
-                "extend": 'print',
-                "className": "dt-button",
-                "text": 'Im<u>p</u>rimir',
-                "exportOptions": {
-                    "columns": ':visible'
-                },
-                "autoPrint": true,
-                "key": {
-                    "key": 'p',
-                    "altKey": true
-                },
-                customize: function ( win ) {
-                $(win.document.body)
-                    .css( 'font-size', '10pt' )
-                    .prepend(
-                        '<img src="https://consultamisinmuebles.com/assets/frontoffice/img/logo.png" style="position:absolute; top:0; left:0;" /><br />'
-                    );
+        var currentStatus = @json($initialStatus ?? 'active');
+        var baseUrl = "{{ url('position') }}";
+        var csrfToken = $('meta[name="csrf-token"]').attr('content');
 
-                $(win.document.body).find( 'table' )
-                    .addClass( 'compact' )
-                    .css( 'font-size', 'inherit' );
-                }
+        var table = $('#positions').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            dom: 'Bfrtip',
+            pageLength: 15,
+            lengthMenu: [[10, 15, 25, 50, -1], ['10', '15', '25', '50', 'Todos']],
+            ajax: {
+                url: "{{ route('backoffice.position.index') }}",
+                data: function (d) { d.status = currentStatus; }
             },
-            {
-                "extend": 'copyHtml5',
-                "text": 'C<u>o</u>piar',
-                "className": "dt-button copyButton",
-                "key": {
-                    "key": 'o',
-                    "altKey": true
-                }
-            },
-            {
-                "extend": 'excelHtml5',
-                "className": "dt-button",
-                "text": '<u>E</u>xcel',
-                "key": {
-                    "key": 'e',
-                    "altKey": true
-                }
-            },
-            'colvis',
-            'pageLength',
+            columns: [
+                { data: 'id', name: 'id', className: 'center-align' },
+                { data: 'name', name: 'name' },
+                { data: 'description', name: 'description' },
+                { data: 'users_summary', name: 'users_count', searchable: false },
+                { data: 'status_badge', name: 'active', className: 'center-align' },
+                { data: 'created_fmt', name: 'created_at', className: 'center-align' },
+                { data: 'action', name: 'action', orderable: false, searchable: false, className: 'center-align' }
             ],
-            "language": {
-                "url": "{{ asset('assets/backoffice/js/scripts/es_es.json') }}",
-                "decimal": ",",
-                "thousands": "."
-            },
-            "order": [
-                [1, 'asc']
+            buttons: [
+                { text: '+ Nuevo Cargo', action: function () { window.location = "{{ route('backoffice.position.create') }}"; } },
+                { extend: 'excelHtml5', text: 'Excel', exportOptions: { columns: [0, 1, 2, 3, 4, 5] } },
+                { extend: 'pdfHtml5', text: 'PDF', exportOptions: { columns: [0, 1, 2, 3, 4, 5] } },
+                { extend: 'print', text: 'Imprimir', exportOptions: { columns: [0, 1, 2, 3, 4, 5] } },
+                { extend: 'pageLength', text: 'Filas' }
             ],
-            "columnDefs": [
-                {
-                    "targets": [ 0 ],
-                    "className": "dt-center text-blue cursorManito",
-                    "autoWidth": true,
-                    "visible": true,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 1 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": true,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 2 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": true,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 3 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": true,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 4 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": false,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 5 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": false,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 6 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": false,
-                    "searchable": true,
-                    "orderable": true
-                },
-                {
-                    "targets": [ 7 ],
-                    "className": "dt-left",
-                    "autoWidth": true,
-                    "visible": true,
-                    "searchable": true,
-                    "orderable": true
+            language: {
+                sProcessing: 'Cargando cargos...',
+                sZeroRecords: 'No se encontraron cargos',
+                sEmptyTable: 'No hay cargos disponibles',
+                sInfo: 'Mostrando _START_ a _END_ de _TOTAL_ cargos',
+                sInfoEmpty: 'Sin registros',
+                sSearch: 'Buscar:',
+                oPaginate: { sFirst: 'Primero', sLast: 'Último', sNext: 'Siguiente', sPrevious: 'Anterior' }
+            }
+        });
+
+        $('#posStatusTabs').on('click', '.cmi-pill-btn', function () {
+            $('#posStatusTabs .cmi-pill-btn').removeClass('is-active');
+            $(this).addClass('is-active');
+            currentStatus = $(this).data('status');
+            table.ajax.reload();
+        });
+
+        $('body').on('click', '.botonEliminar', function (e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var name = $(this).data('name');
+            Swal.fire({
+                title: 'Enviar a papelera',
+                text: '¿Deseas eliminar el cargo "' + name + '"?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then(function (result) {
+                if (result.value) {
+                    $.ajax({
+                        url: baseUrl + '/' + id + '/destroy',
+                        method: 'DELETE',
+                        headers: { 'X-CSRF-TOKEN': csrfToken },
+                        dataType: 'json',
+                        success: function (resp) {
+                            Swal.fire({ text: resp.message, icon: 'success', confirmButtonColor: '#1b5e20' })
+                                .then(function () { window.location.reload(); });
+                        },
+                        error: function (xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'No se pudo eliminar el cargo.';
+                            Swal.fire({ text: msg, icon: 'error', confirmButtonColor: '#1b5e20' });
+                        }
+                    });
                 }
-            ]
+            });
+        });
+
+        $('body').on('click', '.botonRestaurar', function (e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var name = $(this).data('name');
+            Swal.fire({
+                title: 'Restaurar cargo',
+                text: '¿Deseas restaurar el cargo "' + name + '"?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#1b5e20',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Sí, restaurar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then(function (result) {
+                if (result.value) {
+                    $.ajax({
+                        url: baseUrl + '/' + id + '/restore_item',
+                        method: 'PUT',
+                        headers: { 'X-CSRF-TOKEN': csrfToken },
+                        dataType: 'json',
+                        success: function (resp) {
+                            Swal.fire({ text: resp.message, icon: 'success', confirmButtonColor: '#1b5e20' })
+                                .then(function () { window.location.reload(); });
+                        },
+                        error: function (xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'No se pudo restaurar el cargo.';
+                            Swal.fire({ text: msg, icon: 'error', confirmButtonColor: '#1b5e20' });
+                        }
+                    });
+                }
+            });
         });
     });
     </script>

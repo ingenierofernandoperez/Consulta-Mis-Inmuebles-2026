@@ -40,20 +40,23 @@ class Position extends Model
 
     public function store($request)
     {
-        $slug = Str::slug($request->name, '-');
-        alert('Éxito', 'Cargo creado con éxito', 'success');
-    	return self::create($request->all() + [
-            'slug' => $slug,
+        $created = self::create([
+            'name' => trim((string) $request->name),
+            'description' => $request->input('description'),
+            'active' => $request->input('active', 'Si') ?: 'Si',
         ]);
+        alert('Éxito', 'Cargo creado con éxito', 'success');
+        return $created;
     }
 
     public function my_update($request)
     {
-        $slug = Str::slug($request->name, '-');
-        self::update($request->all() + [
-            'slug' => $slug,
+        $this->update([
+            'name' => trim((string) $request->name),
+            'description' => $request->input('description'),
+            'active' => $request->input('active', $this->active ?: 'Si') ?: 'Si',
         ]);
-      alert('Éxito','Cargo actualizado','success');
+        alert('Éxito', 'Cargo actualizado correctamente', 'success');
     }
 
 // VALIDACION

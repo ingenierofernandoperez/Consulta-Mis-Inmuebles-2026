@@ -1,16 +1,19 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\User;
-use App\Models\Role;
+
 use App\Exports\RoleExport;
-use App\Imports\RoleImport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Role\StoreRequest;
 use App\Http\Requests\Role\UpdateRequest;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
+use App\Imports\RoleImport;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
 use DataTables;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class RoleController extends Controller
 {
@@ -18,84 +21,104 @@ class RoleController extends Controller
     {
         $this->middleware(['role:' . config('app.administrador_role'), 'auth', 'verified']);
     }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-
-    public function viewany()
-    {
-        //
-    }
 
     public function index(Request $request)
     {
-        $this->authorize('index', User::class);
+        $this->authorize('index', Role::class);
+
         if ($request->ajax()) {
-            $roles = Role::all();
-            return Datatables::of($roles)->addIndexColumn()
-                ->addColumn('description', function($role){
-                    return strip_tags(html_entity_decode($role->description));
+            $status = $request->input('status', 'active');
+            $query = Role::query()->withCount(['permissions', 'users']);
+
+            if ($status === 'trashed') {
+                $query->onlyTrashed();
+            } elseif ($status === 'all') {
+                $query->withTrashed();
+            }
+
+            $roles = $query->orderBy('id', 'ASC')->get();
+
+            return Datatables::of($roles)
+                ->addIndexColumn()
+                ->addColumn('slug_badge', function ($role) {
+                    return '<code class="cmi-code-pill">' . e($role->slug) . '</code>';
                 })
-                ->addColumn('action', function($role){
-                    $actions = '<div class="divAcciones">';
-                    $actions .= '<a href="'.route("backoffice.role.show", $role).'" data-code="'.$role->code.'" data-id="'.$role->id.'" class="dt-button text-black">Ver</a>';
-                    $actions .= '<a href="'.route("backoffice.role.edit", $role).'" data-code="'.$role->code.'" data-id="'.$role->id.'" class="dt-button text-black">Editar</a>';
-                    $actions .= '<a href="javascript:void(0)" data-name="'.$role->name.'" data-id="'.$role->id.'" class="dt-button text-black botonEliminar">Eliminar</a>';
+                ->addColumn('description', function ($role) {
+                    $plain = trim(strip_tags(html_entity_decode((string) $role->description)));
+                    return $plain !== '' ? e(Str::limit($plain, 90)) : '<span class="cmi-muted">Sin descripción</span>';
+                })
+                ->addColumn('permissions_badge', function ($role) {
+                    $cnt = (int) ($role->permissions_count ?? 0);
+                    return '<span class="cmi-badge-blue">' . $cnt . ' permiso' . ($cnt === 1 ? '' : 's') . '</span>';
+                })
+                ->addColumn('users_badge', function ($role) {
+                    $cnt = (int) ($role->users_count ?? 0);
+                    return '<span class="cmi-badge-green">' . $cnt . ' usuario' . ($cnt === 1 ? '' : 's') . '</span>';
+                })
+                ->addColumn('status_badge', function ($role) {
+                    if ($role->deleted_at) {
+                        return '<span class="cmi-badge-red">Eliminado</span>';
+                    }
+                    return '<span class="cmi-badge-green">Activo</span>';
+                })
+                ->addColumn('created_fmt', function ($role) {
+                    return $role->created_at ? $role->created_at->format('d/m/Y') : '-';
+                })
+                ->addColumn('action', function ($role) {
+                    $nameEsc = e($role->name);
+                    $actions = '<div class="cmi-tbl-actions">';
+                    if ($role->deleted_at) {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $role->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar rol"><i class="material-icons">restore</i><span>Restaurar</span></a>';
+                    } else {
+                        $actions .= '<a href="' . route('backoffice.role.show', $role) . '" class="cmi-act-btn cmi-act-view" title="Ver detalle"><i class="material-icons">visibility</i></a>';
+                        $actions .= '<a href="' . route('backoffice.role.edit', $role) . '" class="cmi-act-btn cmi-act-edit" title="Editar rol"><i class="material-icons">edit</i></a>';
+                        if ($role->slug !== config('app.administrador_role')) {
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $role->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar rol"><i class="material-icons">delete</i></a>';
+                        }
+                    }
                     $actions .= '</div>';
                     return $actions;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['slug_badge', 'description', 'permissions_badge', 'users_badge', 'status_badge', 'action'])
                 ->make(true);
         }
-        return view('theme.backoffice.pages.role.index');
+
+        return view('theme.backoffice.pages.role.index', [
+            'activeCount' => Role::count(),
+            'trashedCount' => Role::onlyTrashed()->count(),
+            'totalPermissions' => Permission::count(),
+            'initialStatus' => $request->input('status', 'active'),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        $this->authorize('create',Role::class);
+        $this->authorize('create', Role::class);
         return view('theme.backoffice.pages.role.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(StoreRequest $request, Role $role)
     {
         $role = $role->store($request);
         return redirect()->route('backoffice.role.show', $role);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Role  $role
-     * @return \Illuminate\Http\Response
-     */
     public function show(Role $role)
     {
-        $this->authorize('view',$role);
+        $this->authorize('view', $role);
+        $role->load(['permissions' => function ($q) {
+            $q->orderBy('name', 'ASC');
+        }, 'users' => function ($q) {
+            $q->orderBy('fullname', 'ASC');
+        }]);
+
         return view('theme.backoffice.pages.role.show', [
             'role' => $role,
             'permissions' => $role->permissions,
+            'users' => $role->users,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Role  $role
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Role $role)
     {
         $this->authorize('update', $role);
@@ -104,77 +127,95 @@ class RoleController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Role  $role
-     * @return \Illuminate\Http\Response
-     */
     public function update(UpdateRequest $request, Role $role)
     {
         $role->my_update($request);
         return redirect()->route('backoffice.role.show', $role);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Role  $role
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Role $role)
+    public function destroy(Request $request, Role $role)
     {
         $this->authorize('delete', $role);
+        if ($role->slug === config('app.administrador_role')) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'El rol Administrador del sistema no puede eliminarse.'], 422);
+            }
+            alert('Aviso', 'El rol Administrador del sistema no puede eliminarse.', 'warning');
+            return redirect()->route('backoffice.role.index');
+        }
+
         $role->delete();
-        return response()->json(['success' => true, 'message' => "Rol eliminado exitosamente."], 200);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Rol enviado a la papelera exitosamente.'], 200);
+        }
+        alert('Éxito', 'Rol eliminado exitosamente.', 'success');
+        return redirect()->route('backoffice.role.index');
     }
 
-    public function restore(User $user)
+    public function restore()
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.role.restore', [
-            'roles' => Role::onlyTrashed()->get(),
-        ]);
+        $this->authorize('restore', Role::class);
+        return redirect()->route('backoffice.role.index', ['status' => 'trashed']);
     }
 
-    public function make_restore(Role $role, User $user)
+    public function restore_item($id)
     {
-        $this->authorize('make-restore-user', $user);
+        $this->authorize('restore', Role::class);
+        $role = Role::onlyTrashed()->findOrFail($id);
         $role->restore();
-        alert('Éxito','Rol restaurado','success');
+        return response()->json(['success' => true, 'message' => 'Rol restaurado exitosamente.'], 200);
+    }
+
+    public function make_restore(Request $request)
+    {
+        $this->authorize('restore', Role::class);
+        $role = Role::onlyTrashed()->findOrFail($request->input('id'));
+        $role->restore();
+        alert('Éxito', 'Rol restaurado correctamente', 'success');
         return redirect()->route('backoffice.role.index');
     }
 
-    public function forcedelete(Role $role)
+    public function export()
     {
-        //
+        $this->authorize('export', Role::class);
+        return Excel::download(new RoleExport, 'Roles-' . date('Y-m-d') . '.xlsx');
     }
 
-    public function print(Role $role)
+    public function import()
     {
-        //
-    }
-
-    public function export(Request $request, User $user)
-    {
-        $this->authorize('export', $user);
-        return Excel::download(new RoleExport, 'Roles.xlsx');
-        return redirect()->route('backoffice.role.index');
-        alert('Éxito','Roles exportados','success');
-    }
-
-    public function import(Request $request, User $user)
-    {
-        $this->authorize('import', $user);
+        $this->authorize('import', Role::class);
         return view('theme.backoffice.pages.role.import');
     }
 
-    public function make_import(Request $request, User $user)
+    public function make_import(Request $request)
     {
-        $this->authorize('import', $user);
-        Excel::import(new RoleImport, $request->file('excel'));
+        $this->authorize('import', Role::class);
+        $request->validate([
+            'excel' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [
+            'excel.required' => 'Debes seleccionar un archivo Excel (.xlsx, .xls o .csv).',
+            'excel.mimes' => 'Formato no soportado. Usa archivos .xlsx, .xls o .csv.',
+        ]);
+
+        try {
+            Excel::import(new RoleImport, $request->file('excel'));
+            alert('Éxito', 'Roles importados correctamente', 'success');
+        } catch (\Throwable $e) {
+            alert('Error', 'No se pudo importar el archivo: ' . $e->getMessage(), 'error');
+            return back();
+        }
         return redirect()->route('backoffice.role.index');
-        alert('Éxito','Roles importados','success');
+    }
+
+    public function print()
+    {
+        $this->authorize('index', Role::class);
+        return redirect()->route('backoffice.role.index');
+    }
+
+    public function generate()
+    {
+        $this->authorize('index', Role::class);
+        return redirect()->route('backoffice.role.index');
     }
 }

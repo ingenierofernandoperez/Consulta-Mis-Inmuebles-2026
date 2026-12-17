@@ -1,92 +1,77 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Roles')
+@section('title', 'Nuevo Rol | Módulo: Roles')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.role.index') }}" style="color:black;">Roles</a></li>
-    <li class="breadcrumb-item active">Crear</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.role.create') }}">Ingresar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.role.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.role.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.role.generate') }}">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.role.restore') }}">Restaurar</a></li>
+    <li class="breadcrumb-item active">Nuevo Rol</li>
 @endsection
 
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.role.store') }}">
-                            {{ csrf_field() }}
-						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Rol ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="name" type="text" name="name" value="{{ old('name') }}">
-                                        <label for="name">{{ __('Rol *') }}</label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'add_moderator',
+        'title' => 'Crear Nuevo Rol',
+        'subtitle' => 'Define el nombre, prefijo técnico (slug) y alcance funcional del rol.',
+        'actions' => [
+            ['url' => route('backoffice.role.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="slug" type="text" name="slug" value="{{ old('slug') }}">
-                                        <label for="slug">{{ __('Prefijo *') }}</label>
-                                        @if ($errors->has('slug'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('slug') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="description" name="description" class="ckeditor" cols="50" rows="10">{{ old('description') }}</textarea>
-                                        <label for="description" style="font-size: 1rem; color: #9e9e9e;">{{ __('Descripción') }}</label><br /><br />
-                                        @if ($errors->has('description'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('description') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-		              	        </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l12">
-                                        <button class="btn waves-effect waves-light right" type="submit">Ingresar
-                                            <i class="material-icons right">send</i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+    <form method="post" action="{{ route('backoffice.role.store') }}">
+        @csrf
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">security</i>
+                <div>
+                    <h6>Datos del Rol</h6>
+                    <p>El prefijo se genera automáticamente y puedes ajustarlo si lo necesitas.</p>
+                </div>
+            </div>
+            <div class="cmi-form-grid cols-2">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="name">Nombre del Rol <span class="req">*</span></label>
+                    <input id="name" type="text" name="name" class="cmi-input browser-default" value="{{ old('name') }}" required maxlength="255" placeholder="Ej. Supervisor Comercial">
+                    @error('name')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="slug">Prefijo (Slug)</label>
+                    <input id="slug" type="text" name="slug" class="cmi-input browser-default" value="{{ old('slug') }}" maxlength="255" placeholder="supervisor-comercial">
+                    <span class="cmi-help">Se usa internamente para identificar el rol en las reglas de seguridad.</span>
+                    @error('slug')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+                <div class="cmi-field span-full">
+                    <label class="cmi-lbl" for="description">Descripción</label>
+                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="4" placeholder="Describe las responsabilidades y alcance de este rol...">{{ old('description') }}</textarea>
+                    @error('description')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+            </div>
+            <div class="cmi-form-footer">
+                <a href="{{ route('backoffice.role.index') }}" class="cmi-btn-cancel">Cancelar</a>
+                <button type="submit" class="cmi-btn-save"><i class="material-icons">save</i> Guardar Rol</button>
+            </div>
         </div>
-	</div>
+    </form>
 </div>
 @endsection
 
 @section('foot')
-    <script>
-        
-    </script>
-
-    <script type="text/javascript">
-        $(function() {
-        });
-    </script>
+<script type="text/javascript">
+$(function () {
+    var manualSlug = false;
+    $('#slug').on('input', function () { manualSlug = $(this).val().trim().length > 0; });
+    $('#name').on('input', function () {
+        if (manualSlug) return;
+        var s = $(this).val().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        $('#slug').val(s);
+    });
+});
+</script>
 @endsection

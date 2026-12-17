@@ -1,169 +1,163 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Asignación de Permisos')
+@section('title', 'Asignar Permisos | ' . $user->fullname)
 
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.index') }}" style="color:black;">Asignación de Permisos</a></li>
-    <li class="breadcrumb-item active">Asignar Permisos</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.create') }}">Crear</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.show', $user) }}">Mostrar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.index') }}" style="color:black;">Usuarios</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.show', $user) }}" style="color:black;">{{ $user->fullname }}</a></li>
+    <li class="breadcrumb-item active">Permisos</li>
 @endsection
 
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <div class="text-center text-black"><h5><span class="text-green">Usuario:</span> {{ $user->fullname }}</h5></div>
-                        <form id="permissions" class="row" method="post" action="{{ route('backoffice.user.permission_assignment', $user) }}" enctype="multipart/form-data">
-                            {{ csrf_field() }}
-                            <div class="col s12" style="margin-bottom: 20px;">
-                                <label style="color: green; font-size:18px !important; margin-right: 20px;">
-                                    <input type="checkbox" class="filled-in" id="checkAll" />
-                                    <span></span> Seleccionar Todos
-                                </label>
-                                <button class="btn waves-effect waves-light right" type="submit">Asignar
-                                    <i class="material-icons right">send</i>
-                                </button>
-                            </div>
-						    <table id="page-length-option" class="display">
-                                <thead>
-                                  <tr style="color: black;">
-                                    <th>{{ __('Rol') }}</th>
-                                    <th>{{ __('CHECK') }}</th>
-                                    <th>{{ __('ID') }}</th>
-                                    <th>{{ __('Permiso') }}</th>
-                                    <th>{{ __('Prefijo') }}</th>
-                                    <th>{{ __('Descripción') }}</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($roles as $role)
-                                        @foreach($role->permissions as $permission)
-                                        <tr style="color: black;">
-                                            <td><span class="badge new" data-badge-caption="" style="float: left;">{{ $role->name }}</span></td>
-                                            <td>
-                                                <label for="{{ $permission->id }}">
-                                                    <input type="checkbox" class="filled-in" id="{{ $permission->id }}" name="permissions[]" value="{{ $permission->id }}" @if($user->has_permission($permission->id)) checked @endif>
-                                                    <span> </span>
-                                                </label>
-                                            </td>
-                                            <td>{{ $permission->id }}</td>
-                                            <td>{{ $permission->name }}</td>
-                                            <td>{{ $permission->slug }}</td>
-                                            <td>{{ $permission->description }}</td>
-                                        </tr>
-                                        @endforeach
-                                    @endforeach
-                                </tbody>
-                            </table>
-                            <div class="col s12" style="margin-top: 20px;">
-                                <button class="btn waves-effect waves-light right" type="submit">Asignar
-                                    <i class="material-icons right">send</i>
-                                </button>
-                            </div>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+@php
+    $totalAvailable = 0;
+    foreach ($roles as $r) {
+        $totalAvailable += $r->permissions->count();
+    }
+@endphp
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'vpn_key',
+        'title' => 'Asignación de Permisos: ' . $user->fullname,
+        'subtitle' => 'Todos los permisos de sus roles activos en una sola vista sin pérdidas por paginación.',
+        'actions' => [
+            ['url' => route('backoffice.user.assign_role', $user), 'label' => 'Gestionar Roles', 'icon' => 'security'],
+            ['url' => route('backoffice.user.show', $user), 'label' => 'Volver a la Ficha', 'icon' => 'arrow_back'],
+        ],
+    ])
+
+    <div class="cmi-subnav-tabs">
+        <a href="{{ route('backoffice.user.show', $user) }}" class="cmi-subnav-tab"><i class="material-icons">person</i> Ficha General</a>
+        <a href="{{ route('backoffice.user.assign_role', $user) }}" class="cmi-subnav-tab"><i class="material-icons">security</i> Roles</a>
+        <a href="{{ route('backoffice.user.assign_permission', $user) }}" class="cmi-subnav-tab is-active"><i class="material-icons">vpn_key</i> Permisos</a>
+        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab"><i class="material-icons">work_outline</i> Cargos</a>
+        <a href="{{ route('backoffice.user.assign_speciality', $user) }}" class="cmi-subnav-tab"><i class="material-icons">school</i> Especialidades</a>
+    </div>
+
+    @if($roles->isEmpty() || $totalAvailable === 0)
+        <div class="card">
+            <div class="card-content" style="text-align:center;padding:34px 20px !important;">
+                <i class="material-icons" style="font-size:46px;color:#94a3b8;">lock_outline</i>
+                <h6 style="font-weight:800;color:#0f172a;margin:8px 0 4px;">No hay permisos disponibles para los roles actuales</h6>
+                <p class="cmi-muted" style="margin:0 0 16px;">Asigna primero al menos un rol con permisos configurados a este usuario.</p>
+                <a href="{{ route('backoffice.user.assign_role', $user) }}" class="cmi-btn-save"><i class="material-icons">security</i> Asignar Roles</a>
+            </div>
         </div>
-	</div>
+    @else
+        <form method="post" action="{{ route('backoffice.user.permission_assignment', $user) }}">
+            @csrf
+            <div class="card">
+                <div class="card-content">
+                    <div class="cmi-filter-bar" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+                        <div>
+                            <strong style="color:#0f172a;font-size:0.95rem;">Control Masivo de Permisos</strong>
+                            <span class="cmi-badge-green" id="permSelectedCounter" style="margin-left:8px;">0 / {{ $totalAvailable }} activos</span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" id="searchPermBox" class="cmi-filter-select browser-default" placeholder="Buscar permiso o prefijo..." style="min-width:240px;">
+                            <button type="button" class="cmi-btn-cancel" id="btnAllPermOn" style="padding:6px 12px;font-size:0.8rem;">Marcar todos</button>
+                            <button type="button" class="cmi-btn-cancel" id="btnAllPermOff" style="padding:6px 12px;font-size:0.8rem;">Desmarcar todos</button>
+                            <button type="submit" class="cmi-btn-save" style="padding:8px 16px;font-size:0.84rem;"><i class="material-icons" style="font-size:17px;">save</i> Guardar Permisos</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @foreach($roles as $role)
+                <div class="cmi-form-section perm-role-group" data-role-group="{{ $role->id }}">
+                    <div class="cmi-form-section-head" style="justify-content:space-between;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <i class="material-icons">shield</i>
+                            <div>
+                                <h6>Rol: {{ $role->name }} <span class="cmi-badge-blue" style="margin-left:6px;">{{ $role->permissions->count() }} permisos</span></h6>
+                                <p>Prefijo del rol: <code class="cmi-code-pill">{{ $role->slug }}</code></p>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="cmi-btn-cancel btn-group-on" data-group="{{ $role->id }}" style="padding:5px 11px;font-size:0.78rem;">Marcar grupo</button>
+                            <button type="button" class="cmi-btn-cancel btn-group-off" data-group="{{ $role->id }}" style="padding:5px 11px;font-size:0.78rem;">Limpiar grupo</button>
+                        </div>
+                    </div>
+
+                    @if($role->permissions->isEmpty())
+                        <p class="cmi-muted" style="margin:0;">Este rol no tiene permisos creados todavía.</p>
+                    @else
+                        <div class="cmi-check-grid">
+                            @foreach($role->permissions as $permission)
+                                @php $hasPerm = $user->has_permission($permission->id); @endphp
+                                <label class="cmi-check-card {{ $hasPerm ? 'is-checked' : '' }}" data-search="{{ mb_strtolower($permission->name . ' ' . $permission->slug . ' ' . strip_tags((string) $permission->description) . ' ' . $role->name, 'UTF-8') }}">
+                                    <input type="checkbox" class="perm-chk" data-group="{{ $role->id }}" name="permissions[]" value="{{ $permission->id }}" {{ $hasPerm ? 'checked' : '' }}>
+                                    <div class="cmi-check-card-body">
+                                        <strong>{{ $permission->name }}</strong>
+                                        <small><code class="cmi-code-pill">{{ $permission->slug }}</code></small>
+                                        @if(!empty(trim(strip_tags((string) $permission->description))))
+                                            <small>{{ \Illuminate\Support\Str::limit(strip_tags((string) $permission->description), 75) }}</small>
+                                        @endif
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+
+            <div class="cmi-form-footer">
+                <a href="{{ route('backoffice.user.show', $user) }}" class="cmi-btn-cancel">Cancelar</a>
+                <button type="submit" class="cmi-btn-save"><i class="material-icons">save</i> Guardar Permisos Asignados</button>
+            </div>
+        </form>
+    @endif
 </div>
 @endsection
 
 @section('foot')
-    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
-    <script type="text/javascript">
-        $(function() {
-            var table = $('#page-length-option').DataTable({
-                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
-                "pageLength": 25, // Default show 25
-                "responsive": true,
-                "language": {
-                    "sProcessing":     "Procesando...",
-                    "sLengthMenu":     "Mostrar _MENU_ registros",
-                    "sZeroRecords":    "No se encontraron resultados",
-                    "sEmptyTable":     "Ningún dato disponible en esta tabla",
-                    "sInfo":           "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
-                    "sInfoEmpty":      "Mostrando registros del 0 al 0 de un total de 0 registros",
-                    "sInfoFiltered":   "(filtrado de un total de _MAX_ registros)",
-                    "sInfoPostFix":    "",
-                    "sSearch":         "Buscar:",
-                    "sUrl":            "",
-                    "sInfoThousands":  ",",
-                    "sLoadingRecords": "Cargando...",
-                    "oPaginate": {
-                        "sFirst":    "Primero",
-                        "sLast":     "Último",
-                        "sNext":     "Siguiente",
-                        "sPrevious": "Anterior"
-                    },
-                    "oAria": {
-                        "sSortAscending":  ": Activar para ordenar la columna de manera ascendente",
-                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
-                    }
-                }
-            });
+<script type="text/javascript">
+$(function () {
+    var total = $('.perm-chk').length;
+    function refreshPermCount() {
+        var checked = $('.perm-chk:checked').length;
+        $('#permSelectedCounter').text(checked + ' / ' + total + ' activos');
+    }
 
-            $("#checkAll").click(function(){
-                var isChecked = this.checked;
-                $('input[type="checkbox"]', table.rows().nodes()).prop('checked', isChecked);
-            });
+    $('.perm-chk').on('change', function () {
+        $(this).closest('.cmi-check-card').toggleClass('is-checked', this.checked);
+        refreshPermCount();
+    });
 
-            // Append hidden inputs for checked boxes not on the current page before submit
-            $('#permissions').on('submit', function(e){
-                var form = this;
-                table.$('input[type="checkbox"]').each(function(){
-                    if(!$.contains(document, this)){
-                        if(this.checked){
-                            $(form).append(
-                                $('<input>')
-                                    .attr('type', 'hidden')
-                                    .attr('name', this.name)
-                                    .val(this.value)
-                            );
-                        }
-                    }
-                });
+    $('#btnAllPermOn').on('click', function () {
+        $('.cmi-check-card:visible .perm-chk').prop('checked', true).trigger('change');
+    });
+    $('#btnAllPermOff').on('click', function () {
+        $('.perm-chk').prop('checked', false).trigger('change');
+    });
+    $('.btn-group-on').on('click', function () {
+        var g = $(this).data('group');
+        $('.perm-role-group[data-role-group="' + g + '"] .cmi-check-card:visible .perm-chk').prop('checked', true).trigger('change');
+    });
+    $('.btn-group-off').on('click', function () {
+        var g = $(this).data('group');
+        $('.perm-role-group[data-role-group="' + g + '"] .perm-chk').prop('checked', false).trigger('change');
+    });
+
+    $('#searchPermBox').on('input', function () {
+        var q = $(this).val().toLowerCase().trim();
+        $('.perm-role-group').each(function () {
+            var visibleInGroup = 0;
+            $(this).find('.cmi-check-card').each(function () {
+                var match = !q || ($(this).data('search') || '').indexOf(q) !== -1;
+                $(this).toggle(match);
+                if (match) visibleInGroup++;
             });
+            $(this).toggle(!q || visibleInGroup > 0);
         });
-        function enviar_formulario()
-        {
-            swal({
-                title: "Deseas eliminar este usuario?",
-                text: "Esta acción no se puede deshacer",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Si, continuar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if(result.value) {
-                    document.delete_form.submit();
-                }else{
-                    swal(
-                        'Operación cancelada',
-                        'Registro no eliminado',
-                        'error'
-                    )
-                }
-            });
-        }
-        </script>
+    });
+
+    refreshPermCount();
+});
+</script>
 @endsection

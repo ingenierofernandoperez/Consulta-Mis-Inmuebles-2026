@@ -1,166 +1,132 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Permisos')
+@section('title', 'Nuevo Permiso | Módulo: Permisos')
 
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.permission.index') }}" style="color:black;">Permisos</a></li>
-    <li class="breadcrumb-item active">Ingresar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.permission.create') }}">Ingresar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.permission.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.permission.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.permission.generate') }}">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.permission.restore') }}">Restaurar</a></li>
+    <li class="breadcrumb-item active">Nuevo Permiso</li>
 @endsection
 
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <div class="row">
-                            <button id="modoLista" class="btn btn-primary" type="button">Modo Lista</button>&nbsp;&nbsp;&nbsp;&nbsp;
-                            <button id="modoTexto" class="btn btn-primary" type="button">Modo Texto</button>
-                        </div>
-                        <form class="row" method="post" action="{{ route('backoffice.permission.store') }}">
-                            {{ csrf_field() }}
-						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Permiso ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="role_id" name="role_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($roles as $role)
-                                                <option value="{{ $role->id }}">{{ $role->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="role_id">{{ __('Rol *') }}</label>
-                                        @if ($errors->has('role_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('role_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+@php
+    $selectedRole = old('role_id', $preselectedRoleId ?? '');
+    $uniqueTemplates = ($permissions ?? collect())->unique('slug')->values();
+@endphp
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'vpn_key',
+        'title' => 'Crear Nuevo Permiso',
+        'subtitle' => 'Asocia un permiso nuevo o reutiliza una plantilla existente para otro rol.',
+        'actions' => [
+            ['url' => route('backoffice.permission.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                                    <div id="txtInput1" class="input-field col s12 m10 l2">
-                                        <input id="name" type="text" name="name" value="{{ old('name') }}">
-                                        <label for="name">{{ __('Permiso *') }}</label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+    <form method="post" action="{{ route('backoffice.permission.store') }}">
+        @csrf
+        <input type="hidden" name="save_and_new" id="saveAndNewFlag" value="0">
 
-                                    <div id="selectOptions1" class="display-none input-field col s12 m10 l2">
-                                        <select id="name" name="name" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($permissions as $permission)
-                                                <option value="{{ $permission->name }}">{{ $permission->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="name">{{ __('Permiso *') }}</label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+        <div class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">vpn_key</i>
+                <div>
+                    <h6>Datos del Permiso</h6>
+                    <p>Puedes elegir una plantilla de permiso existente para copiar su nombre y prefijo en un clic.</p>
+                </div>
+            </div>
 
-                                    <div id="txtInput2" class="input-field col s12 m10 l2">
-                                        <input id="slug" type="text" name="slug" value="{{ old('slug') }}">
-                                        <label for="slug">{{ __('Prefijo *') }}</label>
-                                        @if ($errors->has('slug'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('slug') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+            <div class="cmi-form-grid cols-2">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="role_id">Rol al que pertenece <span class="req">*</span></label>
+                    <select id="role_id" name="role_id" class="cmi-select select2 browser-default" required>
+                        <option value="">Selecciona un rol...</option>
+                        @foreach($roles as $role)
+                            <option value="{{ $role->id }}" {{ $selectedRole == $role->id ? 'selected' : '' }}>{{ $role->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('role_id')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
 
-                                    <div id="selectOptions2" class="display-none input-field col s12 m10 l2">
-                                        <select id="slug" name="slug" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($permissions as $permission)
-                                                <option value="{{ $permission->slug }}">{{ $permission->slug }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="slug">{{ __('Prefijo *') }}</label>
-                                        @if ($errors->has('slug'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('slug') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="permTemplate">Copiar desde permiso existente (Opcional)</label>
+                    <select id="permTemplate" class="cmi-select select2 browser-default">
+                        <option value="">— Escribir manualmente —</option>
+                        @foreach($uniqueTemplates as $tpl)
+                            <option value="{{ $tpl->slug }}" data-name="{{ $tpl->name }}" data-slug="{{ $tpl->slug }}" data-desc="{{ strip_tags((string) $tpl->description) }}">
+                                {{ $tpl->name }} ({{ $tpl->slug }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="description" name="description" class="ckeditor" cols="50" rows="10">{{ old('description') }}</textarea>
-                                        <label for="description" style="font-size: 1rem; color: #9e9e9e;">{{ __('Descripción') }}</label><br /><br />
-                                        @if ($errors->has('description'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('description') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-		              	        </div>
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="name">Nombre del Permiso <span class="req">*</span></label>
+                    <input id="name" type="text" name="name" class="cmi-input browser-default" value="{{ old('name') }}" required maxlength="255" placeholder="Ej. Listar Inmuebles">
+                    @error('name')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
 
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l12">
-                                        <button class="btn waves-effect waves-light right" type="submit">Ingresar
-                                            <i class="material-icons right">send</i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="slug">Prefijo técnico (Slug)</label>
+                    <input id="slug" type="text" name="slug" class="cmi-input browser-default" value="{{ old('slug') }}" maxlength="255" placeholder="Ej. index-property">
+                    <span class="cmi-help">Debe coincidir con el prefijo usado por las Policies del sistema (ej. <code>index-user</code>, <code>create-role</code>).</span>
+                    @error('slug')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="cmi-field span-full">
+                    <label class="cmi-lbl" for="description">Descripción</label>
+                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="3" placeholder="Explica brevemente qué acción habilita este permiso...">{{ old('description') }}</textarea>
+                    @error('description')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+            </div>
+
+            <div class="cmi-form-footer">
+                <a href="{{ route('backoffice.permission.index') }}" class="cmi-btn-cancel">Cancelar</a>
+                <button type="submit" class="cmi-btn-cancel" onclick="document.getElementById('saveAndNewFlag').value='1';" style="border-color:#1b5e20;color:#1b5e20 !important;">
+                    <i class="material-icons" style="font-size:17px;">add</i> Guardar y Crear Otro
+                </button>
+                <button type="submit" class="cmi-btn-save" onclick="document.getElementById('saveAndNewFlag').value='0';">
+                    <i class="material-icons">save</i> Guardar Permiso
+                </button>
+            </div>
         </div>
-	</div>
+    </form>
 </div>
 @endsection
 
 @section('foot')
-    <script>
-        
-    </script>
+<script type="text/javascript" src="{{ asset('assets/backoffice/vendors/select2/select2.full.min.js') }}"></script>
+<script type="text/javascript">
+$(function () {
+    $('.select2').select2({ width: '100%' });
 
-    <script type="text/javascript" src="{{ asset('assets/backoffice/vendors/select2/select2.full.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/form-select2.min.js') }}"></script>
-    <script type="text/javascript">
-        $(function() {
-            $(".select2").select2({
-                dropdownAutoWidth: true,
-                width: '100%'
-            });
-            $('#modoLista').on('click', function() {
-                $('#selectOptions1').show();
-                $('#selectOptions2').show();
-                $('#txtInput1').hide();
-                $('#txtInput2').hide();
-                return false;
+    var manualSlug = false;
+    $('#slug').on('input', function () { manualSlug = $(this).val().trim().length > 0; });
 
-            });
-            $('#modoTexto').on('click', function() {
-                $('#selectOptions1').hide();
-                $('#selectOptions2').hide();
-                $('#txtInput1').show();
-                $('#txtInput2').show();
-                return false;
+    $('#name').on('input', function () {
+        if (manualSlug) return;
+        var s = $(this).val().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        $('#slug').val(s);
+    });
 
-            });
-        });
-    </script>
+    $('#permTemplate').on('change', function () {
+        var opt = $(this).find('option:selected');
+        if (!opt.val()) return;
+        $('#name').val(opt.data('name') || '');
+        $('#slug').val(opt.data('slug') || '');
+        if (!$('#description').val()) {
+            $('#description').val(opt.data('desc') || '');
+        }
+        manualSlug = true;
+    });
+});
+</script>
 @endsection

@@ -28,84 +28,53 @@ class SpecialityPolicy
      * @param  \App\Models\Speciality  $specialiaty
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, Speciality $specialiaty)
+    public function index(User $user)
     {
-        return $user->has_permission('view-speciality');
+        return $user->is_admin() || $user->has_permission('index-speciality');
     }
 
-    /**
-     * Determine whether the user can create models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
+    public function view(User $user, Speciality $speciality)
+    {
+        return $user->is_admin() || $user->has_permission('view-speciality');
+    }
+
     public function create(User $user)
     {
-        return $user->has_role(config('app.administrador_role'));
-        //return $user->has_permission('create-speciality');
+        return $user->is_admin() || $user->has_permission('create-speciality');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Speciality  $specialiaty
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function update(User $user, Speciality $specialiaty)
+    public function update(User $user, Speciality $speciality)
     {
-        return $user->has_role(config('app.administrador_role'));
-        //return $user->has_permission('create-speciality');
+        return $user->is_admin() || $user->has_permission('update-speciality');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Speciality  $specialiaty
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function delete(User $user, Speciality $specialiaty)
+    public function delete(User $user, Speciality $speciality)
     {
-        return $user->has_permission('delete-speciality');
+        return $user->is_admin() || $user->has_permission('delete-speciality');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Speciality  $specialiaty
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function restore(User $user, Speciality $specialiaty)
+    public function restore(User $user, Speciality $speciality = null)
     {
-        return $user->has_permission('restore-speciality');
+        return $user->is_admin() || $user->has_permission('restore-speciality');
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Speciality  $specialiaty
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function forceDelete(User $user, Speciality $specialiaty)
+    public function forceDelete(User $user, Speciality $speciality)
     {
-        return $user->has_permission('forcedelete-speciality');
+        return $user->is_admin() || $user->has_permission('forcedelete-speciality');
     }
 
-    public function print(User $user, Speciality $speciality)
+    public function print(User $user, Speciality $speciality = null)
     {
-        return $user->has_permission('print-speciality');
+        return $user->is_admin() || $user->has_permission('print-speciality');
     }
 
-    public function import(User $user, Speciality $speciality)
+    public function import(User $user, Speciality $speciality = null)
     {
-        return $user->has_permission('import-speciality');
+        return $user->is_admin() || $user->has_permission('import-speciality');
     }
 
-    public function export(User $user, Speciality $speciality)
+    public function export(User $user, Speciality $speciality = null)
     {
-        return $user->has_permission('export-speciality');
+        return $user->is_admin() || $user->has_permission('export-speciality');
     }
 }

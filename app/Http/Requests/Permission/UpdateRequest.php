@@ -25,9 +25,10 @@ class UpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|:255',
-            'description' => 'nullable',
-            'role_id' => 'required|numeric', 'exists:roles,id',
+            'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'role_id' => 'required|integer|exists:roles,id',
         ];
     }
 

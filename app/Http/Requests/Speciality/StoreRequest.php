@@ -24,8 +24,9 @@ class StoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|unique:specialities|max:255',
-            'description' => 'nullable',
+            'name' => 'required|string|unique:specialities,name|max:255',
+            'description' => 'nullable|string',
+            'active' => 'nullable|in:Si,No',
         ];
     }
 

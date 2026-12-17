@@ -1,14 +1,16 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\User;
-use App\Models\Position;
+
 use App\Exports\PositionExport;
-use App\Imports\PositionImport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Position\StoreRequest;
 use App\Http\Requests\Position\UpdateRequest;
-use Illuminate\Http\Request;
+use App\Imports\PositionImport;
+use App\Models\Position;
 use DataTables;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PositionController extends Controller
 {
@@ -17,93 +19,104 @@ class PositionController extends Controller
         $this->middleware(['auth', 'verified']);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-
-    public function viewany()
+    public function index(Request $request)
     {
-        //
-    }
+        $this->authorize('index', Position::class);
 
-    public function index(Request $request, Position $position)
-    {
-        $this->authorize('index', Role::class);
         if ($request->ajax()) {
-            $positions = Position::select(
-                'positions.id',
-                'positions.name',
-                'positions.description',
-                'positions.created_at',
-                'positions.updated_at',
-                'positions.deleted_at',
-                'users.fullname AS usuario',
-            )
-            ->leftJoin('position_user', 'positions.id', '=', 'position_user.position_id')
-            ->leftJoin('users', 'position_user.user_id', '=', 'users.id')
-            ->get();
-            return Datatables::of($positions)->addIndexColumn()
-                ->addColumn('action', function($position){
-                    $actions = '<div class="divAcciones">';
-                    $actions .= '<a href="'.route("backoffice.position.show", $position).'" data-position="'.$position.'" data-code="'.$position->code.'" data-id="'.$position->id.'" class="dt-button text-black">Ver</a>';
-                    $actions .= '<a href="'.route("backoffice.position.edit", $position).'" data-position="'.$position.'" data-code="'.$position->code.'" data-id="'.$position->id.'" class="dt-button text-black">Editar</a>';
-                    $actions .= '<a href="javascript:void(0)" data-name="'.$position->name.'" data-position="'.$position.'" data-id="'.$position->id.'" class="dt-button text-black botonEliminar">Eliminar</a>';
+            $status = $request->input('status', 'active');
+            $query = Position::query()
+                ->with(['users' => function ($q) {
+                    $q->select('users.id', 'users.fullname', 'users.name', 'users.last_name')->orderBy('users.fullname', 'ASC');
+                }])
+                ->withCount('users');
+
+            if ($status === 'trashed') {
+                $query->onlyTrashed();
+            } elseif ($status === 'all') {
+                $query->withTrashed();
+            }
+
+            $positions = $query->orderBy('name', 'ASC')->get();
+
+            return Datatables::of($positions)
+                ->addIndexColumn()
+                ->addColumn('description', function ($position) {
+                    $plain = trim(strip_tags(html_entity_decode((string) $position->description)));
+                    return $plain !== '' ? e(Str::limit($plain, 95)) : '<span class="cmi-muted">Sin descripción</span>';
+                })
+                ->addColumn('users_summary', function ($position) {
+                    $cnt = (int) ($position->users_count ?? 0);
+                    if ($cnt === 0) {
+                        return '<span class="cmi-badge-slate">0 usuarios</span>';
+                    }
+                    $preview = $position->users->take(2)->map(function ($u) {
+                        return $u->fullname ?: trim($u->name . ' ' . $u->last_name);
+                    })->filter()->implode(', ');
+                    $extra = $cnt > 2 ? ' +' . ($cnt - 2) : '';
+                    return '<span class="cmi-badge-green">' . $cnt . '</span> <span class="cmi-muted" style="font-size:0.82rem;">' . e($preview . $extra) . '</span>';
+                })
+                ->addColumn('status_badge', function ($position) {
+                    if ($position->deleted_at) {
+                        return '<span class="cmi-badge-red">Eliminado</span>';
+                    }
+                    return ($position->active ?? 'Si') === 'Si'
+                        ? '<span class="cmi-badge-green">Activo</span>'
+                        : '<span class="cmi-badge-amber">Inactivo</span>';
+                })
+                ->addColumn('created_fmt', function ($position) {
+                    return $position->created_at ? $position->created_at->format('d/m/Y') : '-';
+                })
+                ->addColumn('action', function ($position) {
+                    $nameEsc = e($position->name);
+                    $actions = '<div class="cmi-tbl-actions">';
+                    if ($position->deleted_at) {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $position->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar cargo"><i class="material-icons">restore</i><span>Restaurar</span></a>';
+                    } else {
+                        $actions .= '<a href="' . route('backoffice.position.show', $position) . '" class="cmi-act-btn cmi-act-view" title="Ver detalle"><i class="material-icons">visibility</i></a>';
+                        $actions .= '<a href="' . route('backoffice.position.edit', $position) . '" class="cmi-act-btn cmi-act-edit" title="Editar cargo"><i class="material-icons">edit</i></a>';
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $position->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar cargo"><i class="material-icons">delete</i></a>';
+                    }
                     $actions .= '</div>';
                     return $actions;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['description', 'users_summary', 'status_badge', 'action'])
                 ->make(true);
         }
-        return view('theme.backoffice.pages.position.index');
+
+        return view('theme.backoffice.pages.position.index', [
+            'activeCount' => Position::count(),
+            'trashedCount' => Position::onlyTrashed()->count(),
+            'assignedCount' => Position::has('users')->count(),
+            'initialStatus' => $request->input('status', 'active'),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        return view('theme.backoffice.pages.position.create', [
-            'positions' => Position::all(),
-        ]);
+        $this->authorize('create', Position::class);
+        return view('theme.backoffice.pages.position.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(StoreRequest $request, Position $position)
     {
-        $position = $position->store($request);
-        return redirect()->route('backoffice.position.show',$position);
+        $created = $position->store($request);
+        return redirect()->route('backoffice.position.show', $created);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Position  $position
-     * @return \Illuminate\Http\Response
-     */
     public function show(Position $position)
     {
-        $this->authorize('view',$position);
+        $this->authorize('view', $position);
+        $position->load(['users' => function ($q) {
+            $q->orderBy('fullname', 'ASC');
+        }]);
+
         return view('theme.backoffice.pages.position.show', [
-            'position' => Position::withTrashed()->find($position->id),
-            'users' => $position->users
+            'position' => $position,
+            'users' => $position->users,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Position  $position
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Position $position)
     {
         $this->authorize('update', $position);
@@ -112,71 +125,87 @@ class PositionController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Position  $position
-     * @return \Illuminate\Http\Response
-     */
     public function update(UpdateRequest $request, Position $position)
     {
         $position->my_update($request);
         return redirect()->route('backoffice.position.show', $position);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Position  $position
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Position $position)
+    public function destroy(Request $request, Position $position)
     {
         $this->authorize('delete', $position);
         $position->delete();
-        return response()->json(['success' => true, 'message' => "Cargo eliminado exitosamente."], 200);
-    }
-
-    public function restore(Position $position)
-    {
-        //
-    }
-
-    public function forcedelete(Position $position)
-    {
-        //
-    }
-
-    public function print(Position $position)
-    {
-        //
-    }
-
-    public function generate(Position $position)
-    {
-        //
-    }
-
-    public function export(Request $request, User $user)
-    {
-        $this->authorize('export', $user);
-        return Excel::download(new PositionExport, 'Cargos.xlsx');
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Cargo enviado a la papelera exitosamente.'], 200);
+        }
+        alert('Éxito', 'Cargo eliminado exitosamente.', 'success');
         return redirect()->route('backoffice.position.index');
-        alert('Éxito','Cargos exportados','success');
     }
 
-    public function import(Request $request, User $user)
+    public function restore()
     {
-        $this->authorize('import', $user);
+        $this->authorize('restore', Position::class);
+        return redirect()->route('backoffice.position.index', ['status' => 'trashed']);
+    }
+
+    public function restore_item($id)
+    {
+        $this->authorize('restore', Position::class);
+        $position = Position::onlyTrashed()->findOrFail($id);
+        $position->restore();
+        return response()->json(['success' => true, 'message' => 'Cargo restaurado exitosamente.'], 200);
+    }
+
+    public function make_restore(Request $request)
+    {
+        $this->authorize('restore', Position::class);
+        $position = Position::onlyTrashed()->findOrFail($request->input('id'));
+        $position->restore();
+        alert('Éxito', 'Cargo restaurado correctamente', 'success');
+        return redirect()->route('backoffice.position.index');
+    }
+
+    public function export()
+    {
+        $this->authorize('export', Position::class);
+        return Excel::download(new PositionExport, 'Cargos-' . date('Y-m-d') . '.xlsx');
+    }
+
+    public function import()
+    {
+        $this->authorize('import', Position::class);
         return view('theme.backoffice.pages.position.import');
     }
 
-    public function make_import(Request $request, User $user)
+    public function make_import(Request $request)
     {
-        $this->authorize('import', $user);
-        Excel::import(new PositionImport, $request->file('excel'));
+        $this->authorize('import', Position::class);
+        $request->validate([
+            'excel' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [
+            'excel.required' => 'Debes seleccionar un archivo Excel (.xlsx, .xls o .csv).',
+            'excel.mimes' => 'Formato no soportado. Usa archivos .xlsx, .xls o .csv.',
+        ]);
+
+        try {
+            Excel::import(new PositionImport, $request->file('excel'));
+            alert('Éxito', 'Cargos importados correctamente', 'success');
+        } catch (\Throwable $e) {
+            alert('Error', 'No se pudo importar el archivo: ' . $e->getMessage(), 'error');
+            return back();
+        }
         return redirect()->route('backoffice.position.index');
-        alert('Éxito','Cargos importados','success');
+    }
+
+    public function print()
+    {
+        $this->authorize('index', Position::class);
+        return redirect()->route('backoffice.position.index');
+    }
+
+    public function generate()
+    {
+        $this->authorize('index', Position::class);
+        return redirect()->route('backoffice.position.index');
     }
 }

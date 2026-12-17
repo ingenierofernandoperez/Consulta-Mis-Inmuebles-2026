@@ -39,14 +39,23 @@ class Speciality extends Model
 
     public function store($request)
     {
-      alert('Éxito', 'Especialidad creada con éxito', 'success');
-    	return Self::create($request->all());
+        $created = self::create([
+            'name' => trim((string) $request->name),
+            'description' => $request->input('description'),
+            'active' => $request->input('active', 'Si') ?: 'Si',
+        ]);
+        alert('Éxito', 'Especialidad creada con éxito', 'success');
+        return $created;
     }
 
     public function my_update($request)
     {
-      self::update($request->all());
-      alert('Éxito','Especialidad actualizada','success');
+        $this->update([
+            'name' => trim((string) $request->name),
+            'description' => $request->input('description'),
+            'active' => $request->input('active', $this->active ?: 'Si') ?: 'Si',
+        ]);
+        alert('Éxito', 'Especialidad actualizada correctamente', 'success');
     }
 
 // VALIDACION

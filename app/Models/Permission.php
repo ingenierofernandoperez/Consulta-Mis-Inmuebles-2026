@@ -32,12 +32,12 @@ class Permission extends Model
 
     public function setNameAttribute($valor)
     {
-        $this->attributes['name'] = strtolower($valor);
+        $this->attributes['name'] = trim((string) $valor);
     }
 
     public function getNameAttribute($valor)
     {
-        return ucwords($valor);
+        return mb_convert_case((string) $valor, MB_CASE_TITLE, 'UTF-8');
     }
 
     //RELACIONES
@@ -61,21 +61,30 @@ class Permission extends Model
 
 	public function store($request)
 	{
-
-		$slug = str_slug($request->name, '-');
-		alert('Éxito', 'El permiso se ha creado', 'success')->showConfirmButton();
-		return self::create($request->all() + [
+		$rawSlug = trim((string) $request->input('slug', ''));
+		$slug = Str::slug($rawSlug !== '' ? $rawSlug : (string) $request->name, '-');
+		$created = self::create([
+			'name' => trim((string) $request->name),
 			'slug' => $slug,
+			'description' => $request->input('description'),
+			'role_id' => $request->input('role_id'),
 		]);
+		alert('Éxito', 'El permiso se ha creado correctamente', 'success')->showConfirmButton();
+		return $created;
 	}
 
 	public function my_update($request)
 	{
-		$slug = str_slug($request->name,'-');
-        alert('Éxito', 'El permiso se ha actualizado', 'success')->showConfirmButton();
-	    return self::update($request->all() + [
+		$rawSlug = trim((string) $request->input('slug', ''));
+		$slug = Str::slug($rawSlug !== '' ? $rawSlug : (string) $request->name, '-');
+		$updated = $this->update([
+			'name' => trim((string) $request->name),
 			'slug' => $slug,
+			'description' => $request->input('description'),
+			'role_id' => $request->input('role_id'),
 		]);
+        alert('Éxito', 'El permiso se ha actualizado correctamente', 'success')->showConfirmButton();
+	    return $updated;
 	}
 
     // VALIDACION

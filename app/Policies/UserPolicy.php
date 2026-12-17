@@ -11,7 +11,7 @@ class UserPolicy
 
     public function index(User $user)
     {
-        return $user->has_permission('index-user');
+        return $user->is_admin() || $user->has_permission('index-user');
     }
 
     /**
@@ -34,7 +34,7 @@ class UserPolicy
      */
     public function view(User $user, User $model)
     {
-        return $user->has_permission('view-user');
+        return $user->id == $model->id || $user->is_admin() || $user->has_permission('view-user');
     }
 
     /**
@@ -45,7 +45,7 @@ class UserPolicy
      */
     public function create(User $user)
     {
-        return $user->has_permission('create-user');
+        return $user->is_admin() || $user->has_permission('create-user');
     }
 
     /**
@@ -57,20 +57,16 @@ class UserPolicy
      */
     public function update(User $user, User $model)
     {
-        if($user->id == $model->id)
-        {
+        if ($user->id == $model->id) {
             return true;
         }
 
-        if($user->has_permission('update-user'))
-        {
-            if($user->has_role(config('app.administrador_role')))
-            {
-                return true;
-            }
+        if ($user->is_admin()) {
+            return true;
+        }
 
-            if($user->has_role(config('app.secretario_role')) && $model->has_role(config('app.administrador_role')))
-            {
+        if ($user->has_permission('update-user')) {
+            if ($user->has_role(config('app.secretario_role')) && !$model->has_role(config('app.administrador_role'))) {
                 return true;
             }
         }
@@ -86,7 +82,10 @@ class UserPolicy
      */
     public function delete(User $user, User $model)
     {
-        return $user->has_permission('delete-user');
+        if ($user->id == $model->id) {
+            return false;
+        }
+        return $user->is_admin() || $user->has_permission('delete-user');
     }
 
     /**
@@ -97,9 +96,9 @@ class UserPolicy
      * @return \Illuminate\Auth\Access\Response|bool
      */
 
-    public function restore(User $user, User $model)
+    public function restore(User $user, User $model = null)
     {
-        return $user->has_permission('restore-user');
+        return $user->is_admin() || $user->has_permission('restore-user');
     }
 /*
     public function make_restore(User $user)
@@ -156,32 +155,32 @@ class UserPolicy
 
     public function assign_role(User $user)
     {
-        return $user->has_permission('assign-role-user');
+        return $user->is_admin() || $user->has_permission('assign-role-user');
     }
 
     public function assign_position(User $user)
     {
-        return $user->has_permission('assign-position-user');
+        return $user->is_admin() || $user->has_permission('assign-position-user');
     }
 
     public function assign_speciality(User $user)
     {
-        return $user->has_permission('assign-speciality-user');
+        return $user->is_admin() || $user->has_permission('assign-speciality-user');
     }
 
     public function assign_permission(User $user)
     {
-        return $user->has_permission('assign-permission-user');
+        return $user->is_admin() || $user->has_permission('assign-permission-user');
     }
 
     public function import(User $user)
     {
-        return $user->has_permission('import-user');
+        return $user->is_admin() || $user->has_permission('import-user');
     }
 
     public function export(User $user)
     {
-        return $user->has_permission('export-user');
+        return $user->is_admin() || $user->has_permission('export-user');
     }
 
     public function update_password(User $user, User $model)

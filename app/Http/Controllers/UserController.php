@@ -1,46 +1,42 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Events\UserRegistered;
-use App\Models\User;
-use App\Models\Category;
-use App\Models\City;
-use App\Models\Country;
-use App\Models\State;
-use App\Models\Entity;
-use App\Models\Gender;
-use App\Models\Position;
-use App\Models\Role;
-use App\Models\Speciality;
-use App\Models\TypePeople;
-use App\Models\TypeDocument;
 use App\Exports\UserExport;
-use App\Imports\UserImport;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\User\ChangePasswordRequest;
 use App\Http\Requests\User\StoreRequest;
 use App\Http\Requests\User\UpdateRequest;
-use App\Http\Requests\User\ChangePasswordRequest;
+use App\Imports\UserImport;
 use App\Mail\AlertaUsuarioEliminado;
-use App\Mail\AlertaUsuarioRegistrado;
 use App\Mail\AlertaUsuarioRestaurado;
 use App\Models\Bank;
+use App\Models\City;
+use App\Models\Country;
 use App\Models\Currency;
+use App\Models\Gender;
 use App\Models\Neighborhood;
+use App\Models\Position;
 use App\Models\Property;
+use App\Models\Role;
+use App\Models\Speciality;
+use App\Models\State;
 use App\Models\TypeDirection;
-use Illuminate\Support\Facades\File;
-use Intervention\Image\Facades\Image;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
+use App\Models\TypeDocument;
+use App\Models\TypePeople;
+use App\Models\User;
 use DataTables;
-use PDF;
-use Illuminate\Support\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
+use Maatwebsite\Excel\Facades\Excel;
+use PDF;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -51,598 +47,479 @@ class UserController extends Controller
         $this->middleware(['auth', 'verified'])->except(['states', 'cities']);
     }
 
-    public function viewAny(Request $request, User $user)
-    {
-        //$this->authorize('view-any-user', User::class);
-        return view('index', [
-            $users = User::all()
-        ])->with('users', $users);
-    }
-
-    public function index(Request $request, User $user)
+    public function viewAny()
     {
         $this->authorize('index', User::class);
-        if ($request->ajax())
-        {
-            $auth = Auth::user();
-            $users = User::withTrashed();
-            if($auth->has_role(config('app.administrador_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'users.active',
-                    'users.deleted_at',
-                    'cities.city_name'
-                )
-                ->selectRaw('GROUP_CONCAT(DISTINCT roles.name ORDER BY roles.name ASC SEPARATOR ", ") AS rol')
-                ->join('countries', 'users.country_id', '=', 'countries.country_code')
-                ->join('states', 'users.state_id', '=', 'states.state_code')
-                ->join('cities', 'users.city_id', '=', 'cities.city_code')
-                ->join('role_user', 'users.id', '=', 'role_user.user_id')
-                ->join('roles', 'role_user.role_id', '=', 'roles.id')
-                ->orderBy('users.active', 'DESC')
-                ->orderBy('users.id', 'ASC')
-                ->groupBy(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'users.active',
-                    'users.deleted_at',
-                    'cities.city_name'
-                )
-                ->get();
-            }elseif($auth->has_role(config('app.secretario_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->get();
-            }elseif($auth->has_role(config('app.agente_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->get();
-            }elseif($auth->has_role(config('app.cliente_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.referente_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.propietario_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.visitante_role')))
-            {
-                $users->select(
-                    'users.id',
-                    'users.slug',
-                    'users.code',
-                    'users.photo',
-                    'users.name',
-                    'users.last_name',
-                    'users.dob',
-                    'users.fullname',
-                    'users.document',
-                    'users.email',
-                    'users.phone',
-                    'genders.name AS genero',
-                    'users.created_at',
-                    'users.updated_at',
-                    'users.deleted_at',
-                    'countries.country_name',
-                    'states.state_name',
-                    'cities.city_name',
-                    'neighborhoods.neighborhood_name',
-                    'roles.name AS rol'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
+        return redirect()->route('backoffice.user.index');
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorize('index', User::class);
+        $auth = Auth::user();
+        $isAdmin = $auth->has_role(config('app.administrador_role'));
+        $isStaff = $isAdmin
+            || $auth->has_role(config('app.secretario_role'))
+            || $auth->has_role(config('app.agente_role'));
+
+        if ($request->ajax()) {
+            $status = $request->input('status', 'active');
+            $roleId = $request->input('role_id');
+
+            $query = User::query()
+                ->with(['roles:id,name,slug', 'city:id,city_code,city_name', 'positions:id,name']);
+
+            if ($isAdmin) {
+                if ($status === 'trashed') {
+                    $query->onlyTrashed();
+                } elseif ($status === 'inactive') {
+                    $query->where('active', '!=', 'Si');
+                } elseif ($status === 'all') {
+                    $query->withTrashed();
+                } else {
+                    $query->where('active', 'Si');
+                }
+            } elseif ($isStaff) {
+                $query->where('active', 'Si');
+            } else {
+                $query->where('id', $auth->id);
             }
-            return DataTables::eloquent($users)
+
+            if (!empty($roleId)) {
+                $query->whereHas('roles', function ($q) use ($roleId) {
+                    $q->where('roles.id', (int) $roleId);
+                });
+            }
+
+            $users = $query->orderBy('id', 'DESC')->get();
+
+            return DataTables::of($users)
                 ->addIndexColumn()
-                ->addColumn('rol', function($row){
-                    return $row->rol;
+                ->addColumn('photo_html', function ($user) {
+                    $photoUrl = !empty($user->photo)
+                        ? url('images/users/photos/' . $user->photo)
+                        : url('images/users/photos/photo_default.jpg');
+                    $fallback = url('images/users/photos/photo_default.jpg');
+                    return '<img src="' . e($photoUrl) . '" onerror="this.onerror=null;this.src=\'' . e($fallback) . '\';" alt="' . e($user->fullname) . '" class="cmi-avatar-sm" />';
                 })
-                ->addColumn('city_name', function($row){
-                    return $row->city_name;
+                ->addColumn('user_info', function ($user) {
+                    $name = e($user->fullname ?: trim($user->name . ' ' . $user->last_name));
+                    $email = e((string) $user->email);
+                    $code = $user->code ? '<span class="cmi-code-mini">#' . e($user->code) . '</span> ' : '';
+                    return '<div class="cmi-user-cell"><strong>' . $code . $name . '</strong><small>' . $email . '</small></div>';
                 })
-                ->addColumn('action', function($user) use ($auth) {
-                    $actions = '<div class="divAcciones">';
-                    $actions .= (($user->deleted_at == NULL) ? '<a href="'.route('backoffice.user.carnet', $user).'" target="_blank" data-user="'.$user.'" data-fullname="'.$user->fullname.'" data-id="'.$user->id.'" class="dt-button text-black" title="Carnet"><i class="material-icons" style="font-size: 15px;">contacts</i></a>' : '<a href="javascript:void(0);" data-fullname="'.$user->fullname.'" data-user="'.$user.'" data-id="'.$user->id.'" class="dt-button text-silver" title="No puede generar carnet"><i class="material-icons" style="font-size: 15px;">contacts</i></a>');
-                    $actions .= '<a href="'.route("backoffice.user.show", $user).'" data-user="'.$user.'" data-code="'.$user->code.'" data-id="'.$user->id.'" class="dt-button text-black" title="Ver"><i class="material-icons" style="font-size: 15px;">remove_red_eye</i></a>';
-                    $actions .= '<a href="'.route("backoffice.user.edit", $user).'" data-user="'.$user.'" data-code="'.$user->code.'" data-id="'.$user->id.'" class="dt-button text-black" title="Editar"><i class="material-icons" style="font-size: 15px;">edit</i></a>';
-                    $actions .= '<a '.(($user->deleted_at != NULL) ? 'href="'.route("backoffice.user.restore", $user->slug).'"' : 'javascript:void(0)').' data-user="'.$user.'" data-fullname="'.$user->fullname.'" data-code="'.$user->code.'" data-id="'.$user->id.'" data-slug="'.$user->slug.'" '.(($user->deleted_at == NULL) ? 'class="dt-button text-black" disabled readonly' : 'class="dt-button text-black botonRestaurar"').'>'.(($user->deleted_at != NULL) ? '<i class="material-icons" style="font-size: 15px;" title="Restaurar">restore</i>' : '<i class="material-icons" style="font-size: 15px;" title="Activo">check</i>').'</a>';
-                    $actions .= '<a href="javascript:void(0)" data-fullname="'.$user->fullname.'" data-user="'.$user.'" data-id="'.$user->id.'" data-slug="'.$user->slug.'" class="dt-button text-black botonEliminar"  title="Eliminar"><i class="material-icons" style="font-size: 15px;">delete</i></a>';
+                ->addColumn('rol', function ($user) {
+                    if ($user->roles->isEmpty()) {
+                        return '<span class="cmi-badge-slate">Sin rol</span>';
+                    }
+                    return $user->roles->map(function ($r) {
+                        $cls = $r->slug === config('app.administrador_role') ? 'cmi-badge-purple' : 'cmi-badge-blue';
+                        return '<span class="' . $cls . '">' . e($r->name) . '</span>';
+                    })->implode(' ');
+                })
+                ->addColumn('city_name', function ($user) {
+                    return e(optional($user->city)->city_name ?: 'Sin ciudad');
+                })
+                ->addColumn('status_badge', function ($user) {
+                    if ($user->deleted_at) {
+                        return '<span class="cmi-badge-red">Eliminado</span>';
+                    }
+                    return ($user->active === 'Si')
+                        ? '<span class="cmi-badge-green">Activo</span>'
+                        : '<span class="cmi-badge-amber">Inactivo</span>';
+                })
+                ->addColumn('action', function ($user) use ($auth, $isAdmin) {
+                    $nameEsc = e($user->fullname ?: trim($user->name . ' ' . $user->last_name));
+                    $slugOrId = e($user->slug ?: $user->id);
+                    $actions = '<div class="cmi-tbl-actions">';
+
+                    if ($user->deleted_at) {
+                        if ($isAdmin) {
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar usuario"><i class="material-icons">restore</i><span>Restaurar</span></a>';
+                        }
+                    } else {
+                        $actions .= '<a href="' . route('backoffice.user.carnet', $user) . '" target="_blank" class="cmi-act-btn cmi-act-card" title="Carnet PDF"><i class="material-icons">badge</i></a>';
+                        $actions .= '<a href="' . route('backoffice.user.show', $user) . '" class="cmi-act-btn cmi-act-view" title="Ver ficha"><i class="material-icons">visibility</i></a>';
+                        $actions .= '<a href="' . route('backoffice.user.edit', $user) . '" class="cmi-act-btn cmi-act-edit" title="Editar"><i class="material-icons">edit</i></a>';
+                        if ($isAdmin) {
+                            $actions .= '<a href="' . route('backoffice.user.assign_role', $user) . '" class="cmi-act-btn cmi-act-role" title="Roles y Permisos"><i class="material-icons">admin_panel_settings</i></a>';
+                        }
+                        if ($isAdmin && (int) $user->id !== (int) $auth->id) {
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';
+                        }
+                    }
+
                     $actions .= '</div>';
                     return $actions;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['photo_html', 'user_info', 'rol', 'status_badge', 'action'])
                 ->make(true)
                 ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
-        return view('theme.backoffice.pages.user.index');
+
+        return view('theme.backoffice.pages.user.index', [
+            'activeCount' => User::where('active', 'Si')->count(),
+            'inactiveCount' => User::where('active', '!=', 'Si')->count(),
+            'trashedCount' => User::onlyTrashed()->count(),
+            'roles' => Role::orderBy('name', 'ASC')->get(),
+            'initialStatus' => $request->input('status', 'active'),
+        ]);
     }
 
     public function create(User $user)
     {
-        $this->authorize('create', $user);
+        $this->authorize('create', User::class);
+
+        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $defaultCountry = old('country_id') ?: optional($countries->firstWhere('country_code', 'COL'))->country_code;
+        $states = $defaultCountry
+            ? State::where('active', 'Si')->where('country_code', $defaultCountry)->orderBy('state_name', 'ASC')->get()
+            : collect();
+        $cities = old('state_id')
+            ? City::where('active', 'Si')->where('state_code', old('state_id'))->orderBy('city_name', 'ASC')->get()
+            : collect();
+        $neighborhoods = old('city_id')
+            ? Neighborhood::where('active', 'Si')->where('city_code', old('city_id'))->orderBy('neighborhood_name', 'ASC')->get()
+            : collect();
+
         return view('theme.backoffice.pages.user.create', [
             'roles' => Auth::user()->visible_roles(),
             'positions' => Auth::user()->visible_positions(),
-            'type_documents' => TypeDocument::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'type_peoples' => TypePeople::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'genders' => Gender::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'countries' => Country::where('active', '=', 'Si')
-            ->orderBy('country_name', 'ASC')
-            ->get(),
-            'states' => State::where('active', '=', 'Si')
-            ->orderBy('state_name', 'ASC')
-            ->get(),
-            'cities' => City::where('active', '=', 'Si')
-            ->orderBy('city_name', 'ASC')
-            ->get(),
-            'neighborhoods' => Neighborhood::where('active', '=', 'Si')
-            ->orderBy('neighborhood_name', 'ASC')
-            ->get(),
-            'type_directions' => TypeDirection::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'banks' => Bank::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'currencies' => Currency::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'bank_accounts' => DB::table('bank_accounts')
-            ->join('users', 'bank_accounts.user_id', '=', 'users.id')
-            ->where('bank_accounts.user_id', '=', auth()->user()->id)
-            ->where('bank_accounts.active', '=', 'Si')
-            ->orderBy('bank_accounts.default_account', 'DESC')
-            ->get(),
+            'specialities' => Speciality::orderBy('name', 'ASC')->get(),
+            'type_documents' => TypeDocument::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_peoples' => TypePeople::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'genders' => Gender::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'countries' => $countries,
+            'defaultCountry' => $defaultCountry,
+            'states' => $states,
+            'cities' => $cities,
+            'neighborhoods' => $neighborhoods,
+            'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'banks' => Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'bank_accounts' => collect(),
             'type_accounts_banks' => DB::table('type_accounts_banks')
-            ->select('type_accounts_banks.id', 'type_accounts_banks.name')
-            ->where('type_accounts_banks.active', 'Si')
-            ->orderBy('type_accounts_banks.name', 'ASC')
-            ->get(),
+                ->select('id', 'name')
+                ->where('active', 'Si')
+                ->orderBy('name', 'ASC')
+                ->get(),
         ]);
     }
 
     public function store(StoreRequest $request, User $user)
     {
-        $user = $user->store($request);
-        if ($request->hasFile('photo'))
-        {
-            $photo = $request->file('photo');
-            $namePhoto = $request->document.'.'.$photo->getClientOriginalExtension();
-            $routeImagePhoto = 'images/users/photos/';
-            $userPhoto = $photo->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 600, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
-            $user->photo = $namePhoto;
+        $created = $user->store($request);
+        $this->syncUserAssetsAndMetadata($created, $request, true);
+
+        try {
+            if (config('mail.default') && config('mail.default') !== 'array') {
+                event(new UserRegistered('consultamisinmuebles@gmail.com'));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('UserRegistered event warning: ' . $e->getMessage());
         }
-        $barcode = new BarcodeGeneratorPNG();
-        $barcodecreated = $user->id.$user->slug.$user->type_document_id.$user->document.$user->gender_id.$user->dob.$user->phone;
-        $image = $barcode->getBarcode($barcodecreated, $barcode::TYPE_CODE_128);
-        $image = Image::make($image)->resize(null, 300, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
-        $image->save(public_path('images/users/barcodes/'.$barcodecreated.'.png'));
-        $user->barcode = $barcodecreated.'.png';
-        $qrcodecreated = $user->id.$user->slug.$user->type_document_id.$user->document.$user->gender_id.$user->dob.$user->phone;
-        QrCode::size(200)->format('png')->generate($qrcodecreated, public_path('images/users/qrcodes/'.$qrcodecreated.'.png'));
-        $user->qrcode = $qrcodecreated.'.png';
-        $user->neighborhood_id = 1;
-        $user->code = Auth::user()->id+1;
-        $user->fullname = trim($user->name.' '.$user->last_name);
-        $user->fulladdress = trim($user->typedirection->name.' '.$user->complement.' #'.$user->numeral.'-'.$user->stripe.' '.'Barrio '.$user->neighborhood->neighborhood_name.' ('.$user->additional.')'.' en '.$user->city->city_name.', '.$user->state->state_name.' - '.$user->country->country_name);
-        $user->save();
-        event (new UserRegistered("consultamisinmuebles@gmail.com"));
-        return redirect()->route('backoffice.user.show', $user);
+
+        return redirect()->route('backoffice.user.show', $created);
     }
 
     public function show(User $user)
     {
         $this->authorize('view', $user);
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        return view($user->user_show($view), [
-            'user' => User::withTrashed()->find($user->id),
-            'countries' => Country::orderBy('country_name', 'ASC')
-            ->get(),
-            'states' => State::orderBy('state_name', 'ASC')
-            ->get(),
-            'cities' => City::orderBy('city_name', 'ASC')
-            ->get(),
-            'neighborhoods' => Neighborhood::orderBy('neighborhood_name', 'ASC')
-            ->get(),
-            'genders' => Gender::orderBy('name', 'ASC')
-            ->get(),
-            'roles' => Role::orderBy('name', 'ASC')
-            ->get(),
+        $view = request()->query('view');
+
+        $loadedUser = User::withTrashed()
+            ->with([
+                'roles.permissions',
+                'permissions',
+                'positions',
+                'specialities',
+                'gender',
+                'typepeople',
+                'typedocument',
+                'typedirection',
+                'country',
+                'state',
+                'city',
+                'neighborhood',
+            ])
+            ->findOrFail($user->id);
+
+        $propertiesCount = 0;
+        $activePropertiesCount = 0;
+        try {
+            $propertiesCount = Property::where('agent_id', $loadedUser->id)->count();
+            $activePropertiesCount = Property::where('agent_id', $loadedUser->id)->where('active', 'Si')->count();
+        } catch (\Throwable $e) {
+            // Safe fallback if properties table is absent in isolated unit tests
+        }
+
+        return view($loadedUser->user_show($view), [
+            'user' => $loadedUser,
+            'propertiesCount' => $propertiesCount,
+            'activePropertiesCount' => $activePropertiesCount,
+            'roles' => Role::orderBy('name', 'ASC')->get(),
             'positions' => Auth::user()->visible_positions(),
-            'type_peoples' => TypePeople::orderBy('name', 'ASC')
-            ->get(),
-            'type_documents' => TypeDocument::orderBy('name', 'ASC')
-            ->get(),
-            'type_directions' => TypeDirection::orderBy('name', 'ASC')
-            ->get(),
-            'banks' => Bank::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'currencies' => Currency::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'bank_accounts' => DB::table('bank_accounts')
-            ->join('users', 'bank_accounts.user_id', '=', 'users.id')
-            ->where('bank_accounts.user_id', '=', auth()->user()->id)
-            ->where('bank_accounts.active', '=', 'Si')
-            ->orderBy('bank_accounts.default_account', 'DESC')
-            ->get(),
-            'type_accounts_banks' => DB::table('type_accounts_banks')
-            ->select('type_accounts_banks.id', 'type_accounts_banks.name')
-            ->where('type_accounts_banks.active', 'Si')
-            ->orderBy('type_accounts_banks.name', 'ASC')
-            ->get(),
         ]);
     }
 
     public function edit(User $user)
     {
         $this->authorize('update', $user);
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
+        $view = request()->query('view');
+
+        $selectedCountry = old('country_id', $user->country_id);
+        $selectedState = old('state_id', $user->state_id);
+        $selectedCity = old('city_id', $user->city_id);
+
+        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $states = $selectedCountry
+            ? State::where('active', 'Si')->where('country_code', $selectedCountry)->orderBy('state_name', 'ASC')->get()
+            : State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
+        $cities = $selectedState
+            ? City::where('active', 'Si')->where('state_code', $selectedState)->orderBy('city_name', 'ASC')->get()
+            : collect();
+        $neighborhoods = $selectedCity
+            ? Neighborhood::where('active', 'Si')->where('city_code', $selectedCity)->orderBy('neighborhood_name', 'ASC')->get()
+            : ($user->neighborhood_id ? Neighborhood::where('id', $user->neighborhood_id)->get() : collect());
+
+        $bankAccounts = collect();
+        try {
+            $bankAccounts = DB::table('bank_accounts')
+                ->where('user_id', $user->id)
+                ->where('active', 'Si')
+                ->orderBy('default_account', 'DESC')
+                ->get();
+        } catch (\Throwable $e) {
+            $bankAccounts = collect();
+        }
+
         return view($user->edit_view($view), [
             'user' => $user,
-            'positions' => Position::orderBy('id', 'ASC')
-            ->get(),
-            'countries' => Country::where('active', '=', 'Si')
-            ->orderBy('country_name', 'ASC')
-            ->get(),
-            'states' => State::where('active', '=', 'Si')
-            ->orderBy('state_name', 'ASC')
-            ->get(),
-            'cities' => City::where('active', '=', 'Si')
-            ->orderBy('city_name', 'ASC')
-            ->get(),
-            'neighborhoods' => Neighborhood::where('active', '=', 'Si')
-            ->orderBy('neighborhood_name', 'ASC')
-            ->get(),
-            'genders' => Gender::where('active', '=', 'Si')
-            ->orderBy('id', 'ASC')
-            ->get(),
-            'type_peoples' => TypePeople::where('active', '=', 'Si')
-            ->orderBy('id', 'ASC')
-            ->get(),
-            'type_documents' => TypeDocument::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'type_directions' => TypeDirection::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'banks' => Bank::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'currencies' => Currency::where('active', '=', 'Si')
-            ->orderBy('name', 'ASC')
-            ->get(),
-            'bank_accounts' => DB::table('bank_accounts')
-            ->join('users', 'bank_accounts.user_id', '=', 'users.id')
-            ->where('bank_accounts.user_id', '=', auth()->user()->id)
-            ->where('bank_accounts.active', '=', 'Si')
-            ->orderBy('bank_accounts.default_account', 'DESC')
-            ->get(),
-            'type_accounts_banks' => DB::table('type_accounts_banks')
-            ->select('type_accounts_banks.id', 'type_accounts_banks.name')
-            ->where('type_accounts_banks.active', 'Si')
-            ->orderBy('type_accounts_banks.name', 'ASC')
-            ->get(),
+            'positions' => Position::orderBy('name', 'ASC')->get(),
+            'countries' => $countries,
+            'states' => $states,
+            'cities' => $cities,
+            'neighborhoods' => $neighborhoods,
+            'genders' => Gender::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_peoples' => TypePeople::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_documents' => TypeDocument::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'banks' => Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'bank_accounts' => $bankAccounts,
         ]);
     }
 
     public function update(UpdateRequest $request, User $user)
     {
         $user->my_update($request);
-        if ($request->hasFile('photo'))
-        {
-            $photo = $request->file('photo');
-            $namePhoto = $request->document.'.'.$photo->getClientOriginalExtension();
-            $routeImagePhoto = 'images/users/photos/';
-            $userPhoto = $photo->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 600, function ($constraint) {
+        $this->syncUserAssetsAndMetadata($user, $request, false);
+        return redirect()->route('backoffice.user.show', $user);
+    }
+
+    private function syncUserAssetsAndMetadata(User $user, Request $request, bool $isNew): void
+    {
+        if ($request->hasFile('photo')) {
+            try {
+                $photo = $request->file('photo');
+                $safeDoc = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($request->document ?: $user->id));
+                $namePhoto = $safeDoc . '_' . time() . '.' . strtolower($photo->getClientOriginalExtension());
+                $photoDir = public_path('images/users/photos');
+                if (!File::isDirectory($photoDir)) {
+                    File::makeDirectory($photoDir, 0755, true);
+                }
+                $movedPhoto = $photo->move($photoDir, $namePhoto);
+                Image::make($movedPhoto)->resize(null, 600, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })->save($movedPhoto);
+                $user->photo = $namePhoto;
+            } catch (\Throwable $e) {
+                Log::warning('Error procesando foto de usuario #' . $user->id . ': ' . $e->getMessage());
+            }
+        }
+
+        $safeToken = preg_replace('/[^A-Za-z0-9_-]/', '', $user->id . '_' . ($user->document ?: $user->slug));
+
+        try {
+            $barcodeDir = public_path('images/users/barcodes');
+            if (!File::isDirectory($barcodeDir)) {
+                File::makeDirectory($barcodeDir, 0755, true);
+            }
+            $barcodeGen = new BarcodeGeneratorPNG();
+            $rawBarcode = $barcodeGen->getBarcode($safeToken, $barcodeGen::TYPE_CODE_128);
+            Image::make($rawBarcode)->resize(null, 300, function ($constraint) {
                 $constraint->aspectRatio();
                 $constraint->upsize();
-            })->save($userPhoto);
-            $user->photo = $namePhoto;
+            })->save($barcodeDir . '/' . $safeToken . '.png');
+            $user->barcode = $safeToken . '.png';
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo generar código de barras para usuario #' . $user->id . ': ' . $e->getMessage());
         }
-        $barcode = new BarcodeGeneratorPNG();
-        $barcodecreated = $user->id.$user->slug.$user->type_document_id.$user->document.$user->gender_id.$user->dob.$user->phone;
-        $image = $barcode->getBarcode($barcodecreated, $barcode::TYPE_CODE_128);
-        $image = Image::make($image)->resize(null, 300, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
-        $image->save(public_path('images/users/barcodes/'.$barcodecreated.'.png'));
-        $user->barcode = $barcodecreated.'.png';
-        $qrcodecreated = $user->id.$user->slug.$user->type_document_id.$user->document.$user->gender_id.$user->dob.$user->phone;
-        QrCode::size(200)->format('png')->generate($qrcodecreated, public_path('images/users/qrcodes/'.$qrcodecreated.'.png'));
-        $user->qrcode = $qrcodecreated.'.png';
-        $user->fullname = trim($user->name.' '.$user->last_name);
-        $user->fulladdress = trim($user->typedirection->name.' '.$user->complement.' #'.$user->numeral.'-'.$user->stripe.' '.'Barrio '.$user->neighborhood->neighborhood_name.' ('.$user->additional.')'.' en '.$user->city->city_name.', '.$user->state->state_name.' - '.$user->country->country_name);
-        $user->update();
-        return redirect()->route('backoffice.user.show',$user);
+
+        try {
+            $qrDir = public_path('images/users/qrcodes');
+            if (!File::isDirectory($qrDir)) {
+                File::makeDirectory($qrDir, 0755, true);
+            }
+            QrCode::size(200)->format('png')->generate(
+                url('detalle-de-agente/' . ($user->slug ?: $user->id)),
+                $qrDir . '/' . $safeToken . '.png'
+            );
+            $user->qrcode = $safeToken . '.png';
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo generar QR para usuario #' . $user->id . ': ' . $e->getMessage());
+        }
+
+        if ($isNew && empty($user->code)) {
+            $user->code = str_pad((string) $user->id, 5, '0', STR_PAD_LEFT);
+        }
+
+        $user->fullname = trim($user->name . ' ' . $user->last_name);
+
+        $dirParts = [];
+        $street = trim(implode(' ', array_filter([
+            optional($user->typedirection)->name,
+            $user->complement,
+            $user->numeral ? '#' . $user->numeral : null,
+            $user->stripe ? '- ' . $user->stripe : null,
+        ])));
+        if ($street !== '') {
+            $dirParts[] = $street;
+        }
+        if ($user->neighborhood_id && optional($user->neighborhood)->neighborhood_name) {
+            $dirParts[] = 'Barrio ' . $user->neighborhood->neighborhood_name;
+        }
+        if (!empty($user->additional)) {
+            $dirParts[] = '(' . $user->additional . ')';
+        }
+        $loc = implode(', ', array_filter([
+            optional($user->city)->city_name,
+            optional($user->state)->state_name,
+            optional($user->country)->country_name,
+        ]));
+        if ($loc !== '') {
+            $dirParts[] = $loc;
+        }
+        if (!empty($dirParts)) {
+            $user->fulladdress = implode(' · ', $dirParts);
+        }
+
+        $user->save();
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
         $this->authorize('delete', $user);
+
+        if ((int) $user->id === (int) Auth::id()) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'No puedes eliminar tu propia cuenta activa.'], 422);
+            }
+            alert('Aviso', 'No puedes eliminar tu propia cuenta activa.', 'warning');
+            return redirect()->route('backoffice.user.index');
+        }
+
         $user->active = 'No';
-        $user->deleter_id = Auth::user()->id;
-        $user->update();
+        $user->deleter_id = Auth::id();
+        $user->save();
         $user->delete();
-        Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioEliminado($user));
-        return response()->json(['success' => true, 'message' => "Usuario eliminado exitosamente."], 200);
+
+        try {
+            if (config('mail.default') && config('mail.default') !== 'array') {
+                Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioEliminado($user));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo enviar AlertaUsuarioEliminado: ' . $e->getMessage());
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Usuario enviado a la papelera exitosamente.'], 200);
+        }
+        alert('Éxito', 'Usuario eliminado exitosamente.', 'success');
+        return redirect()->route('backoffice.user.index');
     }
 
-    public function restore($user)
+    public function restore(Request $request, $user)
     {
-        User::where('slug', $user)->withTrashed()->restore();
-        User::where('slug', $user)->update(['active' => 'Si']);
-        Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioRestaurado($user));
-        return response()->json(['success' => true, 'message' => "Usuario restaurado exitosamente."], 200);
+        $this->authorize('restore', User::class);
+
+        $restoredUser = User::withTrashed()
+            ->where('slug', $user)
+            ->orWhere('id', is_numeric($user) ? (int) $user : -1)
+            ->firstOrFail();
+
+        $restoredUser->restore();
+        $restoredUser->active = 'Si';
+        $restoredUser->save();
+
+        try {
+            if (config('mail.default') && config('mail.default') !== 'array') {
+                Mail::to('consultamisinmuebles@gmail.com')->send(new AlertaUsuarioRestaurado($restoredUser));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo enviar AlertaUsuarioRestaurado: ' . $e->getMessage());
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Usuario restaurado y activado exitosamente.'], 200);
+        }
+        alert('Éxito', 'Usuario restaurado exitosamente.', 'success');
+        return redirect()->route('backoffice.user.index');
     }
 
     public function generatePdf(User $user)
     {
+        $this->authorize('view', $user);
         $pdf = PDF::loadView('theme.backoffice.pages.user.carnet', compact('user'))
-        ->setPaper('A4', 'landscape')
-        ->setOption('margin-top', 1)
-        ->setOption('margin-right', 1)
-        ->setOption('margin-bottom', 1)
-        ->setOption('margin-left', 1);
+            ->setPaper('A4', 'landscape')
+            ->setOption('margin-top', 1)
+            ->setOption('margin-right', 1)
+            ->setOption('margin-bottom', 1)
+            ->setOption('margin-left', 1);
         $pdf->render();
-        return $pdf->stream('Carnet-'.ucfirst($user->fullname).'-'.$user->document.'.pdf');
+        return $pdf->stream('Carnet-' . ucfirst($user->fullname) . '-' . $user->document . '.pdf');
     }
 
     public function listPdfs()
     {
+        $this->authorize('index', User::class);
         $users = User::where('active', 'Si')->get();
         $pdf = PDF::loadView('theme.backoffice.pages.user.carnets', compact('users'))
-        ->setPaper('A4', 'landscape')
-        ->setOption('margin-top', 1)
-        ->setOption('margin-right', 1)
-        ->setOption('margin-bottom', 1)
-        ->setOption('margin-left', 1);
-        return $pdf->download('Carnets-'.date('Y-m-d').'.pdf');
+            ->setPaper('A4', 'landscape')
+            ->setOption('margin-top', 1)
+            ->setOption('margin-right', 1)
+            ->setOption('margin-bottom', 1)
+            ->setOption('margin-left', 1);
+        return $pdf->download('Carnets-' . date('Y-m-d') . '.pdf');
     }
 
-    public function generate(User $user)
+    public function generate()
     {
-        $this->authorize('view', $user);
-        return view('theme.backoffice.user.generate', [
-            'users' => User::all(),
-            'countries' => DB::table('countries')
-            ->where('country_code', '=', 'COL')
-            ->limit(1)
-            ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
-            'genders' => Gender::all(),
-            'roles' => Role::all(),
-            'type_peoples' => TypePeople::all(),
-            'type_documents' => TypeDocument::all(),
-        ]);
+        $this->authorize('index', User::class);
+        return redirect()->route('backoffice.user.index');
     }
 
     public function forcedelete(User $user)
     {
-        $this->authorize('force-delete', $user);
+        $this->authorize('forceDelete', $user);
         $user->withTrashed()->forceDelete();
+        return redirect()->route('backoffice.user.index');
     }
 
-    public function print(User $user)
+    public function print()
     {
-        $this->authorize('print', $user);
-        return view('theme.backoffice.pages.user.print', [
-            'user' => $user,
-            'countries' => DB::table('countries')
-            ->where('country_code', '=', 'COL')
-            ->limit(1)
-            ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
-            'genders' => Gender::all(),
-            'roles' => Role::all(),
-            'type_peoples' => TypePeople::all(),
-            'type_documents' => TypeDocument::all(),
-        ]);
+        $this->authorize('index', User::class);
+        return redirect()->route('backoffice.user.index');
     }
 
     public function assign_role(User $user)
     {
         $this->authorize('assign_role', $user);
+        $user->load('roles');
         return view('theme.backoffice.pages.user.assign_role', [
             'user' => $user,
-            'roles' => Role::all(),
-        ]);
-    }
-
-    public function assign_position(User $user)
-    {
-        $this->authorize('assign_position', $user);
-        return view('theme.backoffice.pages.user.assign_position', [
-            'user' => $user,
-            'positions' => Position::all(),
+            'roles' => Role::withCount('permissions')->orderBy('name', 'ASC')->get(),
         ]);
     }
 
@@ -650,81 +527,125 @@ class UserController extends Controller
     {
         $this->authorize('assign_role', $user);
         $user->role_assignment($request);
-        return redirect()->route('backoffice.user.show',$user);
+        return redirect()->route('backoffice.user.show', $user);
     }
 
     public function assign_permission(User $user)
     {
         $this->authorize('assign_permission', $user);
+        $user->load(['roles.permissions' => function ($q) {
+            $q->orderBy('name', 'ASC');
+        }, 'permissions']);
+
         return view('theme.backoffice.pages.user.assign_permission', [
             'user' => $user,
             'roles' => $user->roles,
         ]);
     }
 
+    public function permission_assignment(Request $request, User $user)
+    {
+        $this->authorize('assign_permission', $user);
+        $permissions = array_values(array_unique(array_filter((array) $request->input('permissions', []))));
+        $user->permissions()->sync($permissions);
+        alert('Éxito', 'Permisos actualizados correctamente', 'success');
+        return redirect()->route('backoffice.user.show', $user);
+    }
+
+    public function assign_position(User $user)
+    {
+        $this->authorize('assign_position', $user);
+        $user->load('positions');
+        return view('theme.backoffice.pages.user.assign_position', [
+            'user' => $user,
+            'positions' => Position::orderBy('name', 'ASC')->get(),
+        ]);
+    }
+
+    public function position_assignment(Request $request, User $user)
+    {
+        $this->authorize('assign_position', $user);
+        $user->position_assignment($request);
+        return redirect()->route('backoffice.user.show', $user);
+    }
+
     public function assign_speciality(User $user)
     {
+        $this->authorize('assign_speciality', $user);
+        $user->load('specialities');
         return view('theme.backoffice.pages.user.assign_speciality', [
             'user' => $user,
-            'specialities' => Speciality::all(),
+            'specialities' => Speciality::orderBy('name', 'ASC')->get(),
         ]);
     }
 
     public function speciality_assignment(Request $request, User $user)
     {
-        $user->specialities()->sync($request->specialities);
-        alert('Éxito','Especialidades asignadas', 'success');
+        $this->authorize('assign_speciality', $user);
+        $specialities = array_values(array_unique(array_filter((array) $request->input('specialities', []))));
+        $user->specialities()->sync($specialities);
+        alert('Éxito', 'Especialidades asignadas correctamente', 'success');
         return redirect()->route('backoffice.user.show', $user);
     }
 
-    public function permission_assignment(Request $request, User $user)
+    public function export()
     {
-        $this->authorize('assign_permission', $user);
-        $user->permissions()->sync($request->permissions);
-        alert('Éxito','Permisos asignados', 'success');
-        return redirect()->route('backoffice.user.show',$user);
+        $this->authorize('export', User::class);
+        return Excel::download(new UserExport, 'Usuarios-' . date('Y-m-d') . '.xlsx');
     }
 
-    public function export(Request $request, User $user)
+    public function import()
     {
-        $this->authorize('export', $user);
-        return Excel::download(new UserExport, 'Usuarios.xlsx');
-        return redirect()->route('backoffice.user.index');
-        alert('Éxito','Usuarios exportados','success');
-    }
-
-    public function import(Request $request, User $user)
-    {
-        $this->authorize('import', $user);
+        $this->authorize('import', User::class);
         return view('theme.backoffice.pages.user.import');
     }
 
-    public function make_import(Request $request, User $user)
+    public function make_import(Request $request)
     {
-        $this->authorize('import', $user);
-        Excel::import(new UserImport, $request->file('excel'));
+        $this->authorize('import', User::class);
+        $request->validate([
+            'excel' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [
+            'excel.required' => 'Debes seleccionar un archivo Excel (.xlsx, .xls o .csv).',
+            'excel.mimes' => 'Formato no soportado. Usa archivos .xlsx, .xls o .csv.',
+        ]);
+
+        try {
+            Excel::import(new UserImport, $request->file('excel'));
+            alert('Éxito', 'Usuarios importados correctamente', 'success');
+        } catch (\Throwable $e) {
+            alert('Error', 'No se pudo importar el archivo: ' . $e->getMessage(), 'error');
+            return back();
+        }
         return redirect()->route('backoffice.user.index');
-        alert('Éxito','Usuarios importados','success');
     }
 
-    public function profile(Request $request, User $user)
+    public function profile(Request $request)
     {
-        $this->authorize('view-profile-user', $user);
         $user = auth()->user();
-        return view('theme.backoffice.pages.user.profile',[
+        $user->load(['roles', 'positions', 'specialities', 'city', 'state', 'country']);
+
+        $properties = collect();
+        try {
+            $properties = Property::where('agent_id', $user->id)
+                ->where('active', 'Si')
+                ->orderBy('id', 'DESC')
+                ->take(12)
+                ->get();
+        } catch (\Throwable $e) {
+            $properties = collect();
+        }
+
+        return view('theme.backoffice.pages.user.profile', [
             'user' => $user,
-            'properties' => Property::whereIn('agent_id', [$user->id])
-            ->where('active', '=', 'Si')
-            ->orderBy('id', 'DESC')
-            ->get(),
+            'properties' => $properties,
         ]);
     }
 
-    public function perfil(Request $request, User $user)
+    public function perfil(Request $request)
     {
-        $this->authorize('view-profile-user', $user);
         $user = auth()->user();
-        return view('theme.frontoffice.pages.usuario.perfil',[
+        return view('theme.frontoffice.pages.usuario.perfil', [
             'user' => $user,
         ]);
     }
@@ -739,45 +660,48 @@ class UserController extends Controller
     public function edit_password()
     {
         $user = auth()->user();
-        $this->authorize('update_password', auth()->user());
-        return view('theme.backoffice.pages.user.edit_password',[
+        $this->authorize('update_password', $user);
+        return view('theme.backoffice.pages.user.edit_password', [
             'user' => $user,
         ]);
     }
 
     public function change_password(ChangePasswordRequest $request)
     {
-        $request->user()->password = Hash::make($request->password);
-        $request->user()->save();
-        alert('Éxito', 'contraseña actualizada', 'success');
-        return redirect()->route('backoffice.user.index');
+        $user = $request->user();
+        $user->password = Hash::make($request->password);
+        $user->save();
+        alert('Éxito', 'Contraseña actualizada correctamente', 'success');
+        return redirect()->route('backoffice.user.profile');
     }
 
     public function states($country_id)
     {
-      $country = \App\Models\Country::find($country_id);
-      $code = $country ? $country->country_code : $country_id;
+        $country = is_numeric($country_id) ? Country::find($country_id) : null;
+        $code = $country ? $country->country_code : $country_id;
 
-      $states = State::where('country_code', '=', $code)
-      ->orderBy('state_name', 'ASC')
-      ->get();
-      return response()->json($states);
+        $states = State::where('country_code', $code)
+            ->where('active', 'Si')
+            ->orderBy('state_name', 'ASC')
+            ->get();
+        return response()->json($states);
     }
 
     public function cities($state_id)
     {
-      $cities = City::where('state_code', '=', $state_id)
-      ->orderBy('city_name', 'ASC')
-      ->get();
-      return response()->json($cities);
+        $cities = City::where('state_code', $state_id)
+            ->where('active', 'Si')
+            ->orderBy('city_name', 'ASC')
+            ->get();
+        return response()->json($cities);
     }
 
     public function neighborhoods($city_id)
     {
-      $city_id = Neighborhood::where('city_code', '=', $city_id)
-      ->orWhere('active', '=', 'Si')
-      ->orderBy('neighborhood_name', 'ASC')
-      ->get();
-      return $city_id;
+        $neighborhoods = Neighborhood::where('city_code', $city_id)
+            ->where('active', 'Si')
+            ->orderBy('neighborhood_name', 'ASC')
+            ->get();
+        return response()->json($neighborhoods);
     }
 }

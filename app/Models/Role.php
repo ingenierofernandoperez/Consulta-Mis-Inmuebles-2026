@@ -4,6 +4,7 @@ namespace App\Models;
 use App\Models\Permission;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
@@ -28,12 +29,12 @@ class Role extends Model
 
     public function setNameAttribute($valor)
     {
-        $this->attributes['name'] = ucfirst(strtolower($valor));
+        $this->attributes['name'] = trim((string) $valor);
     }
 
     public function getNameAttribute($valor)
     {
-        return ucwords($valor);
+        return mb_convert_case((string) $valor, MB_CASE_TITLE, 'UTF-8');
     }
 
     //RELACIONES
@@ -52,20 +53,27 @@ class Role extends Model
 
     public function store($request)
     {
-        $slug = str_slug($request->name, '-');
-        alert('Éxito', 'El rol se ha guardado', 'success')->showConfirmButton();
-        return self::create($request->all() + [
+        $rawSlug = trim((string) $request->input('slug', ''));
+        $slug = Str::slug($rawSlug !== '' ? $rawSlug : (string) $request->name, '-');
+        $created = self::create([
+            'name' => trim((string) $request->name),
             'slug' => $slug,
+            'description' => $request->input('description'),
         ]);
+        alert('Éxito', 'El rol se ha guardado correctamente', 'success')->showConfirmButton();
+        return $created;
     }
 
     public function my_update($request)
     {
-        $slug = str_slug($request->name, '-');
-        self::update($request->all() + [
+        $rawSlug = trim((string) $request->input('slug', ''));
+        $slug = Str::slug($rawSlug !== '' ? $rawSlug : (string) $request->name, '-');
+        $this->update([
+            'name' => trim((string) $request->name),
             'slug' => $slug,
+            'description' => $request->input('description'),
         ]);
-        alert('Éxito', 'El rol se ha actualizado', 'success')->showConfirmButton();
+        alert('Éxito', 'El rol se ha actualizado correctamente', 'success')->showConfirmButton();
     }
 
     // VALIDACION
