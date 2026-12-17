@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recaudos')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
@@ -20,6 +21,18 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'payments',
+        'title' => 'Módulo de Pagos y Recaudos',
+        'subtitle' => 'Controla los pagos registrados de cánones, facturas, corretajes y otros conceptos.',
+        'actions' => [
+            ['label' => 'Registrar Pago', 'url' => route('backoffice.payment.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Pasarelas', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'credit_card'],
+            ['label' => 'Recibos de Caja', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'receipt_long'],
+            ['label' => 'Ver Pagos Web', 'url' => route('frontoffice.pagos.index'), 'icon' => 'public', 'blank' => true],
+        ],
+    ])
 <section class="users-list-wrapper section">
     <div class="users-list-table">
         <div class="card">
@@ -44,6 +57,8 @@
         </div>
     </div>
 </section>
+
+</div>
 @endsection
 
 @section('foot')

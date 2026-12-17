@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Pasarelas de Pago')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -12,6 +13,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'settings',
+        'title' => 'Editar Pasarela de Pago',
+        'subtitle' => 'Actualiza el entorno (pruebas/producción), credenciales y estado activo.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
     <div class="row">
         <div class="col s12 m12 l12">
@@ -69,6 +79,8 @@
             </div>
         </div>
     </div>
+</div>
+
 </div>
 @endsection
 

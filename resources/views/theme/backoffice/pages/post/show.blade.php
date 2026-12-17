@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Noticias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/custom/custom.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/magnific-popup/magnific-popup.css') }}">
 @endsection
@@ -24,6 +25,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'visibility',
+        'title' => 'Detalle de Noticia',
+        'subtitle' => 'Vista administrativa completa de la publicación y sus metadatos.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.post.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section users-view black-text">
     <div class="card">
         <div class="row container d-flex justify-content-center">
@@ -353,6 +363,8 @@
             </div>
         </div>
     </div>
+</div>
+
 </div>
 @endsection
 

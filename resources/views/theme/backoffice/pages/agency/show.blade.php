@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Agencias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -22,6 +23,16 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'visibility',
+        'title' => 'Detalle de Agencia Inmobiliaria',
+        'subtitle' => 'Consulta la ficha corporativa completa registrada en la plataforma.',
+        'actions' => [
+            ['label' => 'Ver Nosotros', 'url' => route('frontoffice.nosotros.index'), 'icon' => 'public', 'blank' => true],
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.agency.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section users-view">
     <div class="card-panel">
         <div class="row">
@@ -210,6 +221,8 @@
             </div>
         </div>
     </div>
+</div>
+
 </div>
 @endsection
 

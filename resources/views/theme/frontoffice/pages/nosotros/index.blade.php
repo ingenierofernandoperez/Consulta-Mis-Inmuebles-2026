@@ -1,838 +1,510 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Nosotros')
+@section('title', 'Nosotros | ' . config('app.name'))
+
+@section('body_class', 'cmi-fullwidth-page')
 
 @section('head')
+    @include('theme.frontoffice.layouts.includes.module-pages-styles')
     <style>
-        .zoom {
-            -webkit-transition: all 0.40s ease-in-out;
-            -moz-transition: all 0.40s ease-in-out;
-            transition: all 0.40s ease-in-out;
-            cursor: -webkit-zoom-in;
-            cursor: -moz-zoom-in;
-            cursor: zoom-in;
+        .cmi-mv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 820px) { .cmi-mv-grid { grid-template-columns: 1fr; } }
+
+        .cmi-mv-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #1b5e20;
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .cmi-mv-card.vision { border-top-color: #eab308; }
+        .cmi-mv-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .cmi-mv-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #1b5e20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .cmi-mv-card.vision .cmi-mv-icon { background: #fefce8; color: #a16207; }
+        .cmi-mv-head h2 { margin: 0 !important; border: none !important; padding: 0 !important; font-size: 22px !important; font-weight: 900 !important; color: #0f172a !important; }
+        .cmi-mv-card p { margin: 0; font-size: 14.5px; color: #334155; line-height: 1.7; text-align: justify; }
+
+        /* 10 Valores Corporativos */
+        .cmi-values-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 1180px) { .cmi-values-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 680px) { .cmi-values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .cmi-val-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .cmi-val-card:hover { transform: translateY(-2px); border-color: #86efac; background: #f0fdf4; }
+        .cmi-val-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #1b5e20;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cmi-val-card span { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+
+        /* Gerencia Card */
+        .cmi-ceo-card {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 28px;
+            align-items: center;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+        @media (max-width: 820px) {
+            .cmi-ceo-card { grid-template-columns: 1fr; text-align: center; }
+        }
+        .cmi-ceo-photo {
+            width: 220px;
+            height: 220px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 4px solid #6eb04f;
+            box-shadow: 0 12px 26px rgba(27, 94, 32, 0.18);
+            display: block;
+            margin: 0 auto;
+        }
+        .cmi-ceo-quote {
+            font-size: 15px;
+            font-style: italic;
+            color: #14532d;
+            background: #f0fdf4;
+            border-left: 4px solid #6eb04f;
+            padding: 10px 15px;
+            border-radius: 0 10px 10px 0;
+            margin: 10px 0 16px;
+            text-align: left;
+        }
+        .cmi-cred-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 820px) { .cmi-cred-pills { justify-content: center; } }
+        .cmi-cred-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .cmi-cred-pill i { color: #1b5e20; }
+
+        /* Testimonios */
+        .cmi-about-test-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+        @media (max-width: 1200px) { .cmi-about-test-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 620px) { .cmi-about-test-grid { grid-template-columns: 1fr; } }
+        .cmi-about-tcard {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .cmi-about-tcard p {
+            margin: 0;
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.6;
+            font-style: italic;
+            flex: 1 1 auto;
+        }
+        .cmi-about-tauthor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .cmi-about-tauthor img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #6eb04f;
+            flex-shrink: 0;
+            background: #e2e8f0;
         }
 
-        .zoom:hover,
-        .zoom:active,
-        .zoom:focus {
-            /**adjust scale to desired size,
-                add browser prefixes**/
-            -ms-transform: scale(9.0);
-            -moz-transform: scale(9.0);
-            -webkit-transform: scale(9.0);
-            -o-transform: scale(9.0);
-            transform: scale(9.0);
+        /* Certificados Grid */
+        .cmi-cert-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+        @media (max-width: 1100px) { .cmi-cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px) { .cmi-cert-grid { grid-template-columns: 1fr; } }
+        .cmi-cert-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
+        }
+        .cmi-cert-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09); }
+        .cmi-cert-thumb {
             position: relative;
-            z-index: 100;
+            height: 165px;
+            background: #f1f5f9;
+            overflow: hidden;
+            cursor: zoom-in;
+            border: none;
+            padding: 0;
+            width: 100%;
+        }
+        .cmi-cert-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .cmi-cert-zoom-tag {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cmi-cert-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1 1 auto;
+        }
+        .cmi-cert-num {
+            display: inline-block;
+            background: #ecfdf5;
+            color: #1b5e20;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+        .cmi-cert-body h4 {
+            margin: 0 !important;
+            font-size: 14px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            line-height: 1.35;
+        }
+        .cmi-cert-meta {
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
         }
     </style>
 @endsection
 
 @section('content')
-    <div id="app" class="container">
-        <div class="row">
-            <!-- About Us -->
-            <div class="col-md-12 col-sm-12">
-                <section id="our-services" class="block">
-                    <div class="container">
-                        <header class="section-title center">
-                            <h1 class="green-text">Acerca de nosotros</h1>
-                        </header>
-                        <div class="row">
-                            <div class="col-md-4 col-sm-4">
-                                <div class="feature-box equal-height">
-                                    <aside class="description">
-                                        <header class="center">
-                                            <h2 class="green-text">Misión</h2>
-                                        </header>
-                                        <p class="black-text" style="font-size:14px !important; text-align:justify;">
-                                            "Nos dedicamos a facilitar los sueños y aspiraciones de nuestros clientes en el
-                                            ámbito inmobiliario. Nuestra misión es proporcionar servicios de intermediación
-                                            y asesoría especializada en bienes raíces, conectando a compradores y vendedores
-                                            con inmuebles que satisfagan sus necesidades y superen sus expectativas. Nos
-                                            esforzamos por ofrecer un servicio transparente, ético y de alta calidad, basado
-                                            en la experiencia, la confianza y la excelencia profesional."
-                                        </p>
-                                        {{-- <br /><br />
-                                        1. Facilitar sueños y aspiraciones: Destaca que la agencia inmobiliaria se dedica a ayudar a los clientes a alcanzar sus metas y sueños relacionados con la compra, venta o arriendo de inmuebles.
-                                        <br />
-                                        2. Servicios de intermediación y asesoría especializada: Describe las principales actividades de la agencia, que incluyen brindar servicios de intermediación y asesoramiento profesional en el mercado inmobiliario.
-                                        <br />
-                                        3. Conexión de compradores y vendedores: Enfatiza el papel de la agencia como mediador para conectar a compradores y vendedores de inmuebles, creando relaciones mutuamente beneficiosas.
-                                        <br />
-                                        4. Satisfacción de necesidades y superación de expectativas: Subraya el compromiso de la agencia para encontrar inmuebles que satisfagan las necesidades específicas de cada cliente y superen sus expectativas.
-                                        <br />
-                                        5. Transparencia, ética y alta calidad: Destaca los valores fundamentales en los que se basa el servicio de la agencia, resaltando la importancia de actuar con transparencia, ética y brindar un servicio de alta calidad en todas las interacciones.
-                                        <br />
-                                        6. Experiencia, confianza y excelencia profesional: Menciona los atributos que hacen que la agencia sea única y confiable, como la experiencia del equipo, la confianza que genera en los clientes y su compromiso con la excelencia profesional.
-                                    <a href="#" class="link-arrow">Ver más</a> --}}
-                                    </aside>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-sm-4">
-                                <div class="feature-box">
-                                    <aside class="description">
-                                        <header class="center">
-                                            <h2 class="green-text">Visión</h2>
-                                        </header>
-                                        <p class="black-text" style="font-size:14px !important; text-align:justify;">"Para
-                                            el año 2030 ser la agencia inmobiliaria líder y de confianza en la industria,
-                                            brindando soluciones innovadoras y personalizadas para satisfacer las
-                                            necesidades inmobiliarias de nuestros clientes. Aspiramos a convertirnos en el
-                                            referente del mercado, estableciendo estándares excepcionales de servicio al
-                                            cliente, profesionalismo y ética, y superando las expectativas en cada
-                                            transacción".</p>
-                                        {{-- <br /><br />
-                                        1. Liderazgo en el mercado: Destaca tu objetivo de convertirte en el líder indiscutible del mercado inmobiliario. Esto implica ser reconocidos por la excelencia en todos los aspectos de tu negocio.
-                                        <br />
-                                        2. Confianza y credibilidad: Subraya la importancia de construir una relación sólida de confianza con tus clientes. La credibilidad y la transparencia son pilares esenciales para el éxito a largo plazo.
-                                        <br />
-                                        3. Soluciones innovadoras y personalizadas: Destaca tu enfoque en la innovación para ofrecer soluciones personalizadas y adaptadas a las necesidades específicas de cada cliente.
-                                        <br />
-                                        4. Servicio al cliente excepcional: Hace hincapié en que el servicio al cliente es una prioridad máxima y que siempre te esforzarás por superar las expectativas de tus clientes en cada interacción.
-                                        <br />
-                                        5. Profesionalismo y ética: Asegura que tu agencia se guiará por los más altos estándares de profesionalismo y ética en todas las transacciones y operaciones.
-                                        <br />
-                                        6. Excelencia en cada transacción: Demuestra tu compromiso de brindar un servicio de calidad superior en cada proceso de compra, venta o arriendo de inmuebles.
-                                    <a href="#" class="link-arrow">Ver todos</a> --}}
-                                    </aside>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-sm-4">
-                                <div class="feature-box">
-                                    <aside class="description">
-                                        <header class="center">
-                                            <h2 class="green-text">Valores</h2>
-                                        </header>
-                                        <p class="black-text" style="font-size:14px !important; text-align:left;">1.
-                                            Integridad{{-- : Actuar con honestidad, transparencia y ética en todas nuestras transacciones y relaciones con clientes, colegas y socios. --}}
-                                            <br />
-                                            2. Compromiso con el cliente{{-- : Colocar siempre las necesidades y los intereses de nuestros clientes en el centro de nuestras operaciones y esforzarnos por superar sus expectativas. --}}
-                                            <br />
-                                            3. Profesionalismo{{-- : Mantener los más altos estándares de calidad en nuestros servicios, mantenernos actualizados con las tendencias del mercado y actuar con profesionalismo en todo momento. --}}
-                                            <br />
-                                            4. Empatía{{-- : Escuchar activamente a nuestros clientes para comprender sus necesidades y preocupaciones, y brindar un servicio personalizado y comprensivo. --}}
-                                            <br />
-                                            5. Trabajo en equipo{{-- : Fomentar un ambiente colaborativo y respetuoso donde cada miembro del equipo aporte su experiencia y habilidades únicas para lograr objetivos comunes. --}}
-                                            <br />
-                                            6. Innovación{{-- : Buscar constantemente soluciones creativas y novedosas para mejorar nuestros servicios y adaptarnos a las cambiantes demandas del mercado. --}}
-                                            <br />
-                                            7. Responsabilidad social y ambiental{{-- : Contribuir positivamente a la comunidad y al medio ambiente, siendo responsables con nuestras acciones y decisiones. --}}
-                                            <br />
-                                            8. Excelencia{{-- : Buscar la excelencia en todo lo que hacemos, desde la atención al cliente hasta el marketing y la gestión de inmuebles. --}}
-                                            <br />
-                                            9. Confianza y confidencialidad{{-- : Generar confianza en nuestros clientes al manejar de manera confidencial la información relacionada con sus transacciones y necesidades inmobiliarias. --}}
-                                            <br />
-                                            10. Aprendizaje continuo{{-- : Fomentar un ambiente que promueva el crecimiento profesional y el aprendizaje constante para mejorar nuestros servicios y habilidades. --}}
-                                        </p>
-                                        {{-- <a href="#" class="link-arrow">Saber más</a> --}}
-                                    </aside>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                <section id="about-us">
-                    <header class="center">
-                        <h2 class="green-text">Talento Humano</h2>
-                    </header>
-                    <section id="ceo-section" class="center">
-                        <header class="center">
-                            <div class="cite-title" style="color: #E3B41C;">{{ $cmi->slogan }}</div>
-                        </header>
-                        <header class="center">
-                            <h2 class="no-border"><strong>Gerencia</strong></h2>
-                        </header>
-                        <div class="cite">“La lealtad es de ambas partes, si te lo pido a ti, la recibirás de mi.”</div>
-                        <hr class="divider">
-                        <a href="#" class="image avatar"><img class="circle"
-                                alt="Gerente General & Representante Legal {{ $cmi->ceo->fullname . ' de ' . config('app.name') }}"
-                                title="Gerente General & Representante Legal {{ $cmi->ceo->fullname . ' de ' . config('app.name') }}"
-                                src="{{ asset('images/users/photos/' . $cmi->ceo->photo) }}"
-                                style="width:auto; height:250px;"></a>
-                        <a href="#">
-                            <h3>{{ $cmi->ceo->fullname }}</h3>
-                        </a>
-                        <figure class="subtitle">Gerente General & Representante Legal<br />
-                            Avaluador Certificado en el R.A.A. y A.N.A.<br />Ingeniero de Sistemas (en Software)<br />
-                            Administrador de Propiedad Horizontal<br />Abogado en Formación actualmente<br />Agente de Seguros Certificado
-                            <br />
-                            <strong>Celular: <a href="tel:573203052255" target="_blank" rel="follow">+57 320 305
-                                    2255</a></strong><br />
-                            <strong>Email: <a href="mailto:gerente@consultamisinmuebles.com" target="_blank"
-                                    rel="follow">gerente@consultamisinmuebles.com</a></strong>
-                        </figure>
-                        <div class="background-image"><img alt="" src="assets/img/about-us-bg.jpg"></div>
-                    </section>
-                    <div class="divider-image center"><img alt="" src="assets/img/sine-wave.png"></div>
-                    {{-- <hr />
-                <section id="our-team" class="center">
-                    <div class="container">
-                        <div class="row">
-                            <!-- ADMINISTRACIÓN -->
-                            <div class="col-md-6 col-sm-6 center">
-                                <header class="center"><h2 class="no-border"><strong>Administración</strong></h2></header>
-                                <section class="center" style="padding: 20px;">
-                                    <div class="cite" style="min-height: 60px;">“Si tienes el Por qué adecuado, borras todos los peros y encuentras el cómo.<br />Siempre encuentras el cómo.”</div>
-                                    <hr class="divider">
-                                    <a href="#" class="image avatar"><img class="circle" alt="Administrador de {{ ' de '.config('app.name') }}" title="Administrador de {{ ' de '.config('app.name') }}" src="{{ asset('images/users/photos/1005815777.jpeg') }}" style="width:auto; height:250px; border-radius: 50%;"></a>
-                                    <a href="#"><h3>Cristian Johany Devia</h3></a>
-                                    <figure class="subtitle">Administrador {{ ' de '.config('app.name') }}<br />
-                                        <strong>Celular: <a href="tel:573203052255" target="_blank" rel="follow">+57 320 305 2255</a></strong><br />
-                                        <strong>Email: <a href="mailto:administracion@consultamisinmuebles.com" target="_blank" rel="follow">administracion@consultamisinmuebles.com</a></strong>
-                                    </figure>
-                                </section>
-                            </div>
+@php
+    $ceo = optional($cmi)->ceo;
+    $ceoName = optional($ceo)->fullname ?: 'Fernando Andrés Pérez Alarcón';
+    $ceoPhoto = !empty(optional($ceo)->photo)
+        ? asset('images/users/photos/' . $ceo->photo)
+        : asset('images/users/photos/photo_default.jpg');
 
-                            <!-- CONTABILIDAD -->
-                            <div class="col-md-6 col-sm-6 center">
-                                <header class="center"><h2 class="no-border"><strong>Contabilidad</strong></h2></header>
-                                <section class="center" style="padding: 20px;">
-                                    <div class="cite" style="min-height: 60px;">“La claridad en los números es el cimiento sólido sobre el cual se construyen los sueños de cada nuevo hogar.”</div>
-                                    <hr class="divider">
-                                    <a href="#" class="image avatar"><img class="circle" alt="Contadora de {{ ' de '.config('app.name') }}" title="Contadora de {{ ' de '.config('app.name') }}" src="{{ asset('images/users/photos/contadora.jpg') }}" style="width:auto; height:250px; border-radius: 50%;"></a>
-                                    <a href="#"><h3>Dayana Michell Montealegre</h3></a>
-                                    <figure class="subtitle">Contadora de Consulta Mis Inmuebles S.A.S. | Tu nuevo comienzo empieza hoy!<br />
-                                        <strong>Celular: <a href="tel:573203052255" target="_blank" rel="follow">+57 320 305 2255</a></strong><br />
-                                        <strong>Email: <a href="mailto:contabilidad@consultamisinmuebles.com" target="_blank" rel="follow">contabilidad@consultamisinmuebles.com</a></strong>
-                                    </figure>
-                                </section>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-               <hr />
-                <section id="our-team" class="center">
-                    <header class="center"><h2 class="no-border"><strong>Jurídica</strong></h2></header>
-                    <section id="ceo-section" class="center">
-                        <div class="cite">“Pendiente por registrar”</div>
-                        <hr class="divider">
-                        <a href="#" class="image avatar"><img class="circle" alt="Abogada Experta en Administrativo, Civil y Laboral & Agente Superior Ivonne Pérez {{ ' de '.config('app.name') }}" title="Abogada Experta en Administrativo, Civil y Laboral & Agente Superior Ivonne Pérez {{ ' de '.config('app.name') }}" src="{{ asset('images/users/photos/1110457735.jpg') }}" style="width:auto; height:250px;"></a>
-                        <a href="#"><h3>Jenny Bonilla</h3></a>
-                        <figure class="subtitle">Abogada Experta en Administrativo, Civil y Laboral & Agente Superior<br />
-                            <strong>Celular: <a href="tel:573196915004" target="_blank" rel="follow">+57 319 691 5004</a></strong><br />
-                            <strong>Email: <a href="mailto:juridica@consultamisinmuebles.com" target="_blank" rel="follow">juridica@consultamisinmuebles.com</a></strong>
-                        </figure>
-                        <div class="background-image"><img alt="" src="assets/img/about-us-bg.jpg"></div>
-                    </section>
-                </section>
-                <hr />
-                <section id="our-team">
-                    <header class="center"><h2 class="no-border"><strong>Agentes</strong></h2></header>
-                    <div class="col-md-7 col-sm-7 center">
-                        <div class="member center">
-                            <a href="#" class="image avatar"><img class="circle" alt="Agente Inmobiliaria Johana Galvis {{ ' de '.config('app.name') }}" src="{{ asset('images/users/photos/28538615.jpeg') }}"title="Agente Inmobiliaria Johana Galvis {{ ' de '.config('app.name') }}" style="width:auto; height:250px;"></a>
-                            <div class="tag"><strong>Agente</strong></div>
-                            <div class="wrapper">
-                                <a href="#"><h3>Johana Galvis</h3></a>
-                                <figure class="subtitle">Agente Inmobiliaria</figure>
-                                <div class="cite"><small>“Sé el cambio que deseas ver en el mundo..”</small></div>
-                                <dl>
-                                    <dt>Celular:</dt>
-                                    <dd><strong><a href="tel:573123043065" target="_blank" rel="follow">+57 312 304 3065</a></strong></dd>
-                                    <dt>Email:</dt>
-                                    <dd><strong><a href="mailto:agente@consultamisinmuebles.com" target="_blank" rel="follow">agente@consultamisinmuebles.com</a></strong></dd>
-                                </dl>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            --}}
-                </section>
-            </div>
-            <div class="col-md-12 col-sm-12">
-                <section id="testimonials" class="block">
-                    <header class="center">
-                        <h2 class="green-text">Que dicen sobre la agencia inmobiliaria</h2>
-                    </header>
-                    <div class="owl-carousel testimonials-carousel">
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Alexander Torres, opinó sobre {{ config('app.name') }}"
-                                        title="Alexander Torres, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/alexander-torres-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>Puedo decir que conozco al Ingeniero Fernando Pérez de hace años y es una persona muy
-                                    integra, dedicada a su familia y profesión, puedo decir que es una persona confiable,
-                                    responsable y muy honesto y siempre está atento a las necesidades de sus clientes,
-                                    amigos y familia.</h3>
-                                <footer>Alexander Torres</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Javier J. López, opinó sobre {{ config('app.name') }}"
-                                        title="Javier J. López, opinó sobre {{ config('app.name') }}"
-                                        src="https://scontent-bog1-1.xx.fbcdn.net/v/t39.30808-6/358415151_657320749772537_6020883665421896894_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=09cbfe&_nc_eui2=AeE123WSGek4TSwW0XZiAJuU36_gIHoebzXfr-Ageh5vNb2zQvI63-8nwOpdFac95Y8rYlm8D9KWq4PCgoTQy6uJ&_nc_ohc=B_ziGNgbHzUAX92q5LH&_nc_ht=scontent-bog1-1.xx&oh=00_AfAfhM-SpkQh0MqcVAmw6MSt9wRUEA436SFk0kulwKgWJg&oe=64F18BD9"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>Excelente atención, capacidad de respuesta inmediata, sin duda los mejores. Cubrieron
-                                    todas mis espectativas.</h3>
-                                <footer>Javier J. López</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Gloria Negro, opinó sobre {{ config('app.name') }}"
-                                        title="Gloria Negro, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/gloria-negro-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>Doy testimonio del profesionalismo en la agencia inmobiliaria que dirije, en el
-                                    desarrollo de aplicaciones y páginas web.</h3>
-                                <footer>Gloria Negro</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Claudia Zapata, opinó sobre {{ config('app.name') }}"
-                                        title="Claudia Zapata, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/claudia-zapata-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>El Ingeniero Fernando, es una persona amable, respetuosa, responsable, confiable,
-                                    puntual y muy acertada en la prestación de su Servicio, todos sus servicios son óptimos
-                                    y garantizados. 100% recomendado.</h3>
-                                <footer>Claudia Zapata</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="George Sánchez, opinó sobre {{ config('app.name') }}"
-                                        title="George Sánchez, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/george-sanchez-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>El Ing. Fernando Pérez es una persona honorable responsable y honesta en su la labor y
-                                    como persona. Un gran profesional!</h3>
-                                <footer>George Sánchez</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Federico Vega, opinó sobre {{ config('app.name') }}"
-                                        title="Federico Vega, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/federico-vega-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>Es un gran amigo de colegio y contemporáneo. Muy trabajador. Muy tranquilo y además con
-                                    un gran talento como gerente inmobiliario y para la creación de páginas web entre otros
-                                    trabajos que corresponden a su carrera.</h3>
-                                <footer>Federico Vega</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Hugo Carranza, opinó sobre {{ config('app.name') }}"
-                                        title="Hugo Carranza, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/hugo-carranza-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>El Ing. Fernando Pérez es un excelente Profesional y Persona. Comprometido siempre con
-                                    sus labores encomendadas y al desarrollo idóneo de las mismas, a lo largo de su
-                                    trayectoria profesional se ha caracterizado por su responsabilidad y cumplimiento de
-                                    todos sus deberes.</h3>
-                                <footer>Hugo Carranza</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Edgar Urrea, opinó sobre {{ config('app.name') }}"
-                                        title="Edgar Urrea, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/edgar-urrea.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>El Ingeniero Fernando Pérez ha sido un profesional en sistemas integro, confiable y
-                                    honesto, lo conozco hace 13 años en loa cuales hemos trabajado en proyectos en conjunto
-                                    y siempre han salido perfectos sin ningún tipo de problemas.</h3>
-                                <footer>Edgar Urrea</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="Stella Alarcón, opinó sobre {{ config('app.name') }}"
-                                        title="Stella Alarcón, opinó sobre {{ config('app.name') }}"
-                                        src="https://ingenierofernandoperez.com/wp-content/uploads/2020/12/stella-alarcon-280x280.jpg"
-                                        style="width:160px; height:160px;" />
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <h3>Mi hijo: es mi vida, es mi todo, es una película díafana y transparente. Igual que su
-                                    vida y sus costumbres.</h3>
-                                <footer>Stella Alarcón</footer>
-                            </aside>
-                        </blockquote>
-                    </div>
-                </section>
-                <section id="about-us" class="center">
-                    <aside>
-                        <header>
-                            <h2 class="green-text">Logros obtenidos</h2>
-                        </header>
-                        <table class="table table-responsive table-striped" class="center"
-                            style="width:100% !important; vertical-align:middle !important; text-align:center !important;">
-                            <thead>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="col" class="center"
-                                        style="vertical-align:middle !important; width:1% !important;">
-                                        <h4 class="black-text">#</h4>
-                                    </th>
-                                    <th scope="col" class="center"
-                                        style="vertical-align:middle !important; width:40% !important;">
-                                        <h4 class="black-text">Estudio</h4>
-                                    </th>
-                                    <th scope="col" class="center"
-                                        style="vertical-align:middle !important; width:5% !important;">
-                                        <h4 class="black-text">Diploma</h4>
-                                    </th>
-                                    <th scope="col" class="center"
-                                        style="vertical-align:middle !important; width:20% !important;">
-                                        <h4 class="black-text">Entidad</h4>
-                                    </th>
-                                    <th scope="col" class="center"
-                                        style="vertical-align:middle !important; width:10% !important;">
-                                        <h4 class="black-text">Fecha</h4>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">1</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Técnico Laboral por Competencias en Avalúos</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Técnico Laboral por Competencias en Avalúos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/tecnico-laboral-por-competencias-en-avaluos.jpg') }}"
-                                            title="Técnico Laboral por Competencias en Avalúos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">2</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Gestión de Agencia Inmobiliaria</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Gestión de Agencia Inmobiliaria - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/gestion-de-agencia-inmobiliaria.jpg') }}"
-                                            title="Diplomado en Gestión de Agencia Inmobiliaria - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">U Edutin Academyc
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">08-04-2022</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">3</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Derecho Inmobiliario</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Derecho Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/derecho-inmobiliario.jpg') }}"
-                                            title="Diplomado en Derecho Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">4</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Avalúos Urbanos</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos Urbanos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-urbanos.jpg') }}"
-                                            title="Diplomado en Avalúos Urbanos - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">5</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Avalúos Rurales</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos Rurales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-rurales.jpg') }}"
-                                            title="Diplomado en Avalúos Rurales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">6</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Avalúos de Edificaciones de
-                                            Conservación<br />Arqueológicas, Monumentos Históricos y Obras de Arte</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas, Monumentos Históricos y Obras de Arte - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/avaluos-edificaciones-arqueologicas.jpg') }}"
-                                            title="Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas, Monumentos Históricos y Obras de Arte - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">7</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Interventorías de Obras y Proyectos Civiles
-                                        </h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Interventorías de Obras y Proyectos Civiles - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/interventoria-de-obras-y-proyectos-civiles.jpg') }}"
-                                            title="Diplomado en Interventorías de Obras y Proyectos Civiles - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Corporación Tecnológica Empresarial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-07-2023</h4>
-                                    </td>
+    $valores = [
+        'Integridad',
+        'Compromiso con el cliente',
+        'Profesionalismo',
+        'Empatía',
+        'Trabajo en equipo',
+        'Innovación',
+        'Responsabilidad social y ambiental',
+        'Excelencia',
+        'Confianza y confidencialidad',
+        'Aprendizaje continuo',
+    ];
 
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">8</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Certificado en Alquiler de Inmuebles Turísticos y de Larga
-                                            Distancia</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/alquiler-de-inmuebles-turisticos-y-de-larga-distancia.jpg') }}"
-                                            title="Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Udemy
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">29-12-2021</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">9</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Seminario en Propiedades Horizontales</h4>
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Seminario en Propiedades Horizontales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/propiedades-horizontales.jpg') }}"
-                                            title="Seminario en Propiedades Horizontales - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/tecnico-laboral-por-competencias-en-avaluos.jpg') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Academia Contabilidad desde Cero
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">12-08-2023</h4>
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">10</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">40 Congreso Nacional de Avalúos y Propiedad Horizontal</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="40 Congreso Nacional de Avalúos y Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/40 Congreso Nacional de Avaluos y Propiedad Horizontal.jpg') }}"
-                                            title="40 Congreso Nacional de Avalúos y Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">La Lonja de Colombia
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">09-09-2023
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">11</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Certificado de Arrendamiento - Seguros Mundial</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Certificado de Arrendamiento - Seguros Mundial - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-arrendamiento-seguros-mundial.jpg') }}"
-                                            title="Certificado de Arrendamiento - Seguros Mundial - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Seguros Mundial
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">25-09-2023
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">12</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Certificado de Asistencia - 3er Congreso Legal Inmobiliario
-                                        </h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Certificado de Asistencia - 3er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-asistencia-del-3er-congreso-legal-inmobiliario-version-Santa-Marta.jpg') }}"
-                                            title="Certificado de Asistencia - 3er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Abogada Mafe Ruíz
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">20-10-2023
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">13</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Diplomado en Administración de Propiedad Horizontal</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Diplomado en Administración de Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/diplomado-en-administracion-de-propiedad-horizontal.jpg') }}"
-                                            title="Diplomado en Administración de Propiedad Horizontal - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">La Lonja de Colombia
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">13-02-2024
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">14</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Certificado de Asistencia - 4er Congreso Legal Inmobiliario
-                                        </h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Certificado de Asistencia - 4er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-de-asistencia-del-4er-congreso-legal-inmobiliario-version-Santa-Marta.jpg') }}"
-                                            title="Certificado de Asistencia - 4er Congreso Legal Inmobiliario - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Alexandra Suárez
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">14-11-2024
-                                    </td>
-                                </tr>
-                                <tr class="center"
-                                    style="vertical-align:middle !important; text-align:center !important;">
-                                    <th scope="row" class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">15</h4>
-                                    </th>
-                                    <td class="left" style="vertical-align:middle !important;">
-                                        <h4 class="green-text">Certificado Autodiagnóstico - Autoregulador Nacional de
-                                            Avaluadores ANA</h4>
-                                    </td>
-                                    <td class="center"
-                                        style="vertical-align:middle !important; text-align:center !important;"><img
-                                            class="center thumbnail zoom"
-                                            alt="Certificado Autodiagnóstico - Autoregulador Nacional de Avaluadores ANA - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            src="{{ asset('certificates/certificado-autodiagnostico-era-ana.jpg') }}"
-                                            title="Certificado Autodiagnóstico - Autoregulador Nacional de Avaluadores ANA - Fernando Andrés Pérez Alarcón - {{ config('app.name') }}"
-                                            style="width:auto; height:60px; text-align:center !important; vertical-align:middle !important;" />
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">Alexandra Suárez
-                                    </td>
-                                    <td class="center" style="vertical-align:middle !important;">
-                                        <h4 class="black-text">14-11-2024
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </aside>
-                    {{-- <section id="fun-facts" class="block counting-numbers">
-                    <header class="center"><h2 class="no-border">Fun Facts</h2></header>
-                    <div class="row">
-                        <div class="fun-facts">
-                            <div class="col-md-3">
-                                <div class="number-wrapper">
-                                    <div class="number" data-from="1" data-to="136">136</div>
-                                    <figure>Properties Listed</figure>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="number-wrapper">
-                                    <div class="number" data-from="1" data-to="2145">2145</div>
-                                    <figure>Satisfied Clients</figure>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="number-wrapper">
-                                    <div class="number" data-from="1" data-to="468">468</div>
-                                    <figure>Properties Sold</figure>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="number-wrapper">
-                                    <div class="number" data-from="1" data-to="5475">5475</div>
-                                    <figure>Day we are here</figure>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                <section id="testimonials" class="block">
-                    <header class="center"><h2 class="no-border">What other said about us</h2></header>
-                    <div class="owl-carousel testimonials-carousel">
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="" src="assets/img/client-01.jpg">
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                <footer>Natalie Jenkins</footer>
-                            </aside>
-                        </blockquote>
-                        <blockquote class="testimonial">
-                            <figure>
-                                <div class="image">
-                                    <img alt="" src="assets/img/client-01.jpg">
-                                </div>
-                            </figure>
-                            <aside class="cite">
-                                <p>Fusce risus metus, placerat in consectetur eu, porttitor a est sed sed dolor lorem cras adipiscing</p>
-                                <footer>Natalie Jenkins</footer>
-                            </aside>
-                        </blockquote>
-                    </div><!-- /.testimonials-carousel -->
-                </section> --}}
-                </section>
+    $testimonios = [
+        ['name' => 'Alexander Torres', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/alexander-torres-280x280.jpg', 'text' => 'Puedo decir que conozco al Ingeniero Fernando Pérez de hace años y es una persona muy íntegra, dedicada a su familia y profesión; confiable, responsable, honesto y siempre atento a las necesidades de sus clientes.'],
+        ['name' => 'Javier J. López', 'img' => asset('/images/testimonials/joselopez.jpg'), 'text' => 'Excelente atención, capacidad de respuesta inmediata, sin duda los mejores. Cubrieron todas mis expectativas.'],
+        ['name' => 'Gloria Negro', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/gloria-negro-280x280.jpg', 'text' => 'Doy testimonio del profesionalismo en la agencia inmobiliaria que dirige, en el desarrollo de aplicaciones y páginas web.'],
+        ['name' => 'Claudia Zapata', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/claudia-zapata-280x280.jpg', 'text' => 'El Ingeniero Fernando es una persona amable, respetuosa, responsable, confiable, puntual y muy acertada en la prestación de su servicio; todos sus servicios son óptimos y garantizados. 100% recomendado.'],
+        ['name' => 'George Sánchez', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/george-sanchez-280x280.jpg', 'text' => 'El Ing. Fernando Pérez es una persona honorable, responsable y honesta en su labor y como persona. ¡Un gran profesional!'],
+        ['name' => 'Federico Vega', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/federico-vega-280x280.jpg', 'text' => 'Es un gran amigo contemporáneo, muy trabajador y con un gran talento como gerente inmobiliario y en el desarrollo de soluciones digitales para su sector.'],
+        ['name' => 'Hugo Carranza', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/hugo-carranza-280x280.jpg', 'text' => 'El Ing. Fernando Pérez es un excelente profesional y persona. Comprometido siempre con sus labores encomendadas y el cumplimiento responsable de todos sus deberes.'],
+        ['name' => 'Edgar Urrea', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/edgar-urrea.jpg', 'text' => 'Profesional en sistemas íntegro, confiable y honesto; hemos trabajado juntos durante años en múltiples proyectos y siempre han salido perfectos.'],
+        ['name' => 'Stella Alarcón', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/stella-alarcon-280x280.jpg', 'text' => 'Mi hijo: es mi vida, es mi todo, es una película diáfana y transparente. Igual que su vida y sus costumbres.'],
+    ];
+
+    $certificados = [
+        ['num' => 1, 'title' => 'Técnico Laboral por Competencias en Avalúos', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/tecnico-laboral-por-competencias-en-avaluos.jpg'],
+        ['num' => 2, 'title' => 'Diplomado en Gestión de Agencia Inmobiliaria', 'entity' => 'U Edutin Academy', 'date' => '08-04-2022', 'img' => 'certificates/gestion-de-agencia-inmobiliaria.jpg'],
+        ['num' => 3, 'title' => 'Diplomado en Derecho Inmobiliario', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/derecho-inmobiliario.jpg'],
+        ['num' => 4, 'title' => 'Diplomado en Avalúos Urbanos', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/avaluos-urbanos.jpg'],
+        ['num' => 5, 'title' => 'Diplomado en Avalúos Rurales', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/avaluos-rurales.jpg'],
+        ['num' => 6, 'title' => 'Diplomado en Avalúos de Edificaciones de Conservación Arqueológicas y Monumentos Históricos', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/avaluos-edificaciones-arqueologicas.jpg'],
+        ['num' => 7, 'title' => 'Diplomado en Interventorías de Obras y Proyectos Civiles', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/interventoria-de-obras-y-proyectos-civiles.jpg'],
+        ['num' => 8, 'title' => 'Certificado en Alquiler de Inmuebles Turísticos y de Larga Distancia', 'entity' => 'Udemy', 'date' => '29-12-2021', 'img' => 'certificates/alquiler-de-inmuebles-turisticos-y-de-larga-distancia.jpg'],
+        ['num' => 9, 'title' => 'Seminario en Propiedades Horizontales', 'entity' => 'Academia Contabilidad desde Cero', 'date' => '12-08-2023', 'img' => 'certificates/propiedades-horizontales.jpg'],
+        ['num' => 10, 'title' => '40 Congreso Nacional de Avalúos y Propiedad Horizontal', 'entity' => 'La Lonja de Colombia', 'date' => '09-09-2023', 'img' => 'certificates/40 Congreso Nacional de Avaluos y Propiedad Horizontal.jpg'],
+        ['num' => 11, 'title' => 'Certificado de Arrendamiento - Seguros Mundial', 'entity' => 'Seguros Mundial', 'date' => '25-09-2023', 'img' => 'certificates/certificado-de-arrendamiento-seguros-mundial.jpg'],
+        ['num' => 12, 'title' => 'Certificado de Asistencia - 3er Congreso Legal Inmobiliario', 'entity' => 'Abogada Mafe Ruíz', 'date' => '20-10-2023', 'img' => 'certificates/certificado-de-asistencia-del-3er-congreso-legal-inmobiliario-version-Santa-Marta.jpg'],
+        ['num' => 13, 'title' => 'Diplomado en Administración de Propiedad Horizontal', 'entity' => 'La Lonja de Colombia', 'date' => '13-02-2024', 'img' => 'certificates/diplomado-en-administracion-de-propiedad-horizontal.jpg'],
+        ['num' => 14, 'title' => 'Certificado de Asistencia - 4to Congreso Legal Inmobiliario', 'entity' => 'Alexandra Suárez', 'date' => '14-11-2024', 'img' => 'certificates/certificado-de-asistencia-del-4er-congreso-legal-inmobiliario-version-Santa-Marta.jpg'],
+        ['num' => 15, 'title' => 'Certificado Autodiagnóstico - Autorregulador Nacional de Avaluadores ANA', 'entity' => 'Autorregulador Nacional de Avaluadores ANA', 'date' => '14-11-2024', 'img' => 'certificates/certificado-autodiagnostico-era-ana.jpg'],
+    ];
+@endphp
+
+<div class="cmi-mod-page" id="app">
+    <section class="cmi-mod-hero">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-hero-inner">
+                <div>
+                    <nav class="cmi-mod-crumb">
+                        <a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a>
+                        <span>/</span>
+                        <span>Nosotros</span>
+                    </nav>
+                    <h1>Acerca de Nosotros</h1>
+                    <p class="cmi-mod-hero-sub">{{ optional($cmi)->slogan ?: 'Tu nuevo comienzo empieza hoy!' }} — Intermediación inmobiliaria, avalúos certificados R.A.A. / A.N.A. y asesoría integral con respaldo ético y profesional.</p>
+                </div>
+                <div class="cmi-mod-hero-pills">
+                    <a href="#gerencia" class="cmi-hero-chip"><i class="fa fa-user"></i> Gerencia</a>
+                    <a href="#logros" class="cmi-hero-chip"><i class="fa fa-certificate"></i> 15 Certificaciones</a>
+                    <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, quiero conocer más sobre sus servicios.') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
+                        <i class="fa fa-whatsapp"></i> Contáctanos
+                    </a>
+                </div>
             </div>
         </div>
+    </section>
+
+    <section class="cmi-mod-body">
+        <div class="cmi-fluid">
+            {{-- Misión y Visión --}}
+            <div class="cmi-mv-grid">
+                <article class="cmi-mv-card">
+                    <div class="cmi-mv-head">
+                        <span class="cmi-mv-icon"><i class="fa fa-bullseye"></i></span>
+                        <h2>Nuestra Misión</h2>
+                    </div>
+                    <p>Nos dedicamos a facilitar los sueños y aspiraciones de nuestros clientes en el ámbito inmobiliario. Nuestra misión es proporcionar servicios de intermediación y asesoría especializada en bienes raíces, conectando a compradores, arrendatarios y propietarios con inmuebles que satisfagan sus necesidades y superen sus expectativas, ofreciendo un servicio transparente, ético y de alta calidad basado en la experiencia, la confianza y la excelencia profesional.</p>
+                </article>
+
+                <article class="cmi-mv-card vision">
+                    <div class="cmi-mv-head">
+                        <span class="cmi-mv-icon"><i class="fa fa-eye"></i></span>
+                        <h2>Nuestra Visión</h2>
+                    </div>
+                    <p>Para el año 2030 ser la agencia inmobiliaria líder y de confianza en la industria, brindando soluciones innovadoras y personalizadas para satisfacer las necesidades inmobiliarias de nuestros clientes. Aspiramos a convertirnos en el referente del mercado, estableciendo estándares excepcionales de servicio al cliente, profesionalismo y ética, superando las expectativas en cada transacción.</p>
+                </article>
+            </div>
+
+            {{-- 10 Valores --}}
+            <div class="cmi-surface">
+                <div class="cmi-surface-head">
+                    <h2><i class="fa fa-diamond"></i> Nuestros 10 Valores Corporativos</h2>
+                </div>
+                <div class="cmi-values-grid">
+                    @foreach($valores as $i => $val)
+                        <div class="cmi-val-card">
+                            <span class="cmi-val-num">{{ $i + 1 }}</span>
+                            <span>{{ $val }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Talento Humano / Gerencia --}}
+            <div class="cmi-surface" id="gerencia">
+                <div class="cmi-surface-head">
+                    <h2><i class="fa fa-users"></i> Talento Humano y Gerencia</h2>
+                    <span style="font-size:13px;font-weight:800;color:#b45309;">{{ optional($cmi)->slogan ?: '¡Tu nuevo comienzo empieza hoy!' }}</span>
+                </div>
+                <div class="cmi-ceo-card">
+                    <div>
+                        <img class="cmi-ceo-photo" src="{{ $ceoPhoto }}"
+                            alt="Gerente General & Representante Legal {{ $ceoName }}"
+                            onerror="this.onerror=null;this.src='{{ asset('images/users/photos/photo_default.jpg') }}';">
+                    </div>
+                    <div>
+                        <span style="display:inline-block;background:#ecfdf5;color:#1b5e20;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px;">
+                            Gerente General &amp; Representante Legal
+                        </span>
+                        <h3 style="margin:0 !important;font-size:24px !important;font-weight:900 !important;color:#0f172a !important;">{{ $ceoName }}</h3>
+                        <div class="cmi-ceo-quote">“La lealtad es de ambas partes; si te lo pido a ti, la recibirás de mí.”</div>
+                        <div class="cmi-cred-pills">
+                            <span class="cmi-cred-pill"><i class="fa fa-certificate"></i> Avaluador Certificado R.A.A. y A.N.A.</span>
+                            <span class="cmi-cred-pill"><i class="fa fa-laptop"></i> Ingeniero de Sistemas (Software)</span>
+                            <span class="cmi-cred-pill"><i class="fa fa-building"></i> Administrador de Propiedad Horizontal</span>
+                            <span class="cmi-cred-pill"><i class="fa fa-balance-scale"></i> Abogado en Formación</span>
+                            <span class="cmi-cred-pill"><i class="fa fa-shield"></i> Agente de Seguros Certificado</span>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                            <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Fernando, quiero comunicarme con la Gerencia de Consulta Mis Inmuebles S.A.S.') }}" target="_blank" rel="noopener noreferrer" class="cmi-btn-emerald">
+                                <i class="fa fa-whatsapp"></i> +57 320 305 2255
+                            </a>
+                            <a href="mailto:gerente@consultamisinmuebles.com" class="cmi-btn-wa-soft" style="border-color:#cbd5e1;color:#0f172a !important;background:#ffffff;">
+                                <i class="fa fa-envelope-o"></i> gerente@consultamisinmuebles.com
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Testimonios --}}
+            <div class="cmi-surface" id="testimonios">
+                <div class="cmi-surface-head">
+                    <h2><i class="fa fa-comments"></i> Qué Dicen Sobre Nuestra Agencia</h2>
+                </div>
+                <div class="cmi-about-test-grid">
+                    @foreach($testimonios as $t)
+                        <article class="cmi-about-tcard">
+                            <div style="color:#f59e0b;font-size:13px;letter-spacing:2px;">
+                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            </div>
+                            <p>“{{ $t['text'] }}”</p>
+                            <div class="cmi-about-tauthor">
+                                <img src="{{ $t['img'] }}" alt="{{ $t['name'] }}" loading="lazy"
+                                    onerror="this.style.display='none';">
+                                <div>
+                                    <strong style="display:block;font-size:13.5px;color:#0f172a;">{{ $t['name'] }}</strong>
+                                    <span style="font-size:11.5px;color:#1b5e20;font-weight:700;">Testimonio Verificado</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Logros y Certificaciones --}}
+            <div class="cmi-surface" id="logros">
+                <div class="cmi-surface-head">
+                    <h2><i class="fa fa-graduation-cap"></i> Logros Obtenidos y Certificaciones ({{ count($certificados) }})</h2>
+                    <span style="font-size:12.5px;color:#64748b;font-weight:600;"><i class="fa fa-search-plus"></i> Haz clic en cualquier diploma para ampliarlo</span>
+                </div>
+                <div class="cmi-cert-grid">
+                    @foreach($certificados as $cert)
+                        <article class="cmi-cert-card">
+                            <button type="button" class="cmi-cert-thumb"
+                                data-lb-src="{{ asset($cert['img']) }}"
+                                data-lb-title="{{ $cert['title'] }} — {{ $cert['entity'] }} ({{ $cert['date'] }})">
+                                <img src="{{ asset($cert['img']) }}" alt="{{ $cert['title'] }}" loading="lazy">
+                                <span class="cmi-cert-zoom-tag"><i class="fa fa-search-plus"></i> Ampliar</span>
+                            </button>
+                            <div class="cmi-cert-body">
+                                <span class="cmi-cert-num">Certificado #{{ $cert['num'] }}</span>
+                                <h4>{{ $cert['title'] }}</h4>
+                                <div class="cmi-cert-meta">
+                                    <span><i class="fa fa-university" style="color:#6eb04f;"></i> {{ $cert['entity'] }}</span>
+                                    <span><i class="fa fa-calendar"></i> {{ $cert['date'] }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{{-- Lightbox para Certificados --}}
+<div class="cmi-lightbox" id="cmiCertLightbox" aria-hidden="true">
+    <button type="button" class="cmi-lightbox-close" id="cmiCertLbClose" aria-label="Cerrar">&times;</button>
+    <div class="cmi-lightbox-inner">
+        <img id="cmiCertLbImg" src="" alt="Certificado">
+        <div class="cmi-lightbox-caption" id="cmiCertLbCaption"></div>
     </div>
+</div>
+@endsection
+
+@section('foot')
+<script>
+    (function() {
+        var lb = document.getElementById('cmiCertLightbox');
+        var lbImg = document.getElementById('cmiCertLbImg');
+        var lbCap = document.getElementById('cmiCertLbCaption');
+        var lbClose = document.getElementById('cmiCertLbClose');
+        if (!lb) return;
+
+        function closeLb() {
+            lb.classList.remove('open');
+            lb.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('[data-lb-src]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                lbImg.src = this.getAttribute('data-lb-src');
+                lbCap.textContent = this.getAttribute('data-lb-title') || '';
+                lb.classList.add('open');
+                lb.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        lbClose.addEventListener('click', closeLb);
+        lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('open')) closeLb(); });
+    })();
+</script>
 @endsection

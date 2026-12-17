@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Atributos')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -22,6 +23,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'edit',
+        'title' => 'Editar Registro de Contacto',
+        'subtitle' => 'Actualiza los datos, estado o seguimiento del mensaje recibido.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.index.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -73,6 +83,8 @@
 	{{ csrf_field() }}
 	{{ method_field('DELETE') }}
 </form>
+
+</div>
 @endsection
 
 @section('foot')

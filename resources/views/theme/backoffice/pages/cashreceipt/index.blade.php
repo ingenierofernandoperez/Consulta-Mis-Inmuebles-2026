@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recibos de Caja')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
@@ -22,6 +23,16 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'receipt_long',
+        'title' => 'Recibos de Caja',
+        'subtitle' => 'Emite, consulta, imprime en PDF y gestiona los recibos de caja de la inmobiliaria.',
+        'actions' => [
+            ['label' => 'Nuevo Recibo', 'url' => route('backoffice.cashreceipt.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payments'],
+        ],
+    ])
 <section class="users-list-wrapper section">
     <div class="users-list-table">
         <div class="card">
@@ -46,6 +57,8 @@
         </div>
     </div>
 </section>
+
+</div>
 @endsection
 
 @section('foot')

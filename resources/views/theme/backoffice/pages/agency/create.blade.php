@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Agencias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
@@ -24,6 +25,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'add_business',
+        'title' => 'Registrar Nueva Agencia',
+        'subtitle' => 'Completa los datos legales, contacto, redes y ubicación de la agencia inmobiliaria.',
+        'actions' => [
+            ['label' => 'Listado de Agencias', 'url' => route('backoffice.agency.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -375,6 +385,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

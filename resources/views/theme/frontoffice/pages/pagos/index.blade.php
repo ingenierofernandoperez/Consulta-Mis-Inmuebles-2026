@@ -1,111 +1,158 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Pagos')
+@section('title', 'Pagos de Cánones y Otros Conceptos | ' . config('app.name'))
+
+@section('body_class', 'cmi-fullwidth-page')
 
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('public/assets/frontoffice/css/custom/custom.css') }}">
+    @include('theme.frontoffice.layouts.includes.module-pages-styles')
+    <link href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v={{ time() }}" rel="stylesheet" />
     <style>
-        #captcha-slider {
-            touch-action: none;
+        .cmi-pay-step-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
         }
-
-        #captcha-slider canvas {
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            max-width: none !important;
-            vertical-align: top !important;
-            box-shadow: none !important;
+        .cmi-pay-step-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #92400e;
+            margin: 0 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-
-        #captcha-slider canvas.block {
-            position: absolute !important;
-            left: 0;
-            top: 0 !important;
-            background: transparent !important;
+        .cmi-pay-notice {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            background: #ffffff;
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="container">
-        <div class="row">
-            <div class="col-md-9 col-sm-9">
-                <section id="agent-detail">
-                    <header>
-                        <h1 class="green-text">Pagos de Cánones y Otros Conceptos</h1>
-                    </header>
-                    {{-- AVISO: SECCIÓN EN CONSTRUCCIÓN --}}
-                    <div id="pagos-en-construccion" style="width: 100%; margin: 0 0 25px 0;">
+<div class="cmi-mod-page">
+    <section class="cmi-mod-hero">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-hero-inner">
+                <div>
+                    <nav class="cmi-mod-crumb">
+                        <a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a>
+                        <span>/</span>
+                        <span>Pagos</span>
+                    </nav>
+                    <h1>Pagos de Cánones y Otros Conceptos</h1>
+                    <p class="cmi-mod-hero-sub">Valida tu documento de identidad como arrendatario o deudor y registra tu pago de forma rápida y segura.</p>
+                </div>
+                <div class="cmi-mod-hero-pills">
+                    <span class="cmi-hero-chip"><i class="fa fa-lock"></i> Conexión Segura TLS</span>
+                    <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito ayuda con un pago de canon o factura.') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
+                        <i class="fa fa-whatsapp"></i> Soporte de Pagos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cmi-mod-body">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-layout">
+                <div>
+                    {{-- AVISO: SECCIÓN EN CONSTRUCCIÓN (CONSERVADO) --}}
+                    <div id="pagos-en-construccion" class="cmi-pay-notice">
                         <img src="{{ asset('assets/frontoffice/img/pagos-en-construccion.jpg') }}?v={{ @filemtime(public_path('assets/frontoffice/img/pagos-en-construccion.jpg')) }}"
                             alt="Sección en construcción - No se realizan pagos, estamos en pruebas"
                             title="Sección en construcción - No se realizan pagos, estamos en pruebas"
                             class="img-responsive"
-                            style="display: block; width: 100%; height: auto; border-radius: 8px;">
+                            style="display:block;width:100%;height:auto;">
                     </div>
-                    <section id="form">
-                        <header>
-                            <h3 class="green-text">Formulario de Pago</h3>
-                        </header>
+
+                    {{-- FORMULARIO DE PAGO MODERNO Y BLINDADO --}}
+                    <section class="cmi-surface" id="form">
+                        <div class="cmi-surface-head">
+                            <h2><i class="fa fa-credit-card"></i> Formulario de Registro de Pago</h2>
+                            <span style="font-size:12px;font-weight:700;color:#1b5e20;background:#ecfdf5;padding:4px 10px;border-radius:999px;">
+                                <i class="fa fa-shield"></i> Verificación de identidad
+                            </span>
+                        </div>
+
                         <form id="form-contact" action="{{ route('frontoffice.pagos.store') }}"
-                            method="POST" enctype="multipart/form-data" class="clearfix">
+                            method="POST" enctype="multipart/form-data" class="cmi-form-modern clearfix">
                             @csrf
                             @include('theme.frontoffice.layouts.includes.spam-shield-fields', ['formKey' => 'payment', 'withSlider' => true, 'sliderTokenId' => 'cmi_slider_token_pay'])
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="type_document">Tipo de doc.<em style="color: red;">*</em></label>
-                                        <select id="type_document" name="type_document" class="form-control" required>
-                                            <option value="" disabled selected>Seleccionar...</option>
-                                            <option value="CC">C.C.</option>
-                                            <option value="CE">C.E.</option>
-                                            <option value="NIT">NIT</option>
-                                            <option value="Pasaporte">Pasaporte</option>
-                                        </select>
-                                    </div>
+
+                            {{-- Paso 1: Validación de Documento --}}
+                            <div class="cmi-pay-step-box">
+                                <div class="cmi-pay-step-title">
+                                    <i class="fa fa-id-card-o"></i> Paso 1: Valida tu documento para cargar tus datos
                                 </div>
-                                <div class="col-md-5">
-                                    <div class="form-group">
-                                        <label for="document_number">Número de documento<em style="color: red;">*</em></label>
-                                        <input type="text" class="form-control" id="document_number" name="document_number" required>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group cmi-select-wrap" style="margin-bottom:0;">
+                                            <label for="type_document">Tipo de Documento <em style="color:#dc2626;">*</em></label>
+                                            <select id="type_document" name="type_document" class="form-control cmi-native-select" required>
+                                                <option value="" disabled selected>Seleccionar...</option>
+                                                <option value="CC">C.C.</option>
+                                                <option value="CE">C.E.</option>
+                                                <option value="NIT">NIT</option>
+                                                <option value="Pasaporte">Pasaporte</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label>&nbsp;</label>
-                                        <button type="button" id="btnValidate" class="btn btn-default btn-block" style="background-color: #CC7722; color: white;">Validar</button>
+                                    <div class="col-md-5">
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label for="document_number">Número de Documento <em style="color:#dc2626;">*</em></label>
+                                            <input type="text" class="form-control" id="document_number" name="document_number" placeholder="Ej: 1110456789" required>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="name">Nombre completo<em style="color: red;">*</em></label>
-                                        <input type="text" class="form-control" id="name" name="name"
-                                            value="{{ old('name') }}" autocomplete="off" required readonly>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="phone">Número celular<em style="color: red;">*</em></label>
-                                        <input type="number" class="form-control" id="phone" name="phone"
-                                            value="{{ old('phone') }}" autocomplete="off" required readonly>
+                                    <div class="col-md-3">
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label class="hidden-xs">&nbsp;</label>
+                                            <button type="button" id="btnValidate" class="cmi-btn-amber" style="height:43px;">
+                                                <i class="fa fa-check-circle"></i> Validar
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- Paso 2: Datos del Pagador y Concepto --}}
+                            <div class="cmi-form-divider">
+                                <i class="fa fa-money"></i> Paso 2: Datos del Titular y Detalle del Pago
+                            </div>
+
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="email">Correo electrónico<em style="color: red;">*</em></label>
-                                        <input type="email" class="form-control" id="email" name="email"
-                                            value="{{ old('email') }}" autocomplete="off" required readonly>
+                                        <label for="name">Nombre Completo <em style="color:#dc2626;">*</em></label>
+                                        <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" autocomplete="off" required readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="concepto">Concepto de pago<em style="color: red;">*</em></label>
-                                        <select id="concepto" name="concepto" class="form-control" required>
-                                            <option value="" disabled="" selected="">Seleccionar concepto</option>
+                                        <label for="phone">Número Celular <em style="color:#dc2626;">*</em></label>
+                                        <input type="number" class="form-control" id="phone" name="phone" value="{{ old('phone') }}" autocomplete="off" required readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email">Correo Electrónico <em style="color:#dc2626;">*</em></label>
+                                        <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" autocomplete="off" required readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group cmi-select-wrap">
+                                        <label for="concepto">Concepto de Pago <em style="color:#dc2626;">*</em></label>
+                                        <select id="concepto" name="concepto" class="form-control cmi-native-select" required>
+                                            <option value="" disabled selected>Seleccionar concepto</option>
                                             <option value="Cánones">Cánones</option>
                                             <option value="Facturas">Facturas</option>
                                             <option value="Corretajes">Corretajes</option>
@@ -116,362 +163,160 @@
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="amount">Monto a pagar (COP)<em style="color: red;">*</em></label>
-                                        <input type="number" class="form-control" id="amount"
-                                            name="amount" value="{{ old('amount') }}" autocomplete="off" required>
+                                        <label for="amount">Monto a Pagar (COP) <em style="color:#dc2626;">*</em></label>
+                                        <input type="number" class="form-control" id="amount" name="amount" value="{{ old('amount') }}" placeholder="Ej: 1200000" autocomplete="off" required>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="message">Tu mensaje lo más importante<em
-                                                style="color: red;">*</em></label>
-                                        <textarea class="form-control" id="message" rows="8" name="message" required>{{ old('message') }}</textarea>
-                                    </div>
-                                </div>
-                                <div class="col-md-12">
-                                    <div class="form-group form-check">
-                                        <label class="form-check-label" for="accepted"><input type="checkbox"
-                                                class="form-check-input" id="accepted" name="accepted" required><em
-                                                style="color: red;">*</em> <a
-                                                href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}"
-                                                target="_blank" class="justify"
-                                                style="font-weight: bold !important;">Acepto políticas protección de datos
-                                                personales (Documento en formato PDF)</a></label>
-                                    </div>
-                                </div>
+
+                            <div class="form-group">
+                                <label for="message">Observaciones o Referencia del Pago <em style="color:#dc2626;">*</em></label>
+                                <textarea class="form-control" id="message" rows="4" name="message" placeholder="Indica mes del canon, inmueble o referencia..." required>{{ old('message') }}</textarea>
                             </div>
-                            <div class="form-group clearfix">
+
+                            <div class="form-group form-check">
+                                <label class="form-check-label" for="accepted" style="font-weight:normal;cursor:pointer;">
+                                    <input type="checkbox" class="form-check-input" id="accepted" name="accepted" required>
+                                    <em style="color:#dc2626;">*</em>
+                                    <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}"
+                                        target="_blank" style="font-weight:700;color:#1b5e20;">
+                                        Acepto políticas de protección de datos personales (Documento PDF)
+                                    </a>
+                                </label>
+                            </div>
+
+                            <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:16px;padding-top:16px;border-top:1px solid #f1f5f9;">
                                 <input type="hidden" id="type_form_id" name="type_form_id" value="1" />
-                                <input type="hidden" id="agency_id" name="agency_id" value="{{ $cmi->id }}" />
+                                <input type="hidden" id="agency_id" name="agency_id" value="{{ optional($cmi)->id ?? 1 }}" />
                                 <input type="hidden" id="ceo_id" name="ceo_id" value="1" />
                                 <input type="hidden" id="address_ip" name="address_ip" value="{{ Request::ip() }}" />
                                 <input type="hidden" id="subject" name="subject" value="Formulario De Pago" />
 
-                                <link
-                                    href="{{ asset('assets/frontoffice/assets/slidercaptcha/slidercaptcha.min.css') }}?v={{ time() }}"
-                                    rel="stylesheet" />
-                                <div class="slidercaptcha card" id="captcha-container"
-                                    style="max-width:320px; margin: 20px auto;">
-                                    <div class="card-header"
-                                        style="background-color: #f3f3f3; padding: 10px; font-weight: bold; border-radius: 10px 10px 0 0; text-align: center;">
-                                        <span>Desliza el rompecabezas</span>
+                                <div class="slidercaptcha card" id="captcha-container" style="max-width:320px;margin:0;">
+                                    <div class="card-header" style="background-color:#f8fafc;padding:10px;font-weight:800;border:1px solid #e2e8f0;border-radius:10px 10px 0 0;text-align:center;color:#0f172a;">
+                                        <span><i class="fa fa-puzzle-piece" style="color:#1b5e20;"></i> Desliza el rompecabezas</span>
                                     </div>
-                                    <div class="card-body"
-                                        style="padding: 10px; border: 1px solid #ddd; border-top: none; border-radius: 0 0 10px 10px;">
-                                        <div id="captcha-slider" style="width: 280px; margin: 0 auto;"></div>
+                                    <div class="card-body" style="padding:10px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 10px 10px;background:#ffffff;">
+                                        <div id="captcha-slider" style="width:280px;margin:0 auto;"></div>
                                     </div>
                                 </div>
-                                <button type="submit" class="btn pull-right btn-default" id="submitButton"
-                                    disabled>Enviar pago</button>
+
+                                <button type="submit" class="cmi-btn-emerald" id="submitButton" disabled style="padding:13px 28px;font-size:14.5px;">
+                                    <i class="fa fa-check-circle"></i> Enviar Pago
+                                </button>
                             </div>
                             <div id="form-status"></div>
                         </form>
                     </section>
-                </section>
-            </div>
+                </div>
 
-            <div class="col-md-3 col-sm-3">
-                <section id="sidebar">
-                    <aside id="edit-search">
-                        <header>
-                            <h3 class="green-text">Siguenos en FaceBook</h3>
-                        </header>
-                        <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/"
-                            data-tabs="timeline" data-width="" data-height="" data-small-header="true"
-                            data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true">
-                            <blockquote cite="https://www.facebook.com/consultamisinmuebles/"
-                                class="fb-xfbml-parse-ignore"><a
-                                    href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a>
-                            </blockquote>
-                        </div>
-                        {{-- <form role="form" id="form-sidebar" class="form-search" action="">
-                            <div class="form-group">
-                                <input type="text" class="form-control" id="code" name="code"
-                                    placeholder="Código">
-                            </div>
-                            <div class="form-group">
-                                <select name="status_id">
-                                    <option value="">Servicio</option>
-                                    @foreach ($status as $statu)
-                                        <option value="{{ $statu->id }}">{{ $statu->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select name="category_id">
-                                    <option value="">Categoría</option>
-                                    @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select name="country_id">
-                                    <option value="">País</option>
-                                    @foreach ($countries as $country)
-                                        <option value="{{ $country->country_code }}">{{ $country->country_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select name="state_id">
-                                    <option value="">Departamento</option>
-                                    @foreach ($states as $state)
-                                        <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select name="city_id">
-                                    <option value="">Ciudad</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <div class="price-range">
-                                    <input id="price-input" type="text" name="price" value="1000;299000">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <button type="submit" disabled class="btn btn-default">Consultar Inmueble</button>
-                            </div>
-                        </form> --}}
-                    </aside>
-                    @include('theme.frontoffice.layouts.includes.featured-properties')
-                </section>
+                @include('theme.frontoffice.layouts.includes.module-sidebar', [
+                    'showSearch' => false,
+                    'waText' => 'Hola Consulta Mis Inmuebles, necesito soporte con el módulo de Pagos.',
+                ])
             </div>
         </div>
-    </div>
+    </section>
+</div>
 @endsection
 
 @section('foot')
-    <script
-        src="{{ asset('assets/frontoffice/assets/slidercaptcha/longbow.slidercaptcha.min.js') }}?v={{ time() }}">
-    </script>
+    <script src="{{ asset('assets/frontoffice/assets/slidercaptcha/longbow.slidercaptcha.min.js') }}?v={{ time() }}"></script>
     <script type="text/javascript">
-        // Usamos puro Vanilla JS para evitar dependencias cruzadas con el layout base
-        document.addEventListener("DOMContentLoaded", function() {
-            setTimeout(function() {
-                // Validación rápida: si la librería sigue sin existir, lanzamos un error claro
-                if (typeof sliderCaptcha === 'undefined') {
-                    console.error(
-                        'ALERTA: sliderCaptcha no está definido. Tu archivo longbow.slidercaptcha.min.js sigue dando Error 404.'
-                    );
-                    return;
-                }
-
-                try {
-                    sliderCaptcha({
-                        id: 'captcha-slider',
-                        width: 280,
-                        height: 150,
-                        sliderL: 42,
-                        sliderR: 9,
-                        offset: 5,
-                        loadingText: 'Cargando...',
-                        failedText: 'Inténtalo de nuevo',
-                        barText: 'Desliza el rompecabezas',
-                        repeatIcon: 'fa fa-redo',
-                        setSrc: function() {
-                            return 'https://picsum.photos/280/150/?image=' + Math.round(Math.random() * 99);
-                        },
-                        onSuccess: function() {
-                            var st = document.getElementById('cmi_slider_token_pay');
-                            if (st) st.value = st.getAttribute('data-proof') || '';
-                            document.getElementById('submitButton').removeAttribute('disabled');
-                        },
-                        onFail: function() {
-                            var st = document.getElementById('cmi_slider_token_pay');
-                            if (st) st.value = '';
-                            document.getElementById('submitButton').setAttribute('disabled',
-                                'disabled');
-                        },
-                        onRefresh: function() {
-                            var st = document.getElementById('cmi_slider_token_pay');
-                            if (st) st.value = '';
-                            document.getElementById('submitButton').setAttribute('disabled',
-                                'disabled');
-                        }
-                    });
-                    console.log('SliderCaptcha inicializado correctamente');
-                } catch (e) {
-                    console.error('Error al iniciar SliderCaptcha:', e);
-                    alert('Error interno en rompecabezas: ' + e.message);
-                }
-            }, 500);
-        });
-
-        $('.datepicker').datepicker({
-            container: '#date',
-            firstDay: true,
-            autoClose: false,
-            isOpen: true,
-            format: 'dd/mm/yyyy',
-            i18n: {
-                monthsFull: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto',
-                    'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-                ],
-                months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
-                    "Septiembre", "Octubre", "Noviembre", "Diciembre"
-                ],
-                monthsShort: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
-                    "Septiembre", "Octubre", "Noviembre", "Diciembre"
-                ],
-                weekdays: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-                weekdaysFull: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
-                    'Sábado'
-                ],
-                weekdaysShort: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes",
-                    "Sábado"
-                ],
-                weekdaysAbbrev: ["D", "L", "M", "M", "J", "V", "S"],
-                selectMonths: true,
-                selectYears: 100,
-                cancel: 'Cancelar',
-                done: 'OK',
-                today: 'Hoy',
-                clear: 'Limpiar',
-                close: 'Ok',
-                labelMonthNext: 'Siguiente mes',
-                labelMonthPrev: 'Mes anterior',
-                labelMonthSelect: 'Seleccionar mes',
-                labelYearSelect: 'Seleccionar año',
-                formatSubmit: 'yyyy-mm-dd'
-            }
-        });
-        $("#phone").keydown(function(event) {
-            // Permitir solo la tecla de retroceso (para eliminar) y las teclas de número
-            if (event.keyCode == 46 || event.keyCode == 8 || event.keyCode == 9 || event.keyCode ==
-                27 || event.keyCode == 13 ||
-                // Permitir: Ctrl+A
-                (event.keyCode == 65 && event.ctrlKey === true) ||
-                // Permitir: Ctrl+C
-                (event.keyCode == 67 && event.ctrlKey === true) ||
-                // Permitir: Ctrl+X
-                (event.keyCode == 88 && event.ctrlKey === true) ||
-                // Permitir: home, end, izquierda, derecha
-                (event.keyCode >= 35 && event.keyCode <= 39)) {
-                // permitir la entrada de números
-                return;
-            } else {
-                // asegúrate de que es un número
-                if (event.shiftKey || (event.keyCode < 48 || event.keyCode > 57) && (event.keyCode <
-                        96 || event.keyCode > 105)) {
-                    event.preventDefault();
-                }
-            }
-        });
-    </script>
-    <!--[if gt IE 8]>
-                                                                                                                                                                                                                                                    <script type="text/javascript" src="assets/js/ie.js"></script>
-                                                                                                                                                                                                                                                    <![endif]-->
-    <!--<script type="text/javascript" charset="utf8" src="{{-- asset('assets/js/clipboard.min.js') --}}"></script>
-                                                                                                                                                                                                                                                    <script type="text/javascript">
-                                                                                                                                                                                                                                                        $(function() {
-                                                                                                                                                                                                                                                            $('#form-contact').submit(function(e) {
-                                                                                                                                                                                                                                                                e.preventDefault();
-                                                                                                                                                                                                                                                                let url = $(this).attr('action');
-                                                                                                                                                                                                                                                                $('#submitButton').attr('disabled', true);
-                                                                                                                                                                                                                                                                $.post(url, {
-                                                                                                                                                                                                                                                                    '_token': $("#token").val(),
-                                                                                                                                                                                                                                                                    name: $('#name').val(),
-                                                                                                                                                                                                                                                                    email: $('#email').val(),
-                                                                                                                                                                                                                                                                    phone: $('#phone').val(),
-                                                                                                                                                                                                                                                                    message: $('#message').val(),
-                                                                                                                                                                                                                                                                    type_form_id: $('#type_form_id').val(),
-                                                                                                                                                                                                                                                                    property_id: $('#property_id').val(),
-                                                                                                                                                                                                                                                                    agent_id: $('#agent_id').val(),
-                                                                                                                                                                                                                                                                    agency_id: $('#agency_id').val(),
-                                                                                                                                                                                                                                                                    ceo_id: $('#ceo_id').val(),
-                                                                                                                                                                                                                                                                    address_ip: $('#address_ip').val(),
-                                                                                                                                                                                                                                                                    subject: $('#subject').val(),
-                                                                                                                                                                                                                                                                }, function(response) {
-                                                                                                                                                                                                                                                                    if (response.code == 400) {
-                                                                                                                                                                                                                                                                        $('#submitButton').attr('disabled', false);
-                                                                                                                                                                                                                                                                        let error = '<span class="alert alert-danger">' + response.msg + '></span>';
-                                                                                                                                                                                                                                                                        $("#res").html(error);
-                                                                                                                                                                                                                                                                    } else if (response.code == 200) {
-                                                                                                                                                                                                                                                                        $('#submitButton').attr('disabled', false);
-                                                                                                                                                                                                                                                                        let success = '<span class="alert alert-success">' + response.msg +
-                                                                                                                                                                                                                                                                            '></span>';
-                                                                                                                                                                                                                                                                        $("#res").html(success);
-                                                                                                                                                                                                                                                                    }
-                                                                                                                                                                                                                                                                });
-                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                        });
-                                                                                                                                                                                                                                                        var propertyId = 0;
-                                                                                                                                                                                                                                                        google.maps.event.addDomListener(window, 'load', initMap(propertyId));
-                                                                                                                                                                                                                                                        $(window).load(function() {
-                                                                                                                                                                                                                                                            initializeOwl(false);
-                                                                                                                                                                                                                                                        });
-
-                                                                                                                                                                                                                                                        function display() {
-                                                                                                                                                                                                                                                            window.print();
-                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                        var boton = document.getElementById("copiador");
-                                                                                                                                                                                                                                                        boton.addEventListener("click", copiarAlPortapapeles, false);
-
-                                                                                                                                                                                                                                                        function copiarAlPortapapeles() {
-                                                                                                                                                                                                                                                            var enlace = document.getElementById("enlace");
-                                                                                                                                                                                                                                                            var inputFalso = document.createElement("input");
-                                                                                                                                                                                                                                                            inputFalso.setAttribute("value", enlace.innerHTML);
-                                                                                                                                                                                                                                                            document.body.appendChild(inputFalso);
-                                                                                                                                                                                                                                                            inputFalso.select();
-                                                                                                                                                                                                                                                            document.execCommand("copy");
-                                                                                                                                                                                                                                                            document.body.removeChild(inputFalso);
-                                                                                                                                                                                                                                                            alert("Copiado al portapapeles!");
-                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                    </script>-->
-
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $('#btnValidate').click(function(e) {
-                e.preventDefault();
-                let docNumber = $('#document_number').val();
-                if (!docNumber) {
-                    alert('Por favor, ingresa el número de documento primero.');
-                    return;
-                }
-
-                $('#btnValidate').attr('disabled', true).text('Validando...');
-
-                $.ajax({
-                    url: '{{ route("frontoffice.pagos.validate_user") }}',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}',
-                        document_number: docNumber
-                    },
-                    success: function(response) {
-                        $('#btnValidate').attr('disabled', false).text('Validar');
-
-                        if (response.success) {
-                            $('#name').val(response.user.name);
-                            $('#email').val(response.user.email);
-                            $('#phone').val(response.user.phone);
-                            alert('Usuario encontrado. Sus datos han sido cargados.');
-                        } else {
-                            alert(response.message);
-                            $('#name').val('');
-                            $('#email').val('');
-                            $('#phone').val('');
-                        }
-                    },
-                    error: function() {
-                        $('#btnValidate').attr('disabled', false).text('Validar');
-                        alert('Ocurrió un error al validar el usuario. Inténtalo de nuevo.');
-                    }
+        (function() {
+            function restoreSelects() {
+                if (!window.jQuery || !jQuery.fn.selectpicker) return;
+                jQuery('.cmi-native-select').each(function() {
+                    var $el = jQuery(this);
+                    if ($el.data('selectpicker')) { try { $el.selectpicker('destroy'); } catch (e) {} }
                 });
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                setTimeout(restoreSelects, 60);
+                setTimeout(function() {
+                    if (typeof sliderCaptcha === 'undefined') return;
+                    try {
+                        sliderCaptcha({
+                            id: 'captcha-slider',
+                            width: 280,
+                            height: 150,
+                            sliderL: 42,
+                            sliderR: 9,
+                            offset: 5,
+                            loadingText: 'Cargando...',
+                            failedText: 'Inténtalo de nuevo',
+                            barText: 'Desliza el rompecabezas',
+                            repeatIcon: 'fa fa-redo',
+                            setSrc: function() {
+                                return 'https://picsum.photos/280/150/?image=' + Math.round(Math.random() * 99);
+                            },
+                            onSuccess: function() {
+                                var st = document.getElementById('cmi_slider_token_pay');
+                                if (st) st.value = st.getAttribute('data-proof') || '';
+                                document.getElementById('submitButton').removeAttribute('disabled');
+                            },
+                            onFail: function() {
+                                var st = document.getElementById('cmi_slider_token_pay');
+                                if (st) st.value = '';
+                                document.getElementById('submitButton').setAttribute('disabled', 'disabled');
+                            },
+                            onRefresh: function() {
+                                var st = document.getElementById('cmi_slider_token_pay');
+                                if (st) st.value = '';
+                                document.getElementById('submitButton').setAttribute('disabled', 'disabled');
+                            }
+                        });
+                    } catch (e) {
+                        console.error('Error al iniciar SliderCaptcha:', e);
+                    }
+                }, 400);
             });
-        });
+
+            if (window.jQuery) {
+                jQuery(window).on('load', restoreSelects);
+                jQuery(document).ready(function($) {
+                    $('#btnValidate').click(function(e) {
+                        e.preventDefault();
+                        var docNumber = $('#document_number').val();
+                        if (!docNumber) {
+                            alert('Por favor, ingresa el número de documento primero.');
+                            return;
+                        }
+                        $('#btnValidate').attr('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Validando...');
+                        $.ajax({
+                            url: '{{ route("frontoffice.pagos.validate_user") }}',
+                            type: 'POST',
+                            data: {
+                                _token: '{{ csrf_token() }}',
+                                document_number: docNumber
+                            },
+                            success: function(response) {
+                                $('#btnValidate').attr('disabled', false).html('<i class="fa fa-check-circle"></i> Validar');
+                                if (response.success) {
+                                    $('#name').val(response.user.name);
+                                    $('#email').val(response.user.email);
+                                    $('#phone').val(response.user.phone);
+                                    alert('Usuario encontrado. Sus datos han sido cargados.');
+                                } else {
+                                    alert(response.message);
+                                    $('#name').val('');
+                                    $('#email').val('');
+                                    $('#phone').val('');
+                                }
+                            },
+                            error: function() {
+                                $('#btnValidate').attr('disabled', false).html('<i class="fa fa-check-circle"></i> Validar');
+                                alert('Ocurrió un error al validar el usuario. Inténtalo de nuevo.');
+                            }
+                        });
+                    });
+                });
+            }
+        })();
     </script>
 @endsection

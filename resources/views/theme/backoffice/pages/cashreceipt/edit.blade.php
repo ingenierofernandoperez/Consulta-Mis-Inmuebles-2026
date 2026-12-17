@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recibos de Caja')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -18,6 +19,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'edit',
+        'title' => 'Editar Recibo de Caja',
+        'subtitle' => 'Modifica la información registrada en el comprobante de ingreso.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -73,6 +83,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

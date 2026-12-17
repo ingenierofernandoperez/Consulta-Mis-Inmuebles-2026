@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Inicio')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -22,6 +23,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'mark_email_read',
+        'title' => 'Detalle del Mensaje de Contacto',
+        'subtitle' => 'Información completa del cliente, mensaje, cita programada y dirección IP.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.index.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section users-view">
     <div class="card-panel">
         <div class="row">
@@ -96,6 +106,8 @@
 	{{ csrf_field() }}
 	{{ method_field('DELETE') }}
 </form>
+
+</div>
 @endsection
 
 @section('foot')

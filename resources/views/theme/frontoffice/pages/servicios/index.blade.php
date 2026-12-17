@@ -1,188 +1,112 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Servicios')
+@section('title', 'Nuestros Servicios | ' . config('app.name'))
+
+@section('body_class', 'cmi-fullwidth-page')
 
 @section('head')
+    @include('theme.frontoffice.layouts.includes.module-pages-styles')
 @endsection
 
 @section('content')
-<div class="container">
-    <div class="row">
-        <div class="col-md-8 col-sm-8">
-            <section id="content">
-                <header><h1 style="color:black;">Nuestros Servicios</h1></header>
-                @foreach ($services as $service)
-                <article class="our-service">
-                    <header><a href="{{ url('detalle-de-servicio/'.$service->slug) }}"><h2 class="green-text">{{ $service->name }}</h2></a></header>
-                    <a href="{{ url('detalle-de-servicio/'.$service->slug) }}"><img src="{{ asset('images/services/image/'.$service->image) }}" style="width:100%; height:auto;"></a>
-                    <p class="black-text" style="text-align: justify;">{!! $service->description !!}</p>
-                    <aside style="margin-top: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
-                        <a href="{{ url('detalle-de-servicio/'.$service->slug) }}" class="link-arrow" style="margin-bottom: 0;">Leer más</a>
-                        <a href="https://api.whatsapp.com/send?text={{ urlencode('*'.$service->name."*\n\n".strip_tags(html_entity_decode($service->description))."\n\n- Consulta Mis Inmuebles S.A.S.") }}" target="_blank" class="btn-faq-share" style="color: #25D366; text-decoration: none; border: 1px solid #25D366; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
-                            <i class="fa fa-whatsapp"></i> Compartir
-                        </a>
-                    </aside>
-                </article>
-                @endforeach
-                <div class="text-center custom-pagination">
-                    <style>
-                        .custom-pagination .pagination {
-                            display: inline-flex;
-                            flex-wrap: wrap;
-                            gap: 5px;
-                            justify-content: center;
-                        }
-                        .custom-pagination .pagination > li > a,
-                        .custom-pagination .pagination > li > span {
-                            color: #79B828;
-                            border-color: transparent;
-                            background-color: #f3f3f3;
-                            font-weight: bold;
-                            width: 40px;
-                            height: 40px;
-                            line-height: 40px;
-                            padding: 0;
-                            text-align: center;
-                            border-radius: 50% !important; /* Burbujas */
-                            display: inline-block;
-                            margin: 0 2px;
-                            transition: all 0.3s;
-                        }
-                        .custom-pagination .pagination > li:first-child > a,
-                        .custom-pagination .pagination > li:first-child > span,
-                        .custom-pagination .pagination > li:last-child > a,
-                        .custom-pagination .pagination > li:last-child > span {
-                            width: auto;
-                            border-radius: 20px !important;
-                            padding: 0 15px;
-                        }
-                        .custom-pagination .pagination > .active > a,
-                        .custom-pagination .pagination > .active > span,
-                        .custom-pagination .pagination > .active > a:hover,
-                        .custom-pagination .pagination > .active > span:hover {
-                            background-color: #79B828;
-                            border-color: #79B828;
-                            color: white;
-                        }
-                        .custom-pagination .pagination > li > a:hover {
-                            background-color: #79B828;
-                            color: white;
-                            opacity: 0.8;
-                        }
-                        /* Ocultar iconos svg de tailwind si intentan cargar */
-                        .custom-pagination svg {
-                            display: none;
-                        }
-                    </style>
-                    {!! $services->links('pagination::bootstrap-4') !!}
+<div class="cmi-mod-page">
+    <section class="cmi-mod-hero">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-hero-inner">
+                <div>
+                    <nav class="cmi-mod-crumb">
+                        <a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a>
+                        <span>/</span>
+                        <span>Servicios</span>
+                    </nav>
+                    <h1>Nuestros Servicios Inmobiliarios</h1>
+                    <p class="cmi-mod-hero-sub">Soluciones integrales en venta, administración de arriendos, avalúos certificados R.A.A. / A.N.A. y asesoría legal inmobiliaria.</p>
                 </div>
-            </section>
+                <div class="cmi-mod-hero-pills">
+                    <a href="{{ url('/contactanos') }}" class="cmi-hero-chip"><i class="fa fa-envelope-o"></i> Solicitar Cotización</a>
+                    <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, deseo información sobre sus servicios inmobiliarios.') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
+                        <i class="fa fa-whatsapp"></i> WhatsApp Directo
+                    </a>
+                </div>
+            </div>
         </div>
-        <div class="col-md-4 col-sm-4">
-            <section id="sidebar">
-                <aside id="edit-search">
-                    <header><h3 class="green-text">Consulta de Inmuebles</h3></header>
-                    <form role="form" id="form-sidebar" class="form-search" action="properties-listing.html">
-                        <div class="form-group">
-                            <select id="category_id" name="category_id">
-                                <option value="">Categoría</option>
-                                @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+    </section>
+
+    <section class="cmi-mod-body">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-layout">
+                <div>
+                    @if(isset($services) && count($services) > 0)
+                        <div class="cmi-ed-grid">
+                            @foreach ($services as $service)
+                                @php
+                                    $srvImg = !empty($service->image)
+                                        ? asset('images/services/image/' . $service->image)
+                                        : url('properties/images/main_photo/image_default.png');
+                                    $srvDesc = \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode((string) $service->description))), 170);
+                                @endphp
+                                <article class="cmi-ed-card">
+                                    <a href="{{ url('detalle-de-servicio/' . $service->slug) }}" class="cmi-ed-media">
+                                        <img src="{{ $srvImg }}" loading="lazy"
+                                            onerror="this.onerror=null;this.src='{{ url('properties/images/main_photo/image_default.png') }}';"
+                                            alt="{{ $service->name }}">
+                                        @if(optional($service->type_service)->name)
+                                            <span class="cmi-ed-cat-pill">{{ $service->type_service->name }}</span>
+                                        @endif
+                                    </a>
+                                    <div class="cmi-ed-body">
+                                        <h2 class="cmi-ed-title">
+                                            <a href="{{ url('detalle-de-servicio/' . $service->slug) }}">{{ $service->name }}</a>
+                                        </h2>
+                                        <p class="cmi-ed-excerpt">{{ $srvDesc ?: 'Conoce los alcances, requisitos y beneficios de este servicio especializado.' }}</p>
+                                        <div class="cmi-ed-actions">
+                                            <a href="{{ url('detalle-de-servicio/' . $service->slug) }}" class="cmi-btn-emerald">
+                                                Ver detalle <i class="fa fa-arrow-right"></i>
+                                            </a>
+                                            <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, me interesa el servicio: ' . $service->name . ' (' . url('detalle-de-servicio/' . $service->slug) . ')') }}"
+                                                target="_blank" rel="noopener noreferrer" class="cmi-btn-wa-soft">
+                                                <i class="fa fa-whatsapp"></i> Cotizar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
                             @endforeach
-                            </select>
                         </div>
-                        <div class="form-group">
-                            <select id="status_id" name="status_id">
-                                <option value="">Estado</option>
-                                @foreach ($status as $statu)
-                                    <option value="{{ $statu->id }}">{{ $statu->name }}</option>
-                                @endforeach
-                            </select>
+
+                        <div class="cmi-mod-pagination">
+                            {!! $services->links('pagination::bootstrap-4') !!}
                         </div>
-                        <div class="form-group">
-                            <select id="condition_id" name="condition_id">
-                                <option value="">Condición</option>
-                                @foreach ($conditions as $condition)
-                                    <option value="{{ $condition->id }}">{{ $condition->name }}</option>
-                                @endforeach
-                            </select>
+                    @else
+                        <div class="cmi-empty-state">
+                            <i class="fa fa-briefcase"></i>
+                            <h4>Próximamente nuevos servicios</h4>
+                            <p>Escríbenos por WhatsApp para recibir asesoría personalizada.</p>
                         </div>
-                        <div class="form-group">
-                            <select id="stratum_id" name="stratum_id">
-                                <option value="">Estrato</option>
-                                @foreach ($stratums as $stratum)
-                                    <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select name="zone_id">
-                                <option value="">Zona</option>
-                                @foreach ($zones as $zone)
-                                    <option value="{{ $zone->id }}">{{ $zone->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="country_id" name="country_id">
-                                <option value="">País</option>
-                                @foreach ($countries as $country)
-                                    <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="state_id" name="state_id">
-                                <option value="">Departamento</option>
-                                @foreach ($states as $state)
-                                    <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="city_id" name="city_id">
-                                <option value="">Ciudad</option>
-                                @foreach ($cities as $city)
-                                    <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        {{--
-                        <div class="form-group">
-                            <div class="price-range">
-                                <input id="price-input" type="text" name="price" value="1000;299000">
-                            </div>
-                        </div>
-                        --}}
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-default" disabled>Consultar Inmueble Ahora</button>
-                        </div>
-                    </form>
-                </aside>
-                @include('theme.frontoffice.layouts.includes.similar-properties')
-                @include('theme.frontoffice.layouts.includes.featured-properties')
-                <aside id="our-guides">
-                    <header><h3 class="green-text">Nuestra FanPage</h3></header>
-                    <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/" data-tabs="timeline" data-width="" data-height="" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true"><blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore"><a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a></blockquote></div>
-                </aside>
-                {{--<aside id="our-guides">
-                    <header class="green-text"><h3>Nuestras guías</h3></header>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-home"></figure>
-                        <span>Guía de compra</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-umbrella"></figure>
-                        <span>Seguro adecuado para usted</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                </aside>--}}
-            </section>
+                    @endif
+                </div>
+
+                @include('theme.frontoffice.layouts.includes.module-sidebar', [
+                    'showSearch' => true,
+                    'waText' => 'Hola Consulta Mis Inmuebles, estoy viendo la sección de Servicios y quiero asesoría.',
+                ])
+            </div>
         </div>
-    </div>
+    </section>
 </div>
 @endsection
 
 @section('foot')
+<script>
+    (function() {
+        function restoreSelects() {
+            if (!window.jQuery || !jQuery.fn.selectpicker) return;
+            jQuery('.cmi-native-select').each(function() {
+                var $el = jQuery(this);
+                if ($el.data('selectpicker')) { try { $el.selectpicker('destroy'); } catch (e) {} }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(restoreSelects, 60); });
+        if (window.jQuery) jQuery(window).on('load', restoreSelects);
+    })();
+</script>
 @endsection

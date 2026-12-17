@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recaudos')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -16,6 +17,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'edit',
+        'title' => 'Editar Registro de Pago',
+        'subtitle' => 'Actualiza el concepto, valor o datos del comprobante de pago.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.payment.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -71,6 +81,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

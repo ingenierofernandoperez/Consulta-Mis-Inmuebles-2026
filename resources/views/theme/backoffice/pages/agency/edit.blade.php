@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Agencias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
@@ -25,6 +26,16 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'edit',
+        'title' => 'Editar Información de Agencia / Nosotros',
+        'subtitle' => 'Actualiza eslogan, datos de contacto, logotipos, RUT y mapa institucional.',
+        'actions' => [
+            ['label' => 'Ver Nosotros', 'url' => route('frontoffice.nosotros.index'), 'icon' => 'public', 'blank' => true],
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.agency.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -454,6 +465,8 @@
 	{{ csrf_field() }}
 	{{ method_field('DELETE') }}
 </form>
+
+</div>
 @endsection
 
 @section('foot')

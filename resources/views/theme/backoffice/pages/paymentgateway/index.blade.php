@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Pasarelas de Pago')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
@@ -28,6 +29,16 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'credit_card',
+        'title' => 'Pasarelas de Pago Electrónico',
+        'subtitle' => 'Configura credenciales, modo pruebas y disponibilidad de pasarelas de cobro.',
+        'actions' => [
+            ['label' => 'Nueva Pasarela', 'url' => route('backoffice.paymentgateway.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payments'],
+        ],
+    ])
 <section class="users-list-wrapper section">
     <div class="users-list-table">
         <div class="card">
@@ -52,6 +63,8 @@
         </div>
     </div>
 </section>
+
+</div>
 @endsection
 
 @section('foot')

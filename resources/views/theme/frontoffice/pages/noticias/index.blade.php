@@ -1,208 +1,140 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Noticias')
+@section('title', 'Noticias de Interés | ' . config('app.name'))
+
+@section('body_class', 'cmi-fullwidth-page')
 
 @section('head')
+    @include('theme.frontoffice.layouts.includes.module-pages-styles')
 @endsection
 
 @section('content')
-<div class="container">
-    <div class="row">
-        <div class="col-md-8 col-sm-8">
-            <section id="content">
-                <header><h1>Noticias de Interés</h1></header>
-                @foreach ($posts as $post)
-                <article class="blog-post">
-                    <a href="{{ url('detalle-de-noticia', $post) }}"><img src="{{ asset('posts/images/'.$post->id.'/'.'main/'.$post->image) }}" style="width:100%; height:auto;"></a>
-                    <header>
-                        <a href="{{ url('detalle-de-noticia', $post) }}"><h2 class="green-text">{{ $post->title }}</h2></a>
-                        <h3 class="text-black" style="font-weight:bold;">{{ $post->subtitle }}</h3>
-                    </header>
-                    <figure class="meta">
-                        <a href="#" class="link-icon"><i class="fa fa-user"></i>{{ $post->author->fullname }}</a>
-                        <a href="#" class="link-icon"><i class="fa fa-calendar"></i>{{ $post->created_at }}</a>
-                        <div class="tags">
-                            <a href="#" class="tag article">{{ $post->category_post->name }}</a>
-                            @if (is_array($post->attribute_posts))
-                                @foreach ($attribute_posts as $attribute_post)
-                                    @if (in_array($attribute_post->id, $post->attribute_posts))
-                                        <a href="#" class="tag article">{{ $attribute_post->name }}</a>
-                                    @endif
-                                @endforeach
-                            @else
-                            <a href="#" class="tag article">No se seleccionaron Atributos</a>
-                            @endif
-                        </div>
-                    </figure>
-                    <p>{{ $post->extract }}</p>
-                    <aside style="margin-top: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
-                        <a href="{{ url('detalle-de-noticia', $post) }}" target="_self" rel="follow" class="link-arrow" style="margin-bottom: 0;">Leer más</a>
-                        <a href="https://api.whatsapp.com/send?text={{ urlencode('*'.$post->title."*\n\n".strip_tags(html_entity_decode($post->extract))."\n\n- Consulta Mis Inmuebles S.A.S.") }}" target="_blank" class="btn-faq-share" style="color: #25D366; text-decoration: none; border: 1px solid #25D366; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
-                            <i class="fa fa-whatsapp"></i> Compartir
-                        </a>
-                    </aside>
-                </article>
-                @endforeach
-                <div class="text-center custom-pagination">
-                    <style>
-                        .custom-pagination .pagination {
-                            display: inline-flex;
-                            flex-wrap: wrap;
-                            gap: 5px;
-                            justify-content: center;
-                        }
-                        .custom-pagination .pagination > li > a,
-                        .custom-pagination .pagination > li > span {
-                            color: #79B828;
-                            border-color: transparent;
-                            background-color: #f3f3f3;
-                            font-weight: bold;
-                            width: 40px;
-                            height: 40px;
-                            line-height: 40px;
-                            padding: 0;
-                            text-align: center;
-                            border-radius: 50% !important; /* Burbujas */
-                            display: inline-block;
-                            margin: 0 2px;
-                            transition: all 0.3s;
-                        }
-                        .custom-pagination .pagination > li:first-child > a,
-                        .custom-pagination .pagination > li:first-child > span,
-                        .custom-pagination .pagination > li:last-child > a,
-                        .custom-pagination .pagination > li:last-child > span {
-                            width: auto;
-                            border-radius: 20px !important;
-                            padding: 0 15px;
-                        }
-                        .custom-pagination .pagination > .active > a,
-                        .custom-pagination .pagination > .active > span,
-                        .custom-pagination .pagination > .active > a:hover,
-                        .custom-pagination .pagination > .active > span:hover {
-                            background-color: #79B828;
-                            border-color: #79B828;
-                            color: white;
-                        }
-                        .custom-pagination .pagination > li > a:hover {
-                            background-color: #79B828;
-                            color: white;
-                            opacity: 0.8;
-                        }
-                        /* Ocultar iconos svg de tailwind si intentan cargar */
-                        .custom-pagination svg {
-                            display: none;
-                        }
-                    </style>
-                    {!! $posts->links('pagination::bootstrap-4') !!}
+<div class="cmi-mod-page">
+    <section class="cmi-mod-hero">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-hero-inner">
+                <div>
+                    <nav class="cmi-mod-crumb">
+                        <a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a>
+                        <span>/</span>
+                        <span>Noticias</span>
+                    </nav>
+                    <h1>Noticias e Información Inmobiliaria</h1>
+                    <p class="cmi-mod-hero-sub">Actualidad del sector finca raíz, consejos legales, avalúos, arriendos y oportunidades de inversión en Colombia.</p>
                 </div>
-            </section>
+                <div class="cmi-mod-hero-pills">
+                    <a href="{{ route('frontoffice.index.inmuebles-en-arriendo') }}" class="cmi-hero-chip"><i class="fa fa-key"></i> Ver Arriendos</a>
+                    <a href="{{ route('frontoffice.index.inmuebles-en-venta') }}" class="cmi-hero-chip"><i class="fa fa-home"></i> Ver Ventas</a>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="col-md-4 col-sm-4">
-            <section id="sidebar">
-                <aside id="edit-search">
-                    <header><h3 class="green-text">Consulta de Inmuebles</h3></header>
-                    <form role="form" id="form-sidebar" method="GET" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}">
-                        <div class="form-group">
-                            <select id="category_id" name="category_id">
-                                <option value="">Categoría</option>
-                                @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+    <section class="cmi-mod-body">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-layout">
+                <div>
+                    @if(isset($posts) && count($posts) > 0)
+                        <div class="cmi-ed-grid">
+                            @foreach ($posts as $post)
+                                @php
+                                    $postImg = !empty($post->image)
+                                        ? asset('posts/images/' . $post->id . '/main/' . $post->image)
+                                        : url('properties/images/main_photo/image_default.png');
+                                    $authorName = optional($post->author)->fullname ?: config('app.name');
+                                    $catName = optional($post->category_post)->name ?: 'Actualidad';
+                                    $postDate = $post->created_at ? \Carbon\Carbon::parse($post->created_at)->format('d/m/Y') : '';
+                                    $extractText = \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode((string) $post->extract))), 165);
+                                @endphp
+                                <article class="cmi-ed-card">
+                                    <a href="{{ url('detalle-de-noticia', $post) }}" class="cmi-ed-media">
+                                        <img src="{{ $postImg }}" loading="lazy"
+                                            onerror="this.onerror=null;this.src='{{ url('properties/images/main_photo/image_default.png') }}';"
+                                            alt="{{ $post->title }}">
+                                        <span class="cmi-ed-cat-pill">{{ $catName }}</span>
+                                    </a>
+                                    <div class="cmi-ed-body">
+                                        <div class="cmi-ed-meta">
+                                            <span><i class="fa fa-user"></i> {{ $authorName }}</span>
+                                            @if($postDate)
+                                                <span><i class="fa fa-calendar"></i> {{ $postDate }}</span>
+                                            @endif
+                                        </div>
+                                        <h2 class="cmi-ed-title">
+                                            <a href="{{ url('detalle-de-noticia', $post) }}">{{ $post->title }}</a>
+                                        </h2>
+                                        @if(!empty($post->subtitle))
+                                            <p class="cmi-ed-sub">{{ \Illuminate\Support\Str::limit($post->subtitle, 100) }}</p>
+                                        @endif
+                                        <p class="cmi-ed-excerpt">{{ $extractText }}</p>
+
+                                        @php
+                                            $postAttrVal = $post->attribute_posts ?? null;
+                                        @endphp
+                                        @if ($postAttrVal instanceof \Illuminate\Support\Collection && $postAttrVal->isNotEmpty())
+                                            <div class="cmi-ed-tags">
+                                                @foreach ($postAttrVal as $attribute_post)
+                                                    <span class="cmi-ed-tag">#{{ $attribute_post->name }}</span>
+                                                @endforeach
+                                            </div>
+                                        @elseif (is_array($postAttrVal) && isset($attribute_posts))
+                                            <div class="cmi-ed-tags">
+                                                @foreach ($attribute_posts as $attribute_post)
+                                                    @if (in_array($attribute_post->id, $postAttrVal))
+                                                        <span class="cmi-ed-tag">#{{ $attribute_post->name }}</span>
+                                                    @endif
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        <div class="cmi-ed-actions">
+                                            <a href="{{ url('detalle-de-noticia', $post) }}" class="cmi-btn-emerald">
+                                                Leer artículo <i class="fa fa-arrow-right"></i>
+                                            </a>
+                                            <a href="https://api.whatsapp.com/send?text={{ urlencode('*' . $post->title . "*\n\n" . strip_tags(html_entity_decode((string) $post->extract)) . "\n\n" . url('detalle-de-noticia', $post)) }}"
+                                                target="_blank" rel="noopener noreferrer" class="cmi-btn-wa-soft">
+                                                <i class="fa fa-whatsapp"></i> Compartir
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
                             @endforeach
-                            </select>
                         </div>
-                        <div class="form-group">
-                            <select id="status_id" name="status_id">
-                                <option value="">Estado</option>
-                                @foreach ($status as $statu)
-                                    <option value="{{ $statu->id }}">{{ $statu->name }}</option>
-                                @endforeach
-                            </select>
+
+                        <div class="cmi-mod-pagination">
+                            {!! $posts->links('pagination::bootstrap-4') !!}
                         </div>
-                        <div class="form-group">
-                            <select id="condition_id" name="condition_id">
-                                <option value="">Condición</option>
-                                @foreach ($conditions as $condition)
-                                    <option value="{{ $condition->id }}">{{ $condition->name }}</option>
-                                @endforeach
-                            </select>
+                    @else
+                        <div class="cmi-empty-state">
+                            <i class="fa fa-newspaper-o"></i>
+                            <h4>Próximamente nuevas noticias</h4>
+                            <p>Muy pronto publicaremos novedades del sector inmobiliario.</p>
                         </div>
-                        <div class="form-group">
-                            <select id="stratum_id" name="stratum_id">
-                                <option value="">Estrato</option>
-                                @foreach ($stratums as $stratum)
-                                    <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select name="zone_id">
-                                <option value="">Zona</option>
-                                @foreach ($zones as $zone)
-                                    <option value="{{ $zone->id }}">{{ $zone->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="country_id" name="country_id">
-                                <option value="">País</option>
-                                @foreach ($countries as $country)
-                                    <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="state_id" name="state_id">
-                                <option value="">Departamento</option>
-                                @foreach ($states as $state)
-                                    <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="city_id" name="city_id">
-                                <option value="">Ciudad</option>
-                                @foreach ($cities as $city)
-                                    <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        {{--
-                        <div class="form-group">
-                            <div class="price-range">
-                                <input id="price-input" type="text" name="price" value="1000;299000">
-                            </div>
-                        </div>
-                        --}}
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-default">Consultar Inmueble</button>
-                        </div>
-                    </form>
-                </aside>
-                @include('theme.frontoffice.layouts.includes.similar-properties')
-                @include('theme.frontoffice.layouts.includes.featured-properties')
-                <aside id="our-guides">
-                    <header><h3 class="green-text">Nuestra FanPage</h3></header>
-                    <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/" data-tabs="timeline" data-width="" data-height="" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true"><blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore"><a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a></blockquote></div>
-                </aside>
-                {{--<aside id="our-guides">
-                    <header class="green-text"><h3>Nuestras guías</h3></header>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-home"></figure>
-                        <span>Guía de compra</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-umbrella"></figure>
-                        <span>Seguro adecuado para usted</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                </aside>--}}
-            </section>
+                    @endif
+                </div>
+
+                @include('theme.frontoffice.layouts.includes.module-sidebar', [
+                    'showSearch' => true,
+                    'waText' => 'Hola Consulta Mis Inmuebles, leí una noticia en su portal y quiero más información.',
+                ])
+            </div>
         </div>
-    </div>
+    </section>
 </div>
 @endsection
 
 @section('foot')
+<script>
+    (function() {
+        function restoreSelects() {
+            if (!window.jQuery || !jQuery.fn.selectpicker) return;
+            jQuery('.cmi-native-select').each(function() {
+                var $el = jQuery(this);
+                if ($el.data('selectpicker')) { try { $el.selectpicker('destroy'); } catch (e) {} }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(restoreSelects, 60); });
+        if (window.jQuery) jQuery(window).on('load', restoreSelects);
+    })();
+</script>
 @endsection

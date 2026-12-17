@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Servicios')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
@@ -35,6 +36,17 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'stars',
+        'title' => 'Gestión de Servicios Inmobiliarios',
+        'subtitle' => 'Crea, edita, ordena y publica el portafolio de servicios visibles en el sitio web.',
+        'actions' => [
+            ['label' => 'Nuevo Servicio', 'url' => route('backoffice.service.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Ver en Sitio Web', 'url' => route('frontoffice.servicios.index'), 'icon' => 'public', 'blank' => true],
+            ['label' => 'Restaurar', 'url' => route('backoffice.service.restore'), 'icon' => 'restore_from_trash'],
+        ],
+    ])
 <section class="users-list-wrapper section">
     <div class="users-list-table">
         <div class="card">
@@ -62,6 +74,8 @@
         </div>
     </div>
 </section>
+
+</div>
 @endsection
 
 @section('foot')

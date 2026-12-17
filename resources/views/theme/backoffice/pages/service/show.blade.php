@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Servicios')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -22,6 +23,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'visibility',
+        'title' => 'Detalle del Servicio',
+        'subtitle' => 'Revisión completa del servicio registrado en el catálogo administrativo.',
+        'actions' => [
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.service.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section users-view">
     <div class="card-panel">
         <div class="row">
@@ -165,6 +175,8 @@
             </div>
         </div>
     </div>
+</div>
+
 </div>
 @endsection
 

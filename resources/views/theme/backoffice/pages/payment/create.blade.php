@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recaudos')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -16,6 +17,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'add_card',
+        'title' => 'Registrar Nuevo Pago / Recaudo',
+        'subtitle' => 'Diligencia el pagador, concepto, monto y fecha del recaudo.',
+        'actions' => [
+            ['label' => 'Listado de Pagos', 'url' => route('backoffice.payment.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -70,6 +80,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

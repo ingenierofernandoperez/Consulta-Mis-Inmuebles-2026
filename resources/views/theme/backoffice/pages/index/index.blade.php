@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Contactos')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
@@ -11,21 +12,32 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.contact.index') }}" style="color:black;">Contactos</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.index.index') }}" style="color:black;">Contactos</a></li>
     <li class="breadcrumb-item active">Listar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.print') }}">Imprimir</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.generate') }}">Pdf</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.create') }}">Ingresar</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.print') }}">Imprimir</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.export') }}">Exportar</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.contact.restore') }}">Restaurar</a></li>
+    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'contact_mail',
+        'title' => 'Mensajes de Contáctanos y Formularios Web',
+        'subtitle' => 'Consulta leads, citas agendadas y solicitudes protegidas por el escudo anti-spam.',
+        'actions' => [
+            ['label' => 'Registrar Contacto', 'url' => route('backoffice.index.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Ver Formulario Web', 'url' => route('frontoffice.contactanos.index_contact'), 'icon' => 'public', 'blank' => true],
+            ['label' => 'Restaurar', 'url' => route('backoffice.index.restore'), 'icon' => 'restore_from_trash'],
+        ],
+    ])
 <section class="users-list-wrapper section">
     <div class="users-list-table">
         <div class="card">
@@ -58,6 +70,8 @@
         </div>
     </div>
 </section>
+
+</div>
 @endsection
 
 @section('foot')
@@ -158,7 +172,7 @@
             "pageLength": 10,
             "select": true,
             "pagingType": "full_numbers",
-            "ajax": "{{ route('backoffice.contact.index') }}",
+            "ajax": "{{ route('backoffice.index.index') }}",
                 "columns": [
                     {data: 'id', name: 'id'},
                     {data: 'type_form', name: 'type_form'},
@@ -186,7 +200,7 @@
                             },
                             action: function ( e, dt, node, config )
                             {
-                                window.location = "{{ route('backoffice.property.create') }}";
+                                window.location = "{{ route('backoffice.index.create') }}";
                             }
                         },
                         {

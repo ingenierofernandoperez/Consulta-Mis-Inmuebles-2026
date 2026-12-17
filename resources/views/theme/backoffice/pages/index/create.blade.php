@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Inicio')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
@@ -24,6 +25,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'person_add',
+        'title' => 'Registrar Mensaje / Contacto Manual',
+        'subtitle' => 'Ingresa manualmente una solicitud de cliente o seguimiento comercial.',
+        'actions' => [
+            ['label' => 'Listado de Contactos', 'url' => route('backoffice.index.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -156,6 +166,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

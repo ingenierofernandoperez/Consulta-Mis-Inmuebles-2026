@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Noticias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
@@ -20,10 +21,19 @@
     <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.export') }}">Exportar</a></li>
     <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="!#">Restaurar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'post_add',
+        'title' => 'Publicar Nueva Noticia',
+        'subtitle' => 'Redacta título, extracto, contenido enriquecido, imagen de portada y fuente.',
+        'actions' => [
+            ['label' => 'Listado de Noticias', 'url' => route('backoffice.post.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -339,6 +349,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 

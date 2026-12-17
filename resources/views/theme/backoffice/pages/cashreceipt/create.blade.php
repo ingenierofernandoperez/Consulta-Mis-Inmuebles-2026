@@ -3,6 +3,7 @@
 @section('title', 'Módulo: Recibos de Caja')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -18,6 +19,15 @@
 @endsection
 
 @section('content')
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'note_add',
+        'title' => 'Emitir Nuevo Recibo de Caja',
+        'subtitle' => 'Registra el concepto, valor recibido y datos del cliente para generar el soporte.',
+        'actions' => [
+            ['label' => 'Listado de Recibos', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 <div class="section">
 	<div id="basic-form" class="section">
 		<div class="row">
@@ -72,6 +82,8 @@
 			</div>
         </div>
 	</div>
+</div>
+
 </div>
 @endsection
 
