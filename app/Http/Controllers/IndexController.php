@@ -95,7 +95,7 @@ class IndexController extends Controller
         $services = Service::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $cmi = Agency::with(['bank', 'type_account_bank', 'city', 'state', 'country'])
+        $cmi = Agency::with(['city', 'state', 'country'])
         ->where('active', 'Si')
         ->orWhere('id', 1)
         ->first();

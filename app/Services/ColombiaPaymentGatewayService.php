@@ -277,8 +277,7 @@ class ColombiaPaymentGatewayService
 
         $agency = null;
         try {
-            $agency = Agency::with(['bank', 'type_account_bank'])
-                ->where('active', 'Si')
+            $agency = Agency::where('active', 'Si')
                 ->orWhere('id', 1)
                 ->first();
         } catch (\Throwable $e) {
@@ -287,8 +286,12 @@ class ColombiaPaymentGatewayService
 
         $agencyHolder = (optional($agency)->name ?: 'Consulta Mis Inmuebles S.A.S.')
             . ' — NIT ' . (optional($agency)->nit ?: '901.575.056-8');
-        $agencyBank = optional(optional($agency)->bank)->name ?: 'Bancolombia';
-        $agencyAccountType = optional(optional($agency)->type_account_bank)->name ?: 'Cuenta de Ahorros';
+        $agencyBank = ($agency && method_exists($agency, 'bank') && optional($agency->bank)->name)
+            ? $agency->bank->name
+            : 'Bancolombia';
+        $agencyAccountType = ($agency && method_exists($agency, 'type_account_bank') && optional($agency->type_account_bank)->name)
+            ? $agency->type_account_bank->name
+            : 'Cuenta de Ahorros';
         $agencyAccountNum = optional($agency)->account_number ?: 'Solicitar número de cuenta en WhatsApp +57 320 305 2255';
         $agencyPhone = preg_replace('/\D+/', '', (string) (optional($agency)->movil ?: '3203052255')) ?: '3203052255';
 
