@@ -1277,16 +1277,37 @@
                 <div class="cmi-fluid">
                     <div class="cmi-search-card">
                         <div class="cmi-search-top">
+                            @php
+                                $homeRentalTabId = 1;
+                                $homeSaleTabId = 2;
+                                $homeDualTabId = null;
+                                foreach ($status ?? [] as $stItem) {
+                                    $stMode = \App\Models\Status::classifyName($stItem->name, (int) $stItem->id);
+                                    if ($stMode === 'rental' && $homeRentalTabId === 1) {
+                                        $homeRentalTabId = (int) $stItem->id;
+                                    } elseif ($stMode === 'sale' && $homeSaleTabId === 2) {
+                                        $homeSaleTabId = (int) $stItem->id;
+                                    } elseif ($stMode === 'both' && $homeDualTabId === null) {
+                                        $homeDualTabId = (int) $stItem->id;
+                                    }
+                                }
+                                $homeDualCount = ($properties ?? collect())->whereIn('status_id', \App\Models\Property::dualStatusIds())->count();
+                            @endphp
                             <div class="cmi-search-tabs" role="tablist" aria-label="Tipo de operación">
                                 <button type="button" class="cmi-search-tab active" data-home-status="">
                                     <i class="fa fa-th-large"></i> Todos
                                 </button>
-                                <button type="button" class="cmi-search-tab" data-home-status="1">
+                                <button type="button" class="cmi-search-tab" data-home-status="{{ $homeRentalTabId }}">
                                     <i class="fa fa-key"></i> Arriendo ({{ ($renta_properties ?? collect())->count() }})
                                 </button>
-                                <button type="button" class="cmi-search-tab" data-home-status="2">
+                                <button type="button" class="cmi-search-tab" data-home-status="{{ $homeSaleTabId }}">
                                     <i class="fa fa-home"></i> Venta ({{ ($sale_properties ?? collect())->count() }})
                                 </button>
+                                @if($homeDualTabId && $homeDualCount > 0)
+                                    <button type="button" class="cmi-search-tab" data-home-status="{{ $homeDualTabId }}">
+                                        <i class="fa fa-exchange"></i> Venta y Arriendo ({{ $homeDualCount }})
+                                    </button>
+                                @endif
                             </div>
                             <div class="cmi-search-shortcuts">
                                 <a href="#properties-map-section" class="cmi-shortcut-link">

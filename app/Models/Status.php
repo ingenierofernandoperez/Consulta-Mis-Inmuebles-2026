@@ -39,6 +39,66 @@ class Status extends Model
         return ucfirst($valor);
     }
 
+    /**
+     * Clasifica semánticamente un estado de gestión en:
+     * 'both' (Vendo y Arriendo), 'rental' (Solo Arriendo), 'sale' (Solo Venta),
+     * 'swap' (Permuta) u 'other' (Vendido, Arrendado, Reservado, etc.).
+     */
+    public static function classifyName(?string $name, ?int $id = null): string
+    {
+        $raw = mb_strtolower(trim((string) $name), 'UTF-8');
+        $norm = strtr($raw, [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u', 'ñ' => 'n',
+        ]);
+
+        // Estados cerrados / inactivos (pasado participio) no cuentan como operación activa
+        if ($norm !== '' && preg_match('/\b(vendid[oa]s?|arrendad[oa]s?|alquilad[oa]s?|permutad[oa]s?|reservad[oa]s?|retirad[oa]s?|suspendid[oa]s?|cancelad[oa]s?|inactiv[oa]s?)\b/i', $norm)) {
+            return 'other';
+        }
+
+        $hasSale = $norm !== '' && (bool) preg_match('/\b(vend\w*|vent\w*|compr\w*)\b/i', $norm);
+        $hasRent = $norm !== '' && (bool) preg_match('/\b(arriend\w*|arrend\w*|alquil\w*|rent\w*)\b/i', $norm);
+        $hasSwap = $norm !== '' && (bool) preg_match('/\b(permut\w*)\b/i', $norm);
+
+        if ($hasSale && $hasRent) {
+            return 'both';
+        }
+        if ($hasRent || ($id === 1 && !$hasSale && !$hasSwap)) {
+            return 'rental';
+        }
+        if ($hasSale || ($id === 2 && !$hasRent && !$hasSwap)) {
+            return 'sale';
+        }
+        if ($hasSwap) {
+            return 'swap';
+        }
+        return 'other';
+    }
+
+    public static function classifyById($id): string
+    {
+        if (!is_numeric($id) || (int) $id <= 0) {
+            return 'other';
+        }
+        $intId = (int) $id;
+        $map = Property::statusModesMap();
+        if (isset($map[$intId])) {
+            return $map[$intId];
+        }
+        $row = self::withTrashed()->find($intId);
+        if ($row) {
+            Property::clearStatusModesCache();
+            return self::classifyName($row->name, $intId);
+        }
+        return $intId === 1 ? 'rental' : ($intId === 2 ? 'sale' : 'other');
+    }
+
+    public function operationMode(): string
+    {
+        return self::classifyName($this->name, (int) $this->id);
+    }
+
     // RELACIONES
 
     public function properties()
@@ -51,6 +111,7 @@ class Status extends Model
     public function store($request)
     {
         $slug = Str::slug($request->name, '-');
+        Property::clearStatusModesCache();
         alert()->success('Éxito','El estado se ha creado.');
         return self::create($request->all() + [
             'slug' => $slug,
@@ -61,10 +122,12 @@ class Status extends Model
     public function my_update($request)
     {
         $slug = Str::slug($request->name, '-');
-        return self::update($request->all() + [
+        Property::clearStatusModesCache();
+        $updated = self::update($request->all() + [
             'slug' => $slug,
         ]);
         alert()->success('Éxito','El estado se ha actualizado.');
+        return $updated;
     }
 
     // VALIDACION

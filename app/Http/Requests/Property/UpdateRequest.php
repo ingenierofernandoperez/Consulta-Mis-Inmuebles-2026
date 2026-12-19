@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Property;
 
 use App\Models\Property;
+use App\Models\Status;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
@@ -114,6 +115,31 @@ class UpdateRequest extends FormRequest
             $cleaned['editor_id'] = $this->user()->id;
         }
 
+        // Coherencia automática según Estado de Gestión (Solo Arriendo / Solo Venta / Vendo y Arriendo)
+        $opMode = Status::classifyById($this->input('status_id'));
+        if ($opMode === 'sale') {
+            $cleaned['rental_price'] = null;
+            $cleaned['rental_price_old'] = null;
+            $cleaned['rental_price_range'] = null;
+            $cleaned['admin_included'] = 'No';
+            $cleaned['utilities_included'] = 'No';
+            $cleaned['short_term_rental'] = 'No';
+            $cleaned['tenant_id'] = null;
+            $cleaned['tenants_ids'] = [];
+            $cleaned['debtor_id'] = null;
+            $cleaned['debtors_ids'] = [];
+        } elseif ($opMode === 'rental') {
+            $cleaned['sale_price'] = null;
+            $cleaned['sale_price_old'] = null;
+            $cleaned['sale_price_range'] = null;
+            $cleaned['swap_price'] = null;
+            $cleaned['accepts_financing'] = 'No';
+            $cleaned['accepts_swap'] = 'No';
+            $cleaned['is_new_project'] = 'No';
+            $cleaned['deed_ready'] = 'No';
+            $cleaned['valid_appraisal'] = 'No';
+        }
+
         if (!empty($cleaned)) {
             $this->merge($cleaned);
         }
@@ -123,6 +149,9 @@ class UpdateRequest extends FormRequest
     {
         $property = $this->resolveTargetProperty();
         $ignoreId = $property ? $property->id : 'NULL';
+        $opMode = Status::classifyById($this->input('status_id'));
+        $salePriceRule = in_array($opMode, ['sale', 'both'], true) ? 'required|numeric|gt:0' : 'nullable|numeric|min:0';
+        $rentalPriceRule = in_array($opMode, ['rental', 'both'], true) ? 'required|numeric|gt:0' : 'nullable|numeric|min:0';
 
         return [
             'code' => 'required|string|max:100|unique:properties,code,' . $ignoreId,
@@ -187,10 +216,10 @@ class UpdateRequest extends FormRequest
             'additional' => 'nullable|string|max:255',
             'address' => 'nullable|string',
             'zipcode' => 'nullable|numeric',
-            'sale_price' => 'nullable|numeric|min:0',
+            'sale_price' => $salePriceRule,
             'sale_price_old' => 'nullable|numeric|min:0',
             'sale_price_range' => 'nullable|numeric|min:0',
-            'rental_price' => 'nullable|numeric|min:0',
+            'rental_price' => $rentalPriceRule,
             'rental_price_old' => 'nullable|numeric|min:0',
             'rental_price_range' => 'nullable|numeric|min:0',
             'administration_price' => 'nullable|numeric|min:0',
@@ -277,6 +306,12 @@ class UpdateRequest extends FormRequest
             'antiquity.required' => 'El año de construcción es requerido.',
             'antiquity.numeric' => 'El año de construcción debe ser numérico.',
             'antiquity.min' => 'Ingresa un año de construcción válido (ej. 2015).',
+            'sale_price.required' => 'El precio de venta es obligatorio para el estado de gestión seleccionado.',
+            'sale_price.gt' => 'El precio de venta debe ser mayor a 0.',
+            'sale_price.numeric' => 'El precio de venta debe contener solo números.',
+            'rental_price.required' => 'El precio de arriendo es obligatorio para el estado de gestión seleccionado.',
+            'rental_price.gt' => 'El precio de arriendo debe ser mayor a 0.',
+            'rental_price.numeric' => 'El precio de arriendo debe contener solo números.',
             'title_flag.required' => 'Indica si deseas personalizar el título.',
             'title.required_if' => 'Debes escribir el título personalizado cuando activas "Personalizar Título".',
             'main_photo.mimes' => 'La foto principal debe ser una imagen válida (jpg, png, webp, gif, etc.).',

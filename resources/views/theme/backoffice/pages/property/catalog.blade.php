@@ -71,7 +71,22 @@ $photosList = $property->photoList();
                 <img src="{{ public_path('properties/codes/qrcodes/'.$property->qrcode) }}" style="width:60px !important; height:60px !important; text-align: center !important;" />
             @endif
         </div>
-        <div class="price1" style="position:absolute; margin-top:190px; margin-left:580px;"><strong>{{ (!empty($property->rental_price) ? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</strong></div>
+        @php
+            $pdfHasSale = $property->isSaleOperation() && is_numeric($property->sale_price) && (float) $property->sale_price > 0;
+            $pdfHasRent = $property->isRentalOperation() && is_numeric($property->rental_price) && (float) $property->rental_price > 0;
+        @endphp
+        <div class="price1" style="position:absolute; margin-top:185px; margin-left:525px; text-align:right; width:205px;">
+            @if($pdfHasSale && $pdfHasRent)
+                <div style="font-size:14px; line-height:1.25;"><strong>Venta: ${{ $property->money_sale_price() }}</strong></div>
+                <div style="font-size:14px; line-height:1.25;"><strong>Arriendo: ${{ $property->money_rental_price() }}/mes</strong></div>
+            @elseif($pdfHasRent)
+                <strong>${{ $property->money_rental_price() }}/mes</strong>
+            @elseif($pdfHasSale)
+                <strong>${{ $property->money_sale_price() }}</strong>
+            @else
+                <strong>{{ (!empty($property->rental_price) ? '$'.$property->money_rental_price() : '$'.$property->money_sale_price()) }}</strong>
+            @endif
+        </div>
         <div class="info1" style="position:absolute; margin-top:210px; margin-left:150px;"><strong>País del Inmueble:</strong> {{ $countryName }}</div>
         <div class="info1" style="position:absolute; margin-top:230px; margin-left:150px;"><strong>Código del Inmueble:</strong> {{ $property->code }}</div>
         <div class="info1" style="position:absolute; margin-top:250px; margin-left:150px;"><strong>Agente del Inmueble:</strong> {{ $agentFullname }}</div>
@@ -133,7 +148,8 @@ $photosList = $property->photoList();
                                     <td>{{ $zoneName }}</td>
                                     <td>{{ $stratumName }}</td>
                                     <td>{{ $conditionName }}</td>
-                                    <td>{{ $property->antiquity ? 'Año '.$property->antiquity : '-' }}</td>
+                                    @php $rawAntiquityPdf = $property->getAttributes()['antiquity'] ?? null; @endphp
+                                    <td>{{ !empty($rawAntiquityPdf) ? 'Año ' . $rawAntiquityPdf : '-' }}</td>
                                     <td>{{ $property->antiquity() }}</td>
                                     <td>{{ $property->negotiable ?? 'No' }}</td>
                                     <td>{{ $property->furnished ?? 'No' }}</td>

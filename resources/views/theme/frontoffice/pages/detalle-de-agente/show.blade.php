@@ -496,9 +496,9 @@
                                             ]));
                                             $propCur = optional($property->currency)->symbol ?? '$';
                                             $propAreaSym = optional($property->type_area)->symbol ?? 'm²';
-                                            $propPrice = ((float) $property->rental_price > 0)
-                                                ? ($propCur . $property->money_rental_price() . '/mes')
-                                                : (((float) $property->sale_price > 0) ? ($propCur . $property->money_sale_price()) : 'Consultar');
+                                            $propPrice = method_exists($property, 'formattedPriceSummary')
+                                                ? $property->formattedPriceSummary('auto', $propCur)
+                                                : (((float) $property->rental_price > 0) ? ($propCur . $property->money_rental_price() . '/mes') : (((float) $property->sale_price > 0) ? ($propCur . $property->money_sale_price()) : 'Consultar'));
                                             $propImg = !empty($property->main_photo)
                                                 ? url('properties/photos/' . $property->code . '/main/' . $property->main_photo)
                                                 : $defaultPropertyImg;

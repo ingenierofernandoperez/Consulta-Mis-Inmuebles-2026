@@ -57,7 +57,7 @@ class CatalogFlipbookController extends Controller
         $cmi = $this->getAgency();
         $properties = Property::with($this->propertyCardRelations())
             ->where('active', 'Si')
-            ->where('status_id', 1)
+            ->forRental()
             ->orderBy('featured', 'DESC')
             ->orderBy('created_at', 'DESC')
             ->get();
@@ -89,7 +89,7 @@ class CatalogFlipbookController extends Controller
         $cmi = $this->getAgency();
         $properties = Property::with($this->propertyCardRelations())
             ->where('active', 'Si')
-            ->where('status_id', 2)
+            ->forSale()
             ->orderBy('featured', 'DESC')
             ->orderBy('created_at', 'DESC')
             ->get();

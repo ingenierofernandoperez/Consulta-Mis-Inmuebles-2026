@@ -123,7 +123,7 @@ class LeaseController extends Controller
             'periods' => TypePeriod::withTrashed()->orderBy('id', 'ASC')->get(),
             'properties' => Property::withTrashed()->orderBy('code', 'ASC')->get(),
             'stratums' => Stratum::withTrashed()->orderBy('name', 'ASC')->get(),
-            'status' => Status::withTrashed()->where('id', 1)->orderBy('name', 'ASC')->get(),
+            'status' => Status::withTrashed()->whereIn('id', Property::rentalStatusIds())->orderBy('name', 'ASC')->get(),
             'zones' => Zone::withTrashed()->orderBy('name', 'ASC')->get(),
             'agents' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),
             'referers' => User::withTrashed()->orderBy('fullname', 'ASC')->get(),

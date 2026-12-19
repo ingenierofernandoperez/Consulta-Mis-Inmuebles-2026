@@ -84,8 +84,13 @@
         ]));
 
         $__waPrice = null;
-        if (!empty($__waProperty->rental_price) && (float) $__waProperty->rental_price > 0) {
-            $__waPrice = '$' . $__waProperty->money_rental_price();
+        if (method_exists($__waProperty, 'formattedPriceSummary')) {
+            $__waSummaryPrice = $__waProperty->formattedPriceSummary('auto');
+            if ($__waSummaryPrice !== 'Consultar') {
+                $__waPrice = $__waSummaryPrice;
+            }
+        } elseif (!empty($__waProperty->rental_price) && (float) $__waProperty->rental_price > 0) {
+            $__waPrice = '$' . $__waProperty->money_rental_price() . '/mes';
         } elseif (!empty($__waProperty->sale_price) && (float) $__waProperty->sale_price > 0) {
             $__waPrice = '$' . $__waProperty->money_sale_price();
         }

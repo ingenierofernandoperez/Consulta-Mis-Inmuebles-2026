@@ -23,9 +23,12 @@
     $currencyIso = optional($inmueble->currency)->iso ?: 'COP';
     $areaSymbol = optional($inmueble->type_area)->symbol ?: 'm²';
 
-    $isSale = ((int) ($inmueble->status_id ?? 0) === 2) || (stripos($statusName, 'venta') !== false);
-    $accent = $isSale ? 'sapphire' : 'emerald';
-    $coverToneClass = $isSale ? 'fb-cover-sapphire' : '';
+    $opMode = method_exists($inmueble, 'operationMode') ? $inmueble->operationMode() : 'other';
+    $isDual = method_exists($inmueble, 'isDualOperation') && $inmueble->isDualOperation();
+    $isSale = method_exists($inmueble, 'isSaleOperation') ? $inmueble->isSaleOperation() : (((int) ($inmueble->status_id ?? 0) === 2) || (stripos($statusName, 'venta') !== false));
+    $isRental = method_exists($inmueble, 'isRentalOperation') ? $inmueble->isRentalOperation() : ((int) ($inmueble->status_id ?? 0) === 1);
+    $accent = ($isSale && !$isRental) ? 'sapphire' : 'emerald';
+    $coverToneClass = ($isSale && !$isRental) ? 'fb-cover-sapphire' : '';
 
     $propTitle = trim((string) ($inmueble->title ?: ($inmueble->subtitle ?: ('Inmueble ' . ($inmueble->code ?: ('#' . $inmueble->id))))));
     $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
@@ -35,7 +38,7 @@
         ? url('properties/photos/' . $inmueble->code . '/main/' . $inmueble->main_photo)
         : $defaultImg;
 
-    // Precios
+    // Precios coherentes por modalidad de operación
     $hasRental = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0;
     $hasRentalOld = is_numeric($inmueble->rental_price_old) && (float) $inmueble->rental_price_old > (float) ($inmueble->rental_price ?? 0);
     $hasSale = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0;
@@ -43,27 +46,34 @@
     $hasAdmin = is_numeric($inmueble->administration_price) && (float) $inmueble->administration_price > 0;
     $hasSwap = is_numeric($inmueble->swap_price) && (float) $inmueble->swap_price > 0;
 
-    if ($isSale && $hasSale) {
+    $showSalePrice = $hasSale && ($isSale || $opMode === 'other' || $opMode === 'swap' || !$hasRental);
+    $showRentalPrice = $hasRental && ($isRental || $opMode === 'other' || !$hasSale);
+    $showSwapPrice = $hasSwap && ($isSale || $opMode === 'swap' || $opMode === 'other');
+
+    if ($isDual && $showSalePrice && $showRentalPrice) {
+        $primaryPriceDisplay = 'Venta: ' . $currencySymbol . $inmueble->money_sale_price() . ' · Arr: ' . $currencySymbol . $inmueble->money_rental_price() . '/mes';
+    } elseif ($showSalePrice && !$showRentalPrice) {
         $primaryPriceDisplay = $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso;
-    } elseif ($hasRental) {
+    } elseif ($showRentalPrice) {
         $primaryPriceDisplay = $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
-    } elseif ($hasSale) {
+    } elseif ($showSalePrice) {
         $primaryPriceDisplay = $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso;
     } else {
         $primaryPriceDisplay = 'Consultar precio';
     }
 
-    // Opciones comerciales y de convivencia (públicas)
+    // Opciones comerciales y de convivencia (públicas y coherentes con el estado)
     $allCommercialMeta = \App\Models\Property::commercialOptionsMeta();
     $commercialCards = [
         ['label' => 'Amoblado', 'icon' => 'fa-home', 'yes' => ($inmueble->furnished ?? 'No') === 'Si'],
         ['label' => 'Precio Negociable', 'icon' => 'fa-tags', 'yes' => ($inmueble->negotiable ?? 'No') === 'Si'],
     ];
-    if ($hasRental || $hasAdmin || ($inmueble->admin_included ?? 'No') === 'Si') {
+    if ($isRental && ($hasRental || $hasAdmin || ($inmueble->admin_included ?? 'No') === 'Si')) {
         $commercialCards[] = ['label' => 'Admon Incluida', 'icon' => 'fa-building-o', 'yes' => ($inmueble->admin_included ?? 'No') === 'Si'];
     }
     foreach ($allCommercialMeta as $optKey => $optInfo) {
         if (empty($optInfo['public'])) continue;
+        if (method_exists($inmueble, 'optionAppliesToOperation') && !$inmueble->optionAppliesToOperation($optInfo['scope'] ?? 'both')) continue;
         $isYes = ($inmueble->{$optKey} ?? 'No') === 'Si';
         $alwaysShow = in_array($optKey, ['has_deposit', 'pets_allowed', 'coexistence_manual', 'valid_appraisal'], true);
         if ($alwaysShow || $isYes) {
@@ -233,11 +243,12 @@
                 </div>
 
                 <div class="fb-cover-tags">
+                    @if($isDual)<span class="fb-cover-tag" style="background:rgba(2,132,199,0.5);border-color:#7dd3fc;"><i class="fa fa-exchange"></i> Venta y Arriendo</span>@endif
                     @if(($inmueble->negotiable ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-check"></i> Negociable</span>@endif
                     @if(($inmueble->furnished ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-check"></i> Amoblado</span>@endif
                     @if(($inmueble->pets_allowed ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-paw"></i> Acepta Mascotas</span>@endif
-                    @if(($inmueble->valid_appraisal ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-certificate"></i> Avalúo Vigente</span>@endif
-                    @if(($inmueble->admin_included ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-building"></i> Admon Incluida</span>@endif
+                    @if($isSale && ($inmueble->valid_appraisal ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-certificate"></i> Avalúo Vigente</span>@endif
+                    @if($isRental && ($inmueble->admin_included ?? 'No') === 'Si')<span class="fb-cover-tag"><i class="fa fa-building"></i> Admon Incluida</span>@endif
                     @if(count($galleryPhotos) > 0)<span class="fb-cover-tag"><i class="fa fa-camera"></i> {{ count($galleryPhotos) + 1 }} Fotos</span>@endif
                 </div>
             </div>
@@ -262,34 +273,34 @@
 
             {{-- Banda de Precios --}}
             <div class="fb-price-band">
-                @if($hasRental)
-                    <div class="fb-price-item">
-                        <small>Canon Arriendo</small>
-                        <strong>{{ $currencySymbol }}{{ $inmueble->money_rental_price() }}/mes</strong>
-                        @if($hasRentalOld)<del>{{ $currencySymbol }}{{ $inmueble->money_rental_price_old() }}</del>@endif
-                    </div>
-                @endif
-                @if($hasSale)
+                @if($showSalePrice)
                     <div class="fb-price-item">
                         <small>Valor de Venta</small>
                         <strong>{{ $currencySymbol }}{{ $inmueble->money_sale_price() }}</strong>
                         @if($hasSaleOld)<del>{{ $currencySymbol }}{{ $inmueble->money_sale_price_old() }}</del>@endif
                     </div>
                 @endif
+                @if($showRentalPrice)
+                    <div class="fb-price-item">
+                        <small>Canon Arriendo</small>
+                        <strong>{{ $currencySymbol }}{{ $inmueble->money_rental_price() }}/mes</strong>
+                        @if($hasRentalOld)<del>{{ $currencySymbol }}{{ $inmueble->money_rental_price_old() }}</del>@endif
+                    </div>
+                @endif
                 @if($hasAdmin)
                     <div class="fb-price-item">
                         <small>Administración</small>
                         <strong>{{ $currencySymbol }}{{ $inmueble->money_administration_price() }}</strong>
-                        @if(($inmueble->admin_included ?? 'No') === 'Si')<small style="color:#15803d;">Incluida</small>@endif
+                        @if($isRental && ($inmueble->admin_included ?? 'No') === 'Si')<small style="color:#15803d;">Incluida</small>@endif
                     </div>
                 @endif
-                @if($hasSwap)
+                @if($showSwapPrice)
                     <div class="fb-price-item">
                         <small>Valor Permuta</small>
                         <strong>{{ $currencySymbol }}{{ $inmueble->money_swap_price() }}</strong>
                     </div>
                 @endif
-                @if(!$hasRental && !$hasSale)
+                @if(!$showRentalPrice && !$showSalePrice)
                     <div class="fb-price-item">
                         <small>Precio</small>
                         <strong>Consultar con asesor</strong>
@@ -672,9 +683,18 @@
                 <a href="{{ $webDetailUrl }}" class="fb-back-btn primary" data-no-flip>
                     <i class="fa fa-external-link"></i> Ver Ficha Web Completa
                 </a>
-                <a href="{{ $parentCatalogUrl }}#page/1" class="fb-back-btn outline" data-no-flip>
-                    <i class="fa fa-book"></i> Volver al {{ $parentCatalogLabel }}
-                </a>
+                @if($isDual)
+                    <a href="{{ route('frontoffice.catalogo.ventas') }}#page/1" class="fb-back-btn outline" data-no-flip>
+                        <i class="fa fa-book"></i> Catálogo 3D de Ventas
+                    </a>
+                    <a href="{{ route('frontoffice.catalogo.arriendos') }}#page/1" class="fb-back-btn outline" data-no-flip>
+                        <i class="fa fa-book"></i> Catálogo 3D de Arriendos
+                    </a>
+                @else
+                    <a href="{{ $parentCatalogUrl }}#page/1" class="fb-back-btn outline" data-no-flip>
+                        <i class="fa fa-book"></i> Volver al {{ $parentCatalogLabel }}
+                    </a>
+                @endif
             </div>
 
             <button type="button" class="fb-back-replay" data-goto-page="1">

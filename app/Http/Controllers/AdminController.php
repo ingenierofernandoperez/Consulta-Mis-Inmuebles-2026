@@ -96,8 +96,9 @@ class AdminController extends Controller
         // ESTADISTICAS DE INMUEBLES PARA GRAFICOS
         $totalProperties = Property::count();
         $totalActiveProperties = Property::where('active', 'Si')->count();
-        $totalArriendo = Property::where('status_id', 1)->count();
-        $totalVenta = Property::where('status_id', 2)->count();
+        $totalArriendo = Property::forRental()->count();
+        $totalVenta = Property::forSale()->count();
+        $totalDual = Property::forDual()->count();
 
         // Google Analytics Stats
         $gaStats = \Cache::remember('admin_ga_stats', 43200, function () {
@@ -229,6 +230,7 @@ class AdminController extends Controller
             'totalActiveProperties' => $totalActiveProperties,
             'totalArriendo' => $totalArriendo,
             'totalVenta' => $totalVenta,
+            'totalDual' => $totalDual,
             'statusLabels' => json_encode($statusLabels),
             'statusData' => json_encode($statusData),
             'categoryLabels' => json_encode($categoryLabels),

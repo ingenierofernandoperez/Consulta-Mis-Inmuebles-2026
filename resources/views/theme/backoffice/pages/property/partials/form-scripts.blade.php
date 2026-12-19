@@ -700,10 +700,109 @@
         });
     }
 
+    // ==================== 9. LÓGICA INTELIGENTE DE ESTADO DE GESTIÓN (ARRIENDO / VENTA / DUAL) ====================
+    function classifyStatusTextJS(text, id) {
+        const norm = String(text || '').toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        if (/\b(vendid[oa]s?|arrendad[oa]s?|alquilad[oa]s?|permutad[oa]s?|reservad[oa]s?|retirad[oa]s?|suspendid[oa]s?|cancelad[oa]s?|inactiv[oa]s?)\b/.test(norm)) {
+            return 'other';
+        }
+        const hasSale = /\b(vend\w*|vent\w*|compr\w*)\b/.test(norm);
+        const hasRent = /\b(arriend\w*|arrend\w*|alquil\w*|rent\w*)\b/.test(norm);
+        const hasSwap = /\b(permut\w*)\b/.test(norm);
+        if (hasSale && hasRent) return 'both';
+        if (hasRent || (String(id) === '1' && !hasSale && !hasSwap)) return 'rental';
+        if (hasSale || (String(id) === '2' && !hasRent && !hasSwap)) return 'sale';
+        if (hasSwap) return 'swap';
+        return 'other';
+    }
+
+    function applyOperationMode() {
+        const sel = document.getElementById('status_id');
+        if (!sel) return;
+        const opt = sel.options[sel.selectedIndex];
+        let mode = opt ? (opt.getAttribute('data-op-mode') || '') : '';
+        if (!mode && sel.value) {
+            mode = classifyStatusTextJS(opt ? opt.text : '', sel.value);
+        }
+        if (!sel.value) {
+            mode = 'both';
+        }
+
+        const allowSale = (mode === 'sale' || mode === 'both' || mode === 'swap' || mode === 'other');
+        const allowRental = (mode === 'rental' || mode === 'both' || mode === 'other');
+        const reqSale = (mode === 'sale' || mode === 'both');
+        const reqRental = (mode === 'rental' || mode === 'both');
+
+        document.querySelectorAll('[data-op-scope="sale"]').forEach(function (box) {
+            const isSwapBox = box.getAttribute('data-swap-field') === '1';
+            const show = allowSale || (isSwapBox && mode === 'swap');
+            box.classList.toggle('prop-op-hidden', !show);
+            box.querySelectorAll('input, select, textarea').forEach(function (inp) {
+                inp.disabled = !show;
+            });
+        });
+
+        document.querySelectorAll('[data-op-scope="rental"]').forEach(function (box) {
+            const show = allowRental;
+            box.classList.toggle('prop-op-hidden', !show);
+            box.querySelectorAll('input, select, textarea').forEach(function (inp) {
+                inp.disabled = !show;
+                if (window.jQuery && jQuery(inp).hasClass('select2-hidden-accessible')) {
+                    jQuery(inp).trigger('change.select2');
+                }
+            });
+        });
+
+        const saleInput = document.getElementById('sale_price');
+        const rentalInput = document.getElementById('rental_price');
+        if (saleInput) saleInput.required = reqSale && !saleInput.disabled;
+        if (rentalInput) rentalInput.required = reqRental && !rentalInput.disabled;
+
+        document.querySelectorAll('.op-req-sale').forEach(function (el) { el.style.display = reqSale ? 'inline' : 'none'; });
+        document.querySelectorAll('.op-req-rental').forEach(function (el) { el.style.display = reqRental ? 'inline' : 'none'; });
+
+        // Banner informativo contextual
+        const banner = document.getElementById('opModeBanner');
+        const bIcon = document.getElementById('opModeBannerIcon');
+        const bTitle = document.getElementById('opModeBannerTitle');
+        const bDesc = document.getElementById('opModeBannerDesc');
+        const reqHint = document.getElementById('reqModeHint');
+
+        if (banner && sel.value) {
+            banner.style.display = 'flex';
+            banner.className = 'prop-op-banner prop-mt-12 is-' + (mode === 'swap' ? 'other' : mode);
+            if (mode === 'both') {
+                bIcon.textContent = 'sync_alt';
+                bTitle.textContent = 'Gestión Dual Activa: Venta y Arriendo a la vez';
+                bDesc.textContent = 'Se habilitaron ambos bloques de precios (Venta y Arriendo obligatorios), todas las condiciones comerciales/convivencia de ambos servicios y Arrendatarios/Codeudores. El inmueble se publicará simultáneamente en Arriendos, Ventas, Mapa y ambos Catálogos 3D.';
+                if (reqHint) reqHint.textContent = 'Requisitos Manuales (indica tanto requisitos de arrendamiento como condiciones para compra/venta)';
+            } else if (mode === 'rental') {
+                bIcon.textContent = 'vpn_key';
+                bTitle.textContent = 'Modo Arriendo: campos exclusivos de Venta ocultos e inactivos';
+                bDesc.textContent = 'Se habilitaron Precio de Arriendo (obligatorio), Administración, Admon Incluida, Servicios Incluidos, Renta Corta y Arrendatarios/Codeudores. Los campos exclusivos de Venta quedan ocultos para evitar inconsistencias.';
+                if (reqHint) reqHint.textContent = 'Requisitos Manuales para Arrendamiento (codeudores, ingresos, póliza, etc.)';
+            } else if (mode === 'sale') {
+                bIcon.textContent = 'home';
+                bTitle.textContent = 'Modo Venta: campos exclusivos de Arriendo ocultos e inactivos';
+                bDesc.textContent = 'Se habilitaron Precio de Venta (obligatorio), Permuta, Crédito/Subsidio, Escrituras al día, Para Estrenar y Avalúo Vigente. Los campos exclusivos de Arriendo y Arrendatarios/Codeudores quedan ocultos e inactivos.';
+                if (reqHint) reqHint.textContent = 'Requisitos / Condiciones Comerciales para Compra (crédito, forma de pago, separación, etc.)';
+            } else {
+                bIcon.textContent = 'info';
+                bTitle.textContent = 'Estado: ' + (opt ? opt.text.trim() : '');
+                bDesc.textContent = 'Todos los campos de referencia permanecen disponibles para consulta y registro administrativo.';
+                if (reqHint) reqHint.textContent = 'Requisitos Manuales (documentos para arriendo/venta)';
+            }
+        } else if (banner) {
+            banner.style.display = 'none';
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initSelect2();
         initMoneyInputs();
         toggleCustomTitle();
+        applyOperationMode();
         updateLivePreviews();
         initLocationCascades();
         initQuickModals();
@@ -714,6 +813,14 @@
 
         document.getElementById('title_flag_si')?.addEventListener('change', toggleCustomTitle);
         document.getElementById('title_flag_no')?.addEventListener('change', toggleCustomTitle);
+
+        const statusEl = document.getElementById('status_id');
+        if (statusEl) {
+            statusEl.addEventListener('change', applyOperationMode);
+        }
+        if (window.jQuery) {
+            jQuery('#status_id').on('change', applyOperationMode);
+        }
 
         const previewTriggers = [
             'status_id', 'category_id', 'type_complex_id', 'complex_code',

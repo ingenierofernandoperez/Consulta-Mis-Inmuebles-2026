@@ -260,12 +260,12 @@ class IndexController extends Controller
         ->get();
         $sale_properties = Property::with($cardRelations)
         ->where('active', 'Si')
-        ->where('status_id', 2)
+        ->forSale()
         ->orderBy('created_at', 'DESC')
         ->get();
         $renta_properties = Property::with($cardRelations)
         ->where('active', 'Si')
-        ->where('status_id', 1)
+        ->forRental()
         ->orderBy('created_at', 'DESC')
         ->get();
         $recentProperties = Property::with($cardRelations)
@@ -347,7 +347,7 @@ class IndexController extends Controller
                 return $query->where('category_id', $categoryId);
             })
             ->when(request('status_id'), function ($query, $statusId) {
-                return $query->where('status_id', $statusId);
+                return $query->matchingStatusFilter($statusId);
             })
             ->when(request('condition_id'), function ($query, $conditionId) {
                 return $query->where('condition_id', $conditionId);
@@ -421,8 +421,10 @@ class IndexController extends Controller
             ->orderBy('created_at', 'DESC')
             ->get();
 
-        $sale_properties = $allProperties->where('status_id', 2)->values();
-        $renta_properties = $allProperties->where('status_id', 1)->values();
+        $saleIds = Property::saleStatusIds();
+        $rentalIds = Property::rentalStatusIds();
+        $sale_properties = $allProperties->whereIn('status_id', $saleIds)->values();
+        $renta_properties = $allProperties->whereIn('status_id', $rentalIds)->values();
         $recentProperties = $allProperties->take(3)->values();
 
         $featuredPool = $allProperties->where('featured', 'Si')->values();
@@ -471,8 +473,10 @@ class IndexController extends Controller
             ->orderBy('created_at', 'DESC')
             ->get();
 
-        $sale_properties = $properties->where('status_id', 2)->values();
-        $renta_properties = $properties->where('status_id', 1)->values();
+        $saleIds = Property::saleStatusIds();
+        $rentalIds = Property::rentalStatusIds();
+        $sale_properties = $properties->whereIn('status_id', $saleIds)->values();
+        $renta_properties = $properties->whereIn('status_id', $rentalIds)->values();
         $recentProperties = $properties->take(3)->values();
 
         $featuredPool = $properties->where('featured', 'Si')->values();
@@ -515,8 +519,10 @@ class IndexController extends Controller
             ->orderBy('created_at', 'DESC')
             ->get();
 
-        $sale_properties = $properties->where('status_id', 2)->values();
-        $renta_properties = $properties->where('status_id', 1)->values();
+        $saleIds = Property::saleStatusIds();
+        $rentalIds = Property::rentalStatusIds();
+        $sale_properties = $properties->whereIn('status_id', $saleIds)->values();
+        $renta_properties = $properties->whereIn('status_id', $rentalIds)->values();
         $recentProperties = $properties->take(3)->values();
 
         $featuredPool = $properties->where('featured', 'Si')->values();
@@ -555,11 +561,11 @@ class IndexController extends Controller
         ->orderBy(DB::raw('RAND()'))
         ->get();
         $sale_properties = Property::where('active', 'Si')
-        ->where('status_id', 2)
+        ->forSale()
         ->orderBy('created_at', 'ASC')
         ->get();
         $renta_properties = Property::where('active', 'Si')
-        ->where('status_id', 1)
+        ->forRental()
         ->orderBy('created_at', 'ASC')
         ->get();
         $recentProperties = Property::where('active', 'Si')
@@ -638,11 +644,11 @@ class IndexController extends Controller
         ->orderBy(DB::raw('RAND()'))
         ->get();
         $sale_properties = Property::where('active', 'Si')
-        ->where('status_id', 2)
+        ->forSale()
         ->orderBy('created_at', 'ASC')
         ->get();
         $renta_properties = Property::where('active', 'Si')
-        ->where('status_id', 1)
+        ->forRental()
         ->orderBy('created_at', 'ASC')
         ->get();
         $recentProperties = Property::where('active', 'Si')
@@ -752,13 +758,14 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
+        $similarStatusIds = $property->compatibleStatusIds();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
         ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
         ->where('active', 'Si')
         ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property) {
+        ->where(function ($q) use ($property, $similarStatusIds) {
             $q->where('category_id', '=', $property->category_id)
-                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhereIn('status_id', $similarStatusIds)
                 ->orWhere('city_code', '=', $property->city_code);
         })
         ->inRandomOrder()
@@ -894,13 +901,14 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
+        $similarStatusIds = $property->compatibleStatusIds();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
         ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
         ->where('active', 'Si')
         ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property) {
+        ->where(function ($q) use ($property, $similarStatusIds) {
             $q->where('category_id', '=', $property->category_id)
-                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhereIn('status_id', $similarStatusIds)
                 ->orWhere('city_code', '=', $property->city_code);
         })
         ->inRandomOrder()
@@ -1062,13 +1070,14 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
+        $similarStatusIds = $property->compatibleStatusIds();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
         ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
         ->where('active', 'Si')
         ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property) {
+        ->where(function ($q) use ($property, $similarStatusIds) {
             $q->where('category_id', '=', $property->category_id)
-                ->orWhere('status_id', '=', $property->status_id)
+                ->orWhereIn('status_id', $similarStatusIds)
                 ->orWhere('city_code', '=', $property->city_code);
         })
         ->inRandomOrder()
@@ -1220,7 +1229,7 @@ class IndexController extends Controller
         ->get();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
         ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
+        ->orWhereIn('status_id', $property->compatibleStatusIds())
         ->orWhere('country_code', '=', $property->country_code)
         ->orWhere('state_code', '=', $property->state_code)
         ->orWhere('city_code', '=', $property->city_code)
@@ -1372,7 +1381,7 @@ class IndexController extends Controller
         ->get();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
         ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
+        ->orWhereIn('status_id', $property->compatibleStatusIds())
         ->orWhere('country_code', '=', $property->country_code)
         ->orWhere('state_code', '=', $property->state_code)
         ->orWhere('city_code', '=', $property->city_code)
@@ -1610,7 +1619,7 @@ class IndexController extends Controller
         ->get();
         $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'sale_price', 'rental_price', 'swap_price')
         ->where('category_id', '=', $property->category_id)
-        ->orWhere('status_id', '=', $property->status_id)
+        ->orWhereIn('status_id', $property->compatibleStatusIds())
         ->orWhere('country_code', '=', $property->country_code)
         ->orWhere('state_code', '=', $property->state_code)
         ->orWhere('city_code', '=', $property->city_code)
@@ -2805,8 +2814,10 @@ class IndexController extends Controller
             ->orderBy('created_at', 'DESC')
             ->get();
 
-        $sale_properties = $properties->where('status_id', 2)->values();
-        $renta_properties = $properties->where('status_id', 1)->values();
+        $saleIds = Property::saleStatusIds();
+        $rentalIds = Property::rentalStatusIds();
+        $sale_properties = $properties->whereIn('status_id', $saleIds)->values();
+        $renta_properties = $properties->whereIn('status_id', $rentalIds)->values();
         $recentProperties = $properties->take(3)->values();
 
         $featuredPool = $properties->where('featured', 'Si')->values();

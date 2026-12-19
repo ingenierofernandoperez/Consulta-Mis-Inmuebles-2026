@@ -438,7 +438,22 @@
                     }
                 },
                 { data: 'code', name: 'properties.code' },
-                { data: 'statusName', name: 'status.name', defaultContent: '-' },
+                {
+                    data: 'statusName',
+                    name: 'status.name',
+                    defaultContent: '-',
+                    render: function (statusName, type) {
+                        var label = statusName || '-';
+                        if (type !== 'display') {
+                            return label;
+                        }
+                        var norm = String(label).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                        if (/(vend|vent)/.test(norm) && /(arriend|rent|alquil)/.test(norm)) {
+                            return '<span class="prop-pill" style="background:linear-gradient(135deg,#0369a1,#15803d);color:#fff;">★ ' + $('<div>').text(label).html() + '</span>';
+                        }
+                        return $('<div>').text(label).html();
+                    }
+                },
                 { data: 'categoryName', name: 'categories.name', defaultContent: '-' },
                 { data: 'stateName', name: 'states.state_name', defaultContent: '-' },
                 { data: 'cityName', name: 'cities.city_name', defaultContent: '-' },

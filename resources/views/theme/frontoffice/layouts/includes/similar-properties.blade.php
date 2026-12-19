@@ -8,9 +8,9 @@
             </div>
         </a>
         <div class="info">
-            <a href="{{ url('detalle-de-inmueble', $inmueble) }}" target="_self" rel="follow"><h4>{{ $inmueble->code.', '.$inmueble->status->name.' '.$inmueble->category->name }}</h4></a>
-            <figure>{{ 'en '.$inmueble->city->city_name.', '.$inmueble->state->state_name.'/'.$inmueble->country->country_name }}</figure>
-            <div class="tag price">{{ (($inmueble->rental_price != 0)? '$'.$inmueble->money_rental_price() : '$'.$inmueble->money_sale_price()) }}</div>
+            <a href="{{ url('detalle-de-inmueble', $inmueble) }}" target="_self" rel="follow"><h4>{{ $inmueble->code.', '.optional($inmueble->status)->name.' '.optional($inmueble->category)->name }}</h4></a>
+            <figure>{{ 'en '.optional($inmueble->city)->city_name.', '.optional($inmueble->state)->state_name.'/'.optional($inmueble->country)->country_name }}</figure>
+            <div class="tag price">{{ method_exists($inmueble, 'formattedPriceSummary') ? $inmueble->formattedPriceSummary('auto') : (($inmueble->rental_price != 0)? '$'.$inmueble->money_rental_price() : '$'.$inmueble->money_sale_price()) }}</div>
         </div>
     </div>
     @endforeach

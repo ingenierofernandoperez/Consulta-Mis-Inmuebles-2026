@@ -320,7 +320,8 @@ class PopupBanner extends Model
                 $prop = Property::with(['status', 'category', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'currency', 'type_area', 'stratum'])
                     ->find($this->target_id);
                 if ($prop) {
-                    $isSale = $this->module_type === 'property_sale' || (int) $prop->status_id === 2;
+                    $isDual = method_exists($prop, 'isDualOperation') && $prop->isDualOperation();
+                    $isSale = $this->module_type === 'property_sale' || (method_exists($prop, 'isSaleOperation') && $prop->isSaleOperation() && !$prop->isRentalOperation());
                     $sym = optional($prop->currency)->symbol ?: '$';
                     $areaSym = optional($prop->type_area)->symbol ?: 'm²';
                     $nb = method_exists($prop, 'resolvedNeighborhood') ? $prop->resolvedNeighborhood() : $prop->neighborhood;
@@ -330,20 +331,31 @@ class PopupBanner extends Model
                         optional($prop->state)->state_name,
                     ]));
 
-                    if ($isSale && is_numeric($prop->sale_price) && (float) $prop->sale_price > 0) {
+                    $hasSale = is_numeric($prop->sale_price) && (float) $prop->sale_price > 0;
+                    $hasRental = is_numeric($prop->rental_price) && (float) $prop->rental_price > 0;
+
+                    if ($isDual && $hasSale && $hasRental) {
+                        $resolved['price_display'] = 'Venta: ' . $sym . $prop->money_sale_price() . ' · Arriendo: ' . $sym . $prop->money_rental_price() . '/mes';
+                    } elseif ($isSale && $hasSale) {
                         $resolved['price_display'] = $sym . $prop->money_sale_price();
                         if (is_numeric($prop->sale_price_old) && (float) $prop->sale_price_old > (float) $prop->sale_price) {
                             $resolved['old_price_display'] = $sym . $prop->money_sale_price_old();
                         }
-                    } elseif (is_numeric($prop->rental_price) && (float) $prop->rental_price > 0) {
+                    } elseif ($hasRental) {
                         $resolved['price_display'] = $sym . $prop->money_rental_price() . '/mes';
                         if (is_numeric($prop->rental_price_old) && (float) $prop->rental_price_old > (float) $prop->rental_price) {
                             $resolved['old_price_display'] = $sym . $prop->money_rental_price_old() . '/mes';
                         }
+                    } elseif ($hasSale) {
+                        $resolved['price_display'] = $sym . $prop->money_sale_price();
                     }
 
                     if ($resolved['badge'] === '') {
-                        $resolved['badge'] = $isSale ? 'DESTACADO EN VENTA' : 'DESTACADO EN ARRIENDO';
+                        if ($isDual) {
+                            $resolved['badge'] = 'VENTA Y ARRIENDO';
+                        } else {
+                            $resolved['badge'] = $isSale ? 'DESTACADO EN VENTA' : 'DESTACADO EN ARRIENDO';
+                        }
                         if (!empty($prop->code)) {
                             $resolved['badge'] .= ' · CÓD. ' . $prop->code;
                         }

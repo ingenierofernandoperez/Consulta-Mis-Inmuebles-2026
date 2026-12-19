@@ -438,6 +438,7 @@ class Property extends Model
           'label' => 'Depósito / Cuarto Útil',
           'short' => 'Depósito / Bodega',
           'group' => 'coexistence',
+          'scope' => 'both',
           'public' => true,
           'mat_icon' => 'archive',
           'fa_icon' => 'fa-archive',
@@ -447,6 +448,7 @@ class Property extends Model
           'label' => 'Acepta Mascotas',
           'short' => 'Pet Friendly',
           'group' => 'coexistence',
+          'scope' => 'both',
           'public' => true,
           'mat_icon' => 'pets',
           'fa_icon' => 'fa-paw',
@@ -456,6 +458,7 @@ class Property extends Model
           'label' => 'Manual de Convivencia (PH)',
           'short' => 'Manual de Convivencia',
           'group' => 'coexistence',
+          'scope' => 'both',
           'public' => true,
           'mat_icon' => 'gavel',
           'fa_icon' => 'fa-book',
@@ -465,15 +468,17 @@ class Property extends Model
           'label' => 'Servicios Incluidos',
           'short' => 'Servicios Incluidos',
           'group' => 'coexistence',
+          'scope' => 'rental',
           'public' => true,
           'mat_icon' => 'flash_on',
           'fa_icon' => 'fa-bolt',
-          'hint' => 'Servicios públicos incluidos en el canon',
+          'hint' => 'Servicios públicos incluidos en el canon de arriendo',
         ],
         'private_security' => [
           'label' => 'Vigilancia / Portería 24/7',
           'short' => 'Vigilancia 24/7',
           'group' => 'coexistence',
+          'scope' => 'both',
           'public' => true,
           'mat_icon' => 'security',
           'fa_icon' => 'fa-shield',
@@ -483,6 +488,7 @@ class Property extends Model
           'label' => 'Permite Renta Corta / Turística',
           'short' => 'Renta Corta / Airbnb',
           'group' => 'coexistence',
+          'scope' => 'rental',
           'public' => true,
           'mat_icon' => 'flight_takeoff',
           'fa_icon' => 'fa-suitcase',
@@ -492,15 +498,17 @@ class Property extends Model
           'label' => 'Acepta Crédito / Subsidio',
           'short' => 'Crédito / Subsidio',
           'group' => 'commercial',
+          'scope' => 'sale',
           'public' => true,
           'mat_icon' => 'account_balance',
           'fa_icon' => 'fa-university',
-          'hint' => 'Financiación bancaria, leasing o subsidio',
+          'hint' => 'Financiación bancaria, leasing o subsidio de vivienda',
         ],
         'accepts_swap' => [
           'label' => 'Acepta Permuta',
           'short' => 'Acepta Permuta',
           'group' => 'commercial',
+          'scope' => 'sale',
           'public' => true,
           'mat_icon' => 'swap_horiz',
           'fa_icon' => 'fa-exchange',
@@ -510,6 +518,7 @@ class Property extends Model
           'label' => 'Entrega Inmediata',
           'short' => 'Entrega Inmediata',
           'group' => 'commercial',
+          'scope' => 'both',
           'public' => true,
           'mat_icon' => 'vpn_key',
           'fa_icon' => 'fa-key',
@@ -519,6 +528,7 @@ class Property extends Model
           'label' => 'Para Estrenar / Nuevo',
           'short' => 'Para Estrenar',
           'group' => 'commercial',
+          'scope' => 'sale',
           'public' => true,
           'mat_icon' => 'new_releases',
           'fa_icon' => 'fa-star',
@@ -528,15 +538,17 @@ class Property extends Model
           'label' => 'Escrituras / Papeles al Día',
           'short' => 'Papeles al Día',
           'group' => 'commercial',
+          'scope' => 'sale',
           'public' => true,
           'mat_icon' => 'assignment_turned_in',
           'fa_icon' => 'fa-file-text-o',
-          'hint' => 'Tradición y documentación lista para trámite',
+          'hint' => 'Tradición y documentación lista para escrituración',
         ],
         'valid_appraisal' => [
           'label' => '¿Tiene Avalúo Vigente?',
           'short' => 'Avalúo Vigente',
           'group' => 'commercial',
+          'scope' => 'sale',
           'public' => true,
           'mat_icon' => 'assessment',
           'fa_icon' => 'fa-line-chart',
@@ -546,12 +558,219 @@ class Property extends Model
           'label' => 'Comparte Comisión (Colegaje)',
           'short' => 'Comparte Comisión',
           'group' => 'commercial',
+          'scope' => 'both',
           'public' => false,
           'mat_icon' => 'group_work',
           'fa_icon' => 'fa-users',
           'hint' => 'Uso interno: disponible para colegaje con otros agentes',
         ],
       ];
+    }
+
+    protected static ?array $statusModesCache = null;
+
+    public static function clearStatusModesCache(): void
+    {
+      self::$statusModesCache = null;
+    }
+
+    /**
+     * Mapa cacheado por petición: [status_id => 'rental'|'sale'|'both'|'swap'|'other']
+     */
+    public static function statusModesMap(): array
+    {
+      if (self::$statusModesCache !== null) {
+        return self::$statusModesCache;
+      }
+
+      $map = [];
+      try {
+        if (Schema::hasTable('status')) {
+          $rows = Status::withTrashed()->get(['id', 'name']);
+          foreach ($rows as $row) {
+            $map[(int) $row->id] = Status::classifyName($row->name, (int) $row->id);
+          }
+        }
+      } catch (\Throwable $e) {
+        $map = [];
+      }
+
+      if (empty($map)) {
+        $map = [1 => 'rental', 2 => 'sale'];
+      }
+
+      return self::$statusModesCache = $map;
+    }
+
+    /** IDs de estado que incluyen operación de Arriendo (Solo Arriendo + Vendo y Arriendo). */
+    public static function rentalStatusIds(): array
+    {
+      $ids = [];
+      foreach (self::statusModesMap() as $id => $mode) {
+        if ($mode === 'rental' || $mode === 'both') {
+          $ids[] = (int) $id;
+        }
+      }
+      return !empty($ids) ? array_values(array_unique($ids)) : [1];
+    }
+
+    /** IDs de estado que incluyen operación de Venta (Solo Venta + Vendo y Arriendo). */
+    public static function saleStatusIds(): array
+    {
+      $ids = [];
+      foreach (self::statusModesMap() as $id => $mode) {
+        if ($mode === 'sale' || $mode === 'both') {
+          $ids[] = (int) $id;
+        }
+      }
+      return !empty($ids) ? array_values(array_unique($ids)) : [2];
+    }
+
+    /** IDs de estado duales (Vendo y Arriendo simultáneos). */
+    public static function dualStatusIds(): array
+    {
+      $ids = [];
+      foreach (self::statusModesMap() as $id => $mode) {
+        if ($mode === 'both') {
+          $ids[] = (int) $id;
+        }
+      }
+      return array_values(array_unique($ids));
+    }
+
+    /** IDs de estado publicables en mapa y vitrinas (Arriendo, Venta y Vendo y Arriendo). */
+    public static function publishableStatusIds(): array
+    {
+      return array_values(array_unique(array_merge(self::rentalStatusIds(), self::saleStatusIds())));
+    }
+
+    public function operationMode(): string
+    {
+      if ($this->relationLoaded('status') && $this->status) {
+        return Status::classifyName($this->status->name, (int) $this->status_id);
+      }
+      $map = self::statusModesMap();
+      if (isset($map[(int) $this->status_id])) {
+        return $map[(int) $this->status_id];
+      }
+      return Status::classifyById($this->status_id);
+    }
+
+    public function isRentalOperation(): bool
+    {
+      return in_array($this->operationMode(), ['rental', 'both'], true);
+    }
+
+    public function isSaleOperation(): bool
+    {
+      return in_array($this->operationMode(), ['sale', 'both'], true);
+    }
+
+    public function isDualOperation(): bool
+    {
+      return $this->operationMode() === 'both';
+    }
+
+    public function optionAppliesToOperation(string $scope): bool
+    {
+      $mode = $this->operationMode();
+      if ($scope === 'both' || $mode === 'both' || $mode === 'other' || $mode === 'swap') {
+        return true;
+      }
+      return $scope === $mode;
+    }
+
+    /** IDs de estado compatibles al buscar inmuebles similares. */
+    public function compatibleStatusIds(): array
+    {
+      $mode = $this->operationMode();
+      if ($mode === 'both') {
+        return self::publishableStatusIds();
+      }
+      if ($mode === 'rental') {
+        return self::rentalStatusIds();
+      }
+      if ($mode === 'sale') {
+        return self::saleStatusIds();
+      }
+      return $this->status_id ? [(int) $this->status_id] : self::publishableStatusIds();
+    }
+
+    /**
+     * Resumen compacto de precio coherente con el estado de gestión (Arriendo, Venta o Dual).
+     */
+    public function formattedPriceSummary(string $preferredMode = 'auto', ?string $currencySymbol = null): string
+    {
+      $sym = $currencySymbol !== null ? $currencySymbol : (optional($this->currency)->symbol ?: '$');
+      $hasSale = is_numeric($this->sale_price) && (float) $this->sale_price > 0;
+      $hasRental = is_numeric($this->rental_price) && (float) $this->rental_price > 0;
+
+      if ($preferredMode === 'sale' && $hasSale) {
+        return $sym . $this->money_sale_price();
+      }
+      if ($preferredMode === 'rental' && $hasRental) {
+        return $sym . $this->money_rental_price() . '/mes';
+      }
+
+      if ($this->isDualOperation() && $hasSale && $hasRental) {
+        return 'Venta: ' . $sym . $this->money_sale_price() . ' · Arr: ' . $sym . $this->money_rental_price() . '/mes';
+      }
+      if ($this->isRentalOperation() && $hasRental) {
+        return $sym . $this->money_rental_price() . '/mes';
+      }
+      if ($this->isSaleOperation() && $hasSale) {
+        return $sym . $this->money_sale_price();
+      }
+
+      if ($hasRental) {
+        return $sym . $this->money_rental_price() . '/mes';
+      }
+      if ($hasSale) {
+        return $sym . $this->money_sale_price();
+      }
+
+      return 'Consultar';
+    }
+
+    public function scopeForRental($query)
+    {
+      return $query->whereIn($this->getTable() . '.status_id', self::rentalStatusIds());
+    }
+
+    public function scopeForSale($query)
+    {
+      return $query->whereIn($this->getTable() . '.status_id', self::saleStatusIds());
+    }
+
+    public function scopeForDual($query)
+    {
+      $dual = self::dualStatusIds();
+      if (empty($dual)) {
+        return $query->whereRaw('1 = 0');
+      }
+      return $query->whereIn($this->getTable() . '.status_id', $dual);
+    }
+
+    /**
+     * Filtro inteligente por status_id:
+     * - Si el usuario filtra "Arriendo" (rental), incluye también "Vendo y Arriendo".
+     * - Si filtra "Venta" (sale), incluye también "Vendo y Arriendo".
+     * - Si filtra explícitamente "Vendo y Arriendo" (both) u otro estado, filtra ese ID exacto.
+     */
+    public function scopeMatchingStatusFilter($query, $statusId)
+    {
+      if (!is_numeric($statusId) || (int) $statusId <= 0) {
+        return $query;
+      }
+      $intId = (int) $statusId;
+      $mode = Status::classifyById($intId);
+      if ($mode === 'rental') {
+        return $query->whereIn($this->getTable() . '.status_id', self::rentalStatusIds());
+      }
+      if ($mode === 'sale') {
+        return $query->whereIn($this->getTable() . '.status_id', self::saleStatusIds());
+      }
+      return $query->where($this->getTable() . '.status_id', $intId);
     }
 
     /**
@@ -795,6 +1014,26 @@ class Property extends Model
         $attributes['external_attributes'] = !empty($external_attributes) ? array_values($external_attributes) : null;
         $attributes['industry_attributes'] = !empty($industry_attributes) ? array_values($industry_attributes) : null;
         $attributes['entities'] = !empty($entities) ? array_values($entities) : null;
+
+        if ($request->has('_people_multi_submitted')) {
+            foreach (self::extendedPeopleMap() as $role => $cols) {
+                $arrCol = $cols['array'];
+                $scalarCol = $cols['scalar'];
+                $rawList = $request->input($arrCol, []);
+                $cleanIds = [];
+                if (is_array($rawList)) {
+                    foreach ($rawList as $v) {
+                        if (is_numeric($v) && (int) $v > 0) {
+                            $cleanIds[] = (int) $v;
+                        }
+                    }
+                }
+                $cleanIds = array_values(array_unique($cleanIds));
+                $attributes[$scalarCol] = $cleanIds[0] ?? null;
+                $attributes[$arrCol] = !empty($cleanIds) ? $cleanIds : null;
+            }
+        }
+
         $attributes = self::stripMissingExtendedColumns($attributes);
 
         $this->fill($attributes);

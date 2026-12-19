@@ -123,6 +123,36 @@
         font-size: 0.88rem;
     }
 
+    /* Banner y etiquetas dinámicas de Estado de Gestión (Arriendo / Venta / Dual) */
+    .prop-op-hidden { display: none !important; }
+    .prop-op-banner {
+        display: flex; align-items: flex-start; gap: 11px;
+        padding: 11px 15px; border-radius: 10px; border: 1px solid #cbd5e1;
+        background: #f8fafc; color: #0f172a;
+    }
+    .prop-op-banner i { font-size: 22px; margin-top: 1px; flex-shrink: 0; }
+    .prop-op-banner strong { display: block; font-size: 0.88rem; font-weight: 800; }
+    .prop-op-banner small { display: block; font-size: 0.79rem; line-height: 1.45; margin-top: 2px; opacity: 0.92; }
+    .prop-op-banner.is-rental { background: #ecfdf5; border-color: #86efac; border-left: 4px solid #16a34a; color: #14532d; }
+    .prop-op-banner.is-rental i { color: #16a34a; }
+    .prop-op-banner.is-sale { background: #eff6ff; border-color: #93c5fd; border-left: 4px solid #1d4ed8; color: #1e3a8a; }
+    .prop-op-banner.is-sale i { color: #1d4ed8; }
+    .prop-op-banner.is-both {
+        background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+        border-color: #eab308; border-left: 4px solid #1b5e20; color: #0f172a;
+    }
+    .prop-op-banner.is-both i { color: #ca8a04; }
+    .prop-op-banner.is-other { background: #fffbeb; border-color: #fde68a; border-left: 4px solid #d97706; color: #78350f; }
+    .prop-op-banner.is-other i { color: #d97706; }
+
+    .prop-op-tag {
+        display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px;
+        font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .prop-op-tag.tag-sale { background: #dbeafe; color: #1e40af; }
+    .prop-op-tag.tag-rental { background: #dcfce7; color: #166534; }
+    .prop-op-tag.tag-both { background: #f1f5f9; color: #475569; }
+
     /* Tarjetas de sección */
     .prop-card {
         background: #ffffff;

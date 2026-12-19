@@ -249,7 +249,7 @@ class PropertyController extends Controller
             }
 
             if ($request->filled('status_filter')) {
-                $properties->where('properties.status_id', $request->get('status_filter'));
+                $properties->matchingStatusFilter($request->get('status_filter'));
             }
 
             if ($request->filled('category_filter')) {

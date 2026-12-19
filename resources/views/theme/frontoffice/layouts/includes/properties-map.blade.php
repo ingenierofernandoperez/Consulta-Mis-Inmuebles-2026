@@ -13,6 +13,7 @@
             <div class="cmi-map-legend">
                 <span class="cmi-legend-item"><span class="cmi-dot cmi-dot-rent"></span> En Arriendo</span>
                 <span class="cmi-legend-item"><span class="cmi-dot cmi-dot-sale"></span> En Venta</span>
+                <span class="cmi-legend-item"><span class="cmi-dot cmi-dot-dual"></span> Venta y Arriendo</span>
             </div>
         </div>
 
@@ -25,6 +26,9 @@
                 justify-content: center;
                 background: transparent;
                 border: none;
+            }
+            .cmi-dot-dual {
+                background: #0284c7 !important;
             }
         </style>
         <div class="cmi-map-shell">
@@ -69,6 +73,12 @@
 
             var pineGreenIcon = createIcon('#1b5e20');
             var yellowIcon = createIcon('#eab308');
+            var dualBlueIcon = createIcon('#0284c7');
+
+            var rentalStatusIds = @json(\App\Models\Property::rentalStatusIds());
+            var saleStatusIds = @json(\App\Models\Property::saleStatusIds());
+            var dualStatusIds = @json(\App\Models\Property::dualStatusIds());
+            var publishableStatusIds = @json(\App\Models\Property::publishableStatusIds());
 
             var bounds = [];
             var markersAdded = false;
@@ -77,7 +87,8 @@
 
             if (properties && Array.isArray(properties)) {
                 properties.forEach(function(property) {
-                    if (property.status_id != 1 && property.status_id != 2) {
+                    var sid = parseInt(property.status_id, 10);
+                    if (publishableStatusIds.indexOf(sid) === -1) {
                         return;
                     }
                     var lat = parseFloat(property.latitude);
@@ -86,27 +97,37 @@
                     if (!isNaN(lat) && !isNaN(lng)) {
                         if (lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng) {
                             var latLng = [lat, lng];
-                            var markerIcon = (property.status_id == 1) ? pineGreenIcon : yellowIcon;
+                            var isDual = dualStatusIds.indexOf(sid) !== -1;
+                            var isRental = !isDual && rentalStatusIds.indexOf(sid) !== -1;
+                            var markerIcon = isDual ? dualBlueIcon : (isRental ? pineGreenIcon : yellowIcon);
                             var marker = L.marker(latLng, { icon: markerIcon, title: property.title }).addTo(map);
 
                             bounds.push(latLng);
                             markersAdded = true;
 
-                            var precio = (property.status_id == 1 && property.rental_price > 0)
-                                ? property.rental_price
-                                : (property.sale_price > 0 ? property.sale_price : (property.rental_price || ''));
-                            if (precio) {
-                                precio = '$' + parseFloat(precio).toLocaleString('es-CO') + (property.status_id == 1 ? '/mes' : '');
+                            var saleNum = parseFloat(property.sale_price || 0);
+                            var rentNum = parseFloat(property.rental_price || 0);
+                            var priceHtml = '';
+                            if (isDual) {
+                                var parts = [];
+                                if (saleNum > 0) parts.push('<div style="font-weight:800; color:#1d4ed8; font-size:12.5px;">Venta: $' + saleNum.toLocaleString('es-CO') + '</div>');
+                                if (rentNum > 0) parts.push('<div style="font-weight:800; color:#1b5e20; font-size:12.5px;">Arriendo: $' + rentNum.toLocaleString('es-CO') + '/mes</div>');
+                                priceHtml = parts.length ? ('<div style="width:100%;margin-top:2px;">' + parts.join('') + '</div>') : '';
+                            } else {
+                                var precio = (isRental && rentNum > 0)
+                                    ? ('$' + rentNum.toLocaleString('es-CO') + '/mes')
+                                    : (saleNum > 0 ? ('$' + saleNum.toLocaleString('es-CO')) : (rentNum > 0 ? ('$' + rentNum.toLocaleString('es-CO') + '/mes') : ''));
+                                priceHtml = precio ? '<span style="font-weight:800; color:#1b5e20; font-size:13px;">' + precio + '</span>' : '';
                             }
 
-                            var tipoTexto = property.status_id == 1 ? 'Arriendo' : 'Venta';
-                            var colorTexto = property.status_id == 1 ? '#1b5e20' : '#ca8a04';
+                            var tipoTexto = isDual ? 'Venta y Arriendo' : (isRental ? 'Arriendo' : 'Venta');
+                            var colorTexto = isDual ? '#0284c7' : (isRental ? '#1b5e20' : '#ca8a04');
 
-                            var contentString = '<div style="width: 225px; font-family: inherit; padding-top: 2px;">' +
+                            var contentString = '<div style="width: 235px; font-family: inherit; padding-top: 2px;">' +
                                 '<div style="font-size: 13.5px; font-weight: 800; color: #0f172a; line-height: 1.3; margin-bottom: 8px; padding-right: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + (property.title ? property.title : 'Inmueble') + '</div>' +
-                                '<div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">' +
+                                '<div style="margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">' +
                                     '<span style="padding:3px 8px; border-radius:999px; background:' + colorTexto + '; color:#fff; font-size:11px; font-weight:700;">' + tipoTexto + '</span>' +
-                                    (precio ? '<span style="font-weight:800; color:#1b5e20; font-size:13px;">' + precio + '</span>' : '') +
+                                    priceHtml +
                                 '</div>' +
                                 '<div style="font-size:11.5px; color:#64748b; margin-bottom: 12px; line-height:1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + (property.address ? property.address : '') + '</div>' +
                                 '<a href="/detalle-de-inmueble/' + property.slug + '" style="display:block; text-align:center; padding: 8px; background: #1b5e20; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 12px;">Ver Detalles</a>' +

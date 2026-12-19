@@ -57,7 +57,15 @@
                 $main = $sym . $p->money_sale_price();
             }
         }
-        return ['main' => $main, 'old' => $old, 'rebajado' => $rebajado, 'sym' => $sym];
+        $dualNote = null;
+        if (method_exists($p, 'isDualOperation') && $p->isDualOperation()) {
+            if ($isSale && is_numeric($p->rental_price) && (float) $p->rental_price > 0) {
+                $dualNote = 'También Arriendo: ' . $sym . $p->money_rental_price() . '/mes';
+            } elseif (!$isSale && is_numeric($p->sale_price) && (float) $p->sale_price > 0) {
+                $dualNote = 'También Venta: ' . $sym . $p->money_sale_price();
+            }
+        }
+        return ['main' => $main, 'old' => $old, 'rebajado' => $rebajado, 'sym' => $sym, 'dualNote' => $dualNote, 'isDual' => method_exists($p, 'isDualOperation') && $p->isDualOperation()];
     };
 
     $totalProps = $properties->count();
@@ -297,6 +305,8 @@
                                     @endif
                                     @if($pInfo['rebajado'])
                                         <span class="fb-prop-ribbon"><i class="fa fa-tag"></i> REBAJADO</span>
+                                    @elseif(!empty($pInfo['isDual']))
+                                        <span class="fb-prop-ribbon" style="background:linear-gradient(135deg,#0369a1,#15803d);"><i class="fa fa-exchange"></i> VENTA Y ARRIENDO</span>
                                     @elseif(($prop->featured ?? '') === 'Si')
                                         <span class="fb-prop-ribbon" style="background:#ca8a04;"><i class="fa fa-star"></i> DESTACADO</span>
                                     @endif
@@ -336,6 +346,9 @@
                                         @endif
                                         @if(is_numeric($prop->administration_price) && (float) $prop->administration_price > 0)
                                             <span><i class="fa fa-building"></i> Admon {{ $pInfo['sym'] }}{{ $prop->money_administration_price() }}</span>
+                                        @endif
+                                        @if(!empty($pInfo['dualNote']))
+                                            <span style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;"><i class="fa fa-exchange"></i> {{ $pInfo['dualNote'] }}</span>
                                         @endif
                                     </div>
 

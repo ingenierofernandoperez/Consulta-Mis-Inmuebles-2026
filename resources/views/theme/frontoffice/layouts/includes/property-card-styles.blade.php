@@ -189,10 +189,30 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
+    .cmi-pcard-ribbon-dual {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 3;
+        background: linear-gradient(135deg, #0369a1, #15803d);
+        color: #ffffff;
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
     .cmi-pcard-price-stack {
         position: absolute;
         bottom: 10px;
         left: 10px;
+        right: 10px;
         z-index: 3;
         display: flex;
         flex-direction: column;
@@ -221,6 +241,17 @@
         line-height: 1.25;
         letter-spacing: -0.01em;
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .cmi-pcard-price-secondary {
+        background: rgba(3, 105, 161, 0.93);
+        color: #ffffff;
+        padding: 3.5px 9px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 800;
+        line-height: 1.25;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
     .cmi-pcard-body {

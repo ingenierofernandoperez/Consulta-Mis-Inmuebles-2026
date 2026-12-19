@@ -260,7 +260,11 @@
                 @else
                     <span class="pshow-badge pshow-badge-warn">INACTIVO</span>
                 @endif
-                @if($property->status) <span class="pshow-badge">{{ $property->status->name }}</span> @endif
+                @if($property->status)
+                    <span class="pshow-badge" style="{{ $property->isDualOperation() ? 'background:#eab308;color:#0f172a;' : '' }}">
+                        {{ $property->isDualOperation() ? '★ ' : '' }}{{ $property->status->name }}
+                    </span>
+                @endif
                 @if($property->category) <span class="pshow-badge">{{ $property->category->name }}</span> @endif
                 @if($property->exclusive === 'Si') <span class="pshow-badge">Exclusivo</span> @endif
                 @if($property->featured === 'Si') <span class="pshow-badge">Destacado</span> @endif
@@ -315,7 +319,8 @@
                     <tr><td>Habitaciones:</td><td>{{ $property->bedrooms ?? 0 }}</td></tr>
                     <tr><td>Baños:</td><td>{{ $property->bathrooms ?? 0 }}</td></tr>
                     <tr><td>Garajes:</td><td>{{ $property->garages ?? 0 }}</td></tr>
-                    <tr><td>Año Construcción:</td><td>{{ $property->antiquity ?: '-' }} ({{ $property->antiquity() }})</td></tr>
+                    @php $rawAntiquityShow = $property->getAttributes()['antiquity'] ?? null; @endphp
+                    <tr><td>Año Construcción:</td><td>{{ !empty($rawAntiquityShow) ? $rawAntiquityShow : '-' }} ({{ $property->antiquity() }})</td></tr>
                 </table>
 
                 <table class="pshow-kv-table">
@@ -327,23 +332,31 @@
                     <tr><td>Destacado:</td><td>{{ $property->featured ?? 'No' }}</td></tr>
                     <tr><td>Negociable:</td><td>{{ $property->negotiable ?? 'No' }}</td></tr>
                     <tr><td>Amoblado:</td><td>{{ $property->furnished ?? 'No' }}</td></tr>
-                    <tr><td>Admon Incluida:</td><td>{{ $property->admin_included ?? 'No' }}</td></tr>
+                    @if($property->isRentalOperation())
+                        <tr><td>Admon Incluida:</td><td>{{ $property->admin_included ?? 'No' }}</td></tr>
+                    @endif
                 </table>
 
                 <table class="pshow-kv-table">
                     <tr><td>Área Terreno:</td><td>{{ $property->area !== null ? $property->area . ' ' . $areaSymbol : '-' }}</td></tr>
                     <tr><td>Área Construida:</td><td>{{ $property->built_area !== null ? $property->built_area . ' ' . $areaSymbol : '-' }}</td></tr>
                     <tr><td>Área Total:</td><td><strong>{{ $property->total_area !== null ? $property->total_area . ' ' . $areaSymbol : '-' }}</strong></td></tr>
-                    @if(!empty($property->sale_price_old))
-                        <tr><td>Venta Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_sale_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                    @if($property->isSaleOperation() || $property->operationMode() === 'other' || $property->operationMode() === 'swap')
+                        @if(!empty($property->sale_price_old))
+                            <tr><td>Venta Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_sale_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                        @endif
+                        <tr><td>Precio Venta:</td><td><strong>{{ $property->sale_price ? ($currencySymbol . ' ' . $property->money_sale_price() . ' ' . $currencyIso) : 'Indefinido' }}</strong></td></tr>
                     @endif
-                    <tr><td>Precio Venta:</td><td><strong>{{ $property->sale_price ? ($currencySymbol . ' ' . $property->money_sale_price() . ' ' . $currencyIso) : 'Indefinido' }}</strong></td></tr>
-                    @if(!empty($property->rental_price_old))
-                        <tr><td>Arriendo Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_rental_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                    @if($property->isRentalOperation() || $property->operationMode() === 'other')
+                        @if(!empty($property->rental_price_old))
+                            <tr><td>Arriendo Anterior:</td><td><strike>{{ $currencySymbol }} {{ $property->money_rental_price_old() }} {{ $currencyIso }}</strike></td></tr>
+                        @endif
+                        <tr><td>Precio Arriendo:</td><td><strong>{{ $property->rental_price ? ($currencySymbol . ' ' . $property->money_rental_price() . ' ' . $currencyIso . ' / mes') : 'Indefinido' }}</strong></td></tr>
                     @endif
-                    <tr><td>Precio Arriendo:</td><td><strong>{{ $property->rental_price ? ($currencySymbol . ' ' . $property->money_rental_price() . ' ' . $currencyIso) : 'Indefinido' }}</strong></td></tr>
                     <tr><td>Administración:</td><td>{{ $property->administration_price ? ($currencySymbol . ' ' . $property->money_administration_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
-                    <tr><td>Permuta:</td><td>{{ $property->swap_price ? ($currencySymbol . ' ' . $property->money_swap_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
+                    @if($property->isSaleOperation() || $property->operationMode() === 'swap')
+                        <tr><td>Permuta:</td><td>{{ $property->swap_price ? ($currencySymbol . ' ' . $property->money_swap_price() . ' ' . $currencyIso) : 'Indefinido' }}</td></tr>
+                    @endif
                 </table>
             </div>
 
@@ -357,6 +370,9 @@
                 </div>
                 <div class="pshow-chips">
                     @foreach($extOptions as $optKey => $optInfo)
+                        @if(!$property->optionAppliesToOperation($optInfo['scope'] ?? 'both'))
+                            @continue
+                        @endif
                         @php $isYes = ($property->{$optKey} ?? 'No') === 'Si'; @endphp
                         <span class="pshow-chip" style="{{ $isYes ? '' : 'background:#f8fafc;border-color:#e2e8f0;color:#64748b;' }}" title="{{ $optInfo['hint'] }}">
                             <i class="material-icons" style="{{ $isYes ? '' : 'color:#94a3b8;' }}">{{ $optInfo['mat_icon'] }}</i>

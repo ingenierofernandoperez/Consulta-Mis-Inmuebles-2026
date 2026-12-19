@@ -22,16 +22,35 @@
     $cardRentalOld = (float) ($inmueble->rental_price_old ?? 0);
     $cardSaleOld = (float) ($inmueble->sale_price_old ?? 0);
     $cardMode = $priceMode ?? 'auto';
+    $cardIsDual = method_exists($inmueble, 'isDualOperation') && $inmueble->isDualOperation();
+    $cardIsRentalOp = method_exists($inmueble, 'isRentalOperation') ? $inmueble->isRentalOperation() : ((int) ($inmueble->status_id ?? 0) === 1);
+    $cardIsSaleOp = method_exists($inmueble, 'isSaleOperation') ? $inmueble->isSaleOperation() : ((int) ($inmueble->status_id ?? 0) === 2);
+    $cardSecondaryPriceText = '';
+    $cardDualBadgeText = '';
 
     if ($cardMode === 'sale' && $cardSale > 0) {
         $cardPriceText = $cardCurrency . $inmueble->money_sale_price();
         $cardPriceNumeric = $cardSale;
         $cardOldPriceText = $cardSaleOld > 0 ? ($cardCurrency . $inmueble->money_sale_price_old()) : '';
+        if ($cardIsDual && $cardRental > 0) {
+            $cardSecondaryPriceText = 'Arr: ' . $cardCurrency . $inmueble->money_rental_price() . '/mes';
+            $cardDualBadgeText = 'También Arriendo';
+        }
     } elseif ($cardMode === 'rental' && $cardRental > 0) {
         $cardPriceText = $cardCurrency . $inmueble->money_rental_price() . '/mes';
         $cardPriceNumeric = $cardRental;
         $cardOldPriceText = $cardRentalOld > 0 ? ($cardCurrency . $inmueble->money_rental_price_old() . '/mes') : '';
-    } elseif ($cardRental > 0 && ((int) ($inmueble->status_id ?? 0) === 1 || $cardSale <= 0)) {
+        if ($cardIsDual && $cardSale > 0) {
+            $cardSecondaryPriceText = 'Venta: ' . $cardCurrency . $inmueble->money_sale_price();
+            $cardDualBadgeText = 'También Venta';
+        }
+    } elseif ($cardIsDual && $cardSale > 0 && $cardRental > 0) {
+        $cardPriceText = 'Venta: ' . $cardCurrency . $inmueble->money_sale_price();
+        $cardSecondaryPriceText = 'Arriendo: ' . $cardCurrency . $inmueble->money_rental_price() . '/mes';
+        $cardPriceNumeric = $cardSale;
+        $cardOldPriceText = $cardSaleOld > 0 ? ($cardCurrency . $inmueble->money_sale_price_old()) : '';
+        $cardDualBadgeText = 'Venta y Arriendo';
+    } elseif ($cardRental > 0 && ($cardIsRentalOp || $cardSale <= 0)) {
         $cardPriceText = $cardCurrency . $inmueble->money_rental_price() . '/mes';
         $cardPriceNumeric = $cardRental;
         $cardOldPriceText = $cardRentalOld > 0 ? ($cardCurrency . $inmueble->money_rental_price_old() . '/mes') : '';
@@ -89,6 +108,9 @@
             @if ($cardHasDrop)
                 <span class="cmi-pcard-ribbon">Rebajado</span>
             @endif
+            @if ($cardDualBadgeText !== '')
+                <span class="cmi-pcard-ribbon-dual"><i class="fa fa-exchange"></i> {{ $cardDualBadgeText }}</span>
+            @endif
             <img src="{{ $cardImg }}"
                 loading="lazy"
                 decoding="async"
@@ -99,6 +121,9 @@
                     <span class="cmi-pcard-old-price">{{ $cardOldPriceText }}</span>
                 @endif
                 <span class="cmi-pcard-price">{{ $cardPriceText }}</span>
+                @if ($cardSecondaryPriceText !== '')
+                    <span class="cmi-pcard-price-secondary">{{ $cardSecondaryPriceText }}</span>
+                @endif
             </div>
         </div>
         <div class="cmi-pcard-body">

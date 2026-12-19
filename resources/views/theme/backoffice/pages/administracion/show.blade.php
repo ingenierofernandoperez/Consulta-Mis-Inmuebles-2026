@@ -585,7 +585,7 @@
                 <div>
                     <div class="cmi-kpi-val" style="color: #1d4ed8;">{{ number_format($totalVenta) }}</div>
                     <div class="cmi-kpi-lbl">En Venta</div>
-                    <div class="cmi-kpi-sub">Portafolio de ventas</div>
+                    <div class="cmi-kpi-sub">Portafolio de ventas{{ !empty($totalDual) ? ' (incl. ' . number_format($totalDual) . ' duales)' : '' }}</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #dbeafe; color: #1d4ed8;">
                     <i class="material-icons">monetization_on</i>
@@ -595,7 +595,7 @@
                 <div>
                     <div class="cmi-kpi-val" style="color: #be123c;">{{ number_format($totalArriendo) }}</div>
                     <div class="cmi-kpi-lbl">En Arriendo</div>
-                    <div class="cmi-kpi-sub">Portafolio de arriendos</div>
+                    <div class="cmi-kpi-sub">Portafolio de arriendos{{ !empty($totalDual) ? ' (incl. ' . number_format($totalDual) . ' duales)' : '' }}</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #ffe4e6; color: #be123c;">
                     <i class="material-icons">vpn_key</i>
@@ -889,12 +889,23 @@
                     <tbody>
                         @foreach ($properties as $property)
                             @php
-                                $propPriceNum = ($property->rental_price != 0) ? (float) $property->rental_price : (float) $property->sale_price;
-                                $propPriceFmt = ($property->rental_price != 0) ? '$' . $property->money_rental_price() : '$' . $property->money_sale_price();
+                                $propIsDual = method_exists($property, 'isDualOperation') && $property->isDualOperation();
+                                $propPriceNum = ($property->sale_price != 0 && ($propIsDual || (method_exists($property, 'isSaleOperation') && $property->isSaleOperation())))
+                                    ? (float) $property->sale_price
+                                    : (($property->rental_price != 0) ? (float) $property->rental_price : (float) $property->sale_price);
+                                $propPriceFmt = method_exists($property, 'formattedPriceSummary')
+                                    ? $property->formattedPriceSummary('auto')
+                                    : (($property->rental_price != 0) ? '$' . $property->money_rental_price() : '$' . $property->money_sale_price());
                             @endphp
                             <tr>
                                 <td><strong>{{ $property->code }}</strong></td>
-                                <td>{{ optional($property->status)->name ?: '—' }}</td>
+                                <td>
+                                    @if($propIsDual)
+                                        <span class="cmi-badge-pill" style="background:linear-gradient(135deg,#0369a1,#15803d);color:#fff;">★ {{ optional($property->status)->name ?: 'Vendo y Arriendo' }}</span>
+                                    @else
+                                        {{ optional($property->status)->name ?: '—' }}
+                                    @endif
+                                </td>
                                 <td>{{ optional($property->category)->name ?: '—' }}</td>
                                 <td data-order="{{ $propPriceNum }}" style="white-space: nowrap;"><strong>{{ $propPriceFmt }}</strong></td>
                                 <td>{{ optional($property->stratum)->name ?: '—' }}</td>

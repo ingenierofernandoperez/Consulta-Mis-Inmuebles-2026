@@ -148,7 +148,9 @@
                     <select id="status_id" name="status_id" class="select2 browser-default prop-select" required>
                         <option value="">Selecciona estado...</option>
                         @foreach($status as $statu)
-                            <option value="{{ $statu->id }}" {{ (string) $valStatus === (string) $statu->id ? 'selected' : '' }}>{{ $statu->name }}</option>
+                            <option value="{{ $statu->id }}"
+                                data-op-mode="{{ \App\Models\Status::classifyName($statu->name, $statu->id) }}"
+                                {{ (string) $valStatus === (string) $statu->id ? 'selected' : '' }}>{{ $statu->name }}</option>
                         @endforeach
                     </select>
                     @error('status_id') <span class="prop-err">{{ $message }}</span> @enderror
@@ -223,6 +225,14 @@
                         </label>
                     </div>
                     @error('title_flag') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div id="opModeBanner" class="prop-op-banner prop-mt-12" style="display:none;">
+                <i class="material-icons" id="opModeBannerIcon">info</i>
+                <div>
+                    <strong id="opModeBannerTitle">Estado de Gestión</strong>
+                    <small id="opModeBannerDesc"></small>
                 </div>
             </div>
 
@@ -459,50 +469,74 @@
                     @error('currency_id') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="sale_price">Precio de Venta</label>
-                    <input id="sale_price" type="text" inputmode="numeric" name="sale_price" value="{{ old('sale_price', $property->sale_price) }}" placeholder="0" class="prop-input prop-money" />
+                <div class="prop-field" data-op-scope="sale">
+                    <div class="prop-label-row">
+                        <label for="sale_price">Precio de Venta <span class="req op-req-sale" style="display:none;">*</span></label>
+                        <span class="prop-op-tag tag-sale">Venta</span>
+                    </div>
+                    <input id="sale_price" type="text" inputmode="numeric" name="sale_price" value="{{ old('sale_price', $property->sale_price) }}" placeholder="Ej: 280.000.000" class="prop-input prop-money" />
                     @error('sale_price') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="sale_price_old">Precio Venta Anterior (tachado)</label>
+                <div class="prop-field" data-op-scope="sale">
+                    <div class="prop-label-row">
+                        <label for="sale_price_old">Precio Venta Anterior (tachado)</label>
+                        <span class="prop-op-tag tag-sale">Venta</span>
+                    </div>
                     <input id="sale_price_old" type="text" inputmode="numeric" name="sale_price_old" value="{{ old('sale_price_old', $property->sale_price_old) }}" placeholder="Opcional" class="prop-input prop-money" />
                     @error('sale_price_old') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="sale_price_range">Rango Precio Venta</label>
+                <div class="prop-field" data-op-scope="sale">
+                    <div class="prop-label-row">
+                        <label for="sale_price_range">Rango Precio Venta</label>
+                        <span class="prop-op-tag tag-sale">Venta</span>
+                    </div>
                     <input id="sale_price_range" type="text" inputmode="numeric" name="sale_price_range" value="{{ old('sale_price_range', $property->sale_price_range) }}" placeholder="Opcional" class="prop-input prop-money" />
                     @error('sale_price_range') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="rental_price">Precio de Arriendo</label>
-                    <input id="rental_price" type="text" inputmode="numeric" name="rental_price" value="{{ old('rental_price', $property->rental_price) }}" placeholder="0" class="prop-input prop-money" />
+                <div class="prop-field" data-op-scope="rental">
+                    <div class="prop-label-row">
+                        <label for="rental_price">Precio de Arriendo (mensual) <span class="req op-req-rental" style="display:none;">*</span></label>
+                        <span class="prop-op-tag tag-rental">Arriendo</span>
+                    </div>
+                    <input id="rental_price" type="text" inputmode="numeric" name="rental_price" value="{{ old('rental_price', $property->rental_price) }}" placeholder="Ej: 1.500.000" class="prop-input prop-money" />
                     @error('rental_price') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="rental_price_old">Precio Arriendo Anterior</label>
+                <div class="prop-field" data-op-scope="rental">
+                    <div class="prop-label-row">
+                        <label for="rental_price_old">Precio Arriendo Anterior</label>
+                        <span class="prop-op-tag tag-rental">Arriendo</span>
+                    </div>
                     <input id="rental_price_old" type="text" inputmode="numeric" name="rental_price_old" value="{{ old('rental_price_old', $property->rental_price_old) }}" placeholder="Opcional" class="prop-input prop-money" />
                     @error('rental_price_old') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="rental_price_range">Rango Precio Arriendo</label>
+                <div class="prop-field" data-op-scope="rental">
+                    <div class="prop-label-row">
+                        <label for="rental_price_range">Rango Precio Arriendo</label>
+                        <span class="prop-op-tag tag-rental">Arriendo</span>
+                    </div>
                     <input id="rental_price_range" type="text" inputmode="numeric" name="rental_price_range" value="{{ old('rental_price_range', $property->rental_price_range) }}" placeholder="Opcional" class="prop-input prop-money" />
                     @error('rental_price_range') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="administration_price">Valor Administración</label>
+                <div class="prop-field" data-op-scope="both">
+                    <div class="prop-label-row">
+                        <label for="administration_price">Valor Administración</label>
+                        <span class="prop-op-tag tag-both">PH / Ambos</span>
+                    </div>
                     <input id="administration_price" type="text" inputmode="numeric" name="administration_price" value="{{ old('administration_price', $property->administration_price) }}" placeholder="0" class="prop-input prop-money" />
                     @error('administration_price') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label for="swap_price">Precio Permuta</label>
+                <div class="prop-field" data-op-scope="sale" data-swap-field="1">
+                    <div class="prop-label-row">
+                        <label for="swap_price">Precio Permuta</label>
+                        <span class="prop-op-tag tag-sale">Venta / Permuta</span>
+                    </div>
                     <input id="swap_price" type="text" inputmode="numeric" name="swap_price" value="{{ old('swap_price', $property->swap_price) }}" placeholder="Opcional" class="prop-input prop-money" />
                     @error('swap_price') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
@@ -537,7 +571,8 @@
 
                 <div class="prop-field">
                     <label for="antiquity">Año Construcción <span class="req">*</span></label>
-                    <input id="antiquity" type="number" min="1000" max="{{ date('Y') + 5 }}" name="antiquity" value="{{ old('antiquity', $property->antiquity ?? date('Y')) }}" class="prop-input" required />
+                    @php $antiquityVal = ($property && method_exists($property, 'getAttributes')) ? ($property->getAttributes()['antiquity'] ?? null) : null; @endphp
+                    <input id="antiquity" type="number" min="1000" max="{{ date('Y') + 5 }}" name="antiquity" value="{{ old('antiquity', $antiquityVal ?: date('Y')) }}" class="prop-input" required />
                     <small class="prop-hint" id="antiquityHint"></small>
                     @error('antiquity') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
@@ -637,8 +672,11 @@
                     @error('furnished') <span class="prop-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="prop-field">
-                    <label>Admon Incluida <span class="req">*</span></label>
+                <div class="prop-field" data-op-scope="rental">
+                    <div class="prop-label-row">
+                        <label>Admon Incluida <span class="req">*</span></label>
+                        <span class="prop-op-tag tag-rental">Arriendo</span>
+                    </div>
                     <div class="prop-seg-group">
                         <label class="prop-seg-item"><input type="radio" name="admin_included" value="Si" {{ $valAdminIncluded === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
                         <label class="prop-seg-item"><input type="radio" name="admin_included" value="No" {{ $valAdminIncluded !== 'Si' ? 'checked' : '' }}><span>No</span></label>
@@ -651,10 +689,12 @@
             <div class="prop-grid prop-grid-6">
                 @foreach($commercialOptionsMeta as $optKey => $optInfo)
                     @if($optInfo['group'] === 'coexistence')
-                        <div class="prop-field" title="{{ $optInfo['hint'] }}">
+                        @php $optScope = $optInfo['scope'] ?? 'both'; @endphp
+                        <div class="prop-field" data-op-scope="{{ $optScope }}" title="{{ $optInfo['hint'] }}">
                             <label class="prop-opt-label">
                                 <i class="material-icons">{{ $optInfo['mat_icon'] }}</i>
                                 <span>{{ $optInfo['label'] }}</span>
+                                @if($optScope === 'rental')<span class="prop-op-tag tag-rental">Arriendo</span>@elseif($optScope === 'sale')<span class="prop-op-tag tag-sale">Venta</span>@endif
                             </label>
                             <div class="prop-seg-group">
                                 <label class="prop-seg-item prop-seg-green"><input type="radio" name="{{ $optKey }}" value="Si" {{ ($valCommercial[$optKey] ?? 'No') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
@@ -670,10 +710,12 @@
             <div class="prop-grid prop-grid-6">
                 @foreach($commercialOptionsMeta as $optKey => $optInfo)
                     @if($optInfo['group'] === 'commercial')
-                        <div class="prop-field" title="{{ $optInfo['hint'] }}">
+                        @php $optScope = $optInfo['scope'] ?? 'both'; @endphp
+                        <div class="prop-field" data-op-scope="{{ $optScope }}" title="{{ $optInfo['hint'] }}">
                             <label class="prop-opt-label">
                                 <i class="material-icons">{{ $optInfo['mat_icon'] }}</i>
                                 <span>{{ $optInfo['label'] }}</span>
+                                @if($optScope === 'rental')<span class="prop-op-tag tag-rental">Arriendo</span>@elseif($optScope === 'sale')<span class="prop-op-tag tag-sale">Venta</span>@endif
                             </label>
                             <div class="prop-seg-group">
                                 <label class="prop-seg-item prop-seg-green"><input type="radio" name="{{ $optKey }}" value="Si" {{ ($valCommercial[$optKey] ?? 'No') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
@@ -723,7 +765,7 @@
             </div>
 
             <div class="prop-etab-panel" id="tab-req">
-                <label for="requirements" class="prop-editor-label">Requisitos Manuales (documentos para arriendo/venta)</label>
+                <label for="requirements" class="prop-editor-label" id="reqModeHint">Requisitos Manuales (documentos para arriendo/venta)</label>
                 <textarea id="requirements" name="requirements" class="ckeditor" cols="50" rows="8">{{ old('requirements', $property->requirements) }}</textarea>
                 @error('requirements') <span class="prop-err">{{ $message }}</span> @enderror
             </div>
@@ -1208,9 +1250,12 @@
 
             <div class="prop-grid prop-grid-2">
                 @foreach($peopleGroups as $pg)
-                    <div class="prop-field">
+                    @php
+                        $pgScope = in_array($pg['id'], ['tenants_ids', 'debtors_ids'], true) ? 'rental' : 'both';
+                    @endphp
+                    <div class="prop-field" data-op-scope="{{ $pgScope }}">
                         <div class="prop-label-row">
-                            <label for="{{ $pg['id'] }}">{{ $pg['label'] }} @if($pg['required'])<span class="req">*</span>@endif</label>
+                            <label for="{{ $pg['id'] }}">{{ $pg['label'] }} @if($pg['required'])<span class="req">*</span>@endif @if($pgScope === 'rental')<span class="prop-op-tag tag-rental" style="margin-left:4px;">Arriendo</span>@endif</label>
                             <button type="button" class="prop-mini-add" data-quick-catalog="user" data-target-select="{{ $pg['id'] }}" data-default-role="{{ $pg['role'] }}" title="Registrar nueva persona">+ Nuevo</button>
                         </div>
                         <select id="{{ $pg['id'] }}" name="{{ $pg['name'] }}" class="select2-person browser-default prop-select" multiple="multiple" data-placeholder="{{ $pg['placeholder'] }}" {{ $pg['required'] ? 'required' : '' }}>

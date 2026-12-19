@@ -133,8 +133,22 @@
         </div>
 
 
-        <div class="price1" style="position:absolute; margin-top:190px; margin-left:580px;">
-            <strong>{{ $property->rental_price != 0 ? '$' . $property->money_rental_price() : '$' . $property->money_sale_price() }}</strong>
+        @php
+            $pdfIsDual = method_exists($property, 'isDualOperation') && $property->isDualOperation();
+            $pdfHasSale = is_numeric($property->sale_price) && (float) $property->sale_price > 0;
+            $pdfHasRental = is_numeric($property->rental_price) && (float) $property->rental_price > 0;
+        @endphp
+        <div class="price1" style="position:absolute; margin-top:{{ ($pdfIsDual && $pdfHasSale && $pdfHasRental) ? '176px' : '190px' }}; margin-left:555px; text-align:right;">
+            @if($pdfIsDual && $pdfHasSale && $pdfHasRental)
+                <div style="font-size:13px; line-height:1.25;"><strong>Venta: ${{ $property->money_sale_price() }}</strong></div>
+                <div style="font-size:13px; line-height:1.25;"><strong>Arriendo: ${{ $property->money_rental_price() }}/mes</strong></div>
+            @elseif($pdfHasRental && (method_exists($property, 'isRentalOperation') ? $property->isRentalOperation() : true))
+                <strong>${{ $property->money_rental_price() }}/mes</strong>
+            @elseif($pdfHasSale)
+                <strong>${{ $property->money_sale_price() }}</strong>
+            @else
+                <strong>Consultar</strong>
+            @endif
         </div>
         <div class="info1" style="position:absolute; margin-top:210px; margin-left:150px;"><strong>País del
                 Inmueble:</strong> {{ $property->country->country_name }}</div>
@@ -213,7 +227,8 @@
                                     <td>{{ $property->zone->name }}</td>
                                     <td>{{ $property->stratum->name }}</td>
                                     <td>{{ $property->condition->name }}</td>
-                                    <td>{{ 'Año ' . $property->antiquity }}</td>
+                                    @php $rawAntiquityFrontPdf = $property->getAttributes()['antiquity'] ?? null; @endphp
+                                    <td>{{ !empty($rawAntiquityFrontPdf) ? ('Año ' . $rawAntiquityFrontPdf) : '-' }}</td>
                                     <td>{{ $property->antiquity() }}</td>
                                     <td>{{ $property->negotiable }}</td>
                                     <td>{{ $property->furnished }}</td>

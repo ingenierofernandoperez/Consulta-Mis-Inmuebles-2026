@@ -33,22 +33,26 @@ class PopupBannerController extends Controller
     {
         $defaultImg = asset('properties/images/main_photo/image_default.png');
 
-        $saleProperties = Property::with(['currency', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'type_area'])
+        $saleProperties = Property::with(['status', 'currency', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'type_area'])
             ->where('active', 'Si')
-            ->where('status_id', 2)
+            ->forSale()
             ->orderBy('created_at', 'DESC')
             ->get()
             ->map(function ($p) use ($defaultImg) {
                 $sym = optional($p->currency)->symbol ?: '$';
                 $price = (is_numeric($p->sale_price) && (float) $p->sale_price > 0) ? ($sym . $p->money_sale_price()) : 'Consultar';
+                if ($p->isDualOperation() && is_numeric($p->rental_price) && (float) $p->rental_price > 0) {
+                    $price .= ' (También Arr: ' . $sym . $p->money_rental_price() . '/mes)';
+                }
                 $nb = method_exists($p, 'resolvedNeighborhood') ? $p->resolvedNeighborhood() : $p->neighborhood;
                 $loc = implode(', ', array_filter([optional($nb)->neighborhood_name, optional($p->city)->city_name]));
                 $img = (!empty($p->main_photo) && !empty($p->code))
                     ? url('properties/photos/' . $p->code . '/main/' . $p->main_photo)
                     : $defaultImg;
+                $dualMark = $p->isDualOperation() ? ' [Dual]' : '';
                 return [
                     'id' => $p->id,
-                    'label' => ($p->code ? '[' . $p->code . '] ' : '') . Str::limit($p->title ?: 'Inmueble', 55) . ' — ' . $price,
+                    'label' => ($p->code ? '[' . $p->code . '] ' : '') . Str::limit($p->title ?: 'Inmueble', 50) . $dualMark . ' — ' . $price,
                     'title' => $p->title ?: ('Inmueble ' . $p->code),
                     'subtitle' => $loc ?: 'Ibagué, Tolima',
                     'price' => $price,
@@ -59,22 +63,26 @@ class PopupBannerController extends Controller
                 ];
             });
 
-        $rentalProperties = Property::with(['currency', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'type_area'])
+        $rentalProperties = Property::with(['status', 'currency', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'type_area'])
             ->where('active', 'Si')
-            ->where('status_id', 1)
+            ->forRental()
             ->orderBy('created_at', 'DESC')
             ->get()
             ->map(function ($p) use ($defaultImg) {
                 $sym = optional($p->currency)->symbol ?: '$';
                 $price = (is_numeric($p->rental_price) && (float) $p->rental_price > 0) ? ($sym . $p->money_rental_price() . '/mes') : 'Consultar';
+                if ($p->isDualOperation() && is_numeric($p->sale_price) && (float) $p->sale_price > 0) {
+                    $price .= ' (También Venta: ' . $sym . $p->money_sale_price() . ')';
+                }
                 $nb = method_exists($p, 'resolvedNeighborhood') ? $p->resolvedNeighborhood() : $p->neighborhood;
                 $loc = implode(', ', array_filter([optional($nb)->neighborhood_name, optional($p->city)->city_name]));
                 $img = (!empty($p->main_photo) && !empty($p->code))
                     ? url('properties/photos/' . $p->code . '/main/' . $p->main_photo)
                     : $defaultImg;
+                $dualMark = $p->isDualOperation() ? ' [Dual]' : '';
                 return [
                     'id' => $p->id,
-                    'label' => ($p->code ? '[' . $p->code . '] ' : '') . Str::limit($p->title ?: 'Inmueble', 55) . ' — ' . $price,
+                    'label' => ($p->code ? '[' . $p->code . '] ' : '') . Str::limit($p->title ?: 'Inmueble', 50) . $dualMark . ' — ' . $price,
                     'title' => $p->title ?: ('Inmueble ' . $p->code),
                     'subtitle' => $loc ?: 'Ibagué, Tolima',
                     'price' => $price,

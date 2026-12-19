@@ -83,18 +83,36 @@
     $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
     $locationSummary = implode(', ', $locationParts);
 
-    // Precios numéricos
+    // Modo de operación del inmueble (Arriendo / Venta / Vendo y Arriendo)
+    $opMode = method_exists($inmueble, 'operationMode') ? $inmueble->operationMode() : 'other';
+    $isDualOp = method_exists($inmueble, 'isDualOperation') && $inmueble->isDualOperation();
+    $isRentalOp = method_exists($inmueble, 'isRentalOperation') ? $inmueble->isRentalOperation() : ((int) ($inmueble->status_id ?? 0) === 1);
+    $isSaleOp = method_exists($inmueble, 'isSaleOperation') ? $inmueble->isSaleOperation() : ((int) ($inmueble->status_id ?? 0) === 2);
+
+    // Precios numéricos y visibilidad coherente por servicio
     $hasSalePrice = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0;
     $hasSalePriceOld = is_numeric($inmueble->sale_price_old) && (float) $inmueble->sale_price_old > 0;
     $hasRentalPrice = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0;
     $hasRentalPriceOld = is_numeric($inmueble->rental_price_old) && (float) $inmueble->rental_price_old > 0;
     $hasAdminPrice = is_numeric($inmueble->administration_price) && (float) $inmueble->administration_price > 0;
     $hasSwapPrice = is_numeric($inmueble->swap_price) && (float) $inmueble->swap_price > 0;
-    $primaryPriceDisplay = $hasRentalPrice
-        ? ($currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes')
-        : ($hasSalePrice ? ($currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso) : 'Consultar precio');
 
-    // Opciones comerciales y de convivencia (públicas)
+    $showSalePriceBox = $hasSalePrice && ($isSaleOp || $opMode === 'other' || $opMode === 'swap' || !$hasRentalPrice);
+    $showRentalPriceBox = $hasRentalPrice && ($isRentalOp || $opMode === 'other' || !$hasSalePrice);
+    $showSwapPriceBox = $hasSwapPrice && ($isSaleOp || $opMode === 'swap' || $opMode === 'other');
+
+    if ($isDualOp && $showSalePriceBox && $showRentalPriceBox) {
+        $primaryPriceDisplay = 'Venta: ' . $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso
+            . ' | Arriendo: ' . $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
+    } elseif ($showRentalPriceBox) {
+        $primaryPriceDisplay = $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
+    } elseif ($showSalePriceBox) {
+        $primaryPriceDisplay = $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso;
+    } else {
+        $primaryPriceDisplay = 'Consultar precio';
+    }
+
+    // Opciones comerciales y de convivencia (públicas y coherentes con el estado de gestión)
     $allCommercialMeta = \App\Models\Property::commercialOptionsMeta();
     $publicCommercialCards = [
         [
@@ -111,20 +129,25 @@
             'value' => ($inmueble->negotiable ?? 'No') === 'Si',
             'always_show' => true,
         ],
-        [
+    ];
+    if ($isRentalOp && ($hasRentalPrice || $hasAdminPrice || ($inmueble->admin_included ?? 'No') === 'Si')) {
+        $publicCommercialCards[] = [
             'key' => 'admin_included',
             'label' => 'Admon Incluida',
             'fa_icon' => 'fa-building-o',
             'value' => ($inmueble->admin_included ?? 'No') === 'Si',
-            'always_show' => $hasRentalPrice || $hasAdminPrice || ($inmueble->admin_included ?? 'No') === 'Si',
-        ],
-    ];
+            'always_show' => true,
+        ];
+    }
     foreach ($allCommercialMeta as $optKey => $optInfo) {
         if (empty($optInfo['public'])) {
             continue;
         }
+        if (method_exists($inmueble, 'optionAppliesToOperation') && !$inmueble->optionAppliesToOperation($optInfo['scope'] ?? 'both')) {
+            continue;
+        }
         $isActiveOpt = ($inmueble->{$optKey} ?? 'No') === 'Si';
-        // Mostrar siempre Depósito, Mascotas, Manual de Convivencia y Avalúo Vigente; las demás si están activas en Sí
+        // Mostrar siempre Depósito, Mascotas, Manual de Convivencia y Avalúo Vigente (cuando aplica al servicio); las demás si están activas en Sí
         $alwaysShow = in_array($optKey, ['has_deposit', 'pets_allowed', 'coexistence_manual', 'valid_appraisal'], true);
         if ($alwaysShow || $isActiveOpt) {
             $publicCommercialCards[] = [
@@ -303,21 +326,36 @@
         crossorigin="anonymous"></script>
     @php
         $ldCanonical = preg_replace('/^http:\/\//i', 'https://', $propertyUrl);
-        $ldPrice = $hasRentalPrice ? (float) $inmueble->rental_price : ($hasSalePrice ? (float) $inmueble->sale_price : null);
-        $ldOffer = [
+        $ldSeller = [
+            '@type' => 'RealEstateAgent',
+            'name' => 'Consulta Mis Inmuebles S.A.S.',
+            'url' => 'https://consultamisinmuebles.com/',
+            'telephone' => '+573203052255',
+        ];
+        $ldBaseOffer = [
             '@type' => 'Offer',
             'url' => $ldCanonical,
             'priceCurrency' => $currencyIso ?: 'COP',
             'availability' => 'https://schema.org/InStock',
-            'seller' => [
-                '@type' => 'RealEstateAgent',
-                'name' => 'Consulta Mis Inmuebles S.A.S.',
-                'url' => 'https://consultamisinmuebles.com/',
-                'telephone' => '+573203052255',
-            ],
+            'seller' => $ldSeller,
         ];
-        if ($ldPrice !== null) {
-            $ldOffer['price'] = $ldPrice;
+        $ldOffers = [];
+        if ($showSalePriceBox) {
+            $ldOffers[] = array_merge($ldBaseOffer, [
+                'name' => 'Precio de Venta',
+                'price' => (float) $inmueble->sale_price,
+                'businessFunction' => 'http://purl.org/goodrelations/v1#Sell',
+            ]);
+        }
+        if ($showRentalPriceBox) {
+            $ldOffers[] = array_merge($ldBaseOffer, [
+                'name' => 'Canon de Arriendo Mensual',
+                'price' => (float) $inmueble->rental_price,
+                'businessFunction' => 'http://purl.org/goodrelations/v1#LeaseOut',
+            ]);
+        }
+        if (empty($ldOffers)) {
+            $ldOffers[] = $ldBaseOffer;
         }
         $ldListing = [
             '@type' => 'RealEstateListing',
@@ -326,7 +364,7 @@
             'url' => $ldCanonical,
             'image' => $mainPhotoUrl,
             'datePosted' => optional($inmueble->created_at)->toIso8601String(),
-            'offers' => $ldOffer,
+            'offers' => count($ldOffers) === 1 ? $ldOffers[0] : $ldOffers,
         ];
         $ldPlace = [
             '@type' => 'Place',
@@ -1400,7 +1438,11 @@
                             <div class="cmi-card cmi-hero-card">
                                 <div class="cmi-badges-row">
                                     <span class="cmi-badge cmi-badge-dark"><i class="fa fa-barcode"></i> Cód. {{ $inmueble->code }}</span>
-                                    @if($statusName)
+                                    @if($isDualOp)
+                                        <span class="cmi-badge" style="background:linear-gradient(135deg,#0369a1,#15803d);color:#fff;">
+                                            <i class="fa fa-exchange"></i> {{ $statusName ?: 'Venta y Arriendo' }}
+                                        </span>
+                                    @elseif($statusName)
                                         <span class="cmi-badge cmi-badge-primary"><i class="fa fa-tag"></i> {{ $statusName }}</span>
                                     @endif
                                     @if($categoryName)
@@ -1415,13 +1457,13 @@
                                     @if($inmueble->featured === 'Si')
                                         <span class="cmi-badge cmi-badge-amber"><i class="fa fa-bolt"></i> Destacado</span>
                                     @endif
-                                    @if(($inmueble->is_new_project ?? 'No') === 'Si')
+                                    @if($isSaleOp && ($inmueble->is_new_project ?? 'No') === 'Si')
                                         <span class="cmi-badge cmi-badge-blue"><i class="fa fa-certificate"></i> Para Estrenar</span>
                                     @endif
                                     @if(($inmueble->pets_allowed ?? 'No') === 'Si')
                                         <span class="cmi-badge cmi-badge-blue"><i class="fa fa-paw"></i> Pet Friendly</span>
                                     @endif
-                                    @if(($inmueble->valid_appraisal ?? 'No') === 'Si')
+                                    @if($isSaleOp && ($inmueble->valid_appraisal ?? 'No') === 'Si')
                                         <span class="cmi-badge cmi-badge-blue"><i class="fa fa-line-chart"></i> Avalúo Vigente</span>
                                     @endif
                                 </div>
@@ -1540,21 +1582,27 @@
 
                             {{-- 3. PRECIOS Y ESPECIFICACIONES CLAVE --}}
                             <div class="cmi-card">
+                                @if($isDualOp)
+                                    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;margin-bottom:14px;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);border:1px solid #bae6fd;color:#0c4a6e;font-size:13px;font-weight:700;">
+                                        <i class="fa fa-exchange" style="font-size:16px;color:#0284c7;"></i>
+                                        <span><strong>Disponibilidad Dual:</strong> Este inmueble está disponible simultáneamente en modalidad de <strong>Venta</strong> y <strong>Arriendo</strong>.</span>
+                                    </div>
+                                @endif
                                 <div class="cmi-price-grid">
-                                    @if($hasSalePrice)
-                                        <div class="cmi-price-box">
+                                    @if($showSalePriceBox)
+                                        <div class="cmi-price-box" @if($isDualOp) style="background:linear-gradient(135deg,#0f4c81,#0369a1);" @endif>
                                             <div class="cmi-price-label"><i class="fa fa-home"></i> Precio de Venta</div>
                                             @if($hasSalePriceOld)
                                                 <span class="cmi-price-old">{{ $currencySymbol }} {{ $inmueble->money_sale_price_old() }} {{ $currencyIso }}</span>
                                             @endif
-                                            <div class="cmi-price-main">{{ $currencySymbol }} {{ $inmueble->money_sale_price() }} <small style="color:#dcfce7;font-size:13px;">{{ $currencyIso }}</small></div>
+                                            <div class="cmi-price-main">{{ $currencySymbol }} {{ $inmueble->money_sale_price() }} <small style="color:#e0f2fe;font-size:13px;">{{ $currencyIso }}</small></div>
                                             @if($inmueble->negotiable === 'Si')
                                                 <div class="cmi-price-sub"><i class="fa fa-check-circle"></i> Precio negociable</div>
                                             @endif
                                         </div>
                                     @endif
 
-                                    @if($hasRentalPrice)
+                                    @if($showRentalPriceBox)
                                         <div class="cmi-price-box">
                                             <div class="cmi-price-label"><i class="fa fa-key"></i> Canon de Arriendo</div>
                                             @if($hasRentalPriceOld)
@@ -1567,7 +1615,7 @@
                                         </div>
                                     @endif
 
-                                    @if(!$hasSalePrice && !$hasRentalPrice)
+                                    @if(!$showSalePriceBox && !$showRentalPriceBox)
                                         <div class="cmi-price-box">
                                             <div class="cmi-price-label">Precio del Inmueble</div>
                                             <div class="cmi-price-main">Consultar con el agente</div>
@@ -1579,12 +1627,16 @@
                                             <div class="cmi-price-label">Valor Administración</div>
                                             <div class="cmi-price-main" style="font-size:18px;">{{ $currencySymbol }} {{ $inmueble->money_administration_price() }} <small style="color:#64748b;font-size:12px;">{{ $currencyIso }}</small></div>
                                             <div class="cmi-price-sub" style="color:#15803d;font-weight:700;">
-                                                {{ $inmueble->admin_included === 'Si' ? 'Incluida en el canon' : 'No incluida en el canon' }}
+                                                @if($isRentalOp)
+                                                    {{ $inmueble->admin_included === 'Si' ? 'Incluida en el canon' : 'No incluida en el canon' }}
+                                                @else
+                                                    Cuota mensual de administración (PH)
+                                                @endif
                                             </div>
                                         </div>
                                     @endif
 
-                                    @if($hasSwapPrice)
+                                    @if($showSwapPriceBox)
                                         <div class="cmi-price-box is-secondary">
                                             <div class="cmi-price-label">Valor en Permuta</div>
                                             <div class="cmi-price-main" style="font-size:18px;">{{ $currencySymbol }} {{ $inmueble->money_swap_price() }} <small style="color:#64748b;font-size:12px;">{{ $currencyIso }}</small></div>
@@ -2268,9 +2320,9 @@
                                                 ]));
                                                 $simCur = optional($similarProperty->currency)->symbol ?? '$';
                                                 $simAreaSym = optional($similarProperty->type_area)->symbol ?? 'm²';
-                                                $simPrice = ((float) $similarProperty->rental_price > 0)
-                                                    ? ($simCur . $similarProperty->money_rental_price() . '/mes')
-                                                    : (((float) $similarProperty->sale_price > 0) ? ($simCur . $similarProperty->money_sale_price()) : 'Consultar');
+                                                $simPrice = method_exists($similarProperty, 'formattedPriceSummary')
+                                                    ? $similarProperty->formattedPriceSummary('auto', $simCur)
+                                                    : (((float) $similarProperty->rental_price > 0) ? ($simCur . $similarProperty->money_rental_price() . '/mes') : (((float) $similarProperty->sale_price > 0) ? ($simCur . $similarProperty->money_sale_price()) : 'Consultar'));
                                                 $simImg = !empty($similarProperty->main_photo)
                                                     ? url('properties/photos/' . $similarProperty->code . '/main/' . $similarProperty->main_photo)
                                                     : $defaultPhoto;

@@ -297,9 +297,9 @@
                                             ? url('properties/photos/' . $feat->code . '/main/' . $feat->main_photo)
                                             : $defaultPhoto;
                                         $fCur = optional($feat->currency)->symbol ?: '$';
-                                        $fPrice = ((float) ($feat->rental_price ?? 0) > 0 && ((int) ($feat->status_id ?? 0) === 1 || (float) ($feat->sale_price ?? 0) <= 0))
-                                            ? ($fCur . $feat->money_rental_price() . '/mes')
-                                            : (((float) ($feat->sale_price ?? 0) > 0) ? ($fCur . $feat->money_sale_price()) : 'Consultar');
+                                        $fPrice = method_exists($feat, 'formattedPriceSummary')
+                                            ? $feat->formattedPriceSummary('auto', $fCur)
+                                            : (((float) ($feat->rental_price ?? 0) > 0) ? ($fCur . $feat->money_rental_price() . '/mes') : (((float) ($feat->sale_price ?? 0) > 0) ? ($fCur . $feat->money_sale_price()) : 'Consultar'));
                                         $fTitle = trim((optional($feat->status)->name ?? '') . ' ' . (optional($feat->category)->name ?? '')) ?: ($feat->title ?: 'Inmueble');
                                         $fCity = implode(', ', array_filter([
                                             optional($feat->city)->city_name,
