@@ -49,12 +49,14 @@
             if (!trigger) return;
             trigger.addEventListener('click', function (e) {
                 if (window.innerWidth <= 991) {
-                    var wasOpen = li.classList.contains('is-open');
-                    if (!wasOpen) {
-                        e.preventDefault();
-                        ddItems.forEach(function (other) {
-                            if (other !== li) other.classList.remove('is-open');
-                        });
+                    e.preventDefault();
+                    var willOpen = !li.classList.contains('is-open');
+                    ddItems.forEach(function (other) {
+                        other.classList.remove('is-open');
+                        var ot = other.querySelector(':scope > a.cmi-dd-trigger');
+                        if (ot) ot.setAttribute('aria-expanded', 'false');
+                    });
+                    if (willOpen) {
                         li.classList.add('is-open');
                         trigger.setAttribute('aria-expanded', 'true');
                     }

@@ -534,55 +534,60 @@
        3. MEGA-DROPDOWNS MODERNOS (INMUEBLES Y TODOS LOS SERVICIOS)
        ------------------------------------------------------------------------- */
     .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown {
-        position: absolute !important;
-        top: calc(100% + 6px) !important;
-        left: 0 !important;
-        margin-top: 0 !important;
-        padding: 12px !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        border-radius: 16px !important;
-        box-shadow: 0 22px 50px rgba(7, 25, 16, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(10px);
-        pointer-events: none;
-        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease !important;
-        z-index: 1050 !important;
+        border-radius: 14px !important;
+        padding: 12px !important;
         list-style: none !important;
-    }
-    /* Puente invisible para que no se cierre al mover el ratón hacia abajo */
-    .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown::before {
-        content: "";
-        position: absolute;
-        top: -12px;
-        left: 0;
-        right: 0;
-        height: 14px;
-    }
-    .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > .cmi-dropdown,
-    .navigation .navbar .navbar-nav.cmi-main-nav > li:focus-within > .cmi-dropdown,
-    .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown {
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: translateY(0) !important;
-        pointer-events: auto !important;
+        box-sizing: border-box !important;
     }
 
-    /* Dropdown Inmuebles */
-    .cmi-dropdown.is-props {
-        width: 310px !important;
-    }
-    /* Mega-Dropdown Servicios (2 columnas cómodas + buscador en vivo) */
-    .cmi-dropdown.is-services {
-        width: 600px !important;
-        left: 50% !important;
-        transform: translateX(-50%) translateY(10px);
-    }
-    .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > .cmi-dropdown.is-services,
-    .navigation .navbar .navbar-nav.cmi-main-nav > li:focus-within > .cmi-dropdown.is-services,
-    .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown.is-services {
-        transform: translateX(-50%) translateY(0) !important;
+    /* Posicionamiento flotante y hover SOLO en escritorio (>= 992px) */
+    @media (min-width: 992px) {
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown {
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            left: 0 !important;
+            margin-top: 0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 22px 50px rgba(7, 25, 16, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease !important;
+            z-index: 1050 !important;
+        }
+        /* Puente invisible para que no se cierre al mover el ratón hacia abajo */
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 0;
+            right: 0;
+            height: 14px;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > .cmi-dropdown,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li:focus-within > .cmi-dropdown,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) !important;
+            pointer-events: auto !important;
+        }
+        .cmi-dropdown.is-props {
+            width: 310px !important;
+        }
+        .cmi-dropdown.is-services {
+            width: min(600px, calc(100vw - 32px)) !important;
+            left: 50% !important;
+            transform: translateX(-50%) translateY(10px);
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > .cmi-dropdown.is-services,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li:focus-within > .cmi-dropdown.is-services,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown.is-services {
+            transform: translateX(-50%) translateY(0) !important;
+        }
     }
 
     .cmi-dd-head {
@@ -795,7 +800,7 @@
     /* -------------------------------------------------------------------------
        4. RESPONSIVE (TABLET Y MÓVIL)
        ------------------------------------------------------------------------- */
-    @media (max-width: 1199px) {
+    @media (min-width: 992px) and (max-width: 1199px) {
         .cmi-top-loc-tag {
             display: none !important;
         }
@@ -852,9 +857,14 @@
         .navigation .navbar .collapse.bs-navbar-collapse {
             display: none !important;
             width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
             margin: 12px 0 0 !important;
             padding: 12px 0 6px !important;
             border-top: 1px solid #e2e8f0 !important;
+        }
+        .cmi-top-loc-tag {
+            display: none !important;
         }
         .navigation .navbar .collapse.bs-navbar-collapse.in,
         .navigation .navbar .collapse.bs-navbar-collapse.show {
@@ -954,43 +964,88 @@
             font-size: 16px !important;
         }
 
-        /* Dropdowns en acordeón móvil */
+        /* Dropdowns en acordeón móvil (100% ancho, sin desplazamientos ni cortes) */
         .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown,
         .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown.is-props,
-        .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown.is-services {
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown.is-services,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown.is-props,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown.is-services {
             position: static !important;
-            width: 100% !important;
+            top: auto !important;
             left: auto !important;
+            right: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
             transform: none !important;
-            box-shadow: none !important;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
             background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
             border-radius: 12px !important;
             margin: 6px 0 4px !important;
-            display: none !important;
+            padding: 12px !important;
             opacity: 1 !important;
             visibility: visible !important;
             pointer-events: auto !important;
+            overflow: hidden !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > .cmi-dropdown {
+            display: none !important;
         }
         .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > .cmi-dropdown {
             display: block !important;
         }
-        .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > .cmi-dropdown:not(.is-force-open) {
-            display: none !important;
+        .cmi-dd-head {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+            padding: 0 0 10px !important;
+            margin-bottom: 10px !important;
         }
-        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open:hover > .cmi-dropdown {
-            display: block !important;
+        .cmi-dd-search {
+            width: 100% !important;
+        }
+        .cmi-dd-search input {
+            height: 38px !important;
+            font-size: 14px !important;
+            padding: 0 12px 0 32px !important;
+        }
+        .cmi-dd-search i {
+            left: 12px !important;
+            font-size: 13px !important;
         }
         .cmi-dd-grid-2 {
             grid-template-columns: 1fr !important;
-            max-height: 290px;
+            gap: 6px !important;
+            max-height: 310px !important;
+            padding-right: 2px !important;
+            -webkit-overflow-scrolling: touch;
         }
-        .cmi-dd-head {
-            flex-direction: column;
-            align-items: stretch;
+        .navigation .navbar .navbar-nav.cmi-main-nav .cmi-dd-item {
+            width: 100% !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding: 9px 10px !important;
+            background: #f8fafc !important;
+            border: 1px solid #eef2f6 !important;
+            border-radius: 10px !important;
+            transform: none !important;
         }
-        .cmi-dd-search {
-            width: 100%;
+        .navigation .navbar .navbar-nav.cmi-main-nav .cmi-dd-item:hover,
+        .navigation .navbar .navbar-nav.cmi-main-nav .cmi-dd-item.is-current {
+            background: #ecfdf5 !important;
+            border-color: #86efac !important;
+            transform: none !important;
+        }
+        .cmi-dd-footer {
+            gap: 8px !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav .cmi-dd-foot-link {
+            flex: 1 1 auto !important;
+            justify-content: center !important;
+            padding: 9px 12px !important;
+            font-size: 12.5px !important;
         }
     }
 
