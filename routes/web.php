@@ -232,10 +232,16 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('inmuebles/destacados', [IndexController::class, 'featured'])->name('inmuebles.destacados.index');
     Route::get('servicios', [IndexController::class, 'services'])->name('servicios.index');
     Route::get('nosotros', [IndexController::class, 'aboutus'])->name('nosotros.index');
-    // PAGOS
+    // PAGOS Y PASARELAS DE COLOMBIA
     Route::get('pagos', [IndexController::class, 'pagos'])->name('pagos.index');
-    Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store')->middleware('throttle:5,1');
-    Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user')->middleware('throttle:15,1');
+    Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store')->middleware('throttle:10,1');
+    Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user')->middleware('throttle:20,1');
+    Route::post('pagos/consultar', [IndexController::class, 'lookup_payment'])->name('pagos.lookup')->middleware('throttle:20,1');
+    Route::get('pagos/respuesta/{provider}', [\App\Http\Controllers\PaymentWebhookController::class, 'gatewayResponse'])->name('pagos.respuesta');
+    Route::get('pagos/comprobante/{reference}', [\App\Http\Controllers\PaymentWebhookController::class, 'publicReceipt'])->name('pagos.comprobante');
+    Route::get('wompi/response', function (\Illuminate\Http\Request $request) {
+        return app(\App\Http\Controllers\PaymentWebhookController::class)->gatewayResponse($request, 'wompi');
+    })->name('wompi.response');
     
     Route::get('suscribirme', [SubscriptionController::class, 'publicPage'])->name('suscribirme');
     Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store')->middleware('throttle:5,1');
@@ -273,8 +279,7 @@ Route::group(['as' => 'frontoffice.'], function () {
         ->middleware('throttle:5,1');
     Route::get('contactanos.captcha', [IndexController::class, 'generateCaptcha'])->name('contactanos.captcha');
     
-    // PAGOS
-    Route::get('pagos', [IndexController::class, 'pagos'])->name('pagos.index');
+    // PAGOS (ruta definida arriba en frontoffice)
     //Route::get('captcha', 'CaptchaController@generateCaptcha')->name('captcha');
 
     //Route::get('contactanos/create', [IndexController::class, 'create'])->name('contactanos.create');
@@ -299,6 +304,9 @@ Route::group(['as' => 'frontoffice.'], function () {
 // BACKOFFICE
 Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function() {
 // PAYMENT GATEWAYS
+    Route::post('paymentgateway/seed-colombia', [\App\Http\Controllers\PaymentGatewayController::class, 'seedColombia'])->name('paymentgateway.seed_colombia');
+    Route::post('paymentgateway/{id}/toggle-active', [\App\Http\Controllers\PaymentGatewayController::class, 'toggleActive'])->name('paymentgateway.toggle_active');
+    Route::post('paymentgateway/{id}/toggle-mode', [\App\Http\Controllers\PaymentGatewayController::class, 'toggleTestMode'])->name('paymentgateway.toggle_mode');
     Route::resource('paymentgateway', \App\Http\Controllers\PaymentGatewayController::class);
     Route::post('paymentgateway/{id}/restore_ajax', [\App\Http\Controllers\PaymentGatewayController::class, 'restore'])->name('paymentgateway.restore_ajax');
 // CASH RECEIPTS
@@ -307,6 +315,9 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
     Route::post('cashreceipt_make_restore/{id}', [\App\Http\Controllers\CashReceiptController::class, 'make_restore'])->name('cashreceipt.make_restore');
     Route::get('cashreceipt/{cashreceipt}/pdf', [\App\Http\Controllers\CashReceiptController::class, 'pdf'])->name('cashreceipt.pdf');
 // PAYMENTS
+    Route::post('payment/{id}/status', [\App\Http\Controllers\PaymentController::class, 'updateStatus'])->name('payment.update_status');
+    Route::post('payment/{id}/restore_ajax', [\App\Http\Controllers\PaymentController::class, 'restore'])->name('payment.restore_ajax');
+    Route::get('payment/{id}/receipt', [\App\Http\Controllers\PaymentController::class, 'receipt'])->name('payment.receipt');
     Route::resource('payment', \App\Http\Controllers\PaymentController::class);
 // ADMINISTRACION
     Route::get('administracion', [AdminController::class, 'show'])->name('administracion.show');
@@ -1401,11 +1412,4 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('states/{country_id}', [PropertyController::class, 'states'])->name('property.states');
     Route::get('cities/{state_id}', [PropertyController::class, 'cities'])->name('property.cities');
     Route::get('neighborhoods/{city_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
-// PAYMENT
-    Route::resource('payment', \App\Http\Controllers\PaymentController::class);
-    Route::get('payment', [\App\Http\Controllers\PaymentController::class, 'index'])->name('payment.index');
-    Route::get('payment/create', [\App\Http\Controllers\PaymentController::class, 'create'])->name('payment.create');
-    Route::get('payment/{payment}/edit', [\App\Http\Controllers\PaymentController::class, 'edit'])->name('payment.edit');
-    Route::get('payment/{payment}/show', [\App\Http\Controllers\PaymentController::class, 'show'])->name('payment.show');
-    Route::delete('payment/{payment}/destroy', [\App\Http\Controllers\PaymentController::class, 'destroy'])->name('payment.destroy');
 });

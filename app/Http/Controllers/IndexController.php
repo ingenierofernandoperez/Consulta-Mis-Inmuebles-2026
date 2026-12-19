@@ -73,46 +73,51 @@ class IndexController extends Controller
 
     public function pagos()
     {
+        \App\Services\ColombiaPaymentGatewayService::seedColombiaDefaults(false);
+
         $properties = Property::where('active', 'Si')
-        ->orderBy(DB::raw('RAND()'))
+        ->orderBy('code', 'DESC')
+        ->take(100)
         ->get();
         $recentProperties = Property::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $recentPosts = Post::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(3);
+        ->take(3)
+        ->get();
         $featuredProperties = Property::where('active', 'Si')
         ->orWhere('featured', 'Si')
-        ->orderBy(DB::raw('RAND()'))
-        ->get()
-        ->take(3);
-        $users = User::where('active', 'Si')
-        ->orderBy('id', 'ASC')
+        ->orderBy('id', 'DESC')
+        ->take(3)
         ->get();
         $services = Service::where('active', 'Si')
-        ->orderBy('id', 'ASC')
-        ->get();
-        $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', 1)
-        ->first();
-        $agencies = Agency::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
+        $cmi = Agency::with(['bank', 'type_account_bank', 'city', 'state', 'country'])
+        ->where('active', 'Si')
+        ->orWhere('id', 1)
+        ->first();
+
+        $gateways = \App\Models\PaymentGateway::where('active', 'Si')
+            ->orderBy('display_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get()
+            ->filter(fn($g) => $g->isReadyForCheckout())
+            ->values();
+
+        $concepts = \App\Models\Payment::CONCEPTS;
 
         return view('theme.frontoffice.pages.pagos.index', [
             'cmi' => $cmi,
-            'users' => $users,
-            'agencies' => $agencies,
             'services' => $services,
             'properties' => $properties,
             'recentProperties' => $recentProperties,
             'recentPosts' => $recentPosts,
-            'featuredProperties' => $featuredProperties
+            'featuredProperties' => $featuredProperties,
+            'gateways' => $gateways,
+            'concepts' => $concepts,
         ]);
     }
 
@@ -121,59 +126,249 @@ class IndexController extends Controller
         $shield = \App\Services\FormSpamShield::inspect($request, 'payment', [
             'require_slider' => true,
             'require_phone' => true,
-            'require_message' => true,
+            'require_message' => false,
         ]);
         if (!$shield['allowed']) {
             if ($shield['silent']) {
-                alert()->html('¡Mensaje Enviado con Éxito!', '<p>Su mensaje ha sido enviado correctamente.</p>', 'success')->autoClose(60000);
+                alert()->html('¡Pago Registrado!', '<p>Tu solicitud fue recibida correctamente.</p>', 'success')->autoClose(60000);
                 return redirect()->back();
             }
             alert()->warning('Verificación requerida', $shield['user_message'])->autoClose(12000);
             return redirect()->back()->withInput();
         }
 
-        // Logic to store the payment, similar to how store_contact is done, but using the Payment model
-        $payment = new \App\Models\Payment();
-        $payment->type_document = $request->type_document;
-        $payment->document_number = $request->document_number;
-        $payment->name = $request->name;
-        $payment->phone = $request->phone;
-        $payment->email = $request->email;
-        $payment->concepto = $request->concepto;
-        $payment->amount = $request->amount;
-        // Optionally store more fields or process payment gateway redirection here
-        $payment->save();
+        $validated = $request->validate([
+            'type_document' => 'required|string|max:30',
+            'document_number' => 'required|string|max:40',
+            'name' => 'required|string|max:180',
+            'phone' => 'required|string|max:40',
+            'email' => 'required|email|max:180',
+            'concept' => 'nullable|string|max:255',
+            'concepto' => 'nullable|string|max:255',
+            'amount' => 'required|numeric|min:1000',
+            'payment_gateway_id' => 'required|integer|exists:payment_gateways,id',
+            'property_id' => 'nullable|integer',
+            'cash_receipt_id' => 'nullable|integer',
+            'gateway_reference' => 'nullable|string|max:120',
+            'message' => 'nullable|string|max:2000',
+            'receipt_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
+            'accepted' => 'required|in:Si,1,on,yes,true',
+        ], [
+            'type_document.required' => 'Selecciona tu tipo de documento.',
+            'document_number.required' => 'Ingresa tu número de documento.',
+            'name.required' => 'Ingresa tu nombre completo.',
+            'phone.required' => 'Ingresa tu número celular.',
+            'email.required' => 'Ingresa tu correo electrónico.',
+            'amount.required' => 'Ingresa el monto a pagar en pesos colombianos (COP).',
+            'amount.min' => 'El valor mínimo para pagos en línea es $1.000 COP.',
+            'payment_gateway_id.required' => 'Selecciona la pasarela o medio de pago de Colombia.',
+            'receipt_file.mimes' => 'El soporte debe estar en formato JPG, PNG, WEBP o PDF (máx. 5 MB).',
+            'accepted.required' => 'Debes autorizar el tratamiento de datos personales (Ley 1581 de 2012).',
+        ]);
 
-        alert()->success('Éxito', 'Tus datos de pago han sido registrados correctamente.')->autoClose(60000);
-        return redirect()->back();
+        $gateway = \App\Models\PaymentGateway::where('active', 'Si')->findOrFail($validated['payment_gateway_id']);
+        $concept = trim((string) ($validated['concept'] ?? $validated['concepto'] ?? 'Otros Conceptos'));
+        if ($concept === '') {
+            $concept = 'Otros Conceptos';
+        }
+
+        $cleanDoc = preg_replace('/[^A-Za-z0-9]/', '', (string) $validated['document_number']);
+        $matchedUser = \App\Models\User::where('document', $validated['document_number'])
+            ->orWhere('document', $cleanDoc)
+            ->orWhere('email', $validated['email'])
+            ->first();
+
+        $receiptFilename = null;
+        if ($request->hasFile('receipt_file')) {
+            $dir = public_path('payments/receipts');
+            if (!\Illuminate\Support\Facades\File::isDirectory($dir)) {
+                \Illuminate\Support\Facades\File::makeDirectory($dir, 0755, true);
+            }
+            $file = $request->file('receipt_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $receiptFilename = 'soporte_' . date('Ymd_His') . '_' . uniqid() . '.' . $ext;
+            $file->move($dir, $receiptFilename);
+        }
+
+        $isManual = $gateway->isManualGateway();
+        $initialStatus = $isManual
+            ? ((!empty($receiptFilename) || !empty($validated['gateway_reference'])) ? 'in_review' : 'pending')
+            : 'pending';
+
+        $payment = \App\Models\Payment::create([
+            'reference' => \App\Models\Payment::generateReference(),
+            'user_id' => optional($matchedUser)->id,
+            'property_id' => !empty($validated['property_id']) ? (int) $validated['property_id'] : null,
+            'cash_receipt_id' => !empty($validated['cash_receipt_id']) ? (int) $validated['cash_receipt_id'] : null,
+            'payment_gateway_id' => $gateway->id,
+            'gateway_code' => $gateway->resolvedCode(),
+            'gateway_reference' => !empty($validated['gateway_reference']) ? trim((string) $validated['gateway_reference']) : null,
+            'payment_method' => $isManual ? $gateway->name : strtoupper($gateway->resolvedCode()),
+            'type_document' => $validated['type_document'],
+            'document_number' => trim((string) $validated['document_number']),
+            'name' => trim((string) $validated['name']),
+            'phone' => trim((string) $validated['phone']),
+            'email' => trim((string) $validated['email']),
+            'concept' => $concept,
+            'amount' => (float) $validated['amount'],
+            'currency' => 'COP',
+            'payment_date' => date('Y-m-d'),
+            'status' => $initialStatus,
+            'observations' => trim((string) ($validated['message'] ?? '')),
+            'receipt_file' => $receiptFilename,
+            'ip_address' => $request->ip(),
+        ]);
+
+        // Si es pasarela en línea (Wompi, ePayco, PayU, Bold, Mercado Pago) y tiene credenciales listas
+        if ($gateway->isOnlineGateway() && $gateway->isReadyForCheckout()) {
+            $checkout = \App\Services\ColombiaPaymentGatewayService::buildCheckoutPayload($payment, $gateway);
+
+            if (($checkout['mode'] ?? '') === 'redirect' && !empty($checkout['action_url'])) {
+                return redirect()->away($checkout['action_url']);
+            }
+
+            if (in_array($checkout['mode'] ?? '', ['form_get', 'form_post', 'epayco_widget', 'bold_widget'], true)) {
+                $cmi = Agency::where('active', 'Si')->orWhere('id', 1)->first();
+                return view('theme.frontoffice.pages.pagos.checkout', [
+                    'payment' => $payment,
+                    'gateway' => $gateway,
+                    'checkout' => $checkout,
+                    'cmi' => $cmi,
+                    'providerMeta' => $gateway->providerMeta(),
+                ]);
+            }
+        }
+
+        alert()->success('¡Pago registrado!', 'Referencia ' . $payment->reference . ' creada correctamente.')->autoClose(12000);
+        return redirect()->route('frontoffice.pagos.comprobante', $payment->reference);
     }
 
     public function validate_user(Request $request)
     {
         $request->validate([
-            'document_number' => 'required|string'
+            'document_number' => 'required|string|max:40',
         ]);
 
-        $user = \App\Models\User::where('document_number', $request->document_number)->first();
+        $rawDoc = trim((string) $request->input('document_number'));
+        $cleanDoc = preg_replace('/[^A-Za-z0-9]/', '', $rawDoc);
+
+        $user = \App\Models\User::where('document', $rawDoc)
+            ->orWhere('document', $cleanDoc)
+            ->first();
+
+        // Buscar también recibos de caja con saldo pendiente por número de documento
+        $pendingReceipts = \App\Models\CashReceipt::where(function ($q) use ($rawDoc, $cleanDoc) {
+                $q->where('document_number', $rawDoc)->orWhere('document_number', $cleanDoc);
+            })
+            ->where('balance', '>', 0)
+            ->orderBy('id', 'DESC')
+            ->take(5)
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'id' => $r->id,
+                    'concept' => $r->concept ?: ('Recibo de Caja #' . $r->id),
+                    'balance' => (float) $r->balance,
+                    'balance_formatted' => '$' . number_format((float) $r->balance, 0, ',', '.') . ' COP',
+                    'date' => $r->date,
+                ];
+            })
+            ->values();
 
         if ($user) {
-            $hasRole = $user->has_role(config('app.arrendatario_role')) || $user->has_role(config('app.deudor_role'));
-            
-            if ($hasRole) {
-                return response()->json([
-                    'success' => true,
-                    'user' => [
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'phone' => $user->phone
-                    ]
-                ]);
-            }
+            $fullName = trim((string) ($user->fullname ?: trim(($user->name ?? '') . ' ' . ($user->last_name ?? ''))));
+            $roles = $user->roles()->pluck('roles.name')->implode(', ');
+
+            $userProps = Property::where('active', 'Si')
+                ->where(function ($q) use ($user) {
+                    $q->where('tenant_id', $user->id)
+                      ->orWhere('owner_id', $user->id)
+                      ->orWhere('debtor_id', $user->id);
+                })
+                ->take(10)
+                ->get()
+                ->map(function ($p) {
+                    return [
+                        'id' => $p->id,
+                        'code' => $p->code,
+                        'title' => \Illuminate\Support\Str::limit($p->title ?: ('Inmueble ' . $p->code), 55),
+                        'rental_price' => (float) ($p->rental_price ?? 0),
+                    ];
+                })
+                ->values();
+
+            return response()->json([
+                'success' => true,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $fullName,
+                    'email' => (string) ($user->email ?? ''),
+                    'phone' => (string) ($user->phone ?? ''),
+                    'roles' => $roles ?: 'Cliente registrado',
+                ],
+                'properties' => $userProps,
+                'receipts' => $pendingReceipts,
+            ]);
+        }
+
+        if ($pendingReceipts->isNotEmpty()) {
+            return response()->json([
+                'success' => true,
+                'user' => [
+                    'id' => null,
+                    'name' => '',
+                    'email' => '',
+                    'phone' => '',
+                    'roles' => 'Titular con recibo pendiente',
+                ],
+                'properties' => [],
+                'receipts' => $pendingReceipts,
+                'message' => 'Encontramos recibos de caja pendientes con este documento. Completa tus datos para pagar.',
+            ]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'No se encontró un usuario arrendatario o deudor con este número de documento.'
+            'message' => 'No encontramos este documento registrado aún. Puedes ingresar tus datos manualmente para completar tu pago.',
+            'properties' => [],
+            'receipts' => [],
+        ]);
+    }
+
+    public function lookup_payment(Request $request)
+    {
+        $request->validate([
+            'query' => 'required|string|min:3|max:80',
+        ]);
+
+        $q = trim((string) $request->input('query'));
+        $payments = \App\Models\Payment::with('gateway')
+            ->where('reference', $q)
+            ->orWhere('document_number', $q)
+            ->orWhere('gateway_reference', $q)
+            ->orderBy('id', 'DESC')
+            ->take(5)
+            ->get()
+            ->map(function ($p) {
+                $m = $p->statusMeta();
+                return [
+                    'reference' => $p->reference ?: ('PAG-' . $p->id),
+                    'concept' => $p->concept,
+                    'amount' => $p->formattedAmount(),
+                    'date' => $p->payment_date ?: optional($p->created_at)->format('Y-m-d'),
+                    'gateway' => optional($p->gateway)->name ?: ucfirst((string) $p->gateway_code),
+                    'status_label' => $m['label'],
+                    'badge_bg' => $m['badge_bg'],
+                    'badge_color' => $m['badge_color'],
+                    'url' => $p->reference ? route('frontoffice.pagos.comprobante', $p->reference) : null,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'success' => $payments->isNotEmpty(),
+            'payments' => $payments,
+            'message' => $payments->isEmpty() ? 'No encontramos pagos registrados con esa referencia o documento.' : '',
         ]);
     }
 

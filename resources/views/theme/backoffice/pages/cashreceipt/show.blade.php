@@ -82,13 +82,19 @@
                                 
                                 <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
                                     @foreach($gateways as $gateway)
-                                        @if(strtolower($gateway->type) == 'epayco' || strtolower($gateway->name) == 'epayco')
+                                        @php
+                                            $gwCode = method_exists($gateway, 'resolvedCode') ? $gateway->resolvedCode() : strtolower((string) $gateway->type);
+                                            $refRecibo = 'RECIBO-' . $cashreceipt->id . '-' . time();
+                                            $balCop = (int) round((float) $cashreceipt->balance);
+                                            $balCents = $balCop * 100;
+                                        @endphp
+                                        @if($gwCode === 'epayco' && !empty($gateway->public_key))
                                             <form>
                                                 <script
                                                     src="https://checkout.epayco.co/checkout.js"
                                                     class="epayco-button"
                                                     data-epayco-key="{{ $gateway->public_key }}"
-                                                    data-epayco-amount="{{ $cashreceipt->balance }}"
+                                                    data-epayco-amount="{{ $balCop }}"
                                                     data-epayco-name="Pago de Saldo - Recibo #{{ $cashreceipt->id }}"
                                                     data-epayco-description="Concepto: {{ $cashreceipt->concept }}"
                                                     data-epayco-currency="cop"
@@ -103,19 +109,53 @@
                                                     data-epayco-number-doc-billing="{{ $cashreceipt->document_number }}">
                                                 </script>
                                             </form>
-                                        @endif
-                                        
-                                        {{-- Aquí puedes agregar el if para Wompi o MercadoPago cuando los configures --}}
-                                        @if(strtolower($gateway->type) == 'wompi' || strtolower($gateway->name) == 'wompi')
-                                            <!-- Botón de Wompi -->
-                                            <form action="https://checkout.wompi.co/p/" method="GET">
-                                                <input type="hidden" name="public-key" value="{{ $gateway->public_key }}" />
-                                                <input type="hidden" name="currency" value="COP" />
-                                                <input type="hidden" name="amount-in-cents" value="{{ $cashreceipt->balance * 100 }}" />
-                                                <input type="hidden" name="reference" value="{{ 'RECIBO-'.$cashreceipt->id.'-'.time() }}" />
-                                                <input type="hidden" name="redirect-url" value="{{ url('/wompi/response') }}" />
-                                                <button type="submit" class="btn" style="background-color: #0000A0; color: white;">Pagar con Wompi</button>
+                                        @elseif($gwCode === 'wompi' && (!empty($gateway->public_key) || !empty($gateway->payment_url)))
+                                            @if(!empty($gateway->public_key))
+                                                @php
+                                                    $wompiHash = !empty($gateway->integrity_secret)
+                                                        ? hash('sha256', $refRecibo . $balCents . 'COP' . trim((string) $gateway->integrity_secret))
+                                                        : '';
+                                                @endphp
+                                                <form action="https://checkout.wompi.co/p/" method="GET">
+                                                    <input type="hidden" name="public-key" value="{{ $gateway->public_key }}" />
+                                                    <input type="hidden" name="currency" value="COP" />
+                                                    <input type="hidden" name="amount-in-cents" value="{{ $balCents }}" />
+                                                    <input type="hidden" name="reference" value="{{ $refRecibo }}" />
+                                                    @if($wompiHash)
+                                                        <input type="hidden" name="signature:integrity" value="{{ $wompiHash }}" />
+                                                    @endif
+                                                    <input type="hidden" name="redirect-url" value="{{ url('/pagos/respuesta/wompi?ref=' . $refRecibo) }}" />
+                                                    <button type="submit" class="btn" style="background-color: #1e1b4b; color: #ffffff !important; border-radius: 10px; text-transform: none; font-weight: 700;">Pagar con Wompi</button>
+                                                </form>
+                                            @else
+                                                <a href="{{ $gateway->payment_url }}" target="_blank" rel="noopener" class="btn" style="background-color: #1e1b4b; color: #ffffff !important; border-radius: 10px; text-transform: none; font-weight: 700;">Pagar con Wompi</a>
+                                            @endif
+                                        @elseif($gwCode === 'payu' && !empty($gateway->merchant_id) && !empty($gateway->account_id) && !empty($gateway->private_key))
+                                            @php
+                                                $payuSig = md5(trim($gateway->private_key) . '~' . trim($gateway->merchant_id) . '~' . $refRecibo . '~' . $balCop . '~COP');
+                                                $payuUrl = $gateway->test_mode === 'Si'
+                                                    ? 'https://sandbox.checkout.payulatam.com/ppp-web-gateway-payu/'
+                                                    : 'https://checkout.payulatam.com/ppp-web-gateway-payu/';
+                                            @endphp
+                                            <form action="{{ $payuUrl }}" method="POST">
+                                                <input type="hidden" name="merchantId" value="{{ $gateway->merchant_id }}">
+                                                <input type="hidden" name="accountId" value="{{ $gateway->account_id }}">
+                                                <input type="hidden" name="description" value="Pago de Saldo - Recibo #{{ $cashreceipt->id }}">
+                                                <input type="hidden" name="referenceCode" value="{{ $refRecibo }}">
+                                                <input type="hidden" name="amount" value="{{ $balCop }}">
+                                                <input type="hidden" name="tax" value="0">
+                                                <input type="hidden" name="taxReturnBase" value="0">
+                                                <input type="hidden" name="currency" value="COP">
+                                                <input type="hidden" name="signature" value="{{ $payuSig }}">
+                                                <input type="hidden" name="test" value="{{ $gateway->test_mode === 'Si' ? '1' : '0' }}">
+                                                <input type="hidden" name="buyerFullName" value="{{ $cashreceipt->received_from }}">
+                                                <input type="hidden" name="buyerEmail" value="pagos@consultamisinmuebles.com">
+                                                <input type="hidden" name="responseUrl" value="{{ url('/pagos/respuesta/payu?ref=' . $refRecibo) }}">
+                                                <input type="hidden" name="confirmationUrl" value="{{ url('/api/pagos/webhook/payu') }}">
+                                                <button type="submit" class="btn" style="background-color: #14532d; color: #ffffff !important; border-radius: 10px; text-transform: none; font-weight: 700;">Pagar con PayU</button>
                                             </form>
+                                        @elseif(!empty($gateway->payment_url))
+                                            <a href="{{ $gateway->payment_url }}" target="_blank" rel="noopener" class="btn" style="background-color: #1b5e20; color: #ffffff !important; border-radius: 10px; text-transform: none; font-weight: 700;">Pagar con {{ $gateway->name }}</a>
                                         @endif
                                     @endforeach
                                 </div>
