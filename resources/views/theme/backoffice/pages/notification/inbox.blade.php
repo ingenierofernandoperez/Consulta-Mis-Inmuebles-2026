@@ -108,7 +108,7 @@
                     </button>
                 @endif
                 @if($canManage)
-                    <a href="{{ route('backoffice.notification.index') }}" class="btn waves-effect waves-light" style="background: #1e293b; text-transform: none; border-radius: 8px;">
+                    <a href="{{ route('backoffice.notification.index') }}" class="btn waves-effect waves-light" style="background: #1e293b; color: #ffffff !important; text-transform: none; border-radius: 8px;">
                         <i class="material-icons left">settings</i>Gestionar CRUD
                     </a>
                     <a href="{{ route('backoffice.notification.create') }}" class="btn waves-effect waves-light" style="background: #6EB04F; text-transform: none; border-radius: 8px; font-weight: 600;">

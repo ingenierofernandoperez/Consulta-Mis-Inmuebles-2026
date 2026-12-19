@@ -130,7 +130,7 @@
                                     priceHtml +
                                 '</div>' +
                                 '<div style="font-size:11.5px; color:#64748b; margin-bottom: 12px; line-height:1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + (property.address ? property.address : '') + '</div>' +
-                                '<a href="/detalle-de-inmueble/' + property.slug + '" style="display:block; text-align:center; padding: 8px; background: #1b5e20; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 12px;">Ver Detalles</a>' +
+                                '<a href="/detalle-de-inmueble/' + property.slug + '" style="display:block; text-align:center; padding: 8px; background: #1b5e20; color: #ffffff !important; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 12px;">Ver Detalles</a>' +
                                 '</div>';
 
                             marker.bindPopup(contentString);

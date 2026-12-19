@@ -121,6 +121,29 @@
         color: #ffffff !important;
     }
 
+    .cmi-hero-chip-gold,
+    .cmi-hero-chip-gold:link,
+    .cmi-hero-chip-gold:visited {
+        background: linear-gradient(135deg, #fde047, #eab308);
+        border-color: #fde047;
+        color: #0f172a !important;
+        font-weight: 800;
+    }
+
+    .cmi-hero-chip-gold:hover,
+    .cmi-hero-chip-gold:focus {
+        background: #fef08a;
+        border-color: #fef08a;
+        color: #0f172a !important;
+    }
+
+    .cmi-hero-chip-dark,
+    .cmi-hero-chip-dark:link,
+    .cmi-hero-chip-dark:visited,
+    .cmi-hero-chip-dark:hover {
+        color: #ffffff !important;
+    }
+
     /* Main Content Body & 2-Column Layout */
     .cmi-mod-body {
         padding: 34px 0 56px;

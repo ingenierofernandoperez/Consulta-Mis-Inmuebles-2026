@@ -288,7 +288,7 @@
 
         .cmi-search-tab.active {
             background: #1b5e20;
-            color: #ffffff;
+            color: #ffffff !important;
             box-shadow: 0 3px 10px rgba(27, 94, 32, 0.25);
         }
 
@@ -377,7 +377,7 @@
             border-radius: 10px;
             border: none;
             background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
-            color: #ffffff;
+            color: #ffffff !important;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
@@ -618,6 +618,25 @@
             transform: translateY(-1px);
         }
 
+        .cmi-sec-link.cmi-sec-link-dark,
+        .cmi-sec-link.cmi-sec-link-dark:link,
+        .cmi-sec-link.cmi-sec-link-dark:visited {
+            color: #ffffff !important;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+        }
+
+        .cmi-sec-link.cmi-sec-link-dark i {
+            color: #fde68a !important;
+        }
+
+        .cmi-sec-link.cmi-sec-link-dark:hover,
+        .cmi-sec-link.cmi-sec-link-dark:focus {
+            color: #ffffff !important;
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(27, 94, 32, 0.3);
+        }
+
         /* Section Interactive Filter Toolbar */
         .cmi-filter-toolbar {
             display: flex;
@@ -706,7 +725,7 @@
             border-radius: 10px;
             border: none;
             background: #1b5e20;
-            color: #ffffff;
+            color: #ffffff !important;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
@@ -716,6 +735,7 @@
 
         .cmi-btn-load-more:hover {
             background: #14532d;
+            color: #ffffff !important;
             transform: translateY(-1px);
         }
 

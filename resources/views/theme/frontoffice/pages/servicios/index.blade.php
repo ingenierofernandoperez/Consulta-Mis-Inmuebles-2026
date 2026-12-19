@@ -24,7 +24,7 @@
                     <p class="cmi-mod-hero-sub">Soluciones integrales en venta, administración de arriendos, avalúos certificados R.A.A. / A.N.A. y asesoría legal inmobiliaria.</p>
                 </div>
                 <div class="cmi-mod-hero-pills">
-                    <a href="{{ route('frontoffice.catalogo.servicios') }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip" style="background:#fde047;color:#0f172a;border-color:#fde047;font-weight:800;">
+                    <a href="{{ route('frontoffice.catalogo.servicios') }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip cmi-hero-chip-gold" style="background:#fde047;color:#0f172a !important;border-color:#fde047;font-weight:800;">
                         <i class="fa fa-book"></i> Catálogo 3D (Flipbook)
                     </a>
                     <a href="{{ url('/contactanos') }}" class="cmi-hero-chip"><i class="fa fa-envelope-o"></i> Solicitar Cotización</a>

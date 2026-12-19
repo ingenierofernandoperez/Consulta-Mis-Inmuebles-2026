@@ -117,6 +117,22 @@
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
     }
 
+    .cmi-list-tab.cmi-list-tab-gold,
+    .cmi-list-tab.cmi-list-tab-gold:hover {
+        background: linear-gradient(135deg, #fde047, #eab308);
+        color: #0f172a !important;
+        border-color: #fde047;
+        font-weight: 800;
+    }
+
+    .cmi-list-tab.cmi-list-tab-gold-soft,
+    .cmi-list-tab.cmi-list-tab-gold-soft:hover {
+        background: rgba(253, 224, 71, 0.18);
+        color: #fde047 !important;
+        border-color: rgba(253, 224, 71, 0.5);
+        font-weight: 800;
+    }
+
     .cmi-tab-num {
         display: inline-flex;
         align-items: center;

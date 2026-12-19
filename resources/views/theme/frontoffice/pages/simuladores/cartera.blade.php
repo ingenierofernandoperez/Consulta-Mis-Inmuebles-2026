@@ -44,7 +44,7 @@
                     <input type="number" id="tasa_nueva" class="form-control" value="11.5" step="0.1">
                 </div>
                 
-                <button onclick="calcularCartera()" class="btn btn-default" style="background-color: #0f5132; color: #fff; border: none; padding: 10px 20px; font-weight: bold;">Simular Compra de Cartera</button>
+                <button onclick="calcularCartera()" class="btn btn-default" style="background-color: #0f5132; color: #ffffff !important; border: none; padding: 10px 20px; font-weight: bold;">Simular Compra de Cartera</button>
                 
                 <div id="resultado_cartera" style="margin-top: 25px; padding: 20px; background: #e6f0ff; border-radius: 5px; display: none;">
                     <h3 class="green-text" style="margin-top: 0;">Resultados de Simulación</h3>

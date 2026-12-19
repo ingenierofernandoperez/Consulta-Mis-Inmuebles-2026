@@ -574,6 +574,22 @@
             background: #14532d;
             color: #ffffff !important;
         }
+        .cmi-act-btn-3d,
+        .cmi-act-btn-3d:link,
+        .cmi-act-btn-3d:visited {
+            background: linear-gradient(135deg, #0f2d1d, #1b5e20);
+            border-color: #1b5e20;
+            color: #ffffff !important;
+        }
+        .cmi-act-btn-3d i {
+            color: #fde68a !important;
+        }
+        .cmi-act-btn-3d:hover,
+        .cmi-act-btn-3d:focus {
+            background: linear-gradient(135deg, #14532d, #2e7d32);
+            border-color: #2e7d32;
+            color: #ffffff !important;
+        }
 
         /* ==================== GALERÍA / SLIDER MODERNO DE FOTOS ==================== */
         .cmi-slider-stage {
@@ -1488,8 +1504,8 @@
                                     <a href="{{ url('/detalle-de-inmueble/' . $inmueble->slug . '/inmueble') }}" target="_blank" class="cmi-act-btn cmi-act-btn-pdf">
                                         <i class="fa fa-file-pdf-o"></i> Descargar Ficha PDF
                                     </a>
-                                    <a href="{{ route('frontoffice.catalogo.inmueble', $inmueble->slug ?: $inmueble->id) }}#page/1" target="_blank" rel="noopener" class="cmi-act-btn"
-                                        style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff;border-color:#1b5e20;">
+                                    <a href="{{ route('frontoffice.catalogo.inmueble', $inmueble->slug ?: $inmueble->id) }}#page/1" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-3d"
+                                        style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff !important;border-color:#1b5e20;">
                                         <i class="fa fa-book"></i> Revista 3D (Flipbook)
                                     </a>
                                     <a href="{{ $waShareUrl }}" target="_blank" rel="noopener" class="cmi-act-btn">

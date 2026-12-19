@@ -121,7 +121,7 @@
                             </div>
                         </div>
                         <div class="cmi-mod-hero-pills">
-                            <a href="{{ route('frontoffice.catalogo.servicio', $servicio->slug ?: $servicio->id) }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip" style="background:#fde047;color:#0f172a;border-color:#fde047;font-weight:800;">
+                            <a href="{{ route('frontoffice.catalogo.servicio', $servicio->slug ?: $servicio->id) }}#page/1" target="_blank" rel="noopener" class="cmi-hero-chip cmi-hero-chip-gold" style="background:#fde047;color:#0f172a !important;border-color:#fde047;font-weight:800;">
                                 <i class="fa fa-book"></i> Brochure 3D
                             </a>
                             <a href="#solicitar-servicio" class="cmi-hero-chip"><i class="fa fa-paper-plane"></i> Solicitar Servicio</a>

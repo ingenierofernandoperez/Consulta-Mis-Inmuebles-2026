@@ -37,7 +37,7 @@
                     </select>
                 </div>
                 
-                <button onclick="calcularGastos()" class="btn btn-default" style="background-color: #0f5132; color: #fff; border: none; padding: 10px 20px; font-weight: bold;">Simular Gastos</button>
+                <button onclick="calcularGastos()" class="btn btn-default" style="background-color: #0f5132; color: #ffffff !important; border: none; padding: 10px 20px; font-weight: bold;">Simular Gastos</button>
                 
                 <div id="resultado_gastos" style="margin-top: 25px; padding: 20px; background: #e6f0ff; border-radius: 5px; display: none;">
                     <h3 class="green-text" style="margin-top: 0;">Resultados de Simulación</h3>

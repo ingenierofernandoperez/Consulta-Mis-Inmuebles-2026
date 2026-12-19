@@ -78,21 +78,21 @@
                     </a>
                     @if($activeTab === 'rental')
                         <a href="{{ route('frontoffice.catalogo.arriendos') }}#page/1" target="_blank" rel="noopener"
-                            class="cmi-list-tab" style="background:linear-gradient(135deg,#ca8a04,#eab308);color:#0f172a;border-color:#fde047;font-weight:800;">
+                            class="cmi-list-tab cmi-list-tab-gold" style="background:linear-gradient(135deg,#fde047,#eab308);color:#0f172a !important;border-color:#fde047;font-weight:800;">
                             <i class="fa fa-book"></i> Revista 3D Arriendos
                         </a>
                     @elseif($activeTab === 'sale')
                         <a href="{{ route('frontoffice.catalogo.ventas') }}#page/1" target="_blank" rel="noopener"
-                            class="cmi-list-tab" style="background:linear-gradient(135deg,#ca8a04,#eab308);color:#0f172a;border-color:#fde047;font-weight:800;">
+                            class="cmi-list-tab cmi-list-tab-gold" style="background:linear-gradient(135deg,#fde047,#eab308);color:#0f172a !important;border-color:#fde047;font-weight:800;">
                             <i class="fa fa-book"></i> Revista 3D Ventas
                         </a>
                     @else
                         <a href="{{ route('frontoffice.catalogo.arriendos') }}#page/1" target="_blank" rel="noopener"
-                            class="cmi-list-tab" style="background:rgba(253,224,71,0.16);color:#fde047;border-color:rgba(253,224,71,0.45);font-weight:800;">
+                            class="cmi-list-tab cmi-list-tab-gold-soft" style="background:rgba(253,224,71,0.16);color:#fde047 !important;border-color:rgba(253,224,71,0.45);font-weight:800;">
                             <i class="fa fa-book"></i> Arriendos 3D
                         </a>
                         <a href="{{ route('frontoffice.catalogo.ventas') }}#page/1" target="_blank" rel="noopener"
-                            class="cmi-list-tab" style="background:rgba(253,224,71,0.16);color:#fde047;border-color:rgba(253,224,71,0.45);font-weight:800;">
+                            class="cmi-list-tab cmi-list-tab-gold-soft" style="background:rgba(253,224,71,0.16);color:#fde047 !important;border-color:rgba(253,224,71,0.45);font-weight:800;">
                             <i class="fa fa-book"></i> Ventas 3D
                         </a>
                     @endif

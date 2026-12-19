@@ -55,8 +55,8 @@
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <a href="{{ route('frontoffice.catalogo.arriendos') }}#page/1" target="_blank" rel="noopener" class="cmi-sec-link"
-                        style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff;border-color:#1b5e20;">
+                    <a href="{{ route('frontoffice.catalogo.arriendos') }}#page/1" target="_blank" rel="noopener" class="cmi-sec-link cmi-sec-link-dark"
+                        style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff !important;border-color:#1b5e20;">
                         <i class="fa fa-book"></i> Revista 3D Arriendos
                     </a>
                     <a href="{{ route('frontoffice.index.inmuebles-en-arriendo') }}" class="cmi-sec-link">
@@ -157,8 +157,8 @@
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <a href="{{ route('frontoffice.catalogo.ventas') }}#page/1" target="_blank" rel="noopener" class="cmi-sec-link"
-                        style="background:linear-gradient(135deg,#0e3a52,#1b5e20);color:#ffffff;border-color:#1b5e20;">
+                    <a href="{{ route('frontoffice.catalogo.ventas') }}#page/1" target="_blank" rel="noopener" class="cmi-sec-link cmi-sec-link-dark"
+                        style="background:linear-gradient(135deg,#0e3a52,#1b5e20);color:#ffffff !important;border-color:#1b5e20;">
                         <i class="fa fa-book"></i> Revista 3D Ventas
                     </a>
                     <a href="{{ route('frontoffice.index.inmuebles-en-venta') }}" class="cmi-sec-link">
