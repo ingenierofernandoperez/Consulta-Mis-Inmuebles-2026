@@ -9,6 +9,7 @@ use App\Models\State;
 use App\Models\City;
 use App\Models\Gender;
 use App\Models\Property;
+use App\Models\Service;
 use App\Models\Speciality;
 use App\Models\Status;
 use App\Models\TypeAgency;
@@ -45,7 +46,67 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set('America/Bogota');
         setlocale(LC_TIME, 'es_CO.utf8');
         Carbon::setLocale('es');
-        //Carbon::setToStringFormat('d-m-Y H:m:s A');
-        //Paginator::useBootstrap();
+
+        View::composer([
+            'theme.frontoffice.layouts.includes.header',
+            'theme.frontoffice.layouts.includes.navbar',
+            'theme.frontoffice.layouts.includes.navbar-header',
+            'theme.frontoffice.layouts.includes.contact',
+            'theme.frontoffice.layouts.includes.actions',
+        ], function ($view) {
+            if (!app()->bound('cmi.nav_shared')) {
+                try {
+                    $navServices = Service::with('type_service')
+                        ->where('active', 'Si')
+                        ->orderBy('name', 'ASC')
+                        ->get();
+                } catch (\Throwable $e) {
+                    try {
+                        $navServices = Service::where('active', 'Si')->orderBy('name', 'ASC')->get();
+                    } catch (\Throwable $e2) {
+                        $navServices = collect();
+                    }
+                }
+
+                try {
+                    $navCmi = Agency::where('active', 'Si')->orWhere('id', 1)->first();
+                } catch (\Throwable $e) {
+                    $navCmi = null;
+                }
+
+                $navCounts = [
+                    'all' => 0,
+                    'sale' => 0,
+                    'rent' => 0,
+                    'services' => $navServices->count(),
+                ];
+                try {
+                    $navCounts['all'] = Property::where('active', 'Si')->count();
+                    $navCounts['sale'] = Property::where('active', 'Si')->forSale()->count();
+                    $navCounts['rent'] = Property::where('active', 'Si')->forRent()->count();
+                } catch (\Throwable $e) {
+                    // Fallback seguro si faltan tablas en entornos mínimos
+                }
+
+                app()->instance('cmi.nav_shared', [
+                    'navServices' => $navServices,
+                    'navCmi' => $navCmi,
+                    'navCounts' => $navCounts,
+                ]);
+            }
+
+            $shared = app('cmi.nav_shared');
+            $view->with('navServices', $shared['navServices'])
+                 ->with('navCmi', $shared['navCmi'])
+                 ->with('navCounts', $shared['navCounts']);
+
+            $data = $view->getData();
+            if (empty($data['cmi']) && $shared['navCmi']) {
+                $view->with('cmi', $shared['navCmi']);
+            }
+            if (!array_key_exists('services', $data)) {
+                $view->with('services', $shared['navServices']);
+            }
+        });
     }
 }

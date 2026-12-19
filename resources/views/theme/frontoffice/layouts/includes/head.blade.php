@@ -124,4 +124,5 @@
             }
         }
     </style>
+    @include('theme.frontoffice.layouts.includes.header-styles')
     @yield('head')

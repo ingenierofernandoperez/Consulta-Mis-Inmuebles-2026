@@ -1,14 +1,23 @@
+@php
+    $topSubscribeUrl = \Illuminate\Support\Facades\Route::has('frontoffice.suscribirme')
+        ? route('frontoffice.suscribirme')
+        : url('suscribirme');
+@endphp
 <div class="actions">
-        <a href="{{ url('atencion-al-cliente') }}" style="font-size:14px;"><strong style="color: white;">PQRSF</strong></a>
-        <a href="{{ url('glosario') }}" style="font-size:14px;"><strong style="color: #E3B41C;">Glosario</strong></a>
-        <a href="{{ url('encuestas') }}" style="font-size:14px;"><strong style="color: white;">Encuestas</strong></a>
-        <a href="{{ url('preguntas-frecuentes') }}" style="font-size:14px;"><strong style="color: #E3B41C;">FAQ</strong></a>
+    <a href="{{ url('atencion-al-cliente') }}" class="cmi-top-link {{ request()->is('atencion-al-cliente*') ? 'is-active' : '' }}">PQRSF</a>
+    <a href="{{ url('glosario') }}" class="cmi-top-link is-gold {{ request()->is('glosario*') ? 'is-active' : '' }}">Glosario</a>
+    <a href="{{ url('encuestas') }}" class="cmi-top-link {{ request()->is('encuestas*') ? 'is-active' : '' }}">Encuestas</a>
+    <a href="{{ url('preguntas-frecuentes') }}" class="cmi-top-link is-gold {{ request()->is('preguntas-frecuentes*') ? 'is-active' : '' }}">FAQ</a>
+    <span class="cmi-top-sep" aria-hidden="true"></span>
     @guest
-        <a href="{{ route('frontoffice.suscribirme') }}" style="font-size:14px;"><strong style="color: white;">Suscribirme</strong></a>
-        <a href="{{ route('register') }}" class="promoted" style="font-size:14px;"><strong style="color: #E3B41C;">Registrarme</strong></a>
-        <a href="{{ route('login') }}" style="font-size:14px;"><strong style="color: white;">Ingresar</strong></a>
+        <a href="{{ $topSubscribeUrl }}" class="cmi-top-cta is-sub"><i class="fa fa-bell-o" aria-hidden="true"></i> Suscribirme</a>
+        <a href="{{ route('register') }}" class="cmi-top-cta is-reg promoted"><i class="fa fa-user-plus" aria-hidden="true"></i> Registrarme</a>
+        <a href="{{ route('login') }}" class="cmi-top-cta is-login"><i class="fa fa-sign-in" aria-hidden="true"></i> Ingresar</a>
     @else
-        <a href="{{ route('backoffice.administracion.show') }}" target="_self" style="font-size:14px;"><strong style="color: white;">Administrar</strong></a>
+        <a href="{{ route('backoffice.administracion.show') }}" target="_self" class="cmi-top-cta is-login">
+            <i class="fa fa-tachometer" aria-hidden="true"></i>
+            {{ \Illuminate\Support\Str::words(auth()->user()->name ?? 'Administrar', 1, '') }} · Panel
+        </a>
     @endguest
     @yield('actions')
 </div>
