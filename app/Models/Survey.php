@@ -136,7 +136,8 @@ class Survey extends Model
                     }
                 }
             }
-            return $created;
+            $sync = \App\Services\RealEstateSurveyCatalog::syncCatalog(!$onlyIfFew);
+            return $created + (int) ($sync['created'] ?? 0);
         } catch (\Throwable $e) {
             return 0;
         }

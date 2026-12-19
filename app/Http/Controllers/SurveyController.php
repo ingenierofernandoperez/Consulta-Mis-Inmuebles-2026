@@ -20,6 +20,9 @@ class SurveyController extends Controller
     public function index(Request $request)
     {
         $this->authorize('index', User::class); // using generic policy for admin access
+        if (!$request->ajax()) {
+            \App\Services\RealEstateSurveyCatalog::syncCatalog(false);
+        }
         if ($request->ajax()) {
             $surveys = Survey::withCount(['questions', 'responses'])->orderBy('id', 'DESC')->get();
             return DataTables::of($surveys)->addIndexColumn()
@@ -102,11 +105,14 @@ class SurveyController extends Controller
     public function seedDefaults()
     {
         $this->authorize('create', User::class);
-        $created = Survey::seedRecommended(false);
-        if ($created > 0) {
-            alert()->success('¡Encuestas alimentadas!', "Se cargaron {$created} encuestas inmobiliarias profesionales con sus secciones y preguntas.");
+        $sync = \App\Services\RealEstateSurveyCatalog::syncCatalog(true);
+        $extra = Survey::seedRecommended(false);
+        $totalCreated = (int) ($sync['created'] ?? 0) + (int) $extra;
+        $editedNote = !empty($sync['edited_sdsdsds']) ? ' Además se corrigió la encuesta de prueba [sdsdsds].' : '';
+        if ($totalCreated > 0 || !empty($sync['edited_sdsdsds'])) {
+            alert()->success('¡Catálogo sincronizado!', "Se cargaron {$totalCreated} encuestas inmobiliarias nuevas ({$sync['total']} totales en el portal).{$editedNote}");
         } else {
-            alert()->info('Catálogo completo', 'Todas las encuestas inmobiliarias sugeridas ya se encuentran registradas.');
+            alert()->info('Catálogo completo', "Todas las encuestas inmobiliarias sugeridas ya están cargadas ({$sync['total']} en total).");
         }
         return redirect()->route('backoffice.survey.index');
     }

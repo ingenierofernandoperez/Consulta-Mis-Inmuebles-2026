@@ -1941,16 +1941,51 @@ class IndexController extends Controller
         ]);
     }
 
-    public function index_survey()
+    public function index_survey(Request $request)
     {
-        // Alimenta automáticamente encuestas inmobiliarias profesionales si hay menos de 3 activas
+        // Corrige encuesta de prueba [sdsdsds] y alimenta automáticamente el catálogo de 102+ encuestas
+        \App\Services\RealEstateSurveyCatalog::syncCatalog(false);
         \App\Models\Survey::seedRecommended(true);
 
-        $surveys = \App\Models\Survey::withCount(['questions', 'responses'])
-        ->where('active', 'Si')
-        ->orderBy('id', 'DESC')
-        ->paginate(12);
-        
+        $q = trim((string) $request->input('q', ''));
+        $tema = trim((string) $request->input('tema', ''));
+        $validTemas = ['Inmobiliaria', 'Inmuebles', 'Avalúos', 'Propiedad Horizontal'];
+        if (!in_array($tema, $validTemas, true)) {
+            $tema = '';
+        }
+
+        $query = \App\Models\Survey::withCount(['questions', 'responses'])
+            ->where('active', 'Si');
+
+        if ($tema !== '') {
+            $query->where(function ($sub) use ($tema) {
+                $sub->where('description', 'like', '%Eje temático: ' . $tema . '%')
+                    ->orWhere('name', 'like', '%' . $tema . '%');
+            });
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', '%' . $q . '%')
+                    ->orWhere('description', 'like', '%' . $q . '%');
+            });
+        }
+
+        $surveys = $query->orderBy('id', 'DESC')
+            ->paginate(12)
+            ->appends($request->query());
+
+        $totalActiveSurveys = \App\Models\Survey::where('active', 'Si')->count();
+        $pillarCounts = [];
+        foreach ($validTemas as $tName) {
+            $pillarCounts[$tName] = \App\Models\Survey::where('active', 'Si')
+                ->where(function ($sub) use ($tName) {
+                    $sub->where('description', 'like', '%Eje temático: ' . $tName . '%')
+                        ->orWhere('name', 'like', '%' . $tName . '%');
+                })
+                ->count();
+        }
+
         $cmi = \App\Models\Agency::where('active', 'Si')
         ->orWhere('id', '=', 1)
         ->first();
@@ -1971,6 +2006,10 @@ class IndexController extends Controller
 
         return view('theme.frontoffice.pages.encuestas.index', [
             'surveys' => $surveys,
+            'totalActiveSurveys' => $totalActiveSurveys,
+            'pillarCounts' => $pillarCounts,
+            'selectedTema' => $tema,
+            'searchQuery' => $q,
             'cmi' => $cmi,
             'categories' => $categories,
             'status' => $status,
