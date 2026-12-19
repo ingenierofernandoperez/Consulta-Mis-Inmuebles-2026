@@ -14,7 +14,7 @@
     .cmi-auth-stage {
         position: relative;
         min-height: calc(100vh - 220px);
-        padding: 138px 20px 64px !important;
+        padding: 36px 20px 64px !important;
         background:
             radial-gradient(circle at 12% 18%, rgba(110, 176, 79, 0.16), transparent 38%),
             radial-gradient(circle at 88% 82%, rgba(227, 180, 28, 0.14), transparent 40%),
@@ -23,7 +23,7 @@
 
     @media (max-width: 991px) {
         .cmi-auth-stage {
-            padding: 112px 14px 48px !important;
+            padding: 24px 14px 48px !important;
         }
     }
 
@@ -190,21 +190,28 @@
     }
 
     .cmi-auth-ben-icon {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 10px;
         background: rgba(110, 176, 79, 0.28);
         border: 1px solid rgba(134, 239, 172, 0.35);
-        color: #fde047;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 15px;
+        color: #fde047 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 16px !important;
+        line-height: 1 !important;
         flex-shrink: 0;
         margin-top: 1px;
     }
 
-    .cmi-auth-benefits strong {
+    .cmi-auth-ben-icon i {
+        margin: 0 !important;
+        line-height: 1 !important;
+        color: #fde047 !important;
+    }
+
+    .cmi-auth-benefits li > div > strong {
         display: block;
         font-size: 13.5px;
         font-weight: 800;
@@ -212,7 +219,7 @@
         margin-bottom: 2px;
     }
 
-    .cmi-auth-benefits span {
+    .cmi-auth-benefits li > div > span {
         display: block;
         font-size: 12.2px;
         line-height: 1.45;
@@ -724,22 +731,23 @@
         height: 26px;
         border-radius: 50%;
         background: #eab308;
-        color: #0f172a;
-        font-size: 12px;
+        color: #0f172a !important;
+        font-size: 12px !important;
         font-weight: 900;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         flex-shrink: 0;
     }
 
-    .cmi-auth-step strong {
+    .cmi-auth-step > div > strong {
         display: block;
         font-size: 13.5px;
         color: #ffffff;
     }
 
-    .cmi-auth-step span {
+    .cmi-auth-step > div > span {
         display: block;
         font-size: 12px;
         color: rgba(226, 232, 240, 0.86);

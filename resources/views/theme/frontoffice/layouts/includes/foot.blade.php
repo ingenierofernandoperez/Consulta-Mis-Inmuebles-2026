@@ -74,6 +74,29 @@
             style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     @include('theme.frontoffice.layouts.includes.whatsapp-float')
+    <script type="text/javascript">
+        (function () {
+            function syncCmiFixedNavOffset() {
+                if (!document.body.classList.contains('navigation-fixed-top')) return;
+                var nav = document.querySelector('.navigation');
+                if (!nav) return;
+                var isFixed = window.getComputedStyle(nav).position === 'fixed';
+                var navHeight = isFixed ? Math.ceil(nav.getBoundingClientRect().height) : 0;
+                var hero = document.querySelector('.cmi-hero-banner');
+                if (hero) {
+                    hero.style.marginTop = navHeight + 'px';
+                } else {
+                    var content = document.getElementById('page-content');
+                    if (content && navHeight > 0) {
+                        content.style.paddingTop = (navHeight + 16) + 'px';
+                    }
+                }
+            }
+            document.addEventListener('DOMContentLoaded', syncCmiFixedNavOffset);
+            window.addEventListener('load', syncCmiFixedNavOffset);
+            window.addEventListener('resize', syncCmiFixedNavOffset);
+        })();
+    </script>
     @if(auth()->check() && session()->get('show_login_notifications_modal', false))
         @include('theme.backoffice.layouts.includes.notifications-modal')
     @endif

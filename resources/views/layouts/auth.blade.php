@@ -39,7 +39,7 @@
     @include('auth.partials.auth-styles')
     @yield('auth_head')
 </head>
-<body class="page-sub-page navigation-fixed-top cmi-auth-body" id="page-top" data-spy="scroll" data-target=".navigation" data-offset="90">
+<body class="page-sub-page cmi-auth-body" id="page-top">
     <div id="fb-root"></div>
     <script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_LA/sdk.js#xfbml=1&version=v15.0&appId=131647651863800&autoLogAppEvents=1"></script>
     <div class="wrapper">

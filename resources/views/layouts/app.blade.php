@@ -12,7 +12,7 @@ header("Pragma: no-cache");
     @include('theme.frontoffice.layouts.includes.meta')
     @include('theme.frontoffice.layouts.includes.head')
 </head>
-<body class="page-homepage navigation-fixed-top page-slider page-slider-search-box" id="page-top" data-spy="scroll" data-target=".navigation" data-offset="90">
+<body class="page-sub-page" id="page-top">
     <div id="fb-root"></div>
     <script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_LA/sdk.js#xfbml=1&version=v15.0&appId=131647651863800&autoLogAppEvents=1" nonce="EWBYf2HG"></script>
     <script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_LA/sdk.js#xfbml=1&version=v15.0&appId=131647651863800&autoLogAppEvents=1" nonce="j8cWUBDI"></script>
@@ -51,11 +51,8 @@ header("Pragma: no-cache");
             @include('theme.frontoffice.layouts.includes.header')
         </div>
     </div>
-    <div id="page-content">
-        {{--@include('theme.frontoffice.layouts.includes.breadcrumb')--}}
-        <p style="margin-top: 100px;">
-            @yield('content')
-        </p>
+    <div id="page-content" style="padding-top: 24px;">
+        @yield('content')
     </div>
     @include('theme.frontoffice.layouts.includes.page-footer')
 </div>

@@ -7,8 +7,7 @@
     @include('theme.frontoffice.layouts.includes.head')
 </head>
 
-<body class="page-homepage navigation-fixed-top page-slider" id="page-top" data-spy="scroll" data-target=".navigation"
-    data-offset="90">
+<body class="page-homepage page-slider" id="page-top">
     <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MWC5KBX"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

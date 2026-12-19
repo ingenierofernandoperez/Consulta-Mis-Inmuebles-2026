@@ -24,7 +24,7 @@
         /* Hero Dynamic Carousel Banner */
         .cmi-hero-banner {
             width: 100%;
-            margin-top: 138px;
+            margin-top: 156px;
             background: #0b1f14;
             position: relative;
             overflow: hidden;
