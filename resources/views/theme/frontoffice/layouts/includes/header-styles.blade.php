@@ -312,12 +312,18 @@
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
+        gap: 12px !important;
         margin: 0 !important;
         flex-shrink: 0;
     }
+    .navigation .navbar .navbar-header::before,
+    .navigation .navbar .navbar-header::after {
+        display: none !important;
+        content: none !important;
+    }
     .navigation .navbar .navbar-brand {
         width: auto !important;
-        max-width: 245px !important;
+        max-width: 315px !important;
         height: auto !important;
         line-height: 1 !important;
         padding: 0 !important;
@@ -325,6 +331,7 @@
         float: none !important;
         display: inline-flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
     }
     .navigation .navbar .navbar-brand a {
         display: inline-flex !important;
@@ -336,25 +343,38 @@
         transform: scale(1.02);
     }
     .navigation .navbar .navbar-brand img {
-        max-height: 50px !important;
-        max-width: 230px !important;
+        max-height: 66px !important;
+        max-width: 305px !important;
         width: auto !important;
+        height: auto !important;
         margin: 0 !important;
         display: block;
+        object-fit: contain;
         transition: max-height 0.22s ease;
     }
     .navigation.is-cmi-scrolled .navbar .navbar-brand img {
-        max-height: 44px !important;
+        max-height: 54px !important;
     }
 
     /* Botón Hamburguesa Moderno */
     .navigation .navbar .navbar-toggle.cmi-nav-toggle {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
         float: none !important;
         margin: 0 !important;
-        padding: 9px 10px !important;
-        border-radius: 11px !important;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+        border-radius: 12px !important;
         border: 1.5px solid #cbd5e1 !important;
         background: #f8fafc !important;
+        flex-shrink: 0 !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
         transition: all 0.2s ease;
     }
     .navigation .navbar .navbar-toggle.cmi-nav-toggle:hover,
@@ -366,7 +386,13 @@
         background-color: #0b2416 !important;
         width: 22px !important;
         height: 2.5px !important;
+        margin: 0 !important;
         border-radius: 99px;
+    }
+    @media (min-width: 992px) {
+        .navigation .navbar .navbar-toggle.cmi-nav-toggle {
+            display: none !important;
+        }
     }
 
     /* Menú principal escritorio */
@@ -773,6 +799,10 @@
         .cmi-top-loc-tag {
             display: none !important;
         }
+        .navigation .navbar .navbar-brand img {
+            max-height: 58px !important;
+            max-width: 255px !important;
+        }
         .navigation .navbar .navbar-nav.cmi-main-nav > li > a {
             padding: 8px 9px !important;
             font-size: 13px !important;
@@ -783,6 +813,11 @@
     }
 
     @media (max-width: 991px) {
+        .navigation > .container,
+        .navigation .secondary-navigation > .container {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
         .navigation .secondary-navigation > .container {
             justify-content: center !important;
             gap: 6px 10px !important;
@@ -795,20 +830,30 @@
         }
         .navigation .navbar {
             display: block !important;
-            padding: 8px 0 !important;
-            min-height: 58px !important;
+            padding: 10px 0 !important;
+            min-height: 68px !important;
         }
         .navigation .navbar .navbar-header {
             width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+        }
+        .navigation .navbar .navbar-brand {
+            max-width: calc(100% - 58px) !important;
+        }
+        .navigation .navbar .navbar-brand img {
+            max-height: 62px !important;
+            max-width: 100% !important;
         }
         .navigation .navbar .navbar-toggle.cmi-nav-toggle {
-            display: inline-block !important;
+            display: inline-flex !important;
         }
         .navigation .navbar .collapse.bs-navbar-collapse {
             display: none !important;
             width: 100% !important;
-            margin-top: 10px !important;
-            padding: 10px 0 6px !important;
+            margin: 12px 0 0 !important;
+            padding: 12px 0 6px !important;
             border-top: 1px solid #e2e8f0 !important;
         }
         .navigation .navbar .collapse.bs-navbar-collapse.in,
@@ -819,23 +864,94 @@
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
-            gap: 4px !important;
+            gap: 7px !important;
             width: 100% !important;
         }
         .navigation .navbar .navbar-nav.cmi-main-nav > li > a {
             width: 100% !important;
-            justify-content: space-between !important;
-            padding: 11px 12px !important;
-            font-size: 14px !important;
+            justify-content: flex-start !important;
+            gap: 12px !important;
+            padding: 9px 12px !important;
+            font-size: 14.5px !important;
+            font-weight: 700 !important;
+            text-align: left !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            color: #0f172a !important;
         }
         .navigation .navbar .navbar-nav.cmi-main-nav > li > a::after {
             display: none !important;
         }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > a i.cmi-nav-ico {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 9px !important;
+            background: #e8f5e9 !important;
+            color: #1b5e20 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.active > a,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > a,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li:hover > a {
+            background: #ecfdf5 !important;
+            border-color: #86efac !important;
+            color: #14532d !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.active > a i.cmi-nav-ico,
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > a i.cmi-nav-ico {
+            background: linear-gradient(135deg, #1b5e20, #6eb04f) !important;
+            color: #ffffff !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > a .cmi-nav-badge {
+            margin-left: 2px !important;
+            height: 21px;
+            min-width: 24px;
+            padding: 0 7px;
+            font-size: 11px;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li > a .cmi-nav-caret {
+            margin-left: auto !important;
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 8px !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 11px !important;
+            color: #475569 !important;
+            flex-shrink: 0 !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.is-open > a .cmi-nav-caret {
+            background: #1b5e20 !important;
+            border-color: #1b5e20 !important;
+            color: #ffffff !important;
+        }
         .navigation .navbar .navbar-nav.cmi-main-nav > li.cmi-nav-pagos {
-            margin: 6px 0 0 !important;
+            margin: 6px 0 2px !important;
         }
         .navigation .navbar .navbar-nav.cmi-main-nav > li.cmi-nav-pagos > a {
             justify-content: center !important;
+            gap: 9px !important;
+            padding: 13px 16px !important;
+            font-size: 15px !important;
+            border: none !important;
+            border-radius: 12px !important;
+            background: linear-gradient(135deg, #f5c451 0%, #e3b41c 100%) !important;
+            color: #0b2416 !important;
+        }
+        .navigation .navbar .navbar-nav.cmi-main-nav > li.cmi-nav-pagos > a i.cmi-nav-ico {
+            width: auto !important;
+            height: auto !important;
+            background: transparent !important;
+            color: #14532d !important;
+            font-size: 16px !important;
         }
 
         /* Dropdowns en acordeón móvil */
@@ -847,10 +963,10 @@
             left: auto !important;
             transform: none !important;
             box-shadow: none !important;
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
             border-radius: 12px !important;
-            margin: 4px 0 8px !important;
+            margin: 6px 0 4px !important;
             display: none !important;
             opacity: 1 !important;
             visibility: visible !important;
@@ -891,8 +1007,8 @@
             padding: 3px 8px !important;
         }
         .navigation .navbar .navbar-brand img {
-            max-height: 40px !important;
-            max-width: 190px !important;
+            max-height: 56px !important;
+            max-width: 100% !important;
         }
     }
 </style>
