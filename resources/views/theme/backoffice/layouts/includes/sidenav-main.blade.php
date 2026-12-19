@@ -155,6 +155,7 @@
                             <ul class="collapsible" data-collapsible="accordion">
                                 <li><a href="{{ route('backoffice.typebanner.index') }}"><i class="material-icons iconosGrandes">more_vert</i><span data-i18n="Tipos de Banner">Tipos</span></a></li>
                                 <li><a href="{{ route('backoffice.banner.index') }}"><i class="material-icons iconosGrandes">store</i><span data-i18n="Banner">Banner</span></a></li>
+                                <li><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons iconosGrandes">campaign</i><span data-i18n="Ventana Emergente">Ventana Emergente</span></a></li>
                             </ul>
                         </div>
                     </li>
@@ -259,6 +260,7 @@
         <li><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons iconosGrandes">dashboard</i><span>Panel Principal</span></a></li>
         <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">inbox</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
+        <li><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons iconosGrandes">campaign</i><span>Banner Emergente</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>

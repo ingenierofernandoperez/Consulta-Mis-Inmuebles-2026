@@ -1943,9 +1943,13 @@ class IndexController extends Controller
 
     public function index_survey()
     {
-        $surveys = \App\Models\Survey::where('active', 'Si')
+        // Alimenta automáticamente encuestas inmobiliarias profesionales si hay menos de 3 activas
+        \App\Models\Survey::seedRecommended(true);
+
+        $surveys = \App\Models\Survey::withCount(['questions', 'responses'])
+        ->where('active', 'Si')
         ->orderBy('id', 'DESC')
-        ->paginate(10);
+        ->paginate(12);
         
         $cmi = \App\Models\Agency::where('active', 'Si')
         ->orWhere('id', '=', 1)

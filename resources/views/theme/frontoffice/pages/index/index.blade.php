@@ -1680,11 +1680,6 @@
                     jQuery(window).on('load', function() {
                         syncHeroTopOffset();
                         restoreNativeSelects();
-                        setTimeout(function() {
-                            if (jQuery('#introModal').length) {
-                                jQuery('#introModal').modal('show');
-                            }
-                        }, 500);
                     });
                 }
             })();

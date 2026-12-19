@@ -34,6 +34,7 @@ class SitemapController extends Controller
                 ['loc' => $baseUrl . '/contactanos', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.80'],
                 ['loc' => $baseUrl . '/pagos', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.70'],
                 ['loc' => $baseUrl . '/atencion-al-cliente', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.65'],
+                ['loc' => $baseUrl . '/encuestas', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.72'],
                 ['loc' => $baseUrl . '/preguntas-frecuentes', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.70'],
                 ['loc' => $baseUrl . '/glosario', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.70'],
                 ['loc' => $baseUrl . '/simulador-credito-hipotecario', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.75'],

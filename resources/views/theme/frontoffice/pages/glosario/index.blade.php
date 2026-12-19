@@ -1,395 +1,357 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <title>{{ 'Glosario Inmobiliario - '.config('app.name') }}</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Nuestro glosario inmobiliario es una recopilación de términos y conceptos clave relacionados
-    con el sector de bienes raíces. Este recurso sirve como una guía útil para personas que trabajan en el campo inmobiliario, así
-    como para aquellos que están buscando comprar, vender o alquilar una propiedad. Incluye definiciones claras y concisas de términos
-    como hipoteca, avalúo, plusvalía, arrendamiento, entre otros, lo que ayuda a aclarar dudas y a comprender mejor el proceso y el
-    lenguaje utilizado en transacciones inmobiliarias. Un glosario inmobiliario bien elaborado puede ser una herramienta invaluable para
-    mejorar la comunicación y facilitar la comprensión en el mercado inmobiliario."/>
-    <meta name="keywords" content="{{ $inmueble->status->name.' '.$inmueble->category->name.' en el Barrio '.$inmueble->neighborhood->neighborhood_name.' de '.$inmueble->city->city_name.' - '.$inmueble->state->state_name.' en '.$inmueble->country->country_name }}"/>
-    <meta name="subject" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
-    <meta name="site_title" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
-    <meta name="author" content="Consulta Mis Inmuebles S.A.S."/>
-    <meta name="creator" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-    <meta name="designer" content="Ingeniero Fernando Pérez www.ingenierofernandoperez.com"/>
-    <meta name="copyright" content="Ingeniero Fernando Pérez"/>
-    <meta name="distribution" content="global"/>
-    <meta name="resource-type" content="document"/>
-    <meta name="audience" content="all"/>
-    <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
-    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
-    <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
-    <meta name="google-signin-scope" content="profile email"/>
-    <meta name="revisit-after" content="2 days"/>
-    <meta name="rating" content="General"/>
-    <meta name="language" content="es"/>
-    <meta name="apple-mobile-web-app-capable" content="yes"/>
-    <meta name="google" content="translate"/>
-    <meta name="classification" content="Business"/>
-    <meta name="geo.placename" content="{{ $inmueble->city->city_name }}"/>
-    <meta name="ICBM" content="4.445966272512654, -75.24363185767082"/>
-    <meta name="geo.position" content="4.445966272512654, -75.24363185767082"/>
-    <meta name="DC.title" content="Geo Tag Validator"/>
-    <meta property="fb:app_id" content="131647651863800"/>
-    <meta property="og:locale" content="es_ES"/>
-    <meta property="og:type" content="website"/>
-    <meta property="og:site_name" content="{{ config('app.name') }}"/>
-    <meta property="og:title" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
-    <meta property="og:description" content="Nuestro glosario inmobiliario es una recopilación de términos y conceptos clave relacionados
-    con el sector de bienes raíces. Este recurso sirve como una guía útil para personas que trabajan en el campo inmobiliario, así
-    como para aquellos que están buscando comprar, vender o alquilar una propiedad. Incluye definiciones claras y concisas de términos
-    como hipoteca, avalúo, plusvalía, arrendamiento, entre otros, lo que ayuda a aclarar dudas y a comprender mejor el proceso y el
-    lenguaje utilizado en transacciones inmobiliarias. Un glosario inmobiliario bien elaborado puede ser una herramienta invaluable para
-    mejorar la comunicación y facilitar la comprensión en el mercado inmobiliario."/>
-    <meta property="og:url" content="{{ url('glosario') }}"/>
-    <meta property="og:type" content="website"/>
-    <meta property="og:image" content="{{ url('https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png') }}"/>
-    <meta property="og:image:width" content="600"/>
-	<meta property="og:image:height" content="153"/>
-    <meta property="og:image:type" content="image/png"/>
-    <meta property="article:author" content="{{ $user->ceo->fullname }}"/>
-    <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
-    <meta property="article:published_time" content="{{ $inmueble->created_at }}"/>
-    <meta property="article:modified_time" content="{{ $inmueble->updated_at }}"/>
-    <meta property="og:description" content="Nuestro glosario inmobiliario es una recopilación de términos y conceptos clave relacionados
-    con el sector de bienes raíces. Este recurso sirve como una guía útil para personas que trabajan en el campo inmobiliario, así
-    como para aquellos que están buscando comprar, vender o alquilar una propiedad. Incluye definiciones claras y concisas de términos
-    como hipoteca, avalúo, plusvalía, arrendamiento, entre otros, lo que ayuda a aclarar dudas y a comprender mejor el proceso y el
-    lenguaje utilizado en transacciones inmobiliarias. Un glosario inmobiliario bien elaborado puede ser una herramienta invaluable para
-    mejorar la comunicación y facilitar la comprensión en el mercado inmobiliario."/>
-    <meta name="theme-color" content="#6EB04F"/>
-    <meta name="brand_video_player_color" content="#6EB04F"/>
-    <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-	<meta name="bingbot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-    <meta name="meta-category" content="{{ $inmueble->status->name.' '.$inmueble->category->name }}"/>
-    <meta name="twitter:card" content="summary_large_image"/>
-	<meta name="twitter:title" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
-	<meta name="twitter:description" content="Nuestro glosario inmobiliario es una recopilación de términos y conceptos clave relacionados
-    con el sector de bienes raíces. Este recurso sirve como una guía útil para personas que trabajan en el campo inmobiliario, así
-    como para aquellos que están buscando comprar, vender o alquilar una propiedad. Incluye definiciones claras y concisas de términos
-    como hipoteca, avalúo, plusvalía, arrendamiento, entre otros, lo que ayuda a aclarar dudas y a comprender mejor el proceso y el
-    lenguaje utilizado en transacciones inmobiliarias. Un glosario inmobiliario bien elaborado puede ser una herramienta invaluable para
-    mejorar la comunicación y facilitar la comprensión en el mercado inmobiliario."/>
-	<meta name="twitter:image" content="{{ url('https://consultamisinmuebles.com/images/agencies/long_logo/901575056-8.png') }}" />
-	<meta name="twitter:creator" content="@InmueblesCMI"/>
-	<meta name="twitter:site" content="@InmueblesCMI"/>
-    <meta name="twitter:label1" content="Publicado por"/>
-	<meta name="twitter:data1" content="{{ $user->ceo->fullname }}"/>
-	<meta name="twitter:label2" content="{{ 'Glosario Inmobiliario - '.config('app.name') }}"/>
-	<meta name="twitter:data2" content="3 minutos"/>
-    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('glosario')) }}"/>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
-     crossorigin="anonymous"></script>
-    @include('theme.frontoffice.layouts.includes.head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/magnific-popup/magnific-popup.css') }}">
-    {{--<style>
-        .row {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0 4px;
-}
+@extends('theme.frontoffice.layouts.template')
 
-/* Create four equal columns that sits next to each other */
-.column {
-  flex: 25%;
-  max-width: 25%;
-  padding: 0 4px;
-}
+@section('title', 'Glosario Inmobiliario y Términos de Bienes Raíces | ' . config('app.name'))
+@section('meta_description', 'Consulta definiciones claras de términos inmobiliarios, jurídicos y financieros: avalúo, hipoteca, plusvalía, arrendamiento, matrícula inmobiliaria, canon y más.')
 
-.column img {
-  margin-top: 8px;
-  vertical-align: middle;
-  width: 100%;
-}
+@section('body_class', 'cmi-fullwidth-page')
 
-/* Responsive layout - makes a two column-layout instead of four columns */
-@media screen and (max-width: 800px) {
-  .column {
-    flex: 50%;
-    max-width: 50%;
-  }
-}
+@section('head')
+    @include('theme.frontoffice.layouts.includes.module-pages-styles')
+    @php
+        $glossarySchemaItems = [];
+        foreach ($glossaries as $gl) {
+            $glossarySchemaItems[] = [
+                '@type' => 'DefinedTerm',
+                'name' => (string) $gl->name,
+                'description' => trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $gl->description)))),
+            ];
+        }
+        $glossarySchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'DefinedTermSet',
+            'name' => 'Glosario Inmobiliario — Consulta Mis Inmuebles S.A.S.',
+            'url' => 'https://consultamisinmuebles.com/glosario',
+            'hasDefinedTerm' => $glossarySchemaItems,
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($glossarySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <style>
+        .cmi-kb-toolbar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+        }
+        .cmi-kb-search-wrap { position: relative; margin-bottom: 12px; }
+        .cmi-kb-search-wrap i {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            color: #1b5e20; font-size: 16px;
+        }
+        .cmi-kb-search {
+            width: 100%; height: 46px; border-radius: 11px; border: 1.5px solid #cbd5e1;
+            padding: 0 16px 0 44px; font-size: 14px; color: #0f172a; background: #f8fafc;
+            transition: all 0.18s ease;
+        }
+        .cmi-kb-search:focus {
+            outline: none; border-color: #1b5e20; background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12);
+        }
+        .cmi-kb-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cmi-kb-pill {
+            border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
+            padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .cmi-kb-pill:hover { border-color: #6eb04f; color: #1b5e20; background: #f0fdf4; }
+        .cmi-kb-pill.active { background: #1b5e20; border-color: #1b5e20; color: #ffffff; }
 
-/* Responsive layout - makes the two columns stack on top of each other instead of next to each other */
-@media screen and (max-width: 600px) {
-  .column {
-    flex: 100%;
-    max-width: 100%;
-  }
-}
-    </style>--}}
-</head>
+        .cmi-gl-list { display: flex; flex-direction: column; gap: 14px; }
+        .cmi-gl-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #6eb04f;
+            border-radius: 14px; padding: 20px 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .cmi-gl-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08); }
+        .cmi-gl-head {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+        }
+        .cmi-gl-title-wrap { display: flex; align-items: center; gap: 11px; }
+        .cmi-gl-letter {
+            width: 38px; height: 38px; border-radius: 11px;
+            background: linear-gradient(135deg, #0f2d1d, #1b5e20); color: #fde047;
+            font-size: 17px; font-weight: 900; display: inline-flex; align-items: center;
+            justify-content: center; flex-shrink: 0;
+        }
+        .cmi-gl-title { margin: 0 !important; font-size: 19px !important; font-weight: 800 !important; color: #0f172a !important; line-height: 1.25; }
+        .cmi-gl-cat {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0;
+            padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+        }
+        .cmi-gl-desc { font-size: 14.2px; line-height: 1.7; color: #334155; margin-bottom: 14px; }
+        .cmi-gl-foot {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #f1f5f9;
+            font-size: 12.5px; color: #64748b;
+        }
+        .cmi-vote-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .cmi-vote-btn {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+            border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc;
+            color: #1e293b !important; font-size: 12px; font-weight: 700; text-decoration: none !important;
+            transition: all 0.15s ease;
+        }
+        .cmi-vote-btn:hover { border-color: #1b5e20; background: #ecfdf5; color: #1b5e20 !important; }
+        .cmi-vote-btn .vbadge {
+            padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #ffffff;
+        }
+        .cmi-vote-btn.yes .vbadge { background: #16a34a; }
+        .cmi-vote-btn.no .vbadge { background: #dc2626; }
+    </style>
+@endsection
 
-<body class="page-sub-page page-faq" id="page-top">
-    <div class="wrapper">
-        <div class="navigation">
-            <div class="secondary-navigation" style="background-color: #000000;">
-                <div class="container">
-                    <div class="contact">
-                        @include('theme.frontoffice.layouts.includes.contact')
-                    </div>
-                    <div class="user-area">
-                        @include('theme.frontoffice.layouts.includes.actions')
-                        @include('theme.frontoffice.layouts.includes.language-bar')
-                    </div>
+@section('content')
+@php
+    $glCategories = collect($glossaries->items())->pluck('type_glossary')->filter()->unique()->sort()->values();
+    $glLetters = collect($glossaries->items())->map(function ($g) {
+        return mb_strtoupper(mb_substr(trim((string) $g->name), 0, 1, 'UTF-8'), 'UTF-8');
+    })->filter()->unique()->sort()->values();
+    $glTotal = method_exists($glossaries, 'total') ? $glossaries->total() : count($glossaries);
+@endphp
+<div class="cmi-mod-page">
+    <section class="cmi-mod-hero">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-hero-inner">
+                <div>
+                    <nav class="cmi-mod-crumb" aria-label="Ruta de navegación">
+                        <a href="{{ url('/') }}"><i class="fa fa-home"></i> Inicio</a>
+                        <span>/</span>
+                        <span>Glosario Inmobiliario</span>
+                    </nav>
+                    <h1>Glosario Inmobiliario</h1>
+                    <p class="cmi-mod-hero-sub">
+                        Diccionario práctico con <strong>{{ $glTotal }}</strong> términos clave de finca raíz, contratos, avalúos, propiedad horizontal y trámites notariales en Colombia.
+                    </p>
+                </div>
+                <div class="cmi-mod-hero-pills">
+                    <a href="{{ route('frontoffice.preguntas-frecuentes.index') }}" class="cmi-hero-chip"><i class="fa fa-question-circle"></i> Preguntas Frecuentes</a>
+                    <a href="{{ route('frontoffice.encuestas.index') }}" class="cmi-hero-chip"><i class="fa fa-check-square-o"></i> Encuestas</a>
+                    <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, tengo una duda sobre un término inmobiliario del glosario.') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
+                        <i class="fa fa-whatsapp"></i> Consultar Asesor
+                    </a>
                 </div>
             </div>
-            <div class="container">
-                @include('theme.frontoffice.layouts.includes.header')
-            </div>
         </div>
-        <div id="page-content">
-            {{--<div class="container">
-                <ol class="breadcrumb">
-                    <li><a href="{{ url('/') }}">Inicio</a></li>
-                    <li class="active green-text">Detalle de Inmueble con Código {{ $inmueble->code }}</li>
-                </ol>
-            </div>--}}
-<div class="container">
-    <div class="row">
-        <div class="col-md-9 col-sm-9">
-            <section id="faq">
-                <header><h1 class="center">Glosario de La <strong>Agencia Inmobiliaria</strong><br /><span class="green-text">Consulta Mis Inmuebles S.A.S.</span></h1></header>
-                <br />
-                <div class="form-group" style="margin-bottom: 30px;">
-                    <input type="text" id="search-glossary" class="form-control" placeholder="Buscar en el glosario..." style="border: 1px solid #79B828; border-radius: 5px; padding: 10px;">
-                </div>
-                <div id="glossaries">
-                @foreach ($glossaries as $glossary)
-                    <article class="faq glossary-item" id="{{ $glossary->slug }}">
-                        <figure class="icon">✔</figure>
-                        <div class="wrapper">
-                            <header class="green-text glossary-title" style="font-size:1.3em;">{{ $glossary->name }}<br /><small class="black-text">({{ $glossary->type_glossary }})</small></header>
-                            <span class="justify black-text glossary-desc" style="text-align:justify !important; color:black !important;">{!! $glossary->description !!}</span>
-                            <aside id="glossary-vote-{{ $glossary->id }}" style="margin-top: 15px; display: flex; align-items: center; flex-wrap: wrap;" class="black-text">
-                                <span style="margin-right: 15px;">¿Te resultó útil esta respuesta?</span>
-                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="yes" style="position:relative; margin-right: 15px; text-decoration: none;">Si
-                                    <span class="badge" id="vote-yes-{{ $glossary->id }}" style="position:absolute; top:-10px; right:-15px; background-color:#79B828; color:white; border-radius:50%; padding: 2px 6px; font-size:10px;">{{ $glossary->useful_yes }}</span>
-                                </a>
-                                <a href="#" class="btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="no" style="position:relative; margin-right: 20px; text-decoration: none;">No
-                                    <span class="badge" id="vote-no-{{ $glossary->id }}" style="position:absolute; top:-10px; right:-15px; background-color:#d9534f; color:white; border-radius:50%; padding: 2px 6px; font-size:10px;">{{ $glossary->useful_no }}</span>
-                                </a>
-                                <a href="https://api.whatsapp.com/send?text={{ urlencode('*'.$glossary->name."*\n\n".strip_tags(html_entity_decode($glossary->description))."\n\n- Consulta Mis Inmuebles S.A.S.") }}" target="_blank" class="btn-glossary-share" style="color: #25D366; text-decoration: none; border: 1px solid #25D366; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: auto;">
-                                    <i class="fa fa-whatsapp"></i> Compartir
-                                </a>
-                                <span style="margin-left: 15px;">| <span class="black-text">Fuente:</span> <a href="{{ $glossary->link }}" rel="follow"><span class="green-text">{{ $glossary->font }}</span></a></span>
-                            </aside>
+    </section>
+
+    <section class="cmi-mod-body">
+        <div class="cmi-fluid">
+            <div class="cmi-mod-layout">
+                <div>
+                    {{-- Buscador + Filtros por Letra y Categoría --}}
+                    <div class="cmi-kb-toolbar">
+                        <div class="cmi-kb-search-wrap">
+                            <i class="fa fa-search"></i>
+                            <input type="text" id="search-glossary" class="cmi-kb-search"
+                                placeholder="Buscar término o definición (ej: avalúo, hipoteca, canon, plusvalía)..." autocomplete="off">
                         </div>
-                    </article>
-                @endforeach
-                </div>
-                <div class="text-center custom-pagination">
-                    <style>
-                        .custom-pagination .pagination {
-                            display: inline-flex;
-                            flex-wrap: wrap;
-                            gap: 5px;
-                            justify-content: center;
-                        }
-                        .custom-pagination .pagination > li > a,
-                        .custom-pagination .pagination > li > span {
-                            color: #79B828;
-                            border-color: transparent;
-                            background-color: #f3f3f3;
-                            font-weight: bold;
-                            width: 40px;
-                            height: 40px;
-                            line-height: 40px;
-                            padding: 0;
-                            text-align: center;
-                            border-radius: 50% !important; /* Burbujas */
-                            display: inline-block;
-                            margin: 0 2px;
-                            transition: all 0.3s;
-                        }
-                        .custom-pagination .pagination > li:first-child > a,
-                        .custom-pagination .pagination > li:first-child > span,
-                        .custom-pagination .pagination > li:last-child > a,
-                        .custom-pagination .pagination > li:last-child > span {
-                            width: auto;
-                            border-radius: 20px !important;
-                            padding: 0 15px;
-                        }
-                        .custom-pagination .pagination > .active > a,
-                        .custom-pagination .pagination > .active > span,
-                        .custom-pagination .pagination > .active > a:hover,
-                        .custom-pagination .pagination > .active > span:hover {
-                            background-color: #79B828;
-                            border-color: #79B828;
-                            color: white;
-                        }
-                        .custom-pagination .pagination > li > a:hover {
-                            background-color: #79B828;
-                            color: white;
-                            opacity: 0.8;
-                        }
-                        /* Ocultar iconos svg de tailwind si intentan cargar */
-                        .custom-pagination svg {
-                            display: none;
-                        }
-                    </style>
-                    {!! $glossaries->links('pagination::bootstrap-4') !!}
-                </div>
-            </section>
-        </div>
-        <div class="col-md-3 col-sm-3">
-            <section id="sidebar">
-                <aside id="edit-search">
-                    <header><h3 class="green-text">Consulta de Inmuebles</h3></header>
-                    <form role="form" id="form-sidebar" class="form-search" action="properties-listing.html">
-                        <div class="form-group">
-                            <select id="category_id" name="category_id">
-                                <option value="">Categoría</option>
-                                @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                            @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="status_id" name="status_id">
-                                <option value="">Estado</option>
-                                @foreach ($status as $statu)
-                                    <option value="{{ $statu->id }}">{{ $statu->name }}</option>
+
+                        @if($glLetters->count() > 1)
+                            <div class="cmi-kb-pills" style="margin-bottom:8px;" id="glossaryLetters">
+                                <button type="button" class="cmi-kb-pill active" data-letter="">Todas ({{ count($glossaries) }})</button>
+                                @foreach($glLetters as $lt)
+                                    <button type="button" class="cmi-kb-pill" data-letter="{{ $lt }}">{{ $lt }}</button>
                                 @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="condition_id" name="condition_id">
-                                <option value="">Condición</option>
-                                @foreach ($conditions as $condition)
-                                    <option value="{{ $condition->id }}">{{ $condition->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="stratum_id" name="stratum_id">
-                                <option value="">Estrato</option>
-                                @foreach ($stratums as $stratum)
-                                    <option value="{{ $stratum->id }}">{{ $stratum->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select name="zone_id">
-                                <option value="">Zona</option>
-                                @foreach ($zones as $zone)
-                                    <option value="{{ $zone->id }}">{{ $zone->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="country_id" name="country_id">
-                                <option value="">País</option>
-                                @foreach ($countries as $country)
-                                    <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="state_id" name="state_id">
-                                <option value="">Departamento</option>
-                                @foreach ($states as $state)
-                                    <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select id="city_id" name="city_id">
-                                <option value="">Ciudad</option>
-                                @foreach ($cities as $city)
-                                    <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        {{--
-                        <div class="form-group">
-                            <div class="price-range">
-                                <input id="price-input" type="text" name="price" value="1000;299000">
                             </div>
+                        @endif
+
+                        @if($glCategories->count() > 1)
+                            <div class="cmi-kb-pills" id="glossaryCategories">
+                                <button type="button" class="cmi-kb-pill active" data-cat="">Todas las categorías</button>
+                                @foreach($glCategories as $cat)
+                                    <button type="button" class="cmi-kb-pill" data-cat="{{ mb_strtolower($cat, 'UTF-8') }}">{{ $cat }}</button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Listado de Términos --}}
+                    <div id="glossaries" class="cmi-gl-list">
+                        @forelse ($glossaries as $glossary)
+                            @php
+                                $firstChar = mb_strtoupper(mb_substr(trim((string) $glossary->name), 0, 1, 'UTF-8'), 'UTF-8') ?: 'A';
+                                $catName = $glossary->type_glossary ?: 'Término Inmobiliario';
+                            @endphp
+                            <article class="cmi-gl-card glossary-item" id="{{ $glossary->slug }}"
+                                data-letter="{{ $firstChar }}"
+                                data-cat="{{ mb_strtolower($catName, 'UTF-8') }}">
+                                <div class="cmi-gl-head">
+                                    <div class="cmi-gl-title-wrap">
+                                        <span class="cmi-gl-letter">{{ $firstChar }}</span>
+                                        <h2 class="cmi-gl-title glossary-title">{{ $glossary->name }}</h2>
+                                    </div>
+                                    <span class="cmi-gl-cat"><i class="fa fa-bookmark-o"></i> {{ $catName }}</span>
+                                </div>
+
+                                <div class="cmi-gl-desc cmi-richtext glossary-desc">
+                                    {!! $glossary->description !!}
+                                </div>
+
+                                <footer class="cmi-gl-foot" id="glossary-vote-{{ $glossary->id }}">
+                                    <div class="cmi-vote-group">
+                                        <span style="font-weight:700;color:#475569;">¿Te resultó útil?</span>
+                                        <a href="#" class="cmi-vote-btn yes btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="yes">
+                                            <i class="fa fa-thumbs-o-up"></i> Sí
+                                            <span class="vbadge" id="vote-yes-{{ $glossary->id }}">{{ (int) ($glossary->useful_yes ?? 0) }}</span>
+                                        </a>
+                                        <a href="#" class="cmi-vote-btn no btn-glossary-vote" data-id="{{ $glossary->id }}" data-type="no">
+                                            <i class="fa fa-thumbs-o-down"></i> No
+                                            <span class="vbadge" id="vote-no-{{ $glossary->id }}">{{ (int) ($glossary->useful_no ?? 0) }}</span>
+                                        </a>
+                                    </div>
+
+                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                        @if(!empty($glossary->font))
+                                            <span>
+                                                Fuente:
+                                                @if(!empty($glossary->link))
+                                                    <a href="{{ $glossary->link }}" target="_blank" rel="noopener noreferrer" style="color:#1b5e20;font-weight:800;">{{ $glossary->font }}</a>
+                                                @else
+                                                    <strong style="color:#1b5e20;">{{ $glossary->font }}</strong>
+                                                @endif
+                                            </span>
+                                        @endif
+                                        <a href="https://api.whatsapp.com/send?text={{ urlencode('*'.$glossary->name."*\n\n".strip_tags(html_entity_decode((string) $glossary->description))."\n\n- Consulta Mis Inmuebles S.A.S.\n".url('glosario').'#'.$glossary->slug) }}"
+                                            target="_blank" rel="noopener noreferrer" class="cmi-btn-wa-soft" style="padding:5px 11px;font-size:12px;">
+                                            <i class="fa fa-whatsapp"></i> Compartir
+                                        </a>
+                                    </div>
+                                </footer>
+                            </article>
+                        @empty
+                            <div class="cmi-empty-state">
+                                <i class="fa fa-book"></i>
+                                <h4>Próximamente nuevos términos en el glosario</h4>
+                                <p>Estamos ampliando nuestro diccionario inmobiliario para resolver todas tus inquietudes.</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div class="cmi-empty-state" id="glossaryEmptyFilter" style="display:none;margin-top:16px;">
+                        <i class="fa fa-search"></i>
+                        <h4>No encontramos términos con ese filtro</h4>
+                        <p>Prueba otra palabra clave o limpia los filtros activos.</p>
+                    </div>
+
+                    @if(method_exists($glossaries, 'links'))
+                        <div class="cmi-mod-pagination">
+                            {!! $glossaries->links('pagination::bootstrap-4') !!}
                         </div>
-                        --}}
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-default" disabled>Consultar Inmueble</button>
-                        </div>
-                    </form>
-                </aside>
-                <aside id="our-guides">
-                    <header><h3 class="green-text">Nuestra FanPage</h3></header>
-                    <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/" data-tabs="timeline" data-width="" data-height="" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="true"><blockquote cite="https://www.facebook.com/consultamisinmuebles/" class="fb-xfbml-parse-ignore"><a href="https://www.facebook.com/consultamisinmuebles/">Consulta Mis Inmuebles</a></blockquote></div>
-                </aside>
-                {{--<aside id="our-guides">
-                    <header class="green-text"><h3>Nuestras guías</h3></header>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-home"></figure>
-                        <span>Guía de compra</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                    <a href="#" class="universal-button">
-                        <figure class="fa fa-umbrella"></figure>
-                        <span>Seguro adecuado para usted</span>
-                        <span class="arrow fa fa-angle-right"></span>
-                    </a>
-                </aside>--}}
-            </section>
+                    @endif
+                </div>
+
+                @include('theme.frontoffice.layouts.includes.module-sidebar', [
+                    'showSearch' => true,
+                    'waText' => 'Hola Consulta Mis Inmuebles, estoy consultando el Glosario Inmobiliario y necesito asesoría.',
+                ])
+            </div>
         </div>
-    </div>
+    </section>
 </div>
-        </div>
-    </div>
-<!--[if gt IE 8]>
-<script type="text/javascript" src="assets/js/ie.js"></script>
-<![endif]-->
-@include('theme.frontoffice.layouts.includes.foot')
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+@endsection
+
+@section('foot')
 <script>
-    $(document).ready(function() {
-        $('#search-glossary').on('keyup', function() {
-            var words = $(this).val().trim().split(/\s+/);
-            var regexes = words.map(function(w) { return new RegExp(w, 'i'); });
-            $('.glossary-item').filter(function() {
-                var text = $(this).text();
-                var match = regexes.every(function(regex) { return regex.test(text); });
-                $(this).toggle(match);
+(function() {
+    function restoreNativeSelects() {
+        if (!window.jQuery || !jQuery.fn.selectpicker) return;
+        jQuery('.cmi-native-select').each(function() {
+            var $el = jQuery(this);
+            if ($el.data('selectpicker')) { try { $el.selectpicker('destroy'); } catch (e) {} }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(restoreNativeSelects, 60);
+
+        var searchInput = document.getElementById('search-glossary');
+        var items = Array.prototype.slice.call(document.querySelectorAll('.glossary-item'));
+        var emptyBox = document.getElementById('glossaryEmptyFilter');
+        var activeLetter = '';
+        var activeCat = '';
+
+        function applyFilters() {
+            var raw = (searchInput ? searchInput.value : '').trim();
+            var words = raw ? raw.split(/\s+/).map(function(w) { return w.toLowerCase(); }) : [];
+            var visible = 0;
+
+            items.forEach(function(item) {
+                var text = (item.textContent || '').toLowerCase();
+                var matchText = words.every(function(w) { return text.indexOf(w) !== -1; });
+                var matchLetter = !activeLetter || item.getAttribute('data-letter') === activeLetter;
+                var matchCat = !activeCat || item.getAttribute('data-cat') === activeCat;
+                var show = matchText && matchLetter && matchCat;
+                item.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+
+            if (emptyBox) emptyBox.style.display = (items.length > 0 && visible === 0) ? 'block' : 'none';
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+        document.querySelectorAll('#glossaryLetters .cmi-kb-pill').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#glossaryLetters .cmi-kb-pill').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+                activeLetter = this.getAttribute('data-letter') || '';
+                applyFilters();
             });
         });
 
-        $('.btn-glossary-vote').on('click', function(e) {
-            e.preventDefault();
-            var btn = $(this);
-            var id = btn.data('id');
-            var type = btn.data('type');
-            var parent = $('#glossary-vote-' + id);
+        document.querySelectorAll('#glossaryCategories .cmi-kb-pill').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#glossaryCategories .cmi-kb-pill').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+                activeCat = this.getAttribute('data-cat') || '';
+                applyFilters();
+            });
+        });
 
-            $.ajax({
-                url: "{{ url('glosario') }}/" + id + "/vote",
-                method: 'POST',
-                data: {
-                    _token: "{{ csrf_token() }}",
-                    type: type
-                },
-                success: function(response) {
-                    if(response.success) {
-                        var counterSpan = btn.find('span.badge');
-                        counterSpan.text(parseInt(counterSpan.text()) + 1);
-                        btn.siblings('.btn-glossary-vote').css('pointer-events', 'none').css('opacity', '0.5');
-                        btn.css('pointer-events', 'none');
-                        var msg = $('<strong style="color: #79B828; margin-left: 10px;">¡Gracias por tu voto!</strong>');
-                        btn.siblings('.btn-glossary-vote[data-type="no"]').after(msg);
+        // Votación AJAX conservada
+        document.querySelectorAll('.btn-glossary-vote').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (this.dataset.voted === '1') return;
+                var id = this.getAttribute('data-id');
+                var type = this.getAttribute('data-type');
+                var parent = document.getElementById('glossary-vote-' + id);
+                var selfBtn = this;
+
+                var fd = new FormData();
+                fd.append('_token', '{{ csrf_token() }}');
+                fd.append('type', type);
+
+                fetch("{{ url('glosario') }}/" + id + "/vote", {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(response) {
+                    if (response && response.success) {
+                        var badge = selfBtn.querySelector('.vbadge');
+                        if (badge) badge.textContent = (parseInt(badge.textContent || '0', 10) + 1);
+                        if (parent) {
+                            parent.querySelectorAll('.btn-glossary-vote').forEach(function(b) {
+                                b.dataset.voted = '1';
+                                b.style.pointerEvents = 'none';
+                                if (b !== selfBtn) b.style.opacity = '0.5';
+                            });
+                            var thanks = document.createElement('strong');
+                            thanks.style.color = '#15803d';
+                            thanks.style.fontSize = '12px';
+                            thanks.textContent = '¡Gracias por tu voto!';
+                            parent.querySelector('.cmi-vote-group').appendChild(thanks);
+                        }
                     }
-                }
+                });
             });
         });
     });
+})();
 </script>
-</body>
-</html>
+@endsection

@@ -223,6 +223,10 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('catalogo/inmueble/{identifier}', [\App\Http\Controllers\CatalogFlipbookController::class, 'inmueble'])->name('catalogo.inmueble');
     Route::get('catalogo/servicios', [\App\Http\Controllers\CatalogFlipbookController::class, 'servicios'])->name('catalogo.servicios');
     Route::get('catalogo/servicio/{identifier}', [\App\Http\Controllers\CatalogFlipbookController::class, 'servicio'])->name('catalogo.servicio');
+    // TRACKING LIVIANO DE VENTANA EMERGENTE (POPUP)
+    Route::post('popup-banner/{id}/track', [\App\Http\Controllers\PopupBannerController::class, 'track'])
+        ->name('popup_banner.track')
+        ->middleware('throttle:30,1');
     Route::get('inmuebles-en-venta', [IndexController::class, 'index_sales_properties'])->name('index.inmuebles-en-venta');
     Route::get('inmuebles-en-arriendo', [IndexController::class, 'index_rental_properties'])->name('index.inmuebles-en-arriendo');
     Route::get('inmuebles/destacados', [IndexController::class, 'featured'])->name('inmuebles.destacados.index');
@@ -309,6 +313,7 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
 // PAYMENT RESPONSES
 Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::class, 'epaycoResponse'])->name('epayco.response');
 // ENCUESTAS
+    Route::post('survey/seed-defaults', [SurveyController::class, 'seedDefaults'])->name('survey.seed_defaults');
     Route::resource('survey', SurveyController::class);
     Route::post('survey_question', [SurveyQuestionController::class, 'store'])->name('survey_question.store');
     Route::get('survey_question/{survey_question}/edit', [SurveyQuestionController::class, 'edit'])->name('survey_question.edit');
@@ -402,6 +407,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('agency/print', [AgencyController::class, 'print'])->name('agency.print');
     Route::get('states/{country_id}', [AgencyController::class, 'states'])->name('agency.states');
     Route::get('cities/{state_id}', [AgencyController::class, 'cities'])->name('agency.cities');
+// BANNER VENTANA EMERGENTE (POPUP INICIO)
+    Route::get('popup-banner', [\App\Http\Controllers\PopupBannerController::class, 'index'])->name('popup_banner.index');
+    Route::get('popup-banner/create', [\App\Http\Controllers\PopupBannerController::class, 'create'])->name('popup_banner.create');
+    Route::post('popup-banner', [\App\Http\Controllers\PopupBannerController::class, 'store'])->name('popup_banner.store');
+    Route::get('popup-banner/{id}/edit', [\App\Http\Controllers\PopupBannerController::class, 'edit'])->name('popup_banner.edit');
+    Route::put('popup-banner/{id}', [\App\Http\Controllers\PopupBannerController::class, 'update'])->name('popup_banner.update');
+    Route::post('popup-banner/{id}/toggle', [\App\Http\Controllers\PopupBannerController::class, 'toggleActive'])->name('popup_banner.toggle');
+    Route::post('popup-banner/{id}/duplicate', [\App\Http\Controllers\PopupBannerController::class, 'duplicate'])->name('popup_banner.duplicate');
+    Route::delete('popup-banner/{id}', [\App\Http\Controllers\PopupBannerController::class, 'destroy'])->name('popup_banner.destroy');
+    Route::post('popup-banner/{id}/restore', [\App\Http\Controllers\PopupBannerController::class, 'restore'])->name('popup_banner.restore');
 // BANNER
     Route::resource('banner', BannerController::class);
     Route::get('banner', [BannerController::class, 'index'])->name('banner.index');

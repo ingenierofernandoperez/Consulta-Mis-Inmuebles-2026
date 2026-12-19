@@ -21,10 +21,17 @@ class SurveyController extends Controller
     {
         $this->authorize('index', User::class); // using generic policy for admin access
         if ($request->ajax()) {
-            $surveys = Survey::all();
+            $surveys = Survey::withCount(['questions', 'responses'])->orderBy('id', 'DESC')->get();
             return DataTables::of($surveys)->addIndexColumn()
+                ->addColumn('stats', function($survey) {
+                    return '<span style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;">'
+                        . '<span style="background:#eff6ff;color:#1d4ed8;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">' . (int) $survey->questions_count . ' preguntas</span>'
+                        . '<span style="background:#f0fdf4;color:#15803d;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">' . (int) $survey->responses_count . ' respuestas</span>'
+                        . '</span>';
+                })
                 ->addColumn('action', function($survey){
                     $actions = '<div class="divAcciones">';
+                    $actions .= '<a href="'.url('encuestas/' . $survey->slug).'" target="_blank" class="btn btn-small teal darken-2 text-white" style="margin-right: 3px;" title="Ver en Sitio Web"><i class="material-icons">open_in_new</i></a>';
                     $actions .= '<a href="'.route("backoffice.survey_response.index", $survey).'" class="btn btn-small green text-white" style="margin-right: 3px;" title="Ver Resultados"><i class="material-icons">bar_chart</i></a>';
                     $actions .= '<a href="'.route("backoffice.survey.show", $survey).'" class="btn btn-small blue text-white" style="margin-right: 3px;" title="Ver / Preguntas"><i class="material-icons">help_outline</i></a>';
                     $actions .= '<a href="'.route("backoffice.survey.edit", $survey).'" class="btn btn-small orange text-white" style="margin-right: 3px;" title="Editar"><i class="material-icons">edit</i></a>';
@@ -32,10 +39,13 @@ class SurveyController extends Controller
                     $actions .= '</div>';
                     return $actions;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['stats', 'action'])
                 ->make(true);
         }
-        return view('theme.backoffice.pages.survey.index');
+        $totalSurveys = Survey::count();
+        $activeSurveys = Survey::where('active', 'Si')->count();
+        $totalResponses = \App\Models\SurveyResponse::count();
+        return view('theme.backoffice.pages.survey.index', compact('totalSurveys', 'activeSurveys', 'totalResponses'));
     }
 
     public function create()
@@ -86,6 +96,18 @@ class SurveyController extends Controller
         $this->authorize('index', User::class);
         $survey->delete();
         alert()->success('Éxito', 'Encuesta eliminada');
+        return redirect()->route('backoffice.survey.index');
+    }
+
+    public function seedDefaults()
+    {
+        $this->authorize('create', User::class);
+        $created = Survey::seedRecommended(false);
+        if ($created > 0) {
+            alert()->success('¡Encuestas alimentadas!', "Se cargaron {$created} encuestas inmobiliarias profesionales con sus secciones y preguntas.");
+        } else {
+            alert()->info('Catálogo completo', 'Todas las encuestas inmobiliarias sugeridas ya se encuentran registradas.');
+        }
         return redirect()->route('backoffice.survey.index');
     }
 }
