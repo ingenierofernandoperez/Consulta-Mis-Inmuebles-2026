@@ -529,6 +529,13 @@
                                     Suscribirme
                                 </button>
                             </div>
+                            <label style="display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.2px;line-height:1.4;cursor:pointer;opacity:0.95;">
+                                <input type="checkbox" name="accepted" value="Si" required style="margin-top:2px;accent-color:#15803d;flex-shrink:0;">
+                                <span>
+                                    <em style="color:#dc2626;font-style:normal;font-weight:800;">*</em>
+                                    Acepto la <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;color:inherit;">Política de Protección de Datos Personales (Ley 1581 de 2012)</a> y <a href="{{ url('politicas-de-privacidad') }}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;color:inherit;">Privacidad</a>.
+                                </span>
+                            </label>
                         </form>
                     </div>
                 @endif
@@ -679,7 +686,14 @@
                 } else {
                     msgDiv.style.background = '#fee2e2';
                     msgDiv.style.color = '#991b1b';
-                    msgDiv.textContent = res.body.message || 'El correo ya está registrado o hubo un error.';
+                    var firstErr = null;
+                    if (res.body && res.body.errors) {
+                        var errKeys = Object.keys(res.body.errors);
+                        if (errKeys.length && Array.isArray(res.body.errors[errKeys[0]]) && res.body.errors[errKeys[0]].length) {
+                            firstErr = res.body.errors[errKeys[0]][0];
+                        }
+                    }
+                    msgDiv.textContent = firstErr || (res.body && res.body.message) || 'El correo ya está registrado o hubo un error.';
                 }
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Suscribirme';

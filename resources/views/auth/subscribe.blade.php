@@ -155,13 +155,10 @@
                     @error('email') <span class="cmi-auth-err">{{ $message }}</span> @enderror
                 </div>
 
-                <div style="margin: 14px 0 18px; font-size: 12.2px; color: #64748b; line-height: 1.5;">
-                    <i class="fa fa-lock" style="color:#15803d;"></i>
-                    Al suscribirte aceptas nuestra
-                    <a href="{{ url('politicas-de-privacidad') }}" target="_blank" class="cmi-auth-inline-link">Política de Privacidad</a>
-                    y <a href="{{ url('proteccion-de-datos') }}" target="_blank" class="cmi-auth-inline-link">Protección de Datos</a>.
-                    Puedes cancelar tu suscripción en cualquier momento.
-                </div>
+                @include('auth.partials.habeas-data-checkbox', [
+                    'id' => 'sub_accepted',
+                    'text' => 'Autorizo el tratamiento de mis datos personales para recibir novedades, ofertas inmobiliarias y boletines de Consulta Mis Inmuebles S.A.S. (Ley 1581 de 2012)',
+                ])
 
                 <button type="submit" id="public-sub-submit" class="cmi-auth-submit">
                     <i class="fa fa-paper-plane"></i> Quiero Recibir Oportunidades Gratis

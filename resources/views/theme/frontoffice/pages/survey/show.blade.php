@@ -215,7 +215,22 @@
                                 </div>
                             @endforeach
 
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #e2e8f0;">
+                            <div style="margin:18px 0 6px;padding:12px 15px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1;">
+                                <label for="survey_accepted" style="display:flex;align-items:flex-start;gap:10px;margin:0;cursor:pointer;font-size:12.8px;color:#334155;line-height:1.5;font-weight:500;">
+                                    <input type="checkbox" id="survey_accepted" name="accepted" value="Si" required style="width:17px;height:17px;margin-top:2px;accent-color:#1b5e20;flex-shrink:0;">
+                                    <span>
+                                        <em style="color:#dc2626;font-style:normal;font-weight:800;">*</em>
+                                        Autorizo el tratamiento confidencial de mis respuestas y datos personales conforme a la
+                                        <a href="{{ url('/documents/Protección de Datos de Agencia Inmobiliaria Consulta Mis Inmuebles.pdf') }}" target="_blank" rel="noopener" style="color:#1b5e20;font-weight:700;text-decoration:underline;">Política de Protección de Datos (Ley 1581 de 2012)</a>
+                                        y <a href="{{ url('politicas-de-privacidad') }}" target="_blank" rel="noopener" style="color:#1b5e20;font-weight:700;text-decoration:underline;">Políticas de Privacidad</a>.
+                                    </span>
+                                </label>
+                                @error('accepted')
+                                    <div style="margin-top:6px;font-size:12px;font-weight:700;color:#dc2626;">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0;">
                                 <a href="{{ route('frontoffice.encuestas.index') }}" class="cmi-btn-wa-soft" style="border-color:#cbd5e1;background:#f8fafc;color:#334155 !important;">
                                     <i class="fa fa-arrow-left"></i> Volver a Encuestas
                                 </a>

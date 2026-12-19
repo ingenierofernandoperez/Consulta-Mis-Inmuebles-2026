@@ -146,6 +146,12 @@
                     </a>
                 </div>
 
+                @include('auth.partials.habeas-data-checkbox', [
+                    'id' => 'login_accepted',
+                    'checked' => true,
+                    'text' => 'Acepto el tratamiento de mis datos personales para el acceso seguro a la plataforma de Consulta Mis Inmuebles S.A.S. (Ley 1581 de 2012)',
+                ])
+
                 <button type="submit" class="g-recaptcha cmi-auth-submit" id="account-submit"
                     data-sitekey="6LdVvwYqAAAAALgsFZcPT8Xtl8amyRVc5ucRpLd7"
                     data-callback="onSubmit" data-action="submit">
@@ -176,7 +182,14 @@
 <script>
     function onSubmit(token) {
         var f = document.getElementById("form-create-account");
-        if (f) f.submit();
+        if (!f) return;
+        if (typeof f.reportValidity === 'function' && !f.reportValidity()) {
+            if (window.grecaptcha) {
+                try { grecaptcha.reset(); } catch (e) {}
+            }
+            return;
+        }
+        f.submit();
     }
 </script>
 @endsection

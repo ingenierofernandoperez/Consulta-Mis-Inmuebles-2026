@@ -120,6 +120,12 @@
                     </div>
                 </div>
 
+                @include('auth.partials.habeas-data-checkbox', [
+                    'id' => 'reset_pw_accepted',
+                    'checked' => true,
+                    'text' => 'Confirmo y autorizo el tratamiento seguro de mis datos personales para la actualización de mi contraseña (Ley 1581 de 2012)',
+                ])
+
                 <button type="submit" class="cmi-auth-submit" style="margin-top:8px;">
                     <i class="fa fa-check-circle"></i> {{ __('Guardar Nueva Contraseña') }}
                 </button>

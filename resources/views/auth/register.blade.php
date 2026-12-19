@@ -379,6 +379,11 @@
                     </div>
                 </div>
 
+                @include('auth.partials.habeas-data-checkbox', [
+                    'id' => 'reg_accepted',
+                    'text' => 'Autorizo el tratamiento de mis datos personales para la creación y gestión de mi cuenta en Consulta Mis Inmuebles S.A.S. (Ley 1581 de 2012)',
+                ])
+
                 <div class="cmi-captcha-shell" id="captcha-container">
                     <div class="cmi-captcha-head">
                         <i class="fa fa-shield"></i> Desliza la pieza para completar el registro

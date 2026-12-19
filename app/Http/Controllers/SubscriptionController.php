@@ -63,15 +63,24 @@ class SubscriptionController extends Controller
             }
         }
 
-        $request->validate([
+        $isPublicSubmission = !auth()->check() || $request->input('source') === 'public';
+
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:subscriptions,email',
-            'active' => 'nullable|in:Si,No'
-        ], [
+            'active' => 'nullable|in:Si,No',
+        ];
+        if ($isPublicSubmission) {
+            $rules['accepted'] = 'required|in:Si,1,on,yes,true';
+        }
+
+        $request->validate($rules, [
             'name.required' => 'Por favor ingresa tu nombre completo.',
             'email.required' => 'Por favor ingresa tu correo electrónico.',
             'email.email' => 'Ingresa un correo electrónico válido.',
             'email.unique' => 'Este correo ya está suscrito a nuestras novedades inmobiliarias.',
+            'accepted.required' => 'Debes autorizar el tratamiento de tus datos personales (Ley 1581 de 2012) para suscribirte.',
+            'accepted.in' => 'Debes autorizar el tratamiento de tus datos personales (Ley 1581 de 2012) para suscribirte.',
         ]);
 
         Subscription::create([

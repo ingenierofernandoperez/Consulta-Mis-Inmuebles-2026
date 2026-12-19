@@ -840,4 +840,61 @@
         border-color: #6EB04F;
         color: #1b5e20 !important;
     }
+
+    /* Caja de Autorización de Datos Personales (Ley 1581 de 2012) */
+    .cmi-hd-box {
+        margin: 14px 0 18px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .cmi-hd-box:focus-within {
+        border-color: #15803d;
+        background: #f0fdf4;
+    }
+
+    .cmi-hd-box.is-invalid {
+        border-color: #dc2626;
+        background: #fef2f2;
+    }
+
+    .cmi-hd-label {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0 !important;
+        cursor: pointer;
+        font-size: 12.4px;
+        font-weight: 500;
+        color: #334155;
+        line-height: 1.5;
+    }
+
+    .cmi-hd-label input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        margin: 2px 0 0 0 !important;
+        flex-shrink: 0;
+        accent-color: #15803d;
+        cursor: pointer;
+    }
+
+    .cmi-hd-label .req {
+        color: #dc2626;
+        font-style: normal;
+        font-weight: 800;
+    }
+
+    .cmi-hd-label a {
+        color: #15803d !important;
+        font-weight: 700;
+        text-decoration: underline !important;
+    }
+
+    .cmi-hd-label a:hover {
+        color: #14532d !important;
+    }
 </style>

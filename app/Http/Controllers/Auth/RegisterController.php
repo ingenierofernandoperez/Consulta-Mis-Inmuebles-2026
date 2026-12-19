@@ -56,14 +56,15 @@ class RegisterController extends Controller
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:60'],
             'last_name' => ['required', 'string', 'max:60'],
-            'fullname' => ['nullable', 'text', 'max:255'],
-            'slug' => ['nullable', 'text', 'max:255'],
-            'dob' => ['nullable', 'text', 'max:10'],
+            'fullname' => ['nullable', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
+            'dob' => ['nullable', 'string', 'max:10'],
             'code' => ['nullable', 'numeric'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'phone' => ['required', 'numeric', 'min:10'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'string', 'in:arrendatario,deudor,comitente,agente,interesado,suscriptor'],
+            'accepted' => ['required', 'in:Si,1,on,yes,true'],
             'type_people_id' => ['nullable'],
             'type_document_id' => ['nullable'],
             'document' => ['nullable'],
@@ -73,6 +74,9 @@ class RegisterController extends Controller
             'stripe' => ['nullable'],
             'neighborhood_id' => ['nullable'],
             'active' => ['nullable'],
+        ], [
+            'accepted.required' => 'Debes autorizar el tratamiento de tus datos personales (Ley 1581 de 2012) para crear tu cuenta.',
+            'accepted.in' => 'Debes autorizar el tratamiento de tus datos personales (Ley 1581 de 2012) para crear tu cuenta.',
         ]);
     }
     /**
@@ -90,7 +94,7 @@ class RegisterController extends Controller
             'last_name' => $data['last_name'],
             'fullname' => $data['name'].' '.$data['last_name'],
             'slug' => Str::slug($data['name'].' '.$data['last_name'], '-'),
-            'dob' => $data['dob'],
+            'dob' => $data['dob'] ?? null,
             'code' => $newCode,
             'email' => $data['email'],
             'phone' => $data['phone'],

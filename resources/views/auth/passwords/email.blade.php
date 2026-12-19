@@ -103,6 +103,12 @@
                     @error('email') <span class="cmi-auth-err">{{ $message }}</span> @enderror
                 </div>
 
+                @include('auth.partials.habeas-data-checkbox', [
+                    'id' => 'reset_email_accepted',
+                    'checked' => true,
+                    'text' => 'Autorizo el uso de mi correo electrónico para enviarme el enlace de recuperación de cuenta conforme a la Ley 1581 de 2012',
+                ])
+
                 <button type="submit" class="cmi-auth-submit" style="margin-top:8px;">
                     <i class="fa fa-paper-plane"></i> {{ __('Enviar Enlace de Recuperación') }}
                 </button>

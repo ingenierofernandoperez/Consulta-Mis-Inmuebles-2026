@@ -2905,6 +2905,13 @@ class IndexController extends Controller
     {
         $survey = Survey::findOrFail($survey_id);
 
+        $request->validate([
+            'accepted' => 'required|in:Si,1,on,yes,true',
+        ], [
+            'accepted.required' => 'Debes autorizar el tratamiento de datos personales (Ley 1581 de 2012) para enviar tus respuestas.',
+            'accepted.in' => 'Debes autorizar el tratamiento de datos personales (Ley 1581 de 2012) para enviar tus respuestas.',
+        ]);
+
         $response = SurveyResponse::create([
             'survey_id' => $survey->id,
             'user_id' => Auth::check() ? Auth::id() : null,
