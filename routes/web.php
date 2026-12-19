@@ -237,6 +237,7 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store')->middleware('throttle:5,1');
     Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user')->middleware('throttle:15,1');
     
+    Route::get('suscribirme', [SubscriptionController::class, 'publicPage'])->name('suscribirme');
     Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store')->middleware('throttle:5,1');
     Route::get('unsubscribe/{id}/{email}', [SubscriptionController::class, 'unsubscribe'])->name('subscription.unsubscribe');
     Route::get('noticias', [IndexController::class, 'posts'])->name('noticias.index');

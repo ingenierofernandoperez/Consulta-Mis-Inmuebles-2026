@@ -247,6 +247,8 @@
             'terminos-y-condiciones' => 'Términos y Condiciones',
             'iniciar-sesion' => 'Acceso a la Plataforma',
             'registro' => 'Registro de Usuario',
+            'suscribirme' => 'Suscripción a Oportunidades Inmobiliarias',
+            'contrasena/restablecer' => 'Recuperación de Contraseña',
         ];
 
         if (strpos($__waPath, 'simulador-') === 0) {

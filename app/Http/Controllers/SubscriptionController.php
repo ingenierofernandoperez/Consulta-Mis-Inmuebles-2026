@@ -18,6 +18,29 @@ use Illuminate\Support\Facades\Mail;
 
 class SubscriptionController extends Controller
 {
+    public function publicPage()
+    {
+        $cmi = Agency::where('active', 'Si')->orWhere('id', 1)->first();
+        $recentProperties = Property::where('active', 'Si')
+            ->orderBy('created_at', 'DESC')
+            ->take(3)
+            ->get();
+        $recentPosts = Post::where('active', 'Si')
+            ->orderBy('created_at', 'DESC')
+            ->take(3)
+            ->get();
+        $totalActiveProperties = Property::where('active', 'Si')->count();
+        $totalActiveServices = Service::where('active', 'Si')->count();
+
+        return view('auth.subscribe', compact(
+            'cmi',
+            'recentProperties',
+            'recentPosts',
+            'totalActiveProperties',
+            'totalActiveServices'
+        ));
+    }
+
     public function store(Request $request)
     {
         if (!auth()->check()) {
@@ -27,7 +50,7 @@ class SubscriptionController extends Controller
                 'min_seconds' => 2,
             ]);
             if (!$shield['allowed']) {
-                if ($request->ajax()) {
+                if ($request->ajax() || $request->expectsJson()) {
                     if ($shield['silent']) {
                         return response()->json(['success' => true, 'message' => '¡Gracias por suscribirte!']);
                     }
@@ -44,12 +67,28 @@ class SubscriptionController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:subscriptions,email',
             'active' => 'nullable|in:Si,No'
+        ], [
+            'name.required' => 'Por favor ingresa tu nombre completo.',
+            'email.required' => 'Por favor ingresa tu correo electrónico.',
+            'email.email' => 'Ingresa un correo electrónico válido.',
+            'email.unique' => 'Este correo ya está suscrito a nuestras novedades inmobiliarias.',
         ]);
 
-        Subscription::create($request->only(['name', 'email', 'active']));
+        Subscription::create([
+            'name' => trim((string) $request->input('name')),
+            'email' => trim((string) $request->input('email')),
+            'active' => $request->input('active', 'Si') ?: 'Si',
+        ]);
 
-        if ($request->ajax()) {
-            return response()->json(['success' => true, 'message' => '¡Gracias por suscribirte!']);
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => '¡Bienvenido(a)! Tu suscripción quedó activa. Pronto recibirás nuestras mejores oportunidades inmobiliarias.'
+            ]);
+        }
+
+        if (!auth()->check() || $request->input('source') === 'public') {
+            return redirect()->back()->with('success', '¡Bienvenido(a)! Tu suscripción quedó activa. Pronto recibirás nuestras mejores oportunidades inmobiliarias.');
         }
 
         return redirect()->route('backoffice.subscription.index')->with('success', 'Suscripción creada con éxito');
