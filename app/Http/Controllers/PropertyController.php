@@ -688,7 +688,7 @@ class PropertyController extends Controller
 
             // 1. Actualizar atributos escalares (excluyendo archivos y controles auxiliares)
             $updatePayload = Property::stripMissingExtendedColumns($request->except([
-                '_token', '_method',
+                '_token', '_method', 'auto_title_style', '_people_multi_submitted',
                 'main_photo', 'photos', 'order',
                 'main_document', 'documents', 'remove_documents',
                 'main_plan', 'plans', 'remove_plans',
@@ -1223,26 +1223,20 @@ class PropertyController extends Controller
             $property->title = trim((string) $request->input('title'));
         } else {
             $property->title_flag = 'No';
-            $autoTitle = trim(implode(' ', array_filter([
-                $statusName,
-                $catName,
-                $neighborhoodName,
-                $complexName,
-                $cityName ? ($cityName . ($stateName ? ', ' . $stateName : '')) : $stateName,
-                $countryName ? ('de ' . $countryName) : '',
-            ])));
-            $property->title = preg_replace('/\s+/', ' ', $autoTitle) ?: ('Inmueble ' . $property->code);
+            $titleStyle = (string) $request->input('auto_title_style', 'persuasive');
+            $property->title = $property->buildPersuasiveTitle($titleStyle);
         }
 
         $agentName = $property->agent ? $property->agent->fullname : 'Sin Asignar';
         $property->subtitle = 'Agente Inmobiliario ' . $agentName;
 
-        // Slug único garantizado incluyendo el código del inmueble
+        // Slug único garantizado incluyendo el código del inmueble (corto y limpio para SEO)
         $baseSlugSource = ($property->title_flag === 'Si')
             ? ('codigo ' . $property->code . ' ' . $property->title)
             : ('codigo ' . $property->code . ' ' . $statusName . ' ' . $catName . ' ' . $neighborhoodName . ' ' . $cityName . ' ' . $stateName . ' ' . $countryName);
 
-        $baseSlug = Str::slug($baseSlugSource, '-');
+        $baseSlug = Str::limit(Str::slug($baseSlugSource, '-'), 160, '');
+        $baseSlug = rtrim($baseSlug, '-');
         if ($baseSlug === '') {
             $baseSlug = 'inmueble-' . Str::slug((string) $property->code, '-');
         }

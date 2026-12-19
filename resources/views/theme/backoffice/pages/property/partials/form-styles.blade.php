@@ -421,6 +421,244 @@
         word-break: break-word;
     }
 
+    /* Estudio Interactivo de Título Persuasivo */
+    .prop-title-studio {
+        background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 55%, #eff6ff 100%);
+        border: 1.5px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+    }
+    .prop-title-studio-custom {
+        background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        border-color: #bfdbfe;
+    }
+    .prop-title-studio-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .prop-title-studio-badge {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+    }
+    .prop-title-studio-badge > i {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #15803d, #2e7d32);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+        box-shadow: 0 3px 8px rgba(21, 128, 61, 0.25);
+    }
+    .prop-title-studio-custom .prop-title-studio-badge > i {
+        background: linear-gradient(135deg, #0369a1, #1d4ed8);
+        box-shadow: 0 3px 8px rgba(3, 105, 161, 0.25);
+    }
+    .prop-title-studio-badge strong,
+    .prop-title-studio-badge label {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+    .prop-title-studio-badge small {
+        display: block;
+        font-size: 0.76rem;
+        color: #475569;
+        margin-top: 2px;
+        line-height: 1.35;
+    }
+    .prop-title-studio-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .prop-title-counter {
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        white-space: nowrap;
+    }
+    .prop-title-counter.is-warn {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+    }
+    .prop-title-use-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 8px;
+        border: 1px solid #15803d;
+        background: #ffffff;
+        color: #15803d;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+    .prop-title-use-btn i { font-size: 15px; }
+    .prop-title-use-btn:hover {
+        background: #15803d;
+        color: #ffffff;
+    }
+    .prop-title-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .prop-title-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+    .prop-title-tab i { font-size: 15px; }
+    .prop-title-tab:hover {
+        border-color: #15803d;
+        color: #15803d;
+    }
+    .prop-title-tab.is-active {
+        background: linear-gradient(135deg, #15803d, #1b5e20);
+        color: #ffffff;
+        border-color: #15803d;
+        box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28);
+    }
+    .prop-title-output {
+        background: #ffffff;
+        border: 1.5px solid #86efac;
+        border-left: 5px solid #15803d;
+        border-radius: 9px;
+        padding: 12px 15px;
+    }
+    .prop-title-output strong {
+        display: block;
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.42;
+        letter-spacing: -0.01em;
+        word-break: break-word;
+    }
+    .prop-title-signals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+    .prop-title-sig {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2.5px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #ffffff;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+    .prop-title-sig.is-dual {
+        background: linear-gradient(135deg, #e0f2fe, #dcfce7);
+        color: #0c4a6e;
+        border-color: #7dd3fc;
+    }
+    .prop-title-sig.is-perk {
+        background: #fefce8;
+        color: #854d0e;
+        border-color: #fde047;
+    }
+    .prop-title-sig.is-attr {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+    .prop-title-sugg-wrap {
+        margin-top: 2px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .prop-title-sugg-head {
+        font-size: 0.77rem;
+        font-weight: 700;
+        color: #0369a1;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .prop-title-sugg-head i {
+        font-size: 16px;
+        vertical-align: middle;
+    }
+    .prop-title-sugg-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    @media (max-width: 900px) {
+        .prop-title-sugg-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .prop-title-sugg-item {
+        text-align: left;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 9px 12px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .prop-title-sugg-item:hover {
+        border-color: #15803d;
+        background: #f0fdf4;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(21, 128, 61, 0.12);
+    }
+    .prop-title-sugg-tag {
+        font-size: 0.69rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #15803d;
+    }
+    .prop-title-sugg-text {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.35;
+    }
+
     /* Botones segmentados Sí / No */
     .prop-seg-group {
         display: grid;

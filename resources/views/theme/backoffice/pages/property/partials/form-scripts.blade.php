@@ -147,7 +147,7 @@
         });
     }
 
-    // ==================== 3. VISTAS PREVIAS (TÍTULO, DIRECCIÓN, ANTIGÜEDAD) ====================
+    // ==================== 3. VISTAS PREVIAS (TÍTULO PERSUASIVO, DIRECCIÓN, ANTIGÜEDAD) ====================
     function selectedText(id) {
         const el = document.getElementById(id);
         if (!el || !el.value) return '';
@@ -155,28 +155,372 @@
         return opt ? opt.text.trim() : '';
     }
 
-    function updateLivePreviews() {
-        // Título automático
+    function radioVal(name) {
+        const checked = document.querySelector('input[name="' + name + '"]:checked:not(:disabled)');
+        return checked ? checked.value : 'No';
+    }
+
+    function parseNumInput(id) {
+        const el = document.getElementById(id);
+        if (!el || el.disabled) return 0;
+        const raw = String(el.value || '').replace(/\./g, '').replace(/,/g, '.').replace(/[^\d.]/g, '');
+        const n = parseFloat(raw);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function stripAccentsLower(str) {
+        return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function detectCurrentOpMode() {
+        const sel = document.getElementById('status_id');
+        if (!sel || !sel.value) return 'other';
+        const opt = sel.options[sel.selectedIndex];
+        let mode = opt ? (opt.getAttribute('data-op-mode') || '') : '';
+        if (!mode && opt) {
+            const norm = stripAccentsLower(opt.textContent || '');
+            const hasRent = /arriend|alquil|renta/.test(norm) && !/arrendad|alquilad/.test(norm);
+            const hasSale = /vent|vend/.test(norm) && !/vendid/.test(norm);
+            if (hasRent && hasSale) mode = 'both';
+            else if (hasRent) mode = 'rental';
+            else if (hasSale) mode = 'sale';
+            else if (/permut/.test(norm)) mode = 'swap';
+            else mode = 'other';
+        }
+        return mode || 'other';
+    }
+
+    function fitTitleSegments(segments, maxLen) {
+        const limit = maxLen || 175;
+        const clean = (segments || []).map(function (s) {
+            return String(s || '').replace(/\s+/g, ' ').trim();
+        }).filter(Boolean);
+        let result = '';
+        clean.forEach(function (seg) {
+            const candidate = result ? (result + ' · ' + seg) : seg;
+            if (candidate.length <= limit) {
+                result = candidate;
+            } else if (!result) {
+                const cut = seg.slice(0, limit);
+                const lastSp = cut.lastIndexOf(' ');
+                result = lastSp > 40 ? cut.slice(0, lastSp) : cut;
+            }
+        });
+        return result;
+    }
+
+    let lastGeneratedVariants = null;
+
+    function buildPersuasiveTitleData() {
+        const mode = detectCurrentOpMode();
+        const isSaleOp = (mode === 'sale' || mode === 'both');
+        const isRentalOp = (mode === 'rental' || mode === 'both');
+
         const statusTxt = selectedText('status_id');
         const catTxt = selectedText('category_id');
+        const condTxt = selectedText('condition_id');
+        const zoneTxt = selectedText('zone_id');
+        const stratumTxt = selectedText('stratum_id');
         const nbTxt = selectedText('neighborhood_code');
         const tcTxt = selectedText('type_complex_id');
         const cmpTxt = selectedText('complex_code');
         const cityTxt = selectedText('city_code');
         const stateTxt = selectedText('state_code');
-        const countryTxt = selectedText('country_code');
 
-        const complexPart = cmpTxt ? ((tcTxt ? tcTxt + ' ' : '') + cmpTxt) : '';
-        const cityState = [cityTxt, stateTxt].filter(Boolean).join(', ');
-        const titleParts = [statusTxt, catTxt, nbTxt, complexPart, cityState, countryTxt ? ('de ' + countryTxt) : ''].filter(Boolean);
-        const titleEl = document.getElementById('autoTitlePreviewText');
-        if (titleEl) {
-            titleEl.textContent = titleParts.length
-                ? titleParts.join(' ')
-                : 'Se generará automáticamente según Estado, Categoría, Barrio y Ciudad.';
+        // Símbolo de unidad de área (detectado de paréntesis o texto)
+        const areaOptTxt = selectedText('type_area_id');
+        let areaSym = 'm²';
+        const mSym = areaOptTxt.match(/\(([^)]+)\)/);
+        if (mSym && mSym[1]) {
+            areaSym = mSym[1].trim();
+        } else if (/hect/i.test(areaOptTxt)) {
+            areaSym = 'Ha';
+        } else if (/faneg/i.test(areaOptTxt)) {
+            areaSym = 'Fng';
         }
 
-        // Dirección en vivo
+        const hasCoreData = Boolean(statusTxt || catTxt || nbTxt || cityTxt);
+        const catName = catTxt || 'Inmueble';
+        const catAscii = stripAccentsLower(catName);
+        const isFem = /\b(casa|finca|oficina|bodega|parcela|habitacion|cabana|mansion|quinta|torre|nave|plaza|clinica|estacion|granja|hacienda|suite|villa|terraza|tienda|vivienda|propiedad)\b/.test(catAscii);
+        const isCommercial = /\b(local|oficina|bodega|lote|terreno|edificio|consultorio|hotel|deposito|predio|galpon|kiosco|parqueadero|garaje|nave)\b/.test(catAscii);
+        const isLand = /\b(lote|terreno|parcela|predio)\b/.test(catAscii);
+
+        let opPhrase = '';
+        let opLead = 'Disponible';
+        if (mode === 'both') {
+            opPhrase = 'en Venta y Arriendo';
+            opLead = 'Venta y Arriendo';
+        } else if (mode === 'rental') {
+            opPhrase = 'en Arriendo';
+            opLead = 'Arriendo';
+        } else if (mode === 'sale') {
+            opPhrase = 'en Venta';
+            opLead = 'Venta';
+        } else if (mode === 'swap') {
+            opPhrase = 'en Permuta';
+            opLead = 'Permuta';
+        } else if (statusTxt) {
+            opPhrase = '(' + statusTxt + ')';
+            opLead = statusTxt;
+        }
+
+        // Complejo sin duplicar tipo
+        let complexPart = '';
+        if (cmpTxt) {
+            if (tcTxt && stripAccentsLower(cmpTxt).indexOf(stripAccentsLower(tcTxt)) !== 0) {
+                complexPart = tcTxt + ' ' + cmpTxt;
+            } else {
+                complexPart = cmpTxt;
+            }
+        }
+
+        const locParts = [];
+        if (complexPart) locParts.push(complexPart);
+        if (nbTxt && (!complexPart || stripAccentsLower(complexPart).indexOf(stripAccentsLower(nbTxt)) === -1)) {
+            locParts.push(nbTxt);
+        }
+        if (cityTxt) locParts.push(cityTxt);
+        else if (stateTxt) locParts.push(stateTxt);
+        const locationPhrase = locParts.length ? ('en ' + locParts.slice(0, 3).join(', ')) : '';
+
+        const salePrice = parseNumInput('sale_price');
+        const saleOld = parseNumInput('sale_price_old');
+        const rentPrice = parseNumInput('rental_price');
+        const rentOld = parseNumInput('rental_price_old');
+        const isDiscounted = (isSaleOp && salePrice > 0 && saleOld > salePrice)
+            || (isRentalOp && rentPrice > 0 && rentOld > rentPrice);
+
+        const antVal = parseInt(document.getElementById('antiquity')?.value || '', 10);
+        const condAscii = stripAccentsLower(condTxt);
+        const isBrandNew = ((isSaleOp || mode === 'other') && radioVal('is_new_project') === 'Si')
+            || (!isNaN(antVal) && antVal >= CURRENT_YEAR && antVal <= CURRENT_YEAR + 5)
+            || /estrenar|nuevo|nueva|proyecto|planos/.test(condAscii);
+        const isRemodeled = /remodelad|renovad/.test(condAscii);
+        const isCampestre = /campestre|rural/.test(stripAccentsLower(zoneTxt + ' ' + catName));
+
+        const totalArea = parseNumInput('total_area');
+        const areaText = totalArea > 0
+            ? (Number.isInteger(totalArea) ? totalArea.toLocaleString('es-CO') : totalArea.toLocaleString('es-CO', { maximumFractionDigits: 2 })) + ' ' + areaSym
+            : '';
+        const beds = parseInt(document.getElementById('bedrooms')?.value || '0', 10) || 0;
+        const baths = parseInt(document.getElementById('bathrooms')?.value || '0', 10) || 0;
+        const garages = parseInt(document.getElementById('garages')?.value || '0', 10) || 0;
+
+        const specs = [];
+        if (!isLand && !isCommercial && beds > 0) specs.push(beds + (beds === 1 ? ' Alcoba' : ' Alcobas'));
+        if (areaText) specs.push(areaText);
+        if (!isLand && baths > 0 && specs.length < 3) specs.push(baths + (baths === 1 ? ' Baño' : ' Baños'));
+        if (!isLand && garages > 0 && specs.length < 3) specs.push(garages + (garages === 1 ? ' Garaje' : ' Garajes'));
+        if (isLand && stratumTxt && specs.length < 2) specs.push('Estrato ' + stratumTxt);
+        const specsCompact = specs.slice(0, 3).join(', ');
+
+        // Ventajas comerciales y de convivencia coherentes con el modo de operación
+        const perks = [];
+        if (radioVal('furnished') === 'Si') perks.push(isFem ? 'Amoblada' : 'Amoblado');
+        if (isRentalOp && radioVal('admin_included') === 'Si') perks.push('Admon Incluida');
+        if (isRentalOp && radioVal('utilities_included') === 'Si') perks.push('Servicios Incluidos');
+        if (isSaleOp && radioVal('valid_appraisal') === 'Si') perks.push('Avalúo Vigente');
+        if (isSaleOp && radioVal('accepts_financing') === 'Si') perks.push('Apto Crédito');
+        if (isSaleOp && radioVal('accepts_swap') === 'Si') perks.push('Acepta Permuta');
+        if (radioVal('pets_allowed') === 'Si') perks.push('Pet Friendly');
+        if (isSaleOp && radioVal('deed_ready') === 'Si') perks.push('Papeles al Día');
+        if (radioVal('private_security') === 'Si') perks.push('Vigilancia 24/7');
+        if (isRentalOp && radioVal('short_term_rental') === 'Si') perks.push('Renta Corta');
+        if (radioVal('immediate_delivery') === 'Si') perks.push('Entrega Inmediata');
+        if (radioVal('negotiable') === 'Si') perks.push('Negociable');
+
+        // Top 1-2 atributos destacados (Internos / Externos / Sector)
+        const priorityMatchers = [
+            'piscina', 'jacuzzi', 'terraza', 'vista panoram', 'domotica', 'panel solar',
+            'balcon', 'gimnasio', 'ascensor', 'zona bbq', 'bbq', 'aire acondicionado',
+            'conjunto cerrado', 'jardin', 'zonas verdes', 'parqueadero cubierto', 'doble garaje',
+            'estudio', 'cocina integral', 'porteria', 'vigilancia', 'salon comunal', 'cancha'
+        ];
+        const rawAttrNames = (typeof window.cmiGetSelectedAttributeNames === 'function')
+            ? window.cmiGetSelectedAttributeNames()
+            : [];
+        const uniqueAttrs = Array.from(new Set(rawAttrNames.filter(function (n) { return n && n.length <= 28; })));
+        const scoredAttrs = uniqueAttrs.map(function (name) {
+            const norm = stripAccentsLower(name);
+            let rank = 999;
+            for (let i = 0; i < priorityMatchers.length; i++) {
+                if (norm.indexOf(priorityMatchers[i]) !== -1) { rank = i; break; }
+            }
+            return { name: name, rank: rank };
+        }).sort(function (a, b) { return a.rank - b.rank; });
+        const topAttrs = scoredAttrs.slice(0, 2).map(function (x) { return x.name; });
+        const attrHighlight = topAttrs.length >= 2
+            ? ('con ' + topAttrs[0] + ' y ' + topAttrs[1])
+            : (topAttrs.length === 1 ? ('con ' + topAttrs[0]) : '');
+
+        let adjMain = '';
+        let hookEmotion = '';
+        if (isBrandNew) {
+            adjMain = isFem ? 'Moderna' : 'Moderno';
+            hookEmotion = '¡Para Estrenar!';
+        } else if (isRemodeled) {
+            adjMain = isFem ? 'Remodelada' : 'Remodelado';
+            hookEmotion = '¡Impecable!';
+        } else if (radioVal('exclusive') === 'Si') {
+            adjMain = isFem ? 'Exclusiva' : 'Exclusivo';
+            hookEmotion = '¡Exclusivo!';
+        } else if (isDiscounted) {
+            adjMain = isFem ? 'Amplia' : 'Amplio';
+            hookEmotion = '¡Precio Rebajado!';
+        } else if (isLand) {
+            adjMain = 'Excelente';
+            hookEmotion = mode === 'both' ? '¡Doble Oportunidad!' : '¡Inversión con Proyección!';
+        } else if (isCommercial) {
+            adjMain = isFem ? 'Estratégica' : 'Estratégico';
+            hookEmotion = mode === 'rental' ? '¡Impulsa tu Negocio!' : (mode === 'both' ? '¡Doble Oportunidad!' : '¡Alta Rentabilidad!');
+        } else if (isCampestre) {
+            adjMain = isFem ? 'Encantadora' : 'Encantador';
+            hookEmotion = '¡Refugio Ideal!';
+        } else if (radioVal('featured') === 'Si') {
+            adjMain = 'Espectacular';
+            hookEmotion = mode === 'both' ? '¡Doble Oportunidad!' : '¡Oportunidad Destacada!';
+        } else {
+            adjMain = (totalArea >= 140 || beds >= 3)
+                ? (isFem ? 'Amplia' : 'Amplio')
+                : (isFem ? 'Acogedora' : 'Acogedor');
+            if (mode === 'both') hookEmotion = '¡Doble Oportunidad!';
+            else if (mode === 'rental') hookEmotion = isCommercial ? '¡Impulsa tu Negocio!' : '¡Tu Nuevo Espacio!';
+            else hookEmotion = isCommercial ? '¡Inversión Inteligente!' : '¡Excelente Oportunidad!';
+        }
+
+        let catWithTag = catName;
+        if (isCampestre && stripAccentsLower(catName).indexOf('campestre') === -1 && stripAccentsLower(catName).indexOf('finca') === -1) {
+            catWithTag += ' Campestre';
+        }
+
+        const topTwoPerks = perks.slice(0, 2).join(' y ');
+        const topOnePerk = perks[0] || '';
+
+        const persuasiveCore = [hookEmotion, adjMain, catWithTag, opPhrase, locationPhrase].filter(Boolean).join(' ');
+        const persuasive = fitTitleSegments([
+            persuasiveCore,
+            [specsCompact, attrHighlight].filter(Boolean).join(' '),
+            topTwoPerks
+        ], 175);
+
+        const premAdj = radioVal('exclusive') === 'Si'
+            ? (isFem ? 'Exclusiva' : 'Exclusivo')
+            : (isBrandNew ? (isFem ? 'Sofisticada' : 'Sofisticado') : 'Espectacular');
+        const premCore = [premAdj, catWithTag, attrHighlight, opPhrase, locationPhrase].filter(Boolean).join(' ');
+        const premium = fitTitleSegments([
+            premCore,
+            specsCompact,
+            stratumTxt ? ('Estrato ' + stratumTxt) : '',
+            topOnePerk
+        ], 175);
+
+        const oppPrefix = isDiscounted
+            ? '¡Precio Rebajado!'
+            : (mode === 'both'
+                ? '¡Disponible en Venta y Arriendo!'
+                : (radioVal('immediate_delivery') === 'Si'
+                    ? '¡Entrega Inmediata!'
+                    : (radioVal('negotiable') === 'Si' ? '¡Negociable!' : '¡Oportunidad Única!')));
+        const oppCore = [oppPrefix, catWithTag, mode === 'both' ? '' : opPhrase, locationPhrase].filter(Boolean).join(' ');
+        const opportunity = fitTitleSegments([
+            oppCore,
+            specsCompact,
+            topTwoPerks || attrHighlight
+        ], 175);
+
+        const seoCore = [opLead + ':', catWithTag, locationPhrase].filter(Boolean).join(' ');
+        const seo = fitTitleSegments([
+            seoCore,
+            [specsCompact, attrHighlight].filter(Boolean).join(' '),
+            topTwoPerks
+        ], 175);
+
+        const signals = [];
+        if (statusTxt) signals.push({ label: statusTxt, cls: mode === 'both' ? 'is-dual' : '' });
+        if (catTxt) signals.push({ label: catWithTag, cls: '' });
+        if (nbTxt || cityTxt) signals.push({ label: [nbTxt, cityTxt].filter(Boolean).join(', '), cls: '' });
+        if (specsCompact) signals.push({ label: specsCompact, cls: '' });
+        perks.slice(0, 3).forEach(function (p) { signals.push({ label: p, cls: 'is-perk' }); });
+        topAttrs.forEach(function (a) { signals.push({ label: a, cls: 'is-attr' }); });
+
+        return {
+            hasCoreData: hasCoreData,
+            variants: {
+                persuasive: persuasive,
+                premium: premium,
+                opportunity: opportunity,
+                seo: seo
+            },
+            signals: signals
+        };
+    }
+
+    function updateCustomTitleCounter() {
+        const titleInput = document.getElementById('title');
+        const counter = document.getElementById('customTitleCounter');
+        if (!titleInput || !counter) return;
+        const len = (titleInput.value || '').trim().length;
+        counter.textContent = len + ' / 180 caracteres';
+        counter.classList.toggle('is-warn', len > 180 || (len > 0 && len < 25));
+    }
+
+    function renderCustomTitleSuggestions(variants) {
+        const container = document.getElementById('customTitleSuggestions');
+        if (!container || !variants) return;
+        const defs = [
+            { key: 'persuasive', label: 'Persuasivo Comercial' },
+            { key: 'premium', label: 'Premium / Exclusivo' },
+            { key: 'opportunity', label: 'Oportunidad / Urgencia' },
+            { key: 'seo', label: 'SEO / Directo' }
+        ];
+        container.innerHTML = defs.map(function (d) {
+            const text = variants[d.key] || '';
+            const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return '<button type="button" class="prop-title-sugg-item" data-apply-title="' + safe + '">' +
+                '<span class="prop-title-sugg-tag">' + d.label + '</span>' +
+                '<span class="prop-title-sugg-text">' + safe + '</span>' +
+                '</button>';
+        }).join('');
+    }
+
+    function updateLivePreviews() {
+        const nbTxt = selectedText('neighborhood_code');
+        const cityTxt = selectedText('city_code');
+        const stateTxt = selectedText('state_code');
+        const countryTxt = selectedText('country_code');
+        const cityState = [cityTxt, stateTxt].filter(Boolean).join(', ');
+
+        // 1. Motor de Título Automático Persuasivo
+        const titleData = buildPersuasiveTitleData();
+        lastGeneratedVariants = titleData.variants;
+        const styleInput = document.getElementById('auto_title_style');
+        const activeStyle = (styleInput && titleData.variants[styleInput.value]) ? styleInput.value : 'persuasive';
+        const activeTitle = titleData.hasCoreData
+            ? titleData.variants[activeStyle]
+            : 'Selecciona Estado, Categoría, Ubicación y características para generar un título persuasivo en vivo.';
+
+        const titleEl = document.getElementById('autoTitlePreviewText');
+        if (titleEl) {
+            titleEl.textContent = activeTitle;
+        }
+        const autoCounter = document.getElementById('autoTitleCounter');
+        if (autoCounter) {
+            const len = titleData.hasCoreData ? activeTitle.length : 0;
+            autoCounter.textContent = len + ' / 175 caracteres';
+            autoCounter.classList.toggle('is-warn', len > 170);
+        }
+        const sigBox = document.getElementById('autoTitleSignals');
+        if (sigBox) {
+            sigBox.innerHTML = titleData.signals.map(function (s) {
+                const safe = String(s.label).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+                return '<span class="prop-title-sig ' + (s.cls || '') + '">' + safe + '</span>';
+            }).join('');
+        }
+        renderCustomTitleSuggestions(titleData.variants);
+        updateCustomTitleCounter();
+
+        // 2. Dirección en vivo
         const dirType = selectedText('type_direction_id');
         const comp = (document.getElementById('complement')?.value || '').trim();
         const num = (document.getElementById('numeral')?.value || '').trim();
@@ -200,7 +544,7 @@
                 : 'Se armará automáticamente a medida que diligencies los campos de ubicación.';
         }
 
-        // Antigüedad
+        // 3. Antigüedad
         const antVal = parseInt(document.getElementById('antiquity')?.value || '', 10);
         const antHint = document.getElementById('antiquityHint');
         if (antHint) {
@@ -222,7 +566,17 @@
         const titleInput = document.getElementById('title');
         if (customBox) customBox.classList.toggle('oculta_tf', !isCustom);
         if (previewBox) previewBox.classList.toggle('oculta_tf', !!isCustom);
-        if (titleInput) titleInput.required = !!isCustom;
+        if (titleInput) {
+            titleInput.required = !!isCustom;
+            if (isCustom && !titleInput.value.trim() && lastGeneratedVariants) {
+                const activeStyle = document.getElementById('auto_title_style')?.value || 'persuasive';
+                const suggested = lastGeneratedVariants[activeStyle] || lastGeneratedVariants.persuasive || '';
+                if (suggested) {
+                    titleInput.value = suggested;
+                }
+            }
+        }
+        updateCustomTitleCounter();
     }
 
     // ==================== 4. UBICACIÓN EN CASCADA ====================
@@ -813,18 +1167,74 @@
 
         document.getElementById('title_flag_si')?.addEventListener('change', toggleCustomTitle);
         document.getElementById('title_flag_no')?.addEventListener('change', toggleCustomTitle);
+        document.getElementById('title')?.addEventListener('input', updateCustomTitleCounter);
+
+        // Tabs de estilo para Título Automático Persuasivo
+        document.querySelectorAll('#autoTitleStyleTabs .prop-title-tab').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const style = this.getAttribute('data-title-style') || 'persuasive';
+                const hidden = document.getElementById('auto_title_style');
+                if (hidden) hidden.value = style;
+                document.querySelectorAll('#autoTitleStyleTabs .prop-title-tab').forEach(function (b) {
+                    b.classList.toggle('is-active', b === btn);
+                });
+                updateLivePreviews();
+            });
+        });
+
+        // Botón "Editar manualmente": copia el título persuasivo generado y pasa a Personalizado
+        document.getElementById('btnUseAutoAsCustom')?.addEventListener('click', function () {
+            const siRadio = document.getElementById('title_flag_si');
+            const titleInput = document.getElementById('title');
+            const activeStyle = document.getElementById('auto_title_style')?.value || 'persuasive';
+            const suggested = (lastGeneratedVariants && lastGeneratedVariants[activeStyle])
+                ? lastGeneratedVariants[activeStyle]
+                : (document.getElementById('autoTitlePreviewText')?.textContent || '');
+            if (titleInput && suggested) {
+                titleInput.value = suggested;
+            }
+            if (siRadio) {
+                siRadio.checked = true;
+            }
+            toggleCustomTitle();
+            if (titleInput) {
+                titleInput.focus();
+            }
+        });
+
+        // Clic en sugerencia rápida dentro del modo Personalizado
+        document.getElementById('customTitleSuggestions')?.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-apply-title]');
+            if (!btn) return;
+            const titleInput = document.getElementById('title');
+            if (titleInput) {
+                titleInput.value = btn.getAttribute('data-apply-title') || '';
+                updateCustomTitleCounter();
+                titleInput.focus();
+            }
+        });
 
         const statusEl = document.getElementById('status_id');
         if (statusEl) {
-            statusEl.addEventListener('change', applyOperationMode);
+            statusEl.addEventListener('change', function () {
+                applyOperationMode();
+                updateLivePreviews();
+            });
         }
         if (window.jQuery) {
-            jQuery('#status_id').on('change', applyOperationMode);
+            jQuery('#status_id').on('change', function () {
+                applyOperationMode();
+                updateLivePreviews();
+            });
         }
 
         const previewTriggers = [
-            'status_id', 'category_id', 'type_complex_id', 'complex_code',
-            'type_direction_id', 'complement', 'numeral', 'stripe', 'additional', 'antiquity'
+            'status_id', 'category_id', 'condition_id', 'zone_id', 'stratum_id',
+            'country_code', 'state_code', 'city_code', 'neighborhood_code',
+            'type_complex_id', 'complex_code', 'type_area_id',
+            'type_direction_id', 'complement', 'numeral', 'stripe', 'additional',
+            'sale_price', 'sale_price_old', 'rental_price', 'rental_price_old',
+            'total_area', 'built_area', 'bedrooms', 'bathrooms', 'garages', 'floors', 'antiquity'
         ];
         previewTriggers.forEach(function (id) {
             const el = document.getElementById(id);
@@ -836,6 +1246,15 @@
                 jQuery('#' + id).on('change', updateLivePreviews);
             }
         });
+
+        // Reaccionar a todos los radios de Sección 4 (Opciones Comerciales y Convivencia)
+        document.querySelectorAll('#sec-opciones input[type="radio"]').forEach(function (radio) {
+            radio.addEventListener('change', updateLivePreviews);
+        });
+
+        // Reaccionar a cambios en Atributos de Sección 6 (Internos, Externos, Sector)
+        document.addEventListener('cmi:attributes-changed', updateLivePreviews);
+        setTimeout(updateLivePreviews, 250);
     });
 })();
 </script>

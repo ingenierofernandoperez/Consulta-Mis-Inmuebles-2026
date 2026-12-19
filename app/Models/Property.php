@@ -732,6 +732,359 @@ class Property extends Model
       return 'Consultar';
     }
 
+    /**
+     * Genera las 4 variantes de título persuasivo basadas en TODOS los campos,
+     * opciones comerciales y atributos seleccionados del inmueble.
+     *
+     * @return array<string, string> ['persuasive' => ..., 'premium' => ..., 'opportunity' => ..., 'seo' => ...]
+     */
+    public function buildPersuasiveTitleVariants(): array
+    {
+      $mode = $this->operationMode();
+      $statusName = trim((string) optional($this->status)->name);
+      $catName = trim((string) optional($this->category)->name) ?: 'Inmueble';
+      $condName = trim((string) optional($this->condition)->name);
+      $zoneName = trim((string) optional($this->zone)->name);
+      $stratumName = trim((string) optional($this->stratum)->name);
+      $areaSym = trim((string) optional($this->type_area)->symbol) ?: 'm²';
+
+      $nbObj = $this->resolvedNeighborhood();
+      $nbName = trim((string) optional($nbObj)->neighborhood_name);
+      $cityName = trim((string) optional($this->city)->city_name);
+      $stateName = trim((string) optional($this->state)->state_name);
+      $typeComplexName = trim((string) optional($this->type_complex)->name);
+      $complexRawName = trim((string) optional($this->complex)->complex_name);
+
+      // Género gramatical de la categoría en español
+      $catLower = mb_strtolower($catName, 'UTF-8');
+      $catAscii = strtr($catLower, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n']);
+      $isFem = (bool) preg_match('/\b(casa|finca|oficina|bodega|parcela|habitacion|cabana|mansion|quinta|torre|nave|plaza|clinica|estacion|granja|hacienda|suite|villa|terraza|tienda|vivienda|propiedad)\b/', $catAscii);
+      $isCommercial = (bool) preg_match('/\b(local|oficina|bodega|lote|terreno|edificio|consultorio|hotel|deposito|predio|galpon|kiosco|parqueadero|garaje|nave)\b/', $catAscii);
+      $isLand = (bool) preg_match('/\b(lote|terreno|parcela|predio)\b/', $catAscii);
+
+      // Operación natural
+      if ($mode === 'both') {
+        $opPhrase = 'en Venta y Arriendo';
+        $opLead = 'Venta y Arriendo';
+      } elseif ($mode === 'rental') {
+        $opPhrase = 'en Arriendo';
+        $opLead = 'Arriendo';
+      } elseif ($mode === 'sale') {
+        $opPhrase = 'en Venta';
+        $opLead = 'Venta';
+      } elseif ($mode === 'swap') {
+        $opPhrase = 'en Permuta';
+        $opLead = 'Permuta';
+      } else {
+        $opPhrase = $statusName !== '' ? ('(' . $statusName . ')') : '';
+        $opLead = $statusName !== '' ? $statusName : 'Disponible';
+      }
+
+      // Complejo sin duplicar prefijo (ej: evitar "Conjunto Conjunto El Escorial")
+      $complexPart = '';
+      if ($complexRawName !== '') {
+        if ($typeComplexName !== '' && mb_stripos($complexRawName, $typeComplexName, 0, 'UTF-8') !== 0) {
+          $complexPart = $typeComplexName . ' ' . $complexRawName;
+        } else {
+          $complexPart = $complexRawName;
+        }
+      }
+
+      // Ubicación natural y compacta
+      $locParts = [];
+      if ($complexPart !== '') {
+        $locParts[] = $complexPart;
+      }
+      if ($nbName !== '' && ($complexPart === '' || mb_stripos($complexPart, $nbName, 0, 'UTF-8') === false)) {
+        $locParts[] = $nbName;
+      }
+      if ($cityName !== '') {
+        $locParts[] = $cityName;
+      } elseif ($stateName !== '') {
+        $locParts[] = $stateName;
+      }
+      $locationPhrase = !empty($locParts) ? ('en ' . implode(', ', array_slice($locParts, 0, 3))) : '';
+
+      // Señales de precio rebajado y antigüedad
+      $salePrice = is_numeric($this->sale_price) ? (float) $this->sale_price : 0.0;
+      $saleOld = is_numeric($this->sale_price_old) ? (float) $this->sale_price_old : 0.0;
+      $rentPrice = is_numeric($this->rental_price) ? (float) $this->rental_price : 0.0;
+      $rentOld = is_numeric($this->rental_price_old) ? (float) $this->rental_price_old : 0.0;
+      $isDiscounted = ($this->isSaleOperation() && $salePrice > 0 && $saleOld > $salePrice)
+        || ($this->isRentalOperation() && $rentPrice > 0 && $rentOld > $rentPrice);
+
+      $rawAnt = $this->getAttributes()['antiquity'] ?? null;
+      $antYear = (is_numeric($rawAnt) && (int) $rawAnt >= 1900) ? (int) $rawAnt : null;
+      $curYear = (int) date('Y');
+      $condAscii = strtr(mb_strtolower($condName, 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+      $isBrandNew = ($this->optionAppliesToOperation('sale') && ($this->is_new_project ?? 'No') === 'Si')
+        || ($antYear !== null && $antYear >= $curYear)
+        || (bool) preg_match('/estrenar|nuevo|nueva|proyecto|planos/', $condAscii);
+      $isRemodeled = (bool) preg_match('/remodelad|renovad/', $condAscii);
+      $isCampestre = (bool) preg_match('/campestre|rural/', strtr(mb_strtolower($zoneName . ' ' . $catName, 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']));
+
+      // Especificaciones principales
+      $totalArea = is_numeric($this->total_area) ? (float) $this->total_area : 0.0;
+      $areaText = $totalArea > 0
+        ? ((fmod($totalArea, 1.0) == 0.0 ? number_format($totalArea, 0, ',', '.') : rtrim(rtrim(number_format($totalArea, 2, ',', '.'), '0'), ',')) . ' ' . $areaSym)
+        : '';
+      $beds = (int) ($this->bedrooms ?? 0);
+      $baths = (int) ($this->bathrooms ?? 0);
+      $garages = (int) ($this->garages ?? 0);
+
+      $specs = [];
+      if (!$isLand && !$isCommercial && $beds > 0) {
+        $specs[] = $beds . ($beds === 1 ? ' Alcoba' : ' Alcobas');
+      }
+      if ($areaText !== '') {
+        $specs[] = $areaText;
+      }
+      if (!$isLand && $baths > 0 && count($specs) < 3) {
+        $specs[] = $baths . ($baths === 1 ? ' Baño' : ' Baños');
+      }
+      if (!$isLand && $garages > 0 && count($specs) < 3) {
+        $specs[] = $garages . ($garages === 1 ? ' Garaje' : ' Garajes');
+      }
+      if ($isLand && $stratumName !== '' && count($specs) < 2) {
+        $specs[] = 'Estrato ' . $stratumName;
+      }
+      $specsCompact = implode(', ', array_slice($specs, 0, 3));
+
+      // Ventajas comerciales y de convivencia (100% coherentes con el modo de operación)
+      $perks = [];
+      if (($this->furnished ?? 'No') === 'Si') {
+        $perks[] = $isFem ? 'Amoblada' : 'Amoblado';
+      }
+      if ($this->isRentalOperation() && ($this->admin_included ?? 'No') === 'Si') {
+        $perks[] = 'Admon Incluida';
+      }
+      if ($this->isRentalOperation() && ($this->utilities_included ?? 'No') === 'Si') {
+        $perks[] = 'Servicios Incluidos';
+      }
+      if ($this->isSaleOperation() && ($this->valid_appraisal ?? 'No') === 'Si') {
+        $perks[] = 'Avalúo Vigente';
+      }
+      if ($this->isSaleOperation() && ($this->accepts_financing ?? 'No') === 'Si') {
+        $perks[] = 'Apto Crédito';
+      }
+      if ($this->isSaleOperation() && ($this->accepts_swap ?? 'No') === 'Si') {
+        $perks[] = 'Acepta Permuta';
+      }
+      if (($this->pets_allowed ?? 'No') === 'Si') {
+        $perks[] = 'Pet Friendly';
+      }
+      if ($this->isSaleOperation() && ($this->deed_ready ?? 'No') === 'Si') {
+        $perks[] = 'Papeles al Día';
+      }
+      if (($this->private_security ?? 'No') === 'Si') {
+        $perks[] = 'Vigilancia 24/7';
+      }
+      if ($this->isRentalOperation() && ($this->short_term_rental ?? 'No') === 'Si') {
+        $perks[] = 'Renta Corta';
+      }
+      if (($this->immediate_delivery ?? 'No') === 'Si') {
+        $perks[] = 'Entrega Inmediata';
+      }
+      if (($this->negotiable ?? 'No') === 'Si') {
+        $perks[] = 'Negociable';
+      }
+
+      // Mejores atributos seleccionados (Internos / Externos / Sector) priorizados por atractivo comercial
+      $topAttrs = [];
+      try {
+        $attrNames = [];
+        $intIds = array_values(array_filter(array_map('intval', is_array($this->internal_attributes) ? $this->internal_attributes : [])));
+        $extIds = array_values(array_filter(array_map('intval', is_array($this->external_attributes) ? $this->external_attributes : [])));
+        $indIds = array_values(array_filter(array_map('intval', is_array($this->industry_attributes) ? $this->industry_attributes : [])));
+
+        if (!empty($intIds) && Schema::hasTable('internal_attributes')) {
+          $attrNames = array_merge($attrNames, InternalAttribute::whereIn('id', $intIds)->pluck('name')->all());
+        }
+        if (!empty($extIds) && Schema::hasTable('external_attributes')) {
+          $attrNames = array_merge($attrNames, ExternalAttribute::whereIn('id', $extIds)->pluck('name')->all());
+        }
+        if (!empty($indIds) && Schema::hasTable('industry_attributes')) {
+          $attrNames = array_merge($attrNames, IndustryAttribute::whereIn('id', $indIds)->pluck('name')->all());
+        }
+
+        $priorityMatchers = [
+          'piscina', 'jacuzzi', 'terraza', 'vista panoram', 'domotica', 'panel solar',
+          'balcon', 'gimnasio', 'ascensor', 'zona bbq', 'bbq', 'aire acondicionado',
+          'conjunto cerrado', 'jardin', 'zonas verdes', 'parqueadero cubierto', 'doble garaje',
+          'estudio', 'cocina integral', 'porteria', 'vigilancia', 'salon comunal', 'cancha',
+        ];
+
+        $scored = [];
+        foreach (array_unique(array_filter(array_map('trim', $attrNames))) as $aName) {
+          if (mb_strlen($aName, 'UTF-8') > 28) {
+            continue;
+          }
+          $aNorm = strtr(mb_strtolower($aName, 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+          $rank = 999;
+          foreach ($priorityMatchers as $idx => $needle) {
+            if (strpos($aNorm, $needle) !== false) {
+              $rank = $idx;
+              break;
+            }
+          }
+          $scored[] = ['name' => $aName, 'rank' => $rank];
+        }
+        usort($scored, fn($a, $b) => $a['rank'] <=> $b['rank']);
+        foreach (array_slice($scored, 0, 2) as $item) {
+          $topAttrs[] = $item['name'];
+        }
+      } catch (\Throwable $e) {
+        $topAttrs = [];
+      }
+
+      $attrHighlight = '';
+      if (count($topAttrs) >= 2) {
+        $attrHighlight = 'con ' . $topAttrs[0] . ' y ' . $topAttrs[1];
+      } elseif (count($topAttrs) === 1) {
+        $attrHighlight = 'con ' . $topAttrs[0];
+      }
+
+      // Adjetivo de impacto respetando género gramatical y tipo de inmueble
+      if ($isBrandNew) {
+        $adjMain = $isFem ? 'Moderna' : 'Moderno';
+        $hookEmotion = '¡Para Estrenar!';
+      } elseif ($isRemodeled) {
+        $adjMain = $isFem ? 'Remodelada' : 'Remodelado';
+        $hookEmotion = '¡Impecable!';
+      } elseif (($this->exclusive ?? 'No') === 'Si') {
+        $adjMain = $isFem ? 'Exclusiva' : 'Exclusivo';
+        $hookEmotion = '¡Exclusivo!';
+      } elseif ($isDiscounted) {
+        $adjMain = $isFem ? 'Amplia' : 'Amplio';
+        $hookEmotion = '¡Precio Rebajado!';
+      } elseif ($isLand) {
+        $adjMain = 'Excelente';
+        $hookEmotion = $mode === 'both' ? '¡Doble Oportunidad!' : '¡Inversión con Proyección!';
+      } elseif ($isCommercial) {
+        $adjMain = $isFem ? 'Estratégica' : 'Estratégico';
+        $hookEmotion = $mode === 'rental' ? '¡Impulsa tu Negocio!' : ($mode === 'both' ? '¡Doble Oportunidad!' : '¡Alta Rentabilidad!');
+      } elseif ($isCampestre) {
+        $adjMain = $isFem ? 'Encantadora' : 'Encantador';
+        $hookEmotion = '¡Refugio Ideal!';
+      } elseif (($this->featured ?? 'No') === 'Si') {
+        $adjMain = 'Espectacular';
+        $hookEmotion = $mode === 'both' ? '¡Doble Oportunidad!' : '¡Oportunidad Destacada!';
+      } else {
+        $adjMain = ($totalArea >= 140 || $beds >= 3)
+          ? ($isFem ? 'Amplia' : 'Amplio')
+          : ($isFem ? 'Acogedora' : 'Acogedor');
+        if ($mode === 'both') {
+          $hookEmotion = '¡Doble Oportunidad!';
+        } elseif ($mode === 'rental') {
+          $hookEmotion = $isCommercial ? '¡Impulsa tu Negocio!' : '¡Tu Nuevo Espacio!';
+        } else {
+          $hookEmotion = $isCommercial ? '¡Inversión Inteligente!' : '¡Excelente Oportunidad!';
+        }
+      }
+
+      $catWithTag = $catName;
+      if ($isCampestre && mb_stripos($catName, 'campestre', 0, 'UTF-8') === false && mb_stripos($catName, 'finca', 0, 'UTF-8') === false) {
+        $catWithTag .= ' Campestre';
+      }
+
+      $topTwoPerks = implode(' y ', array_slice($perks, 0, 2));
+      $topOnePerk = $perks[0] ?? '';
+
+      $fitTitle = function (array $segments, int $maxLen = 175): string {
+        $clean = array_values(array_filter(array_map(fn($s) => trim(preg_replace('/\s+/', ' ', (string) $s)), $segments), fn($s) => $s !== ''));
+        $result = '';
+        foreach ($clean as $seg) {
+          $candidate = $result === '' ? $seg : ($result . ' · ' . $seg);
+          if (mb_strlen($candidate, 'UTF-8') <= $maxLen) {
+            $result = $candidate;
+          } elseif ($result === '') {
+            $cut = mb_substr($seg, 0, $maxLen, 'UTF-8');
+            $lastSpace = mb_strrpos($cut, ' ', 0, 'UTF-8');
+            $result = ($lastSpace !== false && $lastSpace > 40) ? mb_substr($cut, 0, $lastSpace, 'UTF-8') : $cut;
+          }
+        }
+        return $result !== '' ? $result : ('Inmueble ' . ($this->code ?: ''));
+      };
+
+      // 1. PERSUASIVO COMERCIAL (equilibrio perfecto entre emoción, ubicación, specs y beneficios)
+      $persuasiveCore = trim(implode(' ', array_filter([
+        $hookEmotion,
+        $adjMain,
+        $catWithTag,
+        $opPhrase,
+        $locationPhrase,
+      ])));
+      $persuasive = $fitTitle([
+        $persuasiveCore,
+        trim(implode(' ', array_filter([$specsCompact, $attrHighlight]))),
+        $topTwoPerks,
+      ]);
+
+      // 2. PREMIUM / EXCLUSIVO (aspiracional, destaca arquitectura, complejo y amenidades)
+      $premAdj = ($this->exclusive ?? 'No') === 'Si'
+        ? ($isFem ? 'Exclusiva' : 'Exclusivo')
+        : ($isBrandNew ? ($isFem ? 'Sofisticada' : 'Sofisticado') : 'Espectacular');
+      $premCore = trim(implode(' ', array_filter([
+        $premAdj,
+        $catWithTag,
+        $attrHighlight,
+        $opPhrase,
+        $locationPhrase,
+      ])));
+      $premTail = array_filter([
+        $specsCompact,
+        $stratumName !== '' ? ('Estrato ' . $stratumName) : '',
+        $topOnePerk,
+      ]);
+      $premium = $fitTitle(array_merge([$premCore], $premTail));
+
+      // 3. OPORTUNIDAD / URGENCIA (conversión directa: destaca precio/rebaja, modalidad dual o entrega inmediata)
+      $oppPrefix = $isDiscounted
+        ? '¡Precio Rebajado!'
+        : ($mode === 'both'
+          ? '¡Disponible en Venta y Arriendo!'
+          : (($this->immediate_delivery ?? 'No') === 'Si'
+            ? '¡Entrega Inmediata!'
+            : (($this->negotiable ?? 'No') === 'Si' ? '¡Negociable!' : '¡Oportunidad Única!')));
+      $oppCore = trim(implode(' ', array_filter([
+        $oppPrefix,
+        $catWithTag,
+        $mode === 'both' ? '' : $opPhrase,
+        $locationPhrase,
+      ])));
+      $opportunity = $fitTitle([
+        $oppCore,
+        $specsCompact,
+        $topTwoPerks ?: $attrHighlight,
+      ]);
+
+      // 4. SEO / DIRECTO (claridad máxima para Google, portales y búsquedas rápidas)
+      $seoCore = trim(implode(' ', array_filter([
+        $opLead . ':',
+        $catWithTag,
+        $locationPhrase,
+      ])));
+      $seo = $fitTitle([
+        $seoCore,
+        trim(implode(' ', array_filter([$specsCompact, $attrHighlight]))),
+        $topTwoPerks,
+      ]);
+
+      return [
+        'persuasive' => $persuasive,
+        'premium' => $premium,
+        'opportunity' => $opportunity,
+        'seo' => $seo,
+      ];
+    }
+
+    public function buildPersuasiveTitle(?string $style = 'persuasive'): string
+    {
+      $variants = $this->buildPersuasiveTitleVariants();
+      $key = is_string($style) && isset($variants[$style]) ? $style : 'persuasive';
+      return $variants[$key];
+    }
+
     public function scopeForRental($query)
     {
       return $query->whereIn($this->getTable() . '.status_id', self::rentalStatusIds());
@@ -922,7 +1275,7 @@ class Property extends Model
         $entities = $request->input('entities', []);
 
         $payload = $request->except([
-            '_token', '_method',
+            '_token', '_method', 'auto_title_style', '_people_multi_submitted',
             'photos', 'documents', 'plans', 'videos', 'audios',
             'main_photo', 'main_document', 'main_plan', 'main_video', 'main_audio',
             'order', 'remove_documents', 'remove_plans', 'remove_videos', 'remove_audios',
@@ -994,7 +1347,7 @@ class Property extends Model
         $entities = $request->input('entities', []);
 
         $attributes = $request->except([
-            '_token', '_method',
+            '_token', '_method', 'auto_title_style', '_people_multi_submitted',
             'order',
             'photos',
             'main_photo',

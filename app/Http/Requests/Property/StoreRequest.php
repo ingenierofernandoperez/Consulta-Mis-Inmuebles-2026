@@ -234,6 +234,7 @@ class StoreRequest extends FormRequest
             'link_youtube' => 'nullable|string|max:500',
             'link_facebook' => 'nullable|string|max:500',
             'title_flag' => 'required|in:Si,No',
+            'auto_title_style' => 'nullable|in:persuasive,premium,opportunity,seo',
             'title' => 'required_if:title_flag,Si|nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
             'accepted' => 'nullable',

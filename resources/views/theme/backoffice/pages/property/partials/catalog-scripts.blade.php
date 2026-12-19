@@ -170,7 +170,25 @@
         const entC = state.selected.entities.size;
         const entBadge = document.getElementById('count-entities');
         if (entBadge) entBadge.textContent = entC + (entC === 1 ? ' seleccionada' : ' seleccionadas');
+
+        // Notificar al generador de título persuasivo en vivo
+        document.dispatchEvent(new CustomEvent('cmi:attributes-changed'));
     }
+
+    window.cmiGetSelectedAttributeNames = function () {
+        const names = [];
+        ['internal', 'external', 'industry'].forEach(function (g) {
+            const set = state.selected[g];
+            if (!set || !set.size) return;
+            const list = state.attrs[g] || [];
+            list.forEach(function (item) {
+                if (set.has(Number(item.id)) && item.name) {
+                    names.push(String(item.name).trim());
+                }
+            });
+        });
+        return names;
+    };
 
     // ==================== 2. RENDER DE ATRIBUTOS (INTERNOS, EXTERNOS, SECTOR) ====================
     function renderAttributeGroup(type) {

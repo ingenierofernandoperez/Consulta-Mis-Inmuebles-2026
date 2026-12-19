@@ -236,18 +236,77 @@
                 </div>
             </div>
 
-            <div id="oculta_tf" class="prop-field prop-mt-12 {{ $valTitleFlag === 'Si' ? '' : 'oculta_tf' }}">
-                <label for="title">Título Personalizado del Inmueble <span class="req">*</span></label>
-                <input id="title" type="text" name="title" value="{{ $valTitle }}" placeholder="Ej: Hermosa casa campestre con piscina en Ibagué" class="prop-input" maxlength="255" />
+            @php
+                $valAutoTitleStyle = old('auto_title_style', 'persuasive');
+                if (!in_array($valAutoTitleStyle, ['persuasive', 'premium', 'opportunity', 'seo'], true)) {
+                    $valAutoTitleStyle = 'persuasive';
+                }
+            @endphp
+
+            <input type="hidden" id="auto_title_style" name="auto_title_style" value="{{ $valAutoTitleStyle }}" />
+
+            {{-- MODO PERSONALIZADO --}}
+            <div id="oculta_tf" class="prop-title-studio prop-title-studio-custom prop-mt-12 {{ $valTitleFlag === 'Si' ? '' : 'oculta_tf' }}">
+                <div class="prop-title-studio-head">
+                    <div class="prop-title-studio-badge">
+                        <i class="material-icons">edit_note</i>
+                        <div>
+                            <label for="title" style="margin:0;cursor:pointer;">Título Personalizado del Inmueble <span class="req">*</span></label>
+                            <small>Escribe tu propio titular o aplica en 1 clic cualquiera de las sugerencias persuasivas basadas en los datos del inmueble.</small>
+                        </div>
+                    </div>
+                    <span class="prop-title-counter" id="customTitleCounter">0 / 180</span>
+                </div>
+
+                <input id="title" type="text" name="title" value="{{ $valTitle }}" placeholder="Ej: ¡Para Estrenar! Exclusiva Casa en Venta en La Pola, Ibagué · 3 Alcobas, 180 m² con Piscina" class="prop-input" maxlength="255" />
                 @error('title') <span class="prop-err">{{ $message }}</span> @enderror
+
+                <div class="prop-title-sugg-wrap">
+                    <div class="prop-title-sugg-head">
+                        <span><i class="material-icons">auto_awesome</i> Sugerencias persuasivas según tus opciones actuales (clic para usar):</span>
+                    </div>
+                    <div class="prop-title-sugg-grid" id="customTitleSuggestions"></div>
+                </div>
             </div>
 
-            <div id="autoTitlePreviewBox" class="prop-preview-box prop-mt-12 {{ $valTitleFlag === 'Si' ? 'oculta_tf' : '' }}">
-                <i class="material-icons">title</i>
-                <div>
-                    <small>Vista previa del título automático:</small>
-                    <strong id="autoTitlePreviewText">{{ $property->title ?: 'Se generará automáticamente según Estado, Categoría, Barrio y Ciudad.' }}</strong>
+            {{-- MODO AUTOMÁTICO PERSUASIVO --}}
+            <div id="autoTitlePreviewBox" class="prop-title-studio prop-mt-12 {{ $valTitleFlag === 'Si' ? 'oculta_tf' : '' }}">
+                <div class="prop-title-studio-head">
+                    <div class="prop-title-studio-badge">
+                        <i class="material-icons">auto_awesome</i>
+                        <div>
+                            <strong>Título Automático Persuasivo en Vivo</strong>
+                            <small>Se actualiza dinámicamente según estado, categoría, ubicación, áreas, opciones comerciales y atributos seleccionados.</small>
+                        </div>
+                    </div>
+                    <div class="prop-title-studio-actions">
+                        <span class="prop-title-counter" id="autoTitleCounter">0 / 175</span>
+                        <button type="button" class="prop-title-use-btn" id="btnUseAutoAsCustom" title="Copiar este título y pasar a modo Personalizado para editarlo">
+                            <i class="material-icons">edit</i> Editar manualmente
+                        </button>
+                    </div>
                 </div>
+
+                <div class="prop-title-tabs" id="autoTitleStyleTabs" role="tablist" aria-label="Estilo del título automático">
+                    <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'persuasive' ? 'is-active' : '' }}" data-title-style="persuasive">
+                        <i class="material-icons">bolt</i> Persuasivo Comercial
+                    </button>
+                    <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'premium' ? 'is-active' : '' }}" data-title-style="premium">
+                        <i class="material-icons">workspace_premium</i> Premium / Exclusivo
+                    </button>
+                    <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'opportunity' ? 'is-active' : '' }}" data-title-style="opportunity">
+                        <i class="material-icons">local_fire_department</i> Oportunidad / Urgencia
+                    </button>
+                    <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'seo' ? 'is-active' : '' }}" data-title-style="seo">
+                        <i class="material-icons">travel_explore</i> SEO / Directo
+                    </button>
+                </div>
+
+                <div class="prop-title-output">
+                    <strong id="autoTitlePreviewText">{{ $property->title ?: 'Se generará automáticamente según las opciones seleccionadas del inmueble.' }}</strong>
+                </div>
+
+                <div class="prop-title-signals" id="autoTitleSignals"></div>
             </div>
         </div>
     </section>
