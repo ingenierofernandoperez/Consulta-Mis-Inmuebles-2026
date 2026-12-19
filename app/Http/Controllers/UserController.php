@@ -170,16 +170,18 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $countries = Country::where(function ($q) {
+            $q->where('active', 'Si')->orWhereNull('active');
+        })->orderBy('country_name', 'ASC')->get();
         $defaultCountry = old('country_id') ?: optional($countries->firstWhere('country_code', 'COL'))->country_code;
         $states = $defaultCountry
-            ? State::where('active', 'Si')->where('country_code', $defaultCountry)->orderBy('state_name', 'ASC')->get()
+            ? State::where('country_code', $defaultCountry)->orderBy('state_name', 'ASC')->get()
             : collect();
         $cities = old('state_id')
-            ? City::where('active', 'Si')->where('state_code', old('state_id'))->orderBy('city_name', 'ASC')->get()
+            ? City::where('state_code', old('state_id'))->orderBy('city_name', 'ASC')->get()
             : collect();
         $neighborhoods = old('city_id')
-            ? Neighborhood::where('active', 'Si')->where('city_code', old('city_id'))->orderBy('neighborhood_name', 'ASC')->get()
+            ? Neighborhood::where('city_code', old('city_id'))->orderBy('neighborhood_name', 'ASC')->get()
             : collect();
 
         return view('theme.backoffice.pages.user.create', [
@@ -271,15 +273,17 @@ class UserController extends Controller
         $selectedState = old('state_id', $user->state_id);
         $selectedCity = old('city_id', $user->city_id);
 
-        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $countries = Country::where(function ($q) {
+            $q->where('active', 'Si')->orWhereNull('active');
+        })->orderBy('country_name', 'ASC')->get();
         $states = $selectedCountry
-            ? State::where('active', 'Si')->where('country_code', $selectedCountry)->orderBy('state_name', 'ASC')->get()
-            : State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
+            ? State::where('country_code', $selectedCountry)->orderBy('state_name', 'ASC')->get()
+            : State::orderBy('state_name', 'ASC')->get();
         $cities = $selectedState
-            ? City::where('active', 'Si')->where('state_code', $selectedState)->orderBy('city_name', 'ASC')->get()
+            ? City::where('state_code', $selectedState)->orderBy('city_name', 'ASC')->get()
             : collect();
         $neighborhoods = $selectedCity
-            ? Neighborhood::where('active', 'Si')->where('city_code', $selectedCity)->orderBy('neighborhood_name', 'ASC')->get()
+            ? Neighborhood::where('city_code', $selectedCity)->orderBy('neighborhood_name', 'ASC')->get()
             : ($user->neighborhood_id ? Neighborhood::where('id', $user->neighborhood_id)->get() : collect());
 
         $bankAccounts = collect();
@@ -678,10 +682,9 @@ class UserController extends Controller
     public function states($country_id)
     {
         $country = is_numeric($country_id) ? Country::find($country_id) : null;
-        $code = $country ? $country->country_code : $country_id;
+        $code = $country ? $country->country_code : trim((string) $country_id);
 
         $states = State::where('country_code', $code)
-            ->where('active', 'Si')
             ->orderBy('state_name', 'ASC')
             ->get();
         return response()->json($states);
@@ -689,8 +692,7 @@ class UserController extends Controller
 
     public function cities($state_id)
     {
-        $cities = City::where('state_code', $state_id)
-            ->where('active', 'Si')
+        $cities = City::where('state_code', trim((string) $state_id))
             ->orderBy('city_name', 'ASC')
             ->get();
         return response()->json($cities);
@@ -698,8 +700,7 @@ class UserController extends Controller
 
     public function neighborhoods($city_id)
     {
-        $neighborhoods = Neighborhood::where('city_code', $city_id)
-            ->where('active', 'Si')
+        $neighborhoods = Neighborhood::where('city_code', trim((string) $city_id))
             ->orderBy('neighborhood_name', 'ASC')
             ->get();
         return response()->json($neighborhoods);

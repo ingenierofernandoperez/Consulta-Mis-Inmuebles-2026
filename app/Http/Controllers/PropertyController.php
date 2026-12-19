@@ -444,7 +444,12 @@ class PropertyController extends Controller
             }
         }
 
-        $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
+        $countries = Country::where(function ($q) {
+            $q->where('active', 'Si')->orWhereNull('active');
+        })->orderBy('country_name', 'ASC')->get();
+        if ($countries->isEmpty()) {
+            $countries = Country::orderBy('country_name', 'ASC')->get();
+        }
 
         // Por defecto si estamos creando y existe Colombia (COL), pre-seleccionar para agilizar
         if (!$property && empty($selectedCountry)) {
@@ -454,16 +459,31 @@ class PropertyController extends Controller
             }
         }
 
+        // Cargar todos los departamentos, ciudades y barrios del padre (sin excluir municipios con active='No')
         $states = $selectedCountry
-            ? State::where('country_code', $selectedCountry)->where('active', 'Si')->orderBy('state_name', 'ASC')->get()
+            ? State::where('country_code', $selectedCountry)->orderBy('state_name', 'ASC')->get()
             : collect();
+
+        if (!empty($selectedState) && !$states->contains('state_code', $selectedState)) {
+            $currentState = State::withTrashed()->where('state_code', $selectedState)->first();
+            if ($currentState) {
+                $states->push($currentState);
+            }
+        }
 
         $cities = $selectedState
-            ? City::where('state_code', $selectedState)->where('active', 'Si')->orderBy('city_name', 'ASC')->get()
+            ? City::where('state_code', $selectedState)->orderBy('city_name', 'ASC')->get()
             : collect();
 
+        if (!empty($selectedCity) && !$cities->contains('city_code', $selectedCity)) {
+            $currentCity = City::withTrashed()->where('city_code', $selectedCity)->first();
+            if ($currentCity) {
+                $cities->push($currentCity);
+            }
+        }
+
         $neighborhoods = $selectedCity
-            ? Neighborhood::where('city_code', $selectedCity)->where('active', 'Si')->orderBy('neighborhood_name', 'ASC')->get()
+            ? Neighborhood::where('city_code', $selectedCity)->orderBy('neighborhood_name', 'ASC')->get()
             : collect();
 
         // Garantizar que el barrio actual del inmueble siempre aparezca en el listado al editar
@@ -474,7 +494,7 @@ class PropertyController extends Controller
             }
         }
 
-        $complexesQuery = Complex::where('active', 'Si')->orderBy('complex_name', 'ASC');
+        $complexesQuery = Complex::orderBy('complex_name', 'ASC');
         if (!empty($selectedNeighborhood)) {
             $complexes = (clone $complexesQuery)->where('neighborhood_code', $selectedNeighborhood)->get();
             if ($complexes->isEmpty()) {
@@ -985,40 +1005,28 @@ class PropertyController extends Controller
 
     public function states($country_id)
     {
-        return State::where('country_code', $country_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        return State::where('country_code', trim((string) $country_id))
             ->orderBy('state_name', 'ASC')
             ->get(['id', 'state_code', 'state_name', 'country_code']);
     }
 
     public function cities($state_id)
     {
-        return City::where('state_code', $state_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        return City::where('state_code', trim((string) $state_id))
             ->orderBy('city_name', 'ASC')
             ->get(['id', 'city_code', 'city_name', 'state_code']);
     }
 
     public function neighborhoods($city_id)
     {
-        return Neighborhood::where('city_code', $city_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        return Neighborhood::where('city_code', trim((string) $city_id))
             ->orderBy('neighborhood_name', 'ASC')
             ->get(['id', 'neighborhood_code', 'neighborhood_name', 'city_code']);
     }
 
     public function complexes($neighborhood_id)
     {
-        return Complex::where('neighborhood_code', $neighborhood_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        return Complex::where('neighborhood_code', trim((string) $neighborhood_id))
             ->orderBy('complex_name', 'ASC')
             ->get(['id', 'complex_code', 'complex_name', 'type_complex_id', 'neighborhood_code']);
     }
@@ -1166,6 +1174,21 @@ class PropertyController extends Controller
             if ($hasNbIdCol) {
                 $property->neighborhood_id = null;
             }
+        }
+
+        // Auto-activar departamento, ciudad y barrio seleccionados si estaban en 'No' para consistencia global
+        try {
+            if (!empty($property->state_code) && Schema::hasColumn('states', 'active')) {
+                State::where('state_code', $property->state_code)->where('active', '!=', 'Si')->update(['active' => 'Si']);
+            }
+            if (!empty($property->city_code) && Schema::hasColumn('cities', 'active')) {
+                City::where('city_code', $property->city_code)->where('active', '!=', 'Si')->update(['active' => 'Si']);
+            }
+            if (!empty($property->neighborhood_code) && Schema::hasColumn('neighborhoods', 'active')) {
+                Neighborhood::where('neighborhood_code', $property->neighborhood_code)->where('active', '!=', 'Si')->update(['active' => 'Si']);
+            }
+        } catch (\Throwable $e) {
+            // No bloquear el guardado si la columna active no existe en alguna tabla
         }
 
         $property->unsetRelations();

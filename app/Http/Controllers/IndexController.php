@@ -235,9 +235,10 @@ class IndexController extends Controller
                 'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
                 'status' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(),
                 'stratums' => Stratum::where('active', 'Si')->orderBy('id', 'ASC')->get(),
-                'states' => State::where('active', 'Si')->orderBy('state_name', 'ASC')->get(),
-                'cities' => City::where('active', 'Si')
-                    ->whereIn('city_code', function ($query) {
+                'states' => State::whereIn('state_code', function ($query) {
+                    $query->select('state_code')->from('properties')->where('active', 'Si');
+                })->orderBy('state_name', 'ASC')->get(),
+                'cities' => City::whereIn('city_code', function ($query) {
                         $query->select('city_code')->from('properties')->where('active', 'Si');
                     })
                     ->orderBy('city_name', 'ASC')
@@ -311,8 +312,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -601,8 +601,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -684,8 +683,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -795,8 +793,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -938,8 +935,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1107,8 +1103,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1262,8 +1257,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1414,8 +1408,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1652,8 +1645,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1769,8 +1761,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1847,8 +1838,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -1913,8 +1903,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2006,8 +1995,7 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2091,8 +2079,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2170,8 +2157,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2235,8 +2221,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2300,8 +2285,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2370,8 +2354,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2444,8 +2427,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2519,8 +2501,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2666,8 +2647,7 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2741,8 +2721,7 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
@@ -2910,8 +2889,7 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::where('active', 'Si')
-        ->whereIn('city_code', function($query) {
+        $cities = City::whereIn('city_code', function($query) {
             $query->select('city_code')->from('properties')->where('active', 'Si');
         })
         ->orderBy('city_name', 'ASC')
