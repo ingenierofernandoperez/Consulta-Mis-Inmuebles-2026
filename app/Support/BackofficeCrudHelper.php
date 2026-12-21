@@ -7,31 +7,23 @@ use Illuminate\Http\Request;
 class BackofficeCrudHelper
 {
     /**
-     * Redimensiona una imagen de forma segura si Intervention\Image y GD están disponibles.
+     * Redimensiona una imagen de forma segura (incluyendo conversión automática de archivos .dng a JPEG).
      * Nunca lanza Error 500 si la extensión/paquete no está activo en producción.
      */
     public static function safeResize($filePath, ?int $width = null, ?int $height = null): void
     {
         try {
-            if (!class_exists(\Intervention\Image\Facades\Image::class)) {
-                return;
-            }
             $path = is_object($filePath) && method_exists($filePath, 'getPathname')
                 ? $filePath->getPathname()
                 : (string) $filePath;
             if ($path === '' || !file_exists($path)) {
                 return;
             }
-            $img = \Intervention\Image\Facades\Image::make($path);
-            if ($width !== null && $height !== null) {
-                $img->resize($width, $height);
-            } elseif ($width !== null || $height !== null) {
-                $img->resize($width, $height, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                });
-            }
-            $img->save($path);
+            ImageUploadHelper::processImageFile($path, [
+                'max_width' => $width,
+                'max_height' => $height,
+                'rename_dng_to_jpg' => false, // Conservar el nombre ya guardado en BD por controladores legacy
+            ]);
         } catch (\Throwable $e) {
             // Mantener el archivo original subido intacto sin interrumpir el guardado
         }

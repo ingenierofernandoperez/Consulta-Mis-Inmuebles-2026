@@ -19,7 +19,7 @@ class StoreRequest extends FormRequest
             'type_service_id' => 'nullable|exists:type_services,id',
             'type_period_id' => 'nullable|exists:type_periods,id',
             'sale_price' => 'nullable|numeric|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:6144',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf|max:12288',
             'description' => 'nullable|string',
             'active' => 'nullable|in:Si,No',

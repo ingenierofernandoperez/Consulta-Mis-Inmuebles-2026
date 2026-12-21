@@ -283,11 +283,12 @@ class PostController extends Controller
         // 4️⃣ Imagen principal
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $name = "$id.jpg";
-
-            Image::make($image)
-                ->resize(1080, null, fn($c) => $c->aspectRatio())
-                ->save($paths['image_main'].'/'.$name);
+            $name = \App\Support\ImageUploadHelper::moveAndProcess($image, $paths['image_main'], (string) $id, [
+                'max_width' => 1080,
+                'max_height' => null,
+                'quality' => 88,
+                'force_jpg' => true,
+            ]);
 
             $post->image = $name;
         }
@@ -297,11 +298,12 @@ class PostController extends Controller
             $images = [];
 
             foreach ($request->file('images') as $i => $img) {
-                $name = "{$id}-{$i}.jpg";
-
-                Image::make($img)
-                    ->resize(1024, null, fn($c) => $c->aspectRatio())
-                    ->save($paths['images'].'/'.$name);
+                $name = \App\Support\ImageUploadHelper::moveAndProcess($img, $paths['images'], "{$id}-{$i}", [
+                    'max_width' => 1024,
+                    'max_height' => null,
+                    'quality' => 88,
+                    'force_jpg' => true,
+                ]);
 
                 $images[] = $name;
             }
@@ -418,14 +420,14 @@ class PostController extends Controller
         if($request->hasFile('image'))
         {
             $photo = $request->file('image');
-            $namePhoto = $post->id.'.jpg';
             $id = $post->id;
-            $routeImagePhoto = 'posts/images/'.$id.'/'.'main/';
-            $postPhoto = $photo->move($routeImagePhoto, $namePhoto);
-            Image::make($postPhoto)->resize(1080, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($postPhoto);
+            $routeImagePhoto = public_path('posts/images/'.$id.'/main');
+            $namePhoto = \App\Support\ImageUploadHelper::moveAndProcess($photo, $routeImagePhoto, (string) $id, [
+                'max_width' => 1080,
+                'max_height' => null,
+                'quality' => 88,
+                'force_jpg' => true,
+            ]);
             $post->image = $namePhoto;
         }
         if($request->hasFile('images'))
@@ -434,14 +436,14 @@ class PostController extends Controller
             foreach($request->file('images') as $photo)
             {
                 $count = $count + 1;
-                $namePhotos = $post->id.'-'.$count.'.'.'jpg';
                 $id = $post->id;
-                $routeImagePhotos = 'posts/images/'.$id.'/'.'others/';
-                $postPhotos = $photo->move($routeImagePhotos, $namePhotos);
-                Image::make($postPhotos)->resize(1024, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })->save($postPhotos);
+                $routeImagePhotos = public_path('posts/images/'.$id.'/others');
+                $namePhotos = \App\Support\ImageUploadHelper::moveAndProcess($photo, $routeImagePhotos, $id.'-'.$count, [
+                    'max_width' => 1024,
+                    'max_height' => null,
+                    'quality' => 88,
+                    'force_jpg' => true,
+                ]);
                 $post->photos = $namePhotos;
             }
         }

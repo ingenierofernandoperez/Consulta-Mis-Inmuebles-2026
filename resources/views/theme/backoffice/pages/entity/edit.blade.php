@@ -203,7 +203,7 @@
                                     <div class="btn">
                                         <label for="logo" class="text-white">{{ __('Cargar') }}</label>
                                         <span>{{ __('Logo') }}</span>
-                                        <input type="file" id="logo" name="logo" value="{{ $entity->logo }}" accept="image/*" data-default-file=".jpg,.jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.avif" />
+                                        <input type="file" id="logo" name="logo" value="{{ $entity->logo }}" accept="image/*,.dng,.DNG" data-default-file=".jpg,.jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.avif,.dng" />
                                       </div>
                                       <div class="file-path-wrapper">
                                         <input class="file-path validate" type="text">

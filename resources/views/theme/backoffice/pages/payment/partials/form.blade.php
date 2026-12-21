@@ -161,7 +161,7 @@
 
     <div class="pf-field">
         <label for="pf_receipt_file">Adjuntar Comprobante (JPG, PNG, PDF máx 5MB)</label>
-        <input type="file" id="pf_receipt_file" name="receipt_file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="pf-input">
+        <input type="file" id="pf_receipt_file" name="receipt_file" accept=".jpg,.jpeg,.png,.webp,.pdf,.dng,.DNG" class="pf-input">
         @if($payment->receiptUrl())
             <a href="{{ $payment->receiptUrl() }}" target="_blank" style="font-size:12px;color:#0284c7;font-weight:700;">Ver soporte actual ↗</a>
         @endif

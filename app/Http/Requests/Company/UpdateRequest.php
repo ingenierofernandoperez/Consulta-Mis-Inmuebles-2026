@@ -46,8 +46,8 @@ class UpdateRequest extends FormRequest
             'url' => 'nullable|string',
             'zipcode' => 'nullable|string',
             'description' => 'nullable',
-            'long_logo' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
-            'short_logo' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'long_logo' => 'nullable|file|cmi_image|max:20480',
+            'short_logo' => 'nullable|file|cmi_image|max:20480',
             'rut' => 'nullable|mimes:pdf',
         ];
     }

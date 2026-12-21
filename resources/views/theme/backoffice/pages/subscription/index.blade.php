@@ -212,7 +212,7 @@
                 <div class="file-field input-field col s12" style="margin-top: 20px;">
                     <div class="btn green">
                         <span>Adjuntar Archivo</span>
-                        <input type="file" id="custom_attachment" name="custom_attachment" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
+                        <input type="file" id="custom_attachment" name="custom_attachment" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.dng,.DNG">
                     </div>
                     <div class="file-path-wrapper">
                         <input class="file-path validate" type="text" placeholder="Opcional: PDF, Word, Excel, Imagen...">

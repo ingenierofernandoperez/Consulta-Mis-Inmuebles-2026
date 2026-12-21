@@ -1203,9 +1203,48 @@
         font-size: 1.1rem;
     }
     .prop-loader-text {
-        margin: 0 0 16px;
+        margin: 0 0 14px;
         color: #64748b;
         font-size: 0.88rem;
+    }
+    .prop-loader-bar-wrap {
+        width: 100%;
+        height: 10px;
+        background: #dcfce7;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+    .prop-loader-bar-fill {
+        height: 100%;
+        width: 10%;
+        background: linear-gradient(90deg, #16a34a, #2e7d32);
+        border-radius: 999px;
+        transition: width 0.2s ease;
+    }
+    .prop-loader-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #166534;
+    }
+    .prop-loader-cancel-btn {
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+        border-radius: 7px;
+        padding: 4px 11px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .prop-loader-cancel-btn:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
     }
 
     /* Modales personalizados rápidos (independientes de Bootstrap) */

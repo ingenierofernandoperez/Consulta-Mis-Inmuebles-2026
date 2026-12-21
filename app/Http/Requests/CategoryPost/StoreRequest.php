@@ -25,7 +25,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:category_posts|max:255',
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'description' => 'nullable',
         ];
     }

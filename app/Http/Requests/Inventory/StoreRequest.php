@@ -28,7 +28,7 @@ class StoreRequest extends FormRequest
             'code' => 'null|string|max:20',
             'name' => 'required|string|max:255',
             'slug' => 'null|string|max:255',
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp,avif',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf',
             'description' => 'required',
             'active' => 'required',

@@ -251,7 +251,7 @@
                                         <div class="btn">
                                             <label for="long_banner" class="text-white">{{ __('Banner ') }}</label>
                                             <span>{{ __('Largo') }}</span>
-                                            <input type="file" id="long_banner" name="long_banner" value="{{ old('long_banner') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="long_banner" name="long_banner" value="{{ old('long_banner') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                           </div>
                                           <div class="file-path-wrapper">
                                             <input class="file-path validate" type="text">
@@ -267,7 +267,7 @@
                                         <div class="btn">
                                             <label for="short_banner" class="text-white">{{ __('Banner ') }}</label>
                                             <span>{{ __('Corto') }}</span>
-                                            <input type="file" id="short_banner" name="short_banner" value="{{ old('short_banner') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="short_banner" name="short_banner" value="{{ old('short_banner') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                           </div>
                                           <div class="file-path-wrapper">
                                             <input class="file-path validate" type="text">

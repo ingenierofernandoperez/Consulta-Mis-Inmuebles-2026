@@ -315,13 +315,12 @@ class BankController extends Controller
         }
 
         $file = $request->file('image');
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
         $slug = Str::slug($bank->slug ?: $bank->name) ?: ('banco-' . $bank->id);
-        $filename = $slug . '.' . $ext;
-        $file->move($dir, $filename);
-
-        $fullPath = $dir . DIRECTORY_SEPARATOR . $filename;
-        $this->optimizeLogo($fullPath, $ext);
+        $filename = \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $slug, [
+            'max_width' => 420,
+            'max_height' => 420,
+            'quality' => 90,
+        ]);
 
         $bank->image = $filename;
     }

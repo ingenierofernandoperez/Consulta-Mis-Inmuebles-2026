@@ -59,7 +59,7 @@ class StoreRequest extends FormRequest
             'online' => 'nullable|numeric',
             'active' => 'required|in:Si,No',
             'password' => 'required|string|min:8|confirmed',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'photo' => 'nullable|file|cmi_image|max:20480',
         ];
     }
 

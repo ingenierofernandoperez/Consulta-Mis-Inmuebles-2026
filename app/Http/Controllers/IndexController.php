@@ -151,7 +151,7 @@ class IndexController extends Controller
             'cash_receipt_id' => 'nullable|integer',
             'gateway_reference' => 'nullable|string|max:120',
             'message' => 'nullable|string|max:2000',
-            'receipt_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
+            'receipt_file' => 'nullable|file|cmi_image_or_doc:pdf|max:20480',
             'accepted' => 'required|in:Si,1,on,yes,true',
         ], [
             'type_document.required' => 'Selecciona tu tipo de documento.',
@@ -162,7 +162,7 @@ class IndexController extends Controller
             'amount.required' => 'Ingresa el monto a pagar en pesos colombianos (COP).',
             'amount.min' => 'El valor mínimo para pagos en línea es $1.000 COP.',
             'payment_gateway_id.required' => 'Selecciona la pasarela o medio de pago de Colombia.',
-            'receipt_file.mimes' => 'El soporte debe estar en formato JPG, PNG, WEBP o PDF (máx. 5 MB).',
+            'receipt_file.cmi_image_or_doc' => 'El soporte debe estar en formato JPG, PNG, WEBP, DNG o PDF (máx. 20 MB).',
             'accepted.required' => 'Debes autorizar el tratamiento de datos personales (Ley 1581 de 2012).',
         ]);
 
@@ -186,8 +186,17 @@ class IndexController extends Controller
             }
             $file = $request->file('receipt_file');
             $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $receiptFilename = 'soporte_' . date('Ymd_His') . '_' . uniqid() . '.' . $ext;
-            $file->move($dir, $receiptFilename);
+            $base = 'soporte_' . date('Ymd_His') . '_' . uniqid();
+            if ($ext === 'pdf') {
+                $receiptFilename = $base . '.pdf';
+                $file->move($dir, $receiptFilename);
+            } else {
+                $receiptFilename = \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $base, [
+                    'max_width' => 1600,
+                    'max_height' => null,
+                    'quality' => 88,
+                ]);
+            }
         }
 
         $isManual = $gateway->isManualGateway();

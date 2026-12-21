@@ -28,7 +28,7 @@ class UpdateRequest extends FormRequest
             'state_name' => 'required|max:100',
             'state_code' => 'required|max:3',
             'country_code' => 'required|max:3', 'exists:countries,country_code',
-            'flag' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'flag' => 'nullable|file|cmi_image|max:20480',
         ];
     }
 

@@ -27,7 +27,7 @@ class UpdateRequest extends FormRequest
         return [
             'name' => 'required|unique:status,name,' . $this->route('status')->id . '|max:255',
             'slug' => 'required|max:255',
-            'watermark' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'watermark' => 'nullable|file|cmi_image|max:20480',
             'description' => 'nullable',
         ];
     }

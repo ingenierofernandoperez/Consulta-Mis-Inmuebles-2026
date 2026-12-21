@@ -435,11 +435,13 @@ class InventoryController extends Controller
                 File::makeDirectory($dir, 0755, true);
             }
             foreach ((array) $request->file('evidence_photos') as $file) {
-                if ($file && $file->isValid()) {
-                    $ext = strtolower($file->getClientOriginalExtension());
-                    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) continue;
-                    $fname = Str::slug($inventory->code ?: 'inv') . '-' . uniqid() . '.' . $ext;
-                    $file->move($dir, $fname);
+                if ($file && \App\Support\ImageUploadHelper::isValidUploadedFile($file)) {
+                    $base = Str::slug($inventory->code ?: 'inv') . '-' . uniqid();
+                    $fname = \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $base, [
+                        'max_width' => 1600,
+                        'max_height' => null,
+                        'quality' => 88,
+                    ]);
                     $photos[] = [
                         'name' => $file->getClientOriginalName(),
                         'path' => 'archives/inventories/evidences/' . $fname,

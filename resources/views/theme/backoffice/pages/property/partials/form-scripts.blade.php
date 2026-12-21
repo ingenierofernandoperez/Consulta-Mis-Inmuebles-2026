@@ -831,29 +831,244 @@
         // Gestionado por catalog-scripts.blade.php
     }
 
-    // ==================== 7. FOTO PRINCIPAL Y GALERÍA SORTABLE ====================
+    // ==================== 7. FOTO PRINCIPAL Y GALERÍA SORTABLE (CON SOPORTE .DNG Y OPTIMIZACIÓN RÁPIDA) ====================
     let galleryItems = [];
+    let activeFormXhr = null;
+    let isSubmittingProperty = false;
+
+    const IMAGE_EXT_REGEX = /\.(jpe?g|png|gif|webp|bmp|svg|jfif|tiff?|wbmp|avif|heic|heif|dng)$/i;
+
+    function isAllowedImageFile(file) {
+        if (!file) return false;
+        if (file.type && file.type.startsWith('image/')) return true;
+        return IMAGE_EXT_REGEX.test(file.name || '');
+    }
+
+    function isDngFile(file) {
+        return Boolean(file && /\.dng$/i.test(file.name || ''));
+    }
+
+    // Extrae el frame JPEG embebido de mayor resolución de un archivo RAW .DNG directamente en el navegador
+    async function extractBestJpegBlobFromDng(file) {
+        try {
+            const buf = await file.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            const len = bytes.length;
+            let bestBlob = null;
+            let bestSize = 0;
+            let i = 0;
+            let found = 0;
+
+            while (i + 3 < len && found < 12) {
+                if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && bytes[i + 2] === 0xFF) {
+                    const m = bytes[i + 3];
+                    if (m === 0xE0 || m === 0xE1 || m === 0xE2 || m === 0xDB || m === 0xC0 || m === 0xC2 || m === 0xC4 || m === 0xEE || m === 0xFE) {
+                        // Recorrer segmentos JPEG hasta EOI (FF D9)
+                        let p = i + 2;
+                        let endPos = -1;
+                        const maxEnd = Math.min(len, i + 25000000);
+                        while (p + 1 < maxEnd) {
+                            if (bytes[p] !== 0xFF) break;
+                            while (p < maxEnd && bytes[p] === 0xFF) p++;
+                            if (p >= maxEnd) break;
+                            const mk = bytes[p++];
+                            if (mk === 0xD9) { endPos = p; break; }
+                            if (mk === 0x00 || (mk >= 0xD0 && mk <= 0xD8) || mk === 0x01) continue;
+                            if (mk === 0xDA) {
+                                while (p + 1 < maxEnd) {
+                                    if (bytes[p] === 0xFF) {
+                                        const nx = bytes[p + 1];
+                                        if (nx === 0xD9) { endPos = p + 2; break; }
+                                        if (nx === 0x00 || (nx >= 0xD0 && nx <= 0xD7) || nx === 0xFF) { p += 2; continue; }
+                                    }
+                                    p++;
+                                }
+                                break;
+                            }
+                            if (p + 1 >= maxEnd) break;
+                            const segLen = (bytes[p] << 8) | bytes[p + 1];
+                            if (segLen < 2) break;
+                            p += segLen;
+                        }
+
+                        if (endPos > i + 1024) {
+                            const sliceLen = endPos - i;
+                            if (sliceLen > bestSize) {
+                                bestSize = sliceLen;
+                                bestBlob = new Blob([bytes.subarray(i, endPos)], { type: 'image/jpeg' });
+                            }
+                            found++;
+                            i = endPos;
+                            continue;
+                        }
+                    }
+                }
+                i++;
+            }
+            return bestBlob;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    // Optimiza en el cliente fotos muy pesadas (>1.8MB) o convierte previews .DNG a JPG nítido (máx 1920px)
+    // para que subir una foto de 15–45MB tarde <1s y nunca exceda límites ni bloquee el servidor
+    async function optimizeImageForUpload(file) {
+        if (!file) return file;
+        const origName = file.name || 'foto.jpg';
+        const baseName = origName.replace(/\.[^.]+$/, '') || 'foto';
+
+        let sourceBlob = file;
+        let forceJpg = false;
+
+        if (isDngFile(file)) {
+            const extracted = await extractBestJpegBlobFromDng(file);
+            if (!extracted) {
+                // Si el DNG no trae preview embebido, enviarlo al servidor para que PHP/Imagick lo procese
+                return file;
+            }
+            sourceBlob = extracted;
+            forceJpg = true;
+        } else if (!file.type || !/^image\/(jpeg|png|webp|bmp)$/i.test(file.type)) {
+            return file;
+        } else if (file.size <= 1800000) {
+            return file; // Ya es liviana (< 1.8 MB), no tocar
+        }
+
+        try {
+            const objUrl = URL.createObjectURL(sourceBlob);
+            const img = await new Promise(function (resolve, reject) {
+                const el = new Image();
+                el.onload = function () { resolve(el); };
+                el.onerror = function (err) { reject(err); };
+                el.src = objUrl;
+            });
+            URL.revokeObjectURL(objUrl);
+
+            // Si un DNG solo trajo un miniatura muy pequeña (< 400px), subir el DNG original al servidor
+            if (forceJpg && Math.max(img.naturalWidth, img.naturalHeight) < 400) {
+                return file;
+            }
+
+            const MAX_DIM = 1920;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+                const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const outBlob = await new Promise(function (resolve) {
+                canvas.toBlob(resolve, 'image/jpeg', 0.88);
+            });
+            if (!outBlob) return file;
+
+            return new File([outBlob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+        } catch (err) {
+            return file;
+        }
+    }
+
+    function setOverlayState(show, title, text, pct) {
+        const loadingOverlay = document.getElementById('super-loading-overlay');
+        const submitBtn = document.getElementById('btnSubmitProperty');
+        const titleEl = document.getElementById('propLoaderTitle');
+        const textEl = document.getElementById('propLoaderText');
+        const barFill = document.getElementById('propLoaderBarFill');
+        const pctEl = document.getElementById('propLoaderPct');
+
+        if (loadingOverlay) loadingOverlay.style.display = show ? 'flex' : 'none';
+        if (submitBtn) submitBtn.disabled = !!show;
+        if (title && titleEl) titleEl.textContent = title;
+        if (text && textEl) textEl.textContent = text;
+        if (typeof pct === 'number') {
+            const safePct = Math.max(4, Math.min(100, Math.round(pct)));
+            if (barFill) barFill.style.width = safePct + '%';
+            if (pctEl) pctEl.textContent = safePct + '%';
+        } else if (typeof pct === 'string' && pctEl) {
+            pctEl.textContent = pct;
+        }
+    }
+
+    function showFormErrors(messages, title) {
+        const list = Array.isArray(messages) ? messages.filter(Boolean) : [String(messages || 'No se pudieron guardar los cambios.')];
+        let banner = document.querySelector('.prop-error-banner');
+        const form = document.getElementById('formProperty');
+        if (!banner && form) {
+            banner = document.createElement('div');
+            banner.className = 'prop-error-banner';
+            form.parentNode.insertBefore(banner, form);
+        }
+        if (banner) {
+            banner.innerHTML =
+                '<div class="prop-error-banner-head">' +
+                    '<i class="material-icons">error_outline</i>' +
+                    '<strong>' + escHtml(title || ('Revisa los siguientes puntos antes de guardar (' + list.length + '):')) + '</strong>' +
+                '</div>' +
+                '<ul>' + list.map(function (m) { return '<li>' + escHtml(m) + '</li>'; }).join('') + '</ul>';
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'error',
+                title: title || 'No se pudo guardar el inmueble',
+                html: '<ul style="text-align:left;margin:0;padding-left:18px;font-size:13.5px;">' +
+                    list.map(function (m) { return '<li style="margin-bottom:4px;">' + escHtml(m) + '</li>'; }).join('') +
+                    '</ul>',
+                confirmButtonColor: '#15803d',
+                confirmButtonText: 'Entendido'
+            });
+        }
+    }
+
+    // Evitar que al volver atrás (bfcache) el overlay quede visible
+    window.addEventListener('pageshow', function () {
+        isSubmittingProperty = false;
+        setOverlayState(false);
+    });
 
     function initMediaManager() {
-        // Foto Principal vista previa
+        // Foto Principal vista previa (soporta JPG/PNG/WEBP/HEIC y preview instantáneo de .DNG)
         const mainInput = document.getElementById('main_photo');
         const mainImg = document.getElementById('mainPhotoPreviewImg');
         const mainEmpty = document.getElementById('mainPhotoEmpty');
         const mainName = document.getElementById('mainPhotoFileName');
+        let lastMainObjUrl = null;
 
-        mainInput?.addEventListener('change', function () {
+        mainInput?.addEventListener('change', async function () {
             const file = this.files && this.files[0];
             if (!file) return;
-            if (mainName) mainName.textContent = 'Seleccionada: ' + file.name;
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                if (mainImg) {
-                    mainImg.src = ev.target.result;
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            if (mainName) {
+                mainName.textContent = 'Seleccionada: ' + file.name + ' (' + mb + ' MB)' + (isDngFile(file) ? ' · RAW DNG (se convertirá a JPG)' : '');
+            }
+            if (lastMainObjUrl) {
+                try { URL.revokeObjectURL(lastMainObjUrl); } catch (e) {}
+                lastMainObjUrl = null;
+            }
+            if (isDngFile(file)) {
+                const previewBlob = await extractBestJpegBlobFromDng(file);
+                if (previewBlob && mainImg) {
+                    lastMainObjUrl = URL.createObjectURL(previewBlob);
+                    mainImg.src = lastMainObjUrl;
                     mainImg.style.display = 'block';
+                    if (mainEmpty) mainEmpty.style.display = 'none';
                 }
+            } else if (mainImg) {
+                lastMainObjUrl = URL.createObjectURL(file);
+                mainImg.src = lastMainObjUrl;
+                mainImg.style.display = 'block';
                 if (mainEmpty) mainEmpty.style.display = 'none';
-            };
-            reader.readAsDataURL(file);
+            }
         });
 
         // Galería múltiple con Drag & Drop + Rotación + Zoom
@@ -864,6 +1079,16 @@
         const form = document.getElementById('formProperty');
 
         if (!photosInput || !preview || !form) return;
+
+        // Botón cancelar envío dentro del overlay
+        document.getElementById('propLoaderCancelBtn')?.addEventListener('click', function () {
+            if (activeFormXhr) {
+                try { activeFormXhr.abort(); } catch (err) {}
+                activeFormXhr = null;
+            }
+            isSubmittingProperty = false;
+            setOverlayState(false);
+        });
 
         if (Array.isArray(INITIAL_PHOTOS)) {
             INITIAL_PHOTOS.forEach(function (photo, idx) {
@@ -902,13 +1127,18 @@
                     img.src = item.path;
                 } else if (item.previewUrl) {
                     img.src = item.previewUrl;
-                } else {
-                    const reader = new FileReader();
-                    reader.onload = function (ev) {
-                        item.previewUrl = ev.target.result;
-                        img.src = ev.target.result;
-                    };
-                    reader.readAsDataURL(item.file);
+                } else if (item.file) {
+                    if (isDngFile(item.file)) {
+                        extractBestJpegBlobFromDng(item.file).then(function (blob) {
+                            if (blob) {
+                                item.previewUrl = URL.createObjectURL(blob);
+                                img.src = item.previewUrl;
+                            }
+                        });
+                    } else {
+                        item.previewUrl = URL.createObjectURL(item.file);
+                        img.src = item.previewUrl;
+                    }
                 }
 
                 img.style.transform = 'rotate(' + (item.rotation || 0) + 'deg)';
@@ -940,7 +1170,7 @@
 
         photosInput.addEventListener('change', function () {
             Array.from(this.files || []).forEach(function (file) {
-                if (!file.type || !file.type.startsWith('image/')) return;
+                if (!isAllowedImageFile(file)) return;
                 if (galleryItems.length >= 200) return;
                 galleryItems.push({ type: 'new', file: file, rotation: 0 });
             });
@@ -974,9 +1204,10 @@
 
         renderGallery();
 
-        // Envío unificado (sincroniza CKEditor, limpia montos, valida, adjunta fotos + orden/rotación)
-        form.addEventListener('submit', function (e) {
+        // Envío unificado con optimización de fotos (.dng/grandes), progreso en vivo y recuperación ante errores
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
+            if (isSubmittingProperty) return;
 
             // 1. Sincronizar editores CKEditor
             if (window.CKEDITOR && CKEDITOR.instances) {
@@ -985,7 +1216,12 @@
                 });
             }
 
-            // 2. Validar campos obligatorios antes de mostrar el loader
+            // 2. Validar foto principal si es obligatoria (creación) y campos obligatorios antes de mostrar el loader
+            if (mainInput && mainInput.hasAttribute('required') && (!mainInput.files || !mainInput.files.length)) {
+                showFormErrors(['Debes seleccionar la Foto Principal (Portada) antes de registrar el inmueble.'], 'Foto Principal requerida');
+                document.getElementById('mainPhotoPreviewWrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
             if (!form.checkValidity()) {
                 form.reportValidity();
                 const firstInvalid = form.querySelector(':invalid');
@@ -995,43 +1231,181 @@
                 return;
             }
 
-            // 3. Limpiar formato visual de montos (dejar solo dígitos)
-            document.querySelectorAll('.prop-money').forEach(function (el) {
-                el.value = String(el.value || '').replace(/[^\d]/g, '');
-            });
+            isSubmittingProperty = true;
+            setOverlayState(true, 'Optimizando imágenes y preparando envío...', 'Comprimiendo fotos grandes o archivos .DNG para una subida rápida y segura...', 8);
 
-            // 4. Armar DataTransfer y JSON de orden + rotaciones
-            const dt = new DataTransfer();
-            const order = [];
-            galleryItems.forEach(function (item) {
-                order.push({
-                    type: item.type,
-                    id: item.id || null,
-                    filename: item.filename || null,
-                    rotation: item.rotation || 0
+            try {
+                // 3. Guardar montos formateados para restaurarlos si hubiera error de validación
+                const moneyBackups = [];
+                document.querySelectorAll('.prop-money').forEach(function (el) {
+                    moneyBackups.push({ el: el, raw: el.value });
+                    el.value = String(el.value || '').replace(/[^\d]/g, '');
                 });
-                if (item.type === 'new' && item.file) {
-                    dt.items.add(item.file);
+
+                // 4. Armar JSON de orden + rotaciones
+                const order = [];
+                const newGalleryFiles = [];
+                galleryItems.forEach(function (item) {
+                    order.push({
+                        type: item.type,
+                        id: item.id || null,
+                        filename: item.filename || null,
+                        rotation: item.rotation || 0
+                    });
+                    if (item.type === 'new' && item.file) {
+                        newGalleryFiles.push(item.file);
+                    }
+                });
+
+                const orderInput = document.getElementById('order');
+                if (orderInput) {
+                    orderInput.value = JSON.stringify(order);
                 }
-            });
 
-            photosInput.files = dt.files;
+                // 5. Construir FormData y optimizar main_photo / photos[] / main_plan / plans[]
+                const formData = new FormData(form);
+                formData.delete('photos[]');
 
-            const orderInput = document.getElementById('order');
-            if (orderInput) {
-                orderInput.value = JSON.stringify(order);
+                // Foto principal (fachada)
+                const rawMain = mainInput && mainInput.files && mainInput.files[0] ? mainInput.files[0] : null;
+                if (rawMain) {
+                    setOverlayState(true, 'Optimizando foto fachada...', 'Procesando ' + rawMain.name + '...', 14);
+                    const optMain = await optimizeImageForUpload(rawMain);
+                    formData.delete('main_photo');
+                    formData.append('main_photo', optMain, optMain.name);
+                }
+
+                // Fotos de galería nuevas
+                for (let gi = 0; gi < newGalleryFiles.length; gi++) {
+                    setOverlayState(true, 'Optimizando galería (' + (gi + 1) + '/' + newGalleryFiles.length + ')...', newGalleryFiles[gi].name, 15 + Math.round((gi / Math.max(1, newGalleryFiles.length)) * 15));
+                    const optGal = await optimizeImageForUpload(newGalleryFiles[gi]);
+                    formData.append('photos[]', optGal, optGal.name);
+                }
+
+                // Plano principal si se seleccionó
+                const mainPlanInput = document.getElementById('main_plan');
+                if (mainPlanInput && mainPlanInput.files && mainPlanInput.files[0]) {
+                    const optPlan = await optimizeImageForUpload(mainPlanInput.files[0]);
+                    formData.delete('main_plan');
+                    formData.append('main_plan', optPlan, optPlan.name);
+                }
+
+                // Planos adicionales
+                const plansInput = document.getElementById('plans');
+                if (plansInput && plansInput.files && plansInput.files.length) {
+                    formData.delete('plans[]');
+                    for (let pi = 0; pi < plansInput.files.length; pi++) {
+                        const optP = await optimizeImageForUpload(plansInput.files[pi]);
+                        formData.append('plans[]', optP, optP.name);
+                    }
+                }
+
+                // Restaurar formato visual de dinero en los inputs del DOM (en FormData ya van limpios)
+                moneyBackups.forEach(function (b) { b.el.value = b.raw; });
+
+                // 6. Enviar por XMLHttpRequest con progreso real, timeout seguro y manejo exacto de errores
+                setOverlayState(true, 'Guardando cambios y subiendo archivos...', 'Enviando datos al servidor. Por favor espera un momento...', 30);
+
+                const xhr = new XMLHttpRequest();
+                activeFormXhr = xhr;
+                xhr.open('POST', form.getAttribute('action'), true);
+                xhr.timeout = 180000;
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                xhr.setRequestHeader('X-CMI-Ajax-Form', '1');
+                xhr.setRequestHeader('Accept', 'application/json');
+                if (CSRF_TOKEN) {
+                    xhr.setRequestHeader('X-CSRF-TOKEN', CSRF_TOKEN);
+                }
+
+                xhr.upload.onprogress = function (ev) {
+                    if (ev.lengthComputable && ev.total > 0) {
+                        const uploadPct = Math.round((ev.loaded / ev.total) * 100);
+                        const barPct = 30 + Math.round(uploadPct * 0.62);
+                        const sentMb = (ev.loaded / (1024 * 1024)).toFixed(2);
+                        const totalMb = (ev.total / (1024 * 1024)).toFixed(2);
+                        if (uploadPct >= 100) {
+                            setOverlayState(true, 'Procesando imágenes y guardando en base de datos...', 'Archivos subidos (' + totalMb + ' MB). Aplicando marca de agua y cerrando registro...', 95);
+                        } else {
+                            setOverlayState(true, 'Subiendo archivos al servidor...', sentMb + ' MB de ' + totalMb + ' MB (' + uploadPct + '%)', barPct);
+                        }
+                    }
+                };
+
+                xhr.onload = function () {
+                    activeFormXhr = null;
+                    isSubmittingProperty = false;
+
+                    let resp = null;
+                    try { resp = JSON.parse(xhr.responseText || '{}'); } catch (parseErr) {}
+
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        if (resp && resp.success && resp.redirect) {
+                            setOverlayState(true, '¡Cambios guardados exitosamente!', 'Redirigiendo a la ficha del inmueble...', 100);
+                            window.location.href = resp.redirect;
+                            return;
+                        }
+                        if (xhr.responseURL && xhr.responseURL !== window.location.href) {
+                            setOverlayState(true, '¡Cambios guardados exitosamente!', 'Redirigiendo...', 100);
+                            window.location.href = xhr.responseURL;
+                            return;
+                        }
+                        setOverlayState(false);
+                        window.location.reload();
+                        return;
+                    }
+
+                    setOverlayState(false);
+
+                    if (xhr.status === 422 && resp && resp.errors) {
+                        const errs = [];
+                        Object.keys(resp.errors).forEach(function (k) {
+                            (resp.errors[k] || []).forEach(function (m) { errs.push(m); });
+                        });
+                        showFormErrors(errs, 'Por favor corrige los campos señalados');
+                        return;
+                    }
+
+                    if (xhr.status === 413) {
+                        showFormErrors(['El tamaño total de los archivos adjuntos supera el límite permitido por el servidor. Intenta subir menos archivos a la vez o comprimir videos/documentos pesados.'], 'Archivos demasiado pesados (HTTP 413)');
+                        return;
+                    }
+
+                    if (xhr.status === 419) {
+                        showFormErrors(['Tu sesión de seguridad expiró por inactividad. Recarga la página e intenta guardar nuevamente.'], 'Sesión expirada (HTTP 419)');
+                        return;
+                    }
+
+                    const errMsg = (resp && resp.message) ? resp.message : ('Error del servidor (HTTP ' + xhr.status + '). Intenta nuevamente.');
+                    showFormErrors([errMsg], 'No se pudieron guardar los cambios');
+                };
+
+                xhr.onerror = function () {
+                    activeFormXhr = null;
+                    isSubmittingProperty = false;
+                    setOverlayState(false);
+                    showFormErrors(['Se perdió la conexión con el servidor durante la subida. Verifica tu conexión a internet e intenta guardar nuevamente.'], 'Error de conexión');
+                };
+
+                xhr.ontimeout = function () {
+                    activeFormXhr = null;
+                    isSubmittingProperty = false;
+                    setOverlayState(false);
+                    showFormErrors(['El servidor tardó demasiado en responder (tiempo agotado). Intenta subir las fotos en lotes más pequeños o verifica tu conexión.'], 'Tiempo de espera agotado');
+                };
+
+                xhr.onabort = function () {
+                    activeFormXhr = null;
+                    isSubmittingProperty = false;
+                    setOverlayState(false);
+                };
+
+                xhr.send(formData);
+            } catch (err) {
+                activeFormXhr = null;
+                isSubmittingProperty = false;
+                setOverlayState(false);
+                showFormErrors(['Error preparando el formulario: ' + (err && err.message ? err.message : String(err))], 'Error al enviar');
             }
-
-            // 5. Mostrar pantalla de carga y enviar
-            const loadingOverlay = document.getElementById('super-loading-overlay');
-            if (loadingOverlay) loadingOverlay.style.display = 'flex';
-
-            const submitBtn = document.getElementById('btnSubmitProperty');
-            if (submitBtn) submitBtn.disabled = true;
-
-            setTimeout(function () {
-                HTMLFormElement.prototype.submit.call(form);
-            }, 80);
         });
     }
 
@@ -1127,7 +1501,7 @@
             banner.style.display = 'flex';
             banner.className = 'prop-op-banner prop-mt-12 is-' + (mode === 'swap' ? 'other' : mode);
             if (mode === 'both') {
-                bIcon.textContent = 'sync_alt';
+                bIcon.textContent = 'swap_horiz';
                 bTitle.textContent = 'Gestión Dual Activa: Venta y Arriendo a la vez';
                 bDesc.textContent = 'Se habilitaron ambos bloques de precios (Venta y Arriendo obligatorios), todas las condiciones comerciales/convivencia de ambos servicios y Arrendatarios/Codeudores. El inmueble se publicará simultáneamente en Arriendos, Ventas, Mapa y ambos Catálogos 3D.';
                 if (reqHint) reqHint.textContent = 'Requisitos Manuales (indica tanto requisitos de arrendamiento como condiciones para compra/venta)';

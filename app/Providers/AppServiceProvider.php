@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -46,6 +47,16 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set('America/Bogota');
         setlocale(LC_TIME, 'es_CO.utf8');
         Carbon::setLocale('es');
+
+        // Validador global de imágenes (soporta JPG, PNG, WEBP, GIF, SVG, HEIC, AVIF, TIFF y RAW .DNG)
+        Validator::extend('cmi_image', function ($attribute, $value, $parameters, $validator) {
+            return \App\Support\ImageUploadHelper::isValidUploadedFile($value, $parameters ?: []);
+        }, 'El archivo debe ser una imagen válida (JPG, PNG, WEBP, GIF, SVG, HEIC, AVIF o DNG).');
+
+        Validator::extend('cmi_image_or_doc', function ($attribute, $value, $parameters, $validator) {
+            $extras = !empty($parameters) ? $parameters : ['pdf', 'doc', 'docx'];
+            return \App\Support\ImageUploadHelper::isValidUploadedFile($value, $extras);
+        }, 'El archivo debe ser una imagen (incluyendo DNG) o documento permitido.');
 
         View::composer([
             'theme.frontoffice.layouts.includes.header',

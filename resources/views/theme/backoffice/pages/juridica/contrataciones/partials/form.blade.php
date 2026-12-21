@@ -382,7 +382,7 @@
     <div class="ctr-g2" style="margin-top:14px;">
         <div class="ctr-f">
             <label for="ctr_attachment">Adjuntar Soporte / Documento Firmado (PDF, Word, Imagen · máx 8MB)</label>
-            <input type="file" id="ctr_attachment" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="padding:8px !important;">
+            <input type="file" id="ctr_attachment" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.dng,.DNG" style="padding:8px !important;">
         </div>
         <div class="ctr-f">
             <label for="ctr_observations">Observaciones Internas del Expediente</label>

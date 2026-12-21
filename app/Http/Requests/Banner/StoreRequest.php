@@ -41,8 +41,8 @@ class StoreRequest extends FormRequest
             'link' => 'nullable|string',
             'link_youtube' => 'nullable|string',
             'description' => 'nullable',
-            'long_banner' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
-            'short_banner' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'long_banner' => 'nullable|file|cmi_image|max:20480',
+            'short_banner' => 'nullable|file|cmi_image|max:20480',
             'pdf' => 'nullable|mimes:pdf',
             'active' => 'required',
         ];

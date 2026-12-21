@@ -64,10 +64,14 @@
 <div id="super-loading-overlay">
     <div class="prop-loader-box">
         <i class="material-icons prop-loader-icon">cloud_upload</i>
-        <h5 class="prop-loader-title">{{ $isEdit ? 'Guardando cambios y procesando archivos...' : 'Registrando inmueble y procesando archivos...' }}</h5>
-        <p class="prop-loader-text">Por favor no cierres ni recargues esta pestaña. Este proceso puede tardar unos segundos si adjuntaste varias imágenes.</p>
-        <div class="progress green lighten-4">
-            <div class="indeterminate green darken-2"></div>
+        <h5 class="prop-loader-title" id="propLoaderTitle">{{ $isEdit ? 'Guardando cambios y procesando archivos...' : 'Registrando inmueble y procesando archivos...' }}</h5>
+        <p class="prop-loader-text" id="propLoaderText">Por favor no cierres ni recargues esta pestaña. Optimizando y subiendo archivos de forma segura...</p>
+        <div class="prop-loader-bar-wrap" id="propLoaderBarWrap">
+            <div class="prop-loader-bar-fill" id="propLoaderBarFill" style="width: 10%;"></div>
+        </div>
+        <div class="prop-loader-meta">
+            <span id="propLoaderPct">Preparando...</span>
+            <button type="button" id="propLoaderCancelBtn" class="prop-loader-cancel-btn">Cancelar</button>
         </div>
     </div>
 </div>
@@ -1047,8 +1051,8 @@
                             <i class="material-icons">cloud_upload</i>
                             <span>{{ $isEdit && !empty($property->main_photo) ? 'Cambiar Foto Principal' : 'Seleccionar Foto Principal' }}</span>
                         </label>
-                        <input type="file" id="main_photo" name="main_photo" accept="image/*" style="display:none;" {{ !$isEdit ? 'required' : '' }} />
-                        <p class="prop-file-name" id="mainPhotoFileName">{{ $isEdit && !empty($property->main_photo) ? 'Actual: ' . $property->main_photo : 'Formatos: JPG, PNG, WEBP, HEIC (Máx. 50MB)' }}</p>
+                        <input type="file" id="main_photo" name="main_photo" accept="image/*,.dng,.DNG,.heic,.HEIC,.avif,.AVIF" style="display:none;" {{ !$isEdit ? 'required' : '' }} />
+                        <p class="prop-file-name" id="mainPhotoFileName">{{ $isEdit && !empty($property->main_photo) ? 'Actual: ' . $property->main_photo : 'Formatos: JPG, PNG, WEBP, HEIC, DNG (Máx. 50MB)' }}</p>
                         @error('main_photo') <span class="prop-err">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -1065,7 +1069,7 @@
                         <i class="material-icons">add_a_photo</i>
                         <span>Agregar Fotos a la Galería (Máx. 200)</span>
                     </label>
-                    <input type="file" id="photos" name="photos[]" accept="image/*" multiple style="display:none;" />
+                    <input type="file" id="photos" name="photos[]" accept="image/*,.dng,.DNG,.heic,.HEIC,.avif,.AVIF" multiple style="display:none;" />
                     <button type="button" class="prop-btn-ghost-danger" id="clearAllGalleryBtn" style="display:none;">
                         <i class="material-icons">delete_sweep</i> Quitar todas
                     </button>
@@ -1084,7 +1088,7 @@
                     </div>
                     <div class="prop-field">
                         <label for="main_plan">Plano Principal (Imagen)</label>
-                        <input type="file" id="main_plan" name="main_plan" accept="image/*" class="prop-file-native" />
+                        <input type="file" id="main_plan" name="main_plan" accept="image/*,.dng,.DNG,.heic,.HEIC,.avif,.AVIF" class="prop-file-native" />
                         @if($isEdit && !empty($property->main_plan))
                             <div class="prop-existing-file">
                                 <a href="{{ asset('properties/plans/' . $property->code . '/main/' . $property->main_plan) }}" target="_blank">
@@ -1096,7 +1100,7 @@
                     </div>
                     <div class="prop-field prop-mt-10">
                         <label for="plans">Planos Adicionales (Múltiples)</label>
-                        <input type="file" id="plans" name="plans[]" accept="image/*" multiple class="prop-file-native" />
+                        <input type="file" id="plans" name="plans[]" accept="image/*,.dng,.DNG,.heic,.HEIC,.avif,.AVIF" multiple class="prop-file-native" />
                         @if(!empty($existingPlans))
                             <div class="prop-existing-list">
                                 @foreach($existingPlans as $pFile)

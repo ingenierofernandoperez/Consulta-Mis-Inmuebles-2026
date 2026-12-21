@@ -301,7 +301,7 @@
             <div class="cmi-form-grid cols-2">
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="photo">Foto de Perfil (JPG, PNG, WEBP — máx. 4 MB)</label>
-                    <input type="file" id="photo" name="photo" class="cmi-input browser-default" style="padding-top:8px !important;" accept="image/*">
+                    <input type="file" id="photo" name="photo" class="cmi-input browser-default" style="padding-top:8px !important;" accept="image/*,.dng,.DNG">
                     @error('photo')<span class="cmi-err">{{ $message }}</span>@enderror
                     <div style="margin-top:10px;">
                         <img id="photoPreview" src="{{ url('images/users/photos/photo_default.jpg') }}" alt="Vista previa" class="cmi-avatar-lg">

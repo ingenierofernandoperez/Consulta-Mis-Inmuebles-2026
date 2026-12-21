@@ -60,7 +60,7 @@
                                     <div class="file-field input-field col s12 m10 l4">
                                         <div class="btn">
                                             <span>{{ __('Cargar') }}</span>
-                                            <input type="file" id="icon" name="icon" value="{{ $typeservice->icon }}" accept="image/*" data-default-file=".jpeg, .png, .jpg, .gif, .bmp, .svg, .webp, .tiff, .wbmp" />
+                                            <input type="file" id="icon" name="icon" value="{{ $typeservice->icon }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg, .png, .jpg, .gif, .bmp, .svg, .webp, .tiff, .wbmp,.dng" />
                                             <label for="icon" class="text-white">{{ __('Imagen') }}</label>
                                         </div>
                                         <div class="file-path-wrapper">

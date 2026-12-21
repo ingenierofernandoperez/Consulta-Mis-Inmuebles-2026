@@ -316,7 +316,7 @@
 
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="photo">Cambiar Foto de Perfil</label>
-                    <input type="file" id="photo" name="photo" class="cmi-input browser-default" style="padding-top:8px !important;" accept="image/*">
+                    <input type="file" id="photo" name="photo" class="cmi-input browser-default" style="padding-top:8px !important;" accept="image/*,.dng,.DNG">
                     @error('photo')<span class="cmi-err">{{ $message }}</span>@enderror
                     <div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap;">
                         <img id="photoPreview" src="{{ $photoUrl }}" onerror="this.onerror=null;this.src='{{ $fallbackPhoto }}';" alt="{{ $user->fullname }}" class="cmi-avatar-lg">

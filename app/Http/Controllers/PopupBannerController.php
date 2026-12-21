@@ -190,7 +190,7 @@ class PopupBannerController extends Controller
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'priority' => 'nullable|integer|min:0|max:999',
             'active' => 'required|in:Si,No',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+            'image_file' => 'nullable|file|cmi_image|max:20480',
         ]);
     }
 
@@ -202,12 +202,11 @@ class PopupBannerController extends Controller
         if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
             $dir = public_path('images/popups');
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            $filename = 'popup_' . time() . '_' . Str::random(6) . '.' . strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $file->move($dir, $filename);
-            return $filename;
+            return \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, 'popup_' . time() . '_' . Str::random(6), [
+                'max_width' => 1600,
+                'max_height' => null,
+                'quality' => 88,
+            ]);
         }
         return $currentImage;
     }

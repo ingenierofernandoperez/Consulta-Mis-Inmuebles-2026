@@ -216,7 +216,7 @@
 
                     <div class="pbf-field" style="margin-bottom:0;">
                         <label for="image_file">Imagen Personalizada (Opcional — reemplaza la foto automática)</label>
-                        <input type="file" id="image_file" name="image_file" accept="image/*" class="pbf-input">
+                        <input type="file" id="image_file" name="image_file" accept="image/*,.dng,.DNG" class="pbf-input">
                         @if($currentCustomImg)
                             <div style="margin-top:8px;display:flex;align-items:center;gap:12px;">
                                 <img src="{{ $currentCustomImg }}" alt="Imagen actual" style="height:56px;border-radius:8px;border:1px solid #cbd5e1;">

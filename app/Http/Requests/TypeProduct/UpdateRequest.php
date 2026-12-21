@@ -27,7 +27,7 @@ class UpdateRequest extends FormRequest
             'slug' => 'nullable',
             'description' => 'nullable',
             'active' => 'required',
-            'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp|max:2048',
+            'icon' => 'nullable|file|cmi_image|max:20480',
         ];
     }
 

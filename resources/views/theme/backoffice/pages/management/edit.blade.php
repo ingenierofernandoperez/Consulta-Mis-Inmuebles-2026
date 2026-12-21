@@ -47,7 +47,7 @@
                                     <div class="file-field input-field col s12 m10 l4">
                                         <div class="btn">
                                             <span>{{ __('Imagen') }}</span>
-                                            <input type="file" id="image" name="image" value="{{ $management->image }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="image" name="image" value="{{ $management->image }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                             <label for="image">{{ __('Buscar') }}</label>
                                           </div>
                                           <div class="file-path-wrapper">

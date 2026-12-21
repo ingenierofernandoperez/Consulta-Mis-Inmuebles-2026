@@ -600,6 +600,11 @@ class PropertyController extends Controller
      */
     public function store(StoreRequest $request, Property $property)
     {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(180);
+
+        $isAjaxForm = $request->expectsJson() || $request->header('X-CMI-Ajax-Form') === '1';
+
         try {
             $property = $property->store($request);
 
@@ -618,21 +623,42 @@ class PropertyController extends Controller
             $this->generateCodes($property);
             $property->save();
 
-            // 4. Notificaciones (correo + panel interno) sin interrumpir el guardado si SMTP falla
-            try {
-                event(new PropertyPublished($property, $this->adminNotificationEmail(), Auth::user()));
-            } catch (\Throwable $e) {
-                Log::warning('Error despachando PropertyPublished: ' . $e->getMessage(), ['property_id' => $property->id]);
-            }
-
             $this->notifyInApp('created', $property, Auth::user());
 
-            alert()->success('Éxito', 'El inmueble con código ' . $property->code . ' se ha creado correctamente.');
-            return redirect()->route('backoffice.property.show', $property);
+            // 4. Despachar correo al finalizar la respuesta HTTP para nunca bloquear al usuario
+            $adminEmail = $this->adminNotificationEmail();
+            $actor = Auth::user();
+            app()->terminating(function () use ($property, $adminEmail, $actor) {
+                try {
+                    event(new PropertyPublished($property, $adminEmail, $actor));
+                } catch (\Throwable $e) {
+                    Log::warning('Error despachando PropertyPublished: ' . $e->getMessage(), ['property_id' => $property->id]);
+                }
+            });
+
+            $redirectUrl = route('backoffice.property.show', $property);
+            $msg = 'El inmueble con código ' . $property->code . ' se ha creado correctamente.';
+            alert()->success('Éxito', $msg);
+
+            if ($isAjaxForm) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $msg,
+                    'redirect' => $redirectUrl,
+                ], 200);
+            }
+
+            return redirect()->to($redirectUrl);
         } catch (\Throwable $e) {
             Log::error('ERROR FATAL EN STORE INMUEBLE: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
+            if ($isAjaxForm) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hubo un problema al registrar el inmueble: ' . $e->getMessage(),
+                ], 500);
+            }
             alert('Error', 'Hubo un problema al registrar el inmueble: ' . $e->getMessage(), 'error');
             return redirect()->back()->withInput();
         }
@@ -701,6 +727,11 @@ class PropertyController extends Controller
      */
     public function update(UpdateRequest $request, $property)
     {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(180);
+
+        $isAjaxForm = $request->expectsJson() || $request->header('X-CMI-Ajax-Form') === '1';
+
         try {
             Property::ensureExtendedCommercialColumnsExist();
             $property = $this->resolveProperty($property, true);
@@ -800,19 +831,39 @@ class PropertyController extends Controller
             $this->generateCodes($property);
             $property->save();
 
-            // 5. Notificar actualización sin bloquear respuesta si SMTP falla
-            try {
-                event(new PropertyUpdated($property, $this->adminNotificationEmail(), Auth::user()));
-            } catch (\Throwable $e) {
-                Log::warning('Error despachando PropertyUpdated: ' . $e->getMessage(), ['property_id' => $property->id]);
+            // 5. Enviar notificación por correo al terminar la respuesta HTTP (evita bloqueos por SMTP)
+            $adminEmail = $this->adminNotificationEmail();
+            $actor = Auth::user();
+            app()->terminating(function () use ($property, $adminEmail, $actor) {
+                try {
+                    event(new PropertyUpdated($property, $adminEmail, $actor));
+                } catch (\Throwable $e) {
+                    Log::warning('Error despachando PropertyUpdated: ' . $e->getMessage(), ['property_id' => $property->id]);
+                }
+            });
+
+            $redirectUrl = route('backoffice.property.show', $property);
+            alert('Éxito', 'Inmueble actualizado correctamente.', 'success');
+
+            if ($isAjaxForm) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Inmueble actualizado correctamente.',
+                    'redirect' => $redirectUrl,
+                ], 200);
             }
 
-            alert('Éxito', 'Inmueble actualizado correctamente.', 'success');
-            return redirect()->route('backoffice.property.show', $property);
+            return redirect()->to($redirectUrl);
         } catch (\Throwable $e) {
             Log::error('ERROR FATAL EN UPDATE INMUEBLE: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
+            if ($isAjaxForm) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hubo un problema al guardar los cambios: ' . $e->getMessage(),
+                ], 500);
+            }
             alert('Error', 'Hubo un problema al guardar los cambios: ' . $e->getMessage(), 'error');
             return redirect()->back()->withInput();
         }
@@ -1295,34 +1346,23 @@ class PropertyController extends Controller
             File::makeDirectory($dirPath, 0755, true);
         }
 
-        // Eliminar foto principal anterior al actualizar
-        if ($isUpdate && !empty($property->main_photo)) {
-            $oldPath = $dirPath . basename($property->main_photo);
-            if (File::exists($oldPath)) {
-                File::delete($oldPath);
-            }
-        }
+        $oldFile = ($isUpdate && !empty($property->main_photo)) ? basename($property->main_photo) : null;
+        $baseName = strtolower($property->code . '-' . time() . '-' . Str::random(3));
 
-        $namePhoto = strtolower($property->code . '-' . time() . '.jpg');
-        $photo->move($dirPath, $namePhoto);
-        $fullPath = $dirPath . $namePhoto;
+        $namePhoto = \App\Support\ImageUploadHelper::moveAndProcess($photo, $dirPath, $baseName, [
+            'max_width' => 1280,
+            'max_height' => null,
+            'watermark' => $this->watermarkPath(),
+            'watermark_pos' => 'center-center',
+            'watermark_x' => 5,
+            'watermark_y' => 5,
+            'quality' => 88,
+            'force_jpg' => true,
+        ]);
 
-        try {
-            $img = Image::make($fullPath)->resize(1024, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-
-            $wm = $this->watermarkPath();
-            if ($wm) {
-                $img->insert($wm, 'center-center', 5, 5);
-            }
-
-            $img->encode('jpg', 90)->save($fullPath);
-        } catch (\Throwable $e) {
-            Log::warning('No se pudo procesar marca de agua en main_photo: ' . $e->getMessage(), [
-                'property_code' => $property->code,
-            ]);
+        // Eliminar foto principal anterior solo después de guardar correctamente la nueva
+        if ($oldFile && $oldFile !== $namePhoto && File::exists($dirPath . $oldFile)) {
+            @File::delete($dirPath . $oldFile);
         }
 
         $property->main_photo = $namePhoto;
@@ -1368,29 +1408,18 @@ class PropertyController extends Controller
 
                 if ($item['type'] === 'new' && isset($files[$uploadedIndex])) {
                     $photo = $files[$uploadedIndex];
-                    $name = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4) . '.jpg');
-
-                    $photo->move($directoryPath, $name);
-                    $fullPath = $directoryPath . $name;
-
-                    try {
-                        $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                            $c->aspectRatio();
-                            $c->upsize();
-                        });
-
-                        if ($rotation % 360 !== 0) {
-                            $img->rotate(-$rotation);
-                        }
-
-                        if ($wm) {
-                            $img->insert($wm, 'center-center', 5, 5);
-                        }
-
-                        $img->encode('jpg', 90)->save($fullPath);
-                    } catch (\Throwable $e) {
-                        Log::warning('Error procesando foto galería: ' . $e->getMessage());
-                    }
+                    $baseName = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4));
+                    $name = \App\Support\ImageUploadHelper::moveAndProcess($photo, $directoryPath, $baseName, [
+                        'max_width' => 1280,
+                        'max_height' => null,
+                        'rotation' => $rotation,
+                        'watermark' => $wm,
+                        'watermark_pos' => 'center-center',
+                        'watermark_x' => 5,
+                        'watermark_y' => 5,
+                        'quality' => 88,
+                        'force_jpg' => true,
+                    ]);
 
                     $newPhotosArray[] = $name;
                     $uploadedIndex++;
@@ -1435,24 +1464,17 @@ class PropertyController extends Controller
             $photosArray = $isUpdate ? $property->photoList() : [];
 
             foreach ($files as $position => $photo) {
-                $name = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4) . '.jpg');
-                $photo->move($directoryPath, $name);
-                $fullPath = $directoryPath . $name;
-
-                try {
-                    $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                        $c->aspectRatio();
-                        $c->upsize();
-                    });
-
-                    if ($wm) {
-                        $img->insert($wm, 'center-center', 5, 5);
-                    }
-
-                    $img->encode('jpg', 90)->save($fullPath);
-                } catch (\Throwable $e) {
-                    Log::warning('Error procesando foto galería directa: ' . $e->getMessage());
-                }
+                $baseName = strtolower($property->code . '-' . time() . '-' . $position . '-' . Str::random(4));
+                $name = \App\Support\ImageUploadHelper::moveAndProcess($photo, $directoryPath, $baseName, [
+                    'max_width' => 1280,
+                    'max_height' => null,
+                    'watermark' => $wm,
+                    'watermark_pos' => 'center-center',
+                    'watermark_x' => 5,
+                    'watermark_y' => 5,
+                    'quality' => 88,
+                    'force_jpg' => true,
+                ]);
 
                 $photosArray[] = $name;
             }
@@ -1491,23 +1513,20 @@ class PropertyController extends Controller
             if (!File::exists($dir)) {
                 File::makeDirectory($dir, 0755, true);
             }
-            if ($isUpdate && !empty($property->main_plan) && File::exists($dir . basename($property->main_plan))) {
-                File::delete($dir . basename($property->main_plan));
-            }
-            $name = strtolower($code . '-' . time() . '.jpg');
-            $plan->move($dir, $name);
-            $fullPath = $dir . $name;
-            try {
-                $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                    $c->aspectRatio();
-                    $c->upsize();
-                });
-                if ($wm) {
-                    $img->insert($wm, 'bottom-right', 10, 10);
-                }
-                $img->encode('jpg', 90)->save($fullPath);
-            } catch (\Throwable $e) {
-                Log::warning('Error procesando main_plan: ' . $e->getMessage());
+            $oldPlan = ($isUpdate && !empty($property->main_plan)) ? basename($property->main_plan) : null;
+            $baseName = strtolower($code . '-' . time() . '-' . Str::random(3));
+            $name = \App\Support\ImageUploadHelper::moveAndProcess($plan, $dir, $baseName, [
+                'max_width' => 1280,
+                'max_height' => null,
+                'watermark' => $wm,
+                'watermark_pos' => 'bottom-right',
+                'watermark_x' => 10,
+                'watermark_y' => 10,
+                'quality' => 88,
+                'force_jpg' => true,
+            ]);
+            if ($oldPlan && $oldPlan !== $name && File::exists($dir . $oldPlan)) {
+                @File::delete($dir . $oldPlan);
             }
             $property->main_plan = $name;
         }
@@ -1598,24 +1617,22 @@ class PropertyController extends Controller
                     continue;
                 }
                 $idx++;
-                $ext = $isImagePlan ? 'jpg' : strtolower($file->getClientOriginalExtension());
-                $name = strtolower($property->code . '-' . time() . '-' . $idx . '-' . Str::random(3) . '.' . $ext);
-                $file->move($dir, $name);
-
                 if ($isImagePlan) {
-                    $fullPath = $dir . $name;
-                    try {
-                        $img = Image::make($fullPath)->resize(1024, null, function ($c) {
-                            $c->aspectRatio();
-                            $c->upsize();
-                        });
-                        if ($wm) {
-                            $img->insert($wm, 'bottom-right', 10, 10);
-                        }
-                        $img->encode('jpg', 90)->save($fullPath);
-                    } catch (\Throwable $e) {
-                        Log::warning('Error procesando plano adicional: ' . $e->getMessage());
-                    }
+                    $baseName = strtolower($property->code . '-' . time() . '-' . $idx . '-' . Str::random(3));
+                    $name = \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $baseName, [
+                        'max_width' => 1280,
+                        'max_height' => null,
+                        'watermark' => $wm,
+                        'watermark_pos' => 'bottom-right',
+                        'watermark_x' => 10,
+                        'watermark_y' => 10,
+                        'quality' => 88,
+                        'force_jpg' => true,
+                    ]);
+                } else {
+                    $ext = strtolower($file->getClientOriginalExtension());
+                    $name = strtolower($property->code . '-' . time() . '-' . $idx . '-' . Str::random(3) . '.' . $ext);
+                    $file->move($dir, $name);
                 }
 
                 $currentList[] = $name;

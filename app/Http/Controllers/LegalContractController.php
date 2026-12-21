@@ -511,7 +511,7 @@ class LegalContractController extends Controller
             'status' => 'required|in:borrador,en_revision,enviado_firma,vigente,finalizado,anulado',
             'rendered_html' => 'nullable|string',
             'observations' => 'nullable|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:8192',
+            'attachment' => 'nullable|file|cmi_image_or_doc:pdf,doc,docx|max:20480',
         ]);
     }
 

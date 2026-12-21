@@ -289,7 +289,7 @@
                                         <div class="btn">
                                             <label for="long_logo" class="text-white">{{ __('Logo ') }}</label>
                                             <span>{{ __('Largo') }}</span>
-                                            <input type="file" id="long_logo" name="long_logo" value="{{ old('long_logo') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="long_logo" name="long_logo" value="{{ old('long_logo') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                           </div>
                                           <div class="file-path-wrapper">
                                             <input class="file-path validate" type="text">
@@ -305,7 +305,7 @@
                                         <div class="btn">
                                             <label for="short_logo" class="text-white">{{ __('Logo ') }}</label>
                                             <span>{{ __('Corto') }}</span>
-                                            <input type="file" id="short_logo" name="short_logo" value="{{ old('short_logo') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="short_logo" name="short_logo" value="{{ old('short_logo') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                           </div>
                                           <div class="file-path-wrapper">
                                             <input class="file-path validate" type="text">

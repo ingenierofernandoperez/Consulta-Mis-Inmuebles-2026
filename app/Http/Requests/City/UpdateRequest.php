@@ -29,7 +29,7 @@ class UpdateRequest extends FormRequest
             'city_code' => 'required|max:6',
             'state_code' => 'required|max:3', 'exists:states,state_code',
             'country_code' => 'required|max:3', 'exists:countries,country_code',
-            'flag' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'flag' => 'nullable|file|cmi_image|max:20480',
         ];
     }
 

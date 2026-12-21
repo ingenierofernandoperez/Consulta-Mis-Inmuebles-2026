@@ -26,7 +26,7 @@ class UpdateRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:sales,name,' . $this->route('sale')->id . '|max:255',
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'description' => 'nullable',
         ];
     }

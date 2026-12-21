@@ -50,7 +50,7 @@ class UpdateRequest extends FormRequest
             'zipcode' => 'nullable|string|max:20',
             'email' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'logo' => 'nullable|mimes:jpg,jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp,avif|max:20048',
+            'logo' => 'nullable|file|cmi_image|max:20480',
             'active' => 'required',
         ];
     }

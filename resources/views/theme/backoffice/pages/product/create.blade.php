@@ -68,7 +68,7 @@
                                         <div class="btn">
                                             <label for="image" class="text-white">{{ __('Cargar ') }}</label>
                                             <span>{{ __('Imagen') }}</span>
-                                            <input type="file" id="image" name="image" value="{{ old('image') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="image" name="image" value="{{ old('image') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                           </div>
                                           <div class="file-path-wrapper">
                                             <input class="file-path validate" type="text" placeholder="Resolución de imagen 1920 x 1080 pixeles">

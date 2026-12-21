@@ -85,7 +85,7 @@
                 @endif
             </div>
             <div style="flex:1;min-width:0;">
-                <input type="file" id="bk_image" name="image" accept="image/*" class="bk-input">
+                <input type="file" id="bk_image" name="image" accept="image/*,.dng,.DNG" class="bk-input">
                 <small style="display:block;margin-top:4px;">Se optimiza automáticamente (máx. 420 px) sin perder transparencia.</small>
             </div>
         </div>

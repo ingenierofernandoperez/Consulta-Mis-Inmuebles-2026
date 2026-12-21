@@ -28,7 +28,7 @@ class UpdateRequest extends FormRequest
             'code' => 'nullable',
             'type_product_id ' => 'nullable', 'exists:type_products,id',
             'description' => 'nullable',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf',
             'active' => 'required',
         ];

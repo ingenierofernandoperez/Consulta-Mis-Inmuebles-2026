@@ -319,7 +319,7 @@
     <div class="inv-grid-2">
         <div class="inv-field">
             <label>Subir Fotografías de Soporte (JPG, PNG, WEBP — Múltiples)</label>
-            <input type="file" name="evidence_photos[]" multiple accept="image/*" style="padding:7px;border:1px dashed #94a3b8;border-radius:9px;width:100%;background:#f8fafc;">
+            <input type="file" name="evidence_photos[]" multiple accept="image/*,.dng,.DNG" style="padding:7px;border:1px dashed #94a3b8;border-radius:9px;width:100%;background:#f8fafc;">
             @if(!empty($photos))
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
                     @foreach($photos as $ph)

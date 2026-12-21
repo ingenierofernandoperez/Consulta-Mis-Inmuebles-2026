@@ -187,7 +187,7 @@
 
             <div class="srv-field">
                 <label for="srv_image">Cambiar Fotografía Principal (16:9 recomendada · PNG, JPG, WEBP máx. 6MB)</label>
-                <input type="file" id="srv_image" name="image" accept="image/*" class="srv-input">
+                <input type="file" id="srv_image" name="image" accept="image/*,.dng,.DNG" class="srv-input">
             </div>
 
             <div class="srv-field">

@@ -327,13 +327,12 @@ class UserController extends Controller
             try {
                 $photo = $request->file('photo');
                 $safeDoc = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($request->document ?: $user->id));
-                $namePhoto = $safeDoc . '_' . time() . '.' . strtolower($photo->getClientOriginalExtension());
                 $photoDir = public_path('images/users/photos');
-                if (!File::isDirectory($photoDir)) {
-                    File::makeDirectory($photoDir, 0755, true);
-                }
-                $movedPhoto = $photo->move($photoDir, $namePhoto);
-                \App\Support\BackofficeCrudHelper::safeResize($movedPhoto, null, 600);
+                $namePhoto = \App\Support\ImageUploadHelper::moveAndProcess($photo, $photoDir, $safeDoc . '_' . time(), [
+                    'max_width' => null,
+                    'max_height' => 600,
+                    'quality' => 88,
+                ]);
                 $user->photo = $namePhoto;
             } catch (\Throwable $e) {
                 Log::warning('Error procesando foto de usuario #' . $user->id . ': ' . $e->getMessage());

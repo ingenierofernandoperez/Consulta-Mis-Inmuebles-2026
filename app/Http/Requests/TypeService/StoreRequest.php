@@ -27,7 +27,7 @@ class StoreRequest extends FormRequest
             'name' => 'required|string|unique:type_services|max:255',
             'slug' => 'nullable|string|max:255',
             'description' => 'nullable',
-            'icon' => 'required|image|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp|max:2048',
+            'icon' => 'required|file|cmi_image|max:20480',
             'active' => 'required',
         ];
     }

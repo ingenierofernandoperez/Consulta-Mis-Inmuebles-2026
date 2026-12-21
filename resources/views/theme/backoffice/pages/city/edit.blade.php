@@ -98,7 +98,7 @@
                                     <div class="file-field input-field col s12 m10 l2">
                                         <div class="btn">
                                             <span>{{ __('Cargar') }}</span>
-                                            <input type="file" id="flag" name="flag" value="{{ $city->flag }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="flag" name="flag" value="{{ $city->flag }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                             <label for="flag" class="text-white">{{ __('Bandera') }}</label>
                                           </div>
                                           <div class="file-path-wrapper">

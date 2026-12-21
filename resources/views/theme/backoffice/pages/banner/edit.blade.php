@@ -185,7 +185,7 @@
                                         @endif
                                         <div class="file-field input-field">
                                             <div class="btn"><span>Subir</span><input type="file"
-                                                    name="long_banner" accept="image/*"></div>
+                                                    name="long_banner" accept="image/*,.dng,.DNG"></div>
                                             <div class="file-path-wrapper"><input class="file-path validate"
                                                     type="text" placeholder="Imagen horizontal"></div>
                                         </div>
@@ -201,7 +201,7 @@
                                         @endif
                                         <div class="file-field input-field">
                                             <div class="btn"><span>Subir</span><input type="file"
-                                                    name="short_banner" accept="image/*"></div>
+                                                    name="short_banner" accept="image/*,.dng,.DNG"></div>
                                             <div class="file-path-wrapper"><input class="file-path validate"
                                                     type="text" placeholder="Imagen móvil"></div>
                                         </div>

@@ -280,14 +280,14 @@ class PaymentController extends Controller
             'payment_date' => 'required|date',
             'status' => 'required|in:approved,in_review,pending,rejected,cancelled',
             'observations' => 'nullable|string|max:2000',
-            'receipt_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
+            'receipt_file' => 'nullable|file|cmi_image_or_doc:pdf|max:20480',
         ], [
             'name.required' => 'Ingresa el nombre del pagador.',
             'concept.required' => 'Ingresa el concepto del pago.',
             'amount.required' => 'Ingresa el monto del pago.',
             'amount.min' => 'El monto mínimo permitido es $100 COP.',
             'payment_date.required' => 'Selecciona la fecha del pago.',
-            'receipt_file.mimes' => 'El soporte debe ser JPG, PNG, WEBP o PDF (máx. 5 MB).',
+            'receipt_file.cmi_image_or_doc' => 'El soporte debe ser JPG, PNG, WEBP, DNG o PDF (máx. 20 MB).',
         ]);
     }
 
@@ -298,8 +298,16 @@ class PaymentController extends Controller
             File::makeDirectory($dir, 0755, true);
         }
         $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $filename = 'soporte_' . date('Ymd_His') . '_' . uniqid() . '.' . $ext;
-        $file->move($dir, $filename);
-        return $filename;
+        $base = 'soporte_' . date('Ymd_His') . '_' . uniqid();
+        if ($ext === 'pdf') {
+            $filename = $base . '.pdf';
+            $file->move($dir, $filename);
+            return $filename;
+        }
+        return \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $base, [
+            'max_width' => 1600,
+            'max_height' => null,
+            'quality' => 88,
+        ]);
     }
 }

@@ -150,7 +150,7 @@ class ServiceController extends Controller
             'type_service_id' => 'nullable|integer',
             'type_period_id' => 'nullable|integer',
             'sale_price' => 'nullable|numeric|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:6144',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf|max:12288',
             'active' => 'nullable|in:Si,No',
         ], [
@@ -218,7 +218,7 @@ class ServiceController extends Controller
             'type_service_id' => 'nullable|integer',
             'type_period_id' => 'nullable|integer',
             'sale_price' => 'nullable|numeric|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:6144',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf|max:12288',
             'active' => 'nullable|in:Si,No',
         ], [
@@ -398,15 +398,13 @@ class ServiceController extends Controller
     {
         if ($request->hasFile('image')) {
             $dir = public_path('images/services/image');
-            if (!File::isDirectory($dir)) {
-                File::makeDirectory($dir, 0755, true);
-            }
             $file = $request->file('image');
-            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
             $slug = Str::slug($service->slug ?: $service->name) ?: ('servicio-' . $service->id);
-            $filename = $slug . '.' . $ext;
-            $file->move($dir, $filename);
-            $this->optimizeUploadedImage($dir . DIRECTORY_SEPARATOR . $filename, $ext);
+            $filename = \App\Support\ImageUploadHelper::moveAndProcess($file, $dir, $slug, [
+                'max_width' => 1600,
+                'max_height' => null,
+                'quality' => 88,
+            ]);
             $service->image = $filename;
         }
 

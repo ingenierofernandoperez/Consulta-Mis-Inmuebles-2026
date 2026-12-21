@@ -259,7 +259,7 @@
                                     <div class="file-field input-field col s12 m10 l3">
                                         <div class="btn">
                                             <span>{{ __('Cargar') }}</span>
-                                            <input type="file" id="image" name="image" value="{{ old('image') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" />
+                                            <input type="file" id="image" name="image" value="{{ old('image') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" />
                                             <label for="image" class="text-white">{{ __('Imagen Principal') }}<strong class="data-forced"> *</strong></label>
                                         </div>
                                         <div class="file-path-wrapper">
@@ -274,7 +274,7 @@
                                     <div class="file-field input-field col s12 m10 l3">
                                         <div class="btn">
                                             <span>{{ __('Cargar más') }}</span>
-                                            <input type="file" id="images" name="images[]" value="{{ old('images') }}" accept="image/*" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp" multiple />
+                                            <input type="file" id="images" name="images[]" value="{{ old('images') }}" accept="image/*,.dng,.DNG" data-default-file=".jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.dng" multiple />
                                             <label for="images" class="text-white">{{ __('Imágenes (Opcional)') }}</label>
                                         </div>
                                         <div class="file-path-wrapper">

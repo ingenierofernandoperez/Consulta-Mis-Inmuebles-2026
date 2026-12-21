@@ -36,7 +36,7 @@ class StoreRequest extends FormRequest
             'author_id' => 'required', 'exists:users,id',
             'file' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,html,zip,rar|max:50048',
             'files' => 'nullable',
-            'image' => 'required|mimes:jpeg,png,jpg,gif,jfif,bmp,svg,webp,tiff,wbmp|max:20048',
+            'image' => 'required|file|cmi_image|max:20480',
             'images' => 'nullable',
             'audio' => 'nullable|mimes:mp3,wav,wave.wmv,wma,ogg|max:15048',
             'audios' => 'nullable',

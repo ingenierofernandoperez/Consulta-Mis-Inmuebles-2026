@@ -34,7 +34,7 @@ class UpdateRequest extends FormRequest
             'website' => 'nullable|url|max:255',
             'color' => 'nullable|string|max:20',
             'active' => 'nullable|in:Si,No',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'image' => 'nullable|file|cmi_image|max:20480',
             'description' => 'nullable|string|max:2000',
         ];
     }

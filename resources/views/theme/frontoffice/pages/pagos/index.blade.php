@@ -385,7 +385,7 @@
                                                 <div class="col-md-6">
                                                     <div class="form-group" style="margin-bottom:8px;">
                                                         <label for="receipt_file">Adjuntar Soporte (JPG, PNG o PDF — máx. 5MB)</label>
-                                                        <input type="file" class="form-control" id="receipt_file" name="receipt_file" accept=".jpg,.jpeg,.png,.webp,.pdf" style="padding:8px;">
+                                                        <input type="file" class="form-control" id="receipt_file" name="receipt_file" accept=".jpg,.jpeg,.png,.webp,.pdf,.dng,.DNG" style="padding:8px;">
                                                     </div>
                                                 </div>
                                             </div>
