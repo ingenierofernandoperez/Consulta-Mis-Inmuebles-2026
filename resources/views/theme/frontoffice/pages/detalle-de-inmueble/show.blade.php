@@ -1531,6 +1531,10 @@
                                         style="background:linear-gradient(135deg,#0f2d1d,#1b5e20);color:#ffffff !important;border-color:#1b5e20;">
                                         <i class="fa fa-book"></i> Revista 3D (Flipbook)
                                     </a>
+                                    <button type="button" onclick="if(window.cmiJumpToSimulator){window.cmiJumpToSimulator();}else{location.hash='#credit-simulators';}" class="cmi-act-btn"
+                                        style="background:linear-gradient(135deg,#0369a1,#0f4c81);color:#ffffff !important;border-color:#0369a1;">
+                                        <i class="fa fa-calculator" style="color:#fde047;"></i> Simuladores ({{ $isDualOp ? 10 : ($isSaleOp ? 7 : 4) }})
+                                    </button>
                                     <a href="{{ $waShareUrl }}" target="_blank" rel="noopener" class="cmi-act-btn">
                                         <i class="fa fa-share-alt"></i> Compartir WhatsApp
                                     </a>
@@ -1681,6 +1685,56 @@
                                             <div class="cmi-price-main" style="font-size:18px;">{{ $currencySymbol }} {{ $inmueble->money_swap_price() }} <small style="color:#64748b;font-size:12px;">{{ $currencyIso }}</small></div>
                                         </div>
                                     @endif
+                                </div>
+
+                                {{-- BARRA DE ACCESO RÁPIDO A SIMULADORES APLICADOS A ESTE INMUEBLE --}}
+                                @php
+                                    $qSaleVal = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0 ? (float) $inmueble->sale_price : 0;
+                                    $qRentVal = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0 ? (float) $inmueble->rental_price : 0;
+                                    $qAdminVal = (($inmueble->admin_included ?? 'No') === 'Si') ? 0 : (is_numeric($inmueble->administration_price) ? (float) $inmueble->administration_price : 0);
+                                    $qEstHipCuota = $qSaleVal > 0 ? round(($qSaleVal * 0.70) * 0.0114) : 0;
+                                    $qEstMinIncome = $qRentVal > 0 ? round(($qRentVal + $qAdminVal) * 2) : 0;
+                                @endphp
+                                <div style="margin:14px 0 16px;padding:12px 14px;border-radius:11px;background:linear-gradient(135deg,#f0fdf4,#f0f9ff);border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                                    <div style="font-size:12.5px;color:#0f172a;line-height:1.45;">
+                                        <strong style="color:#14532d;"><i class="fa fa-calculator" style="color:#1b5e20;"></i> Simula este inmueble al instante:</strong>
+                                        @if($isSaleOp && $qSaleVal > 0)
+                                            <span>Cuota hipotecaria aprox. desde <strong style="color:#0369a1;">${{ number_format($qEstHipCuota, 0, ',', '.') }}/mes</strong></span>
+                                        @endif
+                                        @if($isDualOp && $qSaleVal > 0 && $qRentVal > 0)
+                                            <span> · </span>
+                                        @endif
+                                        @if($isRentalOp && $qRentVal > 0)
+                                            <span>Ingreso mín. arriendo (2×): <strong style="color:#15803d;">${{ number_format($qEstMinIncome, 0, ',', '.') }}/mes</strong></span>
+                                        @endif
+                                    </div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                        @if($isSaleOp)
+                                            <button type="button" onclick="window.cmiJumpToSimulator('hipotecario')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;background:#1b5e20;color:#ffffff !important;border-color:#14532d;">
+                                                <i class="fa fa-university"></i> Crédito
+                                            </button>
+                                            <button type="button" onclick="window.cmiJumpToSimulator('gastos')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;">
+                                                <i class="fa fa-balance-scale"></i> Escrituración
+                                            </button>
+                                            <button type="button" onclick="window.cmiJumpToSimulator('capacidad')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;">
+                                                <i class="fa fa-check-circle"></i> ¿Me alcanza?
+                                            </button>
+                                        @endif
+                                        @if($isRentalOp)
+                                            <button type="button" onclick="window.cmiJumpToSimulator('requisitos')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;background:#1b5e20;color:#ffffff !important;border-color:#14532d;">
+                                                <i class="fa fa-shield"></i> Requisitos y Póliza
+                                            </button>
+                                            <button type="button" onclick="window.cmiJumpToSimulator('arriendo')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;">
+                                                <i class="fa fa-line-chart"></i> IPC 5,10%
+                                            </button>
+                                            <button type="button" onclick="window.cmiJumpToSimulator('canon_ley820')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;">
+                                                <i class="fa fa-gavel"></i> Prorrateo
+                                            </button>
+                                        @endif
+                                        <button type="button" onclick="window.cmiJumpToSimulator('rentabilidad')" class="cmi-act-btn" style="padding:5px 10px;font-size:11.5px;">
+                                            <i class="fa fa-pie-chart"></i> ROI / Comprar vs Arrendar
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="cmi-specs-strip">
@@ -1923,6 +1977,9 @@
                                 </div>
                             @endif
 
+                            {{-- 7B. SIMULADORES FINANCIEROS DINÁMICOS APLICADOS A ESTE INMUEBLE CON GRÁFICAS INTERACTIVAS (2026) --}}
+                            @include('theme.frontoffice.pages.detalle-de-inmueble.partials.property-simulators')
+
                             {{-- 8. ATRIBUTOS INTERNOS, EXTERNOS Y DEL SECTOR --}}
                             @php
                                 $totalAttrsCount = $matchedInternal->count() + $matchedExternal->count() + $matchedIndustry->count();
@@ -2135,9 +2192,6 @@
                                     @endif
                                 </div>
                             @endif
-
-                            {{-- 13. SIMULADORES FINANCIEROS DINÁMICOS CON GRÁFICAS INTERACTIVAS (2026) --}}
-                            @include('theme.frontoffice.pages.detalle-de-inmueble.partials.property-simulators')
 
                             {{-- BLOQUE ADSENSE COMPLEMENTARIO LIMPIO --}}
                             @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '0 0 22px'])
