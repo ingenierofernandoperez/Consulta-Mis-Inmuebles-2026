@@ -34,14 +34,14 @@
         'actions' => [
             ['label' => 'Nueva Pasarela', 'url' => route('backoffice.paymentgateway.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Bancos Colombia', 'url' => route('backoffice.bank.index'), 'icon' => 'account_balance'],
-            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payments'],
+            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payment'],
             ['label' => 'Ver /pagos Web', 'url' => route('frontoffice.pagos.index'), 'icon' => 'public', 'blank' => true],
         ],
     ])
 
     <div class="pg-kpi-grid">
         <div class="pg-kpi-card">
-            <span class="pg-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">hub</i></span>
+            <span class="pg-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">device_hub</i></span>
             <div><div class="pg-kpi-num">{{ $stats['total'] ?? 0 }}</div><div class="pg-kpi-lbl">Pasarelas Registradas</div></div>
         </div>
         <div class="pg-kpi-card">

@@ -162,7 +162,7 @@ class LegalDocumentTemplateController extends Controller
                         $btns .= '<a href="' . $useUrl . '" title="Usar en nueva contratación" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#fef3c7;color:#92400e;border-radius:8px;text-decoration:none;"><i class="material-icons" style="font-size:17px;">gavel</i></a>';
                     }
                     $btns .= '<button type="button" class="btnDuplicateTemplate" data-id="' . $row->id . '" title="Duplicar modelo" style="border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#eff6ff;color:#1d4ed8;border-radius:8px;"><i class="material-icons" style="font-size:16px;">content_copy</i></button>';
-                    $btns .= '<button type="button" class="btnDeleteTemplate" data-id="' . $row->id . '" data-title="' . e($row->title) . '" title="Mover a papelera" style="border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#fee2e2;color:#b91c1c;border-radius:8px;"><i class="material-icons" style="font-size:16px;">delete_outline</i></button>';
+                    $btns .= '<button type="button" class="btnDeleteTemplate" data-id="' . $row->id . '" data-title="' . e($row->title) . '" title="Mover a papelera" style="border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#fee2e2;color:#b91c1c;border-radius:8px;"><i class="material-icons" style="font-size:16px;">delete</i></button>';
                     $btns .= '</div>';
                     return $btns;
                 })

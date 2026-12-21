@@ -352,10 +352,29 @@
     }
 
     // 3. Estandarizador visual de TODOS los botones de DataTables y filas .divAcciones
+    function translatePageLengthLabel(btn) {
+        if (!btn) return;
+        var span = btn.querySelector('span');
+        var target = span || btn;
+        var txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
+        var m = txt.match(/^Show\s+(\d+)\s+rows?$/i);
+        if (m) {
+            target.textContent = 'Mostrar ' + m[1] + ' filas';
+        } else if (/^Show\s+all(?:\s+rows?)?$/i.test(txt)) {
+            target.textContent = 'Mostrar todos';
+        } else if (/^Mostrar\s+todas\s+las\s+filas$/i.test(txt)) {
+            target.textContent = 'Mostrar todos';
+        }
+    }
+
     function standardizeToolbarButtons(root) {
         var scope = root || document;
         var buttons = scope.querySelectorAll('.dt-buttons .dt-button');
         buttons.forEach(function (btn) {
+            // Siempre traducir pageLength (incluso después de cambiar la cantidad de filas)
+            if (btn.classList.contains('buttons-page-length')) {
+                translatePageLengthLabel(btn);
+            }
             if (btn.getAttribute('data-cmi-std') === '1') return;
             var rawText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
             var low = rawText.toLowerCase();
@@ -363,7 +382,7 @@
             var icon = '';
             var label = rawText;
 
-            if (low.indexOf('ingresar') !== -1 || low.indexOf('nuevo') !== -1 || low.indexOf('nueva') !== -1 || low.indexOf('crear') !== -1) {
+            if (low.indexOf('ingresar') !== -1 || low.indexOf('nuevo') !== -1 || low.indexOf('nueva') !== -1 || low.indexOf('crear') !== -1 || low.indexOf('registrar') !== -1) {
                 cls = 'cmi-dtb-create';
                 icon = 'add_circle';
                 label = rawText.replace(/^\+\s*/, '');
@@ -374,7 +393,7 @@
             } else if (low === 'excel' || low.indexOf('exportar') !== -1 || low.indexOf('excel') !== -1) {
                 cls = 'cmi-dtb-excel';
                 icon = 'grid_on';
-                label = low.indexOf('exportar') !== -1 ? 'Exportar Excel' : 'Excel';
+                label = 'Excel';
             } else if (low === 'csv' || low.indexOf('csv') !== -1) {
                 cls = 'cmi-dtb-csv';
                 icon = 'description';
@@ -383,29 +402,40 @@
                 cls = 'cmi-dtb-import';
                 icon = 'cloud_upload';
                 label = 'Importar';
-            } else if (low.indexOf('imprimir') !== -1) {
+            } else if (low.indexOf('imprimir') !== -1 || low === 'print') {
                 cls = 'cmi-dtb-print';
                 icon = 'print';
                 label = 'Imprimir';
-            } else if (low.indexOf('copiar') !== -1) {
+            } else if (low.indexOf('copiar') !== -1 || low === 'copy') {
                 cls = 'cmi-dtb-copy';
                 icon = 'content_copy';
                 label = 'Copiar';
-            } else if (low.indexOf('visibilidad') !== -1 || low.indexOf('column') !== -1) {
+            } else if (low.indexOf('papelera') !== -1 || low.indexOf('restaurar') !== -1) {
+                cls = 'cmi-dtb-trash';
+                icon = 'restore';
+                label = 'Papelera';
+            } else if (low.indexOf('recargar') !== -1) {
+                cls = 'cmi-dtb-reload';
+                icon = 'refresh';
+                label = 'Recargar';
+            } else if (low.indexOf('limpiar') !== -1) {
+                cls = 'cmi-dtb-clear';
+                icon = 'clear_all';
+                label = 'Limpiar';
+            } else if (low.indexOf('visibilidad') !== -1 || low.indexOf('column') !== -1 || btn.classList.contains('buttons-colvis')) {
                 cls = 'cmi-dtb-neutral';
                 icon = 'view_column';
                 label = 'Columnas';
-            } else if (low.indexOf('fila') !== -1 || low.indexOf('mostrar') !== -1 || btn.classList.contains('buttons-page-length')) {
+            } else if (low.indexOf('fila') !== -1 || low.indexOf('mostrar') !== -1 || low.indexOf('show ') !== -1 || btn.classList.contains('buttons-page-length')) {
                 cls = 'cmi-dtb-neutral';
                 icon = 'format_list_numbered';
-                // Conservar texto dinámico de pageLength
+                translatePageLengthLabel(btn);
             }
 
             btn.classList.remove('cmi-dtb-neutral', 'cmi-dtb-create', 'cmi-dtb-pdf', 'cmi-dtb-excel', 'cmi-dtb-csv', 'cmi-dtb-import', 'cmi-dtb-print', 'cmi-dtb-copy', 'cmi-dtb-reload', 'cmi-dtb-trash', 'cmi-dtb-clear');
             btn.classList.add(cls);
             btn.setAttribute('data-cmi-std', '1');
             if (icon) {
-                // Evitar destruir el caret interno de dropdowns de colvis/pageLength
                 var span = btn.querySelector('span');
                 if (btn.classList.contains('buttons-page-length') || btn.classList.contains('buttons-colvis')) {
                     if (!btn.querySelector('i.material-icons')) {
@@ -417,6 +447,9 @@
                     if (btn.classList.contains('buttons-colvis') && span) {
                         span.textContent = 'Columnas';
                     }
+                    if (btn.classList.contains('buttons-page-length')) {
+                        translatePageLengthLabel(btn);
+                    }
                 } else {
                     btn.innerHTML = '<i class="material-icons">' + icon + '</i><span>' + label + '</span>';
                 }
@@ -424,32 +457,119 @@
         });
     }
 
+    function applySemanticRowPill(el) {
+        if (!el || el.getAttribute('data-cmi-row-std') === '1') return;
+        var icEl = el.querySelector('i.material-icons');
+        var icName = icEl ? (icEl.textContent || '').trim().toLowerCase() : '';
+        var rawTxt = (el.textContent || '').replace(icName, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        var titleLow = (el.getAttribute('title') || '').trim().toLowerCase();
+        var clsList = el.className || '';
+
+        // Limpiar clases heredadas inconsistentes de Materialize/DataTables en botones de fila
+        el.classList.remove('dt-button', 'text-black', 'text-white', 'white-text', 'black-text', 'btn', 'btn-small', 'waves-effect', 'waves-light', 'blue', 'amber', 'red', 'teal', 'green', 'orange', 'purple', 'indigo', 'darken-1', 'darken-2', 'darken-3', 'lighten-1');
+        if (el.style) {
+            el.style.padding = '';
+            el.style.marginRight = '';
+        }
+
+        // Clasificación semántica unificada para TODOS los módulos
+        if (el.classList.contains('botonRestaurar') || rawTxt === 'restaurar' || icName === 'restore' || titleLow.indexOf('restaurar') !== -1) {
+            el.classList.add('cmi-row-restore');
+            el.innerHTML = '<i class="material-icons">restore</i><span>Restaurar</span>';
+        } else if (el.classList.contains('botonEliminar') || rawTxt === 'eliminar' || icName === 'delete' || icName === 'delete_outline' || titleLow.indexOf('eliminar') !== -1 || titleLow.indexOf('papelera') !== -1) {
+            el.classList.add('cmi-row-del');
+            el.innerHTML = '<i class="material-icons">delete</i>' + (rawTxt === 'eliminar' || !icName ? '<span>Eliminar</span>' : '');
+        } else if (rawTxt === 'ver' || rawTxt === 'detalle' || icName === 'remove_red_eye' || icName === 'visibility' || titleLow.indexOf('ver ') === 0 || titleLow === 'ver') {
+            el.classList.add('cmi-row-view');
+            el.innerHTML = '<i class="material-icons">visibility</i>' + (rawTxt === 'ver' || rawTxt === 'detalle' || !icName ? '<span>Ver</span>' : '');
+        } else if (rawTxt === 'editar' || icName === 'edit' || titleLow.indexOf('editar') !== -1) {
+            el.classList.add('cmi-row-edit');
+            el.innerHTML = '<i class="material-icons">edit</i>' + (rawTxt === 'editar' || !icName ? '<span>Editar</span>' : '');
+        } else if (rawTxt === 'pdf' || icName === 'picture_as_pdf' || icName === 'print' || titleLow.indexOf('imprimir') !== -1 || titleLow.indexOf('comprobante') !== -1 || titleLow.indexOf('pdf') !== -1) {
+            el.classList.add('cmi-row-print');
+            el.innerHTML = '<i class="material-icons">' + (icName === 'print' ? 'print' : 'picture_as_pdf') + '</i>' + (rawTxt === 'pdf' ? '<span>PDF</span>' : '');
+        } else if (icName === 'public' || icName === 'open_in_new' || icName === 'contact_mail' || icName === 'verified_user' || titleLow.indexOf('sitio web') !== -1 || titleLow.indexOf('carnet') !== -1) {
+            el.classList.add('cmi-row-info');
+            if (icName) el.innerHTML = '<i class="material-icons">' + icName + '</i>';
+        } else if (icName === 'settings' || icName === 'border_color' || icName === 'tune' || titleLow.indexOf('configurar') !== -1 || titleLow.indexOf('firmar') !== -1) {
+            el.classList.add('cmi-row-amber');
+            if (icName) el.innerHTML = '<i class="material-icons">' + icName + '</i>';
+        } else if (icName === 'assessment' || icName === 'bar_chart' || icName === 'help_outline' || icName === 'security' || icName === 'description' || titleLow.indexOf('resultado') !== -1 || titleLow.indexOf('pregunta') !== -1) {
+            el.classList.add('cmi-row-purple');
+            var safeIc = icName === 'bar_chart' ? 'assessment' : icName;
+            if (safeIc) el.innerHTML = '<i class="material-icons">' + safeIc + '</i>';
+        } else if (icName === 'check' && el.hasAttribute('disabled')) {
+            el.classList.add('cmi-row-muted');
+            el.innerHTML = '<i class="material-icons">check_circle</i>';
+        } else if (icName === 'check' || el.classList.contains('btnQuickStatus')) {
+            el.classList.add('cmi-row-view');
+            el.innerHTML = '<i class="material-icons">check_circle</i>';
+        }
+        el.setAttribute('data-cmi-row-std', '1');
+    }
+
     function standardizeRowActions(root) {
         var scope = root || document;
-        var items = scope.querySelectorAll('.divAcciones a, .divAcciones button');
-        items.forEach(function (el) {
-            if (el.getAttribute('data-cmi-row-std') === '1') return;
-            var txt = (el.textContent || '').trim().toLowerCase();
-            if (el.querySelector('i.material-icons')) {
-                el.setAttribute('data-cmi-row-std', '1');
+
+        // 1. Estandarizar todos los botones dentro de .divAcciones (texto, iconos legacy o .btn-small)
+        scope.querySelectorAll('.divAcciones a, .divAcciones button').forEach(function (el) {
+            applySemanticRowPill(el);
+        });
+
+        // 2. Estandarizar tablas legacy que imprimen iconos sueltos sin .divAcciones en la última columna
+        scope.querySelectorAll('table.dataTable tbody tr').forEach(function (tr) {
+            var lastTd = tr.lastElementChild;
+            if (!lastTd || lastTd.getAttribute('data-cmi-bare-std') === '1') return;
+            if (lastTd.querySelector('.divAcciones, .cmi-tbl-actions, .prop-act-btn, .notif-action-btns, .pb-actions')) {
+                lastTd.setAttribute('data-cmi-bare-std', '1');
                 return;
             }
-            if (txt === 'ver' || txt === 'detalle') {
-                el.classList.add('cmi-row-view');
-                el.innerHTML = '<i class="material-icons">visibility</i><span>Ver</span>';
-            } else if (txt === 'editar') {
-                el.classList.add('cmi-row-edit');
-                el.innerHTML = '<i class="material-icons">edit</i><span>Editar</span>';
-            } else if (txt === 'eliminar' || el.classList.contains('botonEliminar')) {
-                el.classList.add('cmi-row-del');
-                el.innerHTML = '<i class="material-icons">delete</i><span>Eliminar</span>';
-            } else if (txt === 'restaurar' || el.classList.contains('botonRestaurar')) {
-                el.classList.add('cmi-row-restore');
-                el.innerHTML = '<i class="material-icons">restore</i><span>Restaurar</span>';
+            var bareLinks = Array.from(lastTd.children).filter(function (ch) {
+                return (ch.tagName === 'A' || ch.tagName === 'BUTTON') && ch.querySelector('i.material-icons');
+            });
+            if (bareLinks.length >= 2) {
+                var box = document.createElement('div');
+                box.className = 'divAcciones';
+                bareLinks.forEach(function (lnk) {
+                    var ic = lnk.querySelector('i.material-icons');
+                    if (ic && ic.getAttribute('title') && !lnk.getAttribute('title')) {
+                        lnk.setAttribute('title', ic.getAttribute('title'));
+                    }
+                    box.appendChild(lnk);
+                    applySemanticRowPill(lnk);
+                });
+                lastTd.appendChild(box);
             }
-            el.setAttribute('data-cmi-row-std', '1');
+            lastTd.setAttribute('data-cmi-bare-std', '1');
         });
     }
+
+    // Diccionario maestro 100% Español para TODOS los DataTables (garantiza CERO textos en inglés como "Show 15 rows")
+    var CMI_SPANISH_LANG = {
+        sProcessing: 'Procesando...',
+        sLengthMenu: 'Mostrar _MENU_ registros',
+        sZeroRecords: 'No se encontraron resultados',
+        sEmptyTable: 'Ningún dato disponible en esta tabla',
+        sInfo: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+        sInfoEmpty: 'Mostrando 0 a 0 de 0 registros',
+        sInfoFiltered: '(filtrado de un total de _MAX_ registros)',
+        sSearch: 'Buscar:',
+        sLoadingRecords: 'Cargando...',
+        oPaginate: {
+            sFirst: 'Primero',
+            sLast: 'Último',
+            sNext: 'Siguiente',
+            sPrevious: 'Anterior'
+        },
+        buttons: {
+            copy: 'Copiar',
+            colvis: 'Columnas',
+            print: 'Imprimir',
+            copyTitle: 'Copiado al portapapeles',
+            copySuccess: { _: '%d filas copiadas al portapapeles', 1: '1 fila copiada al portapapeles' },
+            pageLength: { _: 'Mostrar %d filas', '-1': 'Mostrar todos' }
+        }
+    };
 
     // 4. Constructor estándar reusable window.cmiDataTableConfig(opts) para módulos modernos
     window.cmiDataTableConfig = function (opts) {
@@ -478,25 +598,64 @@
             pageLength: opts.pageLength || 15,
             lengthMenu: [[10, 15, 25, 50, 100, -1], ['10', '15', '25', '50', '100', 'Todos']],
             buttons: opts.buttons || baseButtons,
-            language: { url: @json(asset('assets/backoffice/js/scripts/es_es.json')) }
+            language: jQuery.extend(true, {}, CMI_SPANISH_LANG)
         }, opts);
     };
 
     // 4B. NORMALIZADOR MAESTRO GLOBAL: intercepta TODOS los .DataTable() / .dataTable() de la plataforma
-    // para que TODOS muestren EXACTAMENTE el mismo set completo, orden y diseño de botones!
-    function buildUnifiedButtons(rawButtons) {
+    // para que TODOS muestren EXACTAMENTE el mismo set completo, orden, español y diseño de botones!
+    function findModuleActionLink(keywords, includeHero) {
+        var dd = document.getElementById('dropdown1');
+        if (dd) {
+            var links = dd.querySelectorAll('a[href]');
+            for (var i = 0; i < links.length; i++) {
+                var txt = (links[i].textContent || '').trim().toLowerCase();
+                var href = links[i].getAttribute('href') || '';
+                if (!href || href === '#') continue;
+                for (var k = 0; k < keywords.length; k++) {
+                    if (txt.indexOf(keywords[k]) !== -1) {
+                        return { text: (links[i].textContent || '').trim(), href: href };
+                    }
+                }
+            }
+        }
+        if (includeHero) {
+            var heroLinks = document.querySelectorAll('.cmi-bo-hero a[href]');
+            for (var h = 0; h < heroLinks.length; h++) {
+                var a = heroLinks[h];
+                var hHref = a.getAttribute('href') || '';
+                if (!hHref || hHref === '#' || a.getAttribute('target') === '_blank') continue;
+                var cloneTxt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+                // Quitar texto del icono Material Icons si está dentro del enlace
+                var ic = a.querySelector('i.material-icons');
+                if (ic) cloneTxt = cloneTxt.replace((ic.textContent || '').trim(), '').trim();
+                var hLow = cloneTxt.toLowerCase();
+                for (var m = 0; m < keywords.length; m++) {
+                    if (hLow.indexOf(keywords[m]) !== -1 || (keywords[m] === 'ingresar' && a.classList.contains('cmi-bo-btn-primary'))) {
+                        return { text: cloneTxt, href: hHref };
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function buildUnifiedButtons(rawButtons, tableEl) {
         var createBtn = null;
         var importBtn = null;
+        var trashBtn = null;
         var customBtns = [];
+        var isDashboardOrRestore = /\/(administracion|restore)\b/i.test(window.location.pathname || '');
+        var isPrimaryTable = !isDashboardOrRestore && (!tableEl || document.querySelectorAll('table.dataTable, table#users, table.display, table.pb-table').length <= 2);
 
         var list = Array.isArray(rawButtons) ? rawButtons : [];
         list.forEach(function (b) {
             if (!b) return;
-            if (typeof b === 'string') return; // colvis, pageLength, pdf, excel, csv, print, copy se construyen unificados
+            if (typeof b === 'string') return;
             var ext = String(b.extend || '').toLowerCase();
             var txt = String(b.text || '').replace(/<[^>]+>/g, '').trim().toLowerCase();
 
-            // Ignorar exportadores estándar (se agregan unificados y sin duplicados abajo)
+            // Ignorar exportadores estándar y botones redundantes (se agregan unificados abajo)
             if (
                 ext === 'pdfhtml5' || ext === 'pdf' ||
                 ext === 'excelhtml5' || ext === 'excel' ||
@@ -511,9 +670,17 @@
                 return;
             }
 
-            if (!createBtn && (txt.indexOf('ingresar') !== -1 || txt.indexOf('nuevo') !== -1 || txt.indexOf('nueva') !== -1 || txt.indexOf('crear') !== -1)) {
+            if (!trashBtn && (txt === 'papelera' || txt === 'restaurar')) {
+                trashBtn = jQuery.extend(true, {}, b, {
+                    text: 'Papelera',
+                    className: 'dt-button cmi-dtb-trash'
+                });
+                return;
+            }
+
+            if (!createBtn && (txt.indexOf('ingresar') !== -1 || txt.indexOf('nuevo') !== -1 || txt.indexOf('nueva') !== -1 || txt.indexOf('crear') !== -1 || txt.indexOf('registrar') !== -1)) {
                 createBtn = jQuery.extend(true, {}, b, {
-                    text: (b.text || 'Ingresar').replace(/<[^>]+>/g, '').trim(),
+                    text: (b.text || 'Ingresar').replace(/<[^>]+>/g, '').replace(/^\+\s*/, '').trim(),
                     className: 'dt-button cmi-dtb-create'
                 });
                 return;
@@ -527,6 +694,35 @@
             }
             customBtns.push(b);
         });
+
+        // Si el módulo principal tiene enlace Ingresar/Nuevo o Importar en #dropdown1 o .cmi-bo-hero y no lo incluyó en buttons, agregarlo automáticamente
+        if (isPrimaryTable) {
+            if (!createBtn) {
+                var ddCreate = findModuleActionLink(['ingresar', 'nuevo ', 'nueva ', 'crear ', 'registrar '], true);
+                if (ddCreate) {
+                    createBtn = {
+                        text: ddCreate.text,
+                        className: 'dt-button cmi-dtb-create',
+                        action: function () { window.location.href = ddCreate.href; }
+                    };
+                }
+            }
+            if (!importBtn) {
+                var ddImport = findModuleActionLink(['importar'], true);
+                if (ddImport) {
+                    importBtn = {
+                        text: 'Importar',
+                        className: 'dt-button cmi-dtb-import',
+                        action: function () { window.location.href = ddImport.href; }
+                    };
+                }
+            }
+        }
+
+        // Guardar acción de Papelera en el nodo tabla para ubicarla al final tras Limpiar (sin duplicarla)
+        if (tableEl && trashBtn && typeof trashBtn.action === 'function') {
+            tableEl.__cmiTrashAction = trashBtn.action;
+        }
 
         var extBtns = (jQuery.fn && jQuery.fn.dataTable && jQuery.fn.dataTable.ext && jQuery.fn.dataTable.ext.buttons)
             ? jQuery.fn.dataTable.ext.buttons
@@ -564,7 +760,18 @@
                     if (!cfg.lengthMenu) {
                         cfg.lengthMenu = [[10, 15, 25, 50, 100, -1], ['10', '15', '25', '50', '100', 'Todos']];
                     }
-                    cfg.buttons = buildUnifiedButtons(cfg.buttons);
+                    // Garantizar 100% Español en TODAS las tablas (incluso si tienen language inline o ninguno o CDN roto)
+                    if (!cfg.language) {
+                        cfg.language = jQuery.extend(true, {}, CMI_SPANISH_LANG);
+                    } else if (cfg.language.url) {
+                        if (/cdn\.datatables\.net/i.test(String(cfg.language.url))) {
+                            cfg.language.url = @json(asset('assets/backoffice/js/scripts/es_es.json'));
+                        }
+                        cfg.language.buttons = jQuery.extend(true, {}, CMI_SPANISH_LANG.buttons, cfg.language.buttons || {});
+                    } else {
+                        cfg.language = jQuery.extend(true, {}, CMI_SPANISH_LANG, cfg.language);
+                    }
+                    cfg.buttons = buildUnifiedButtons(cfg.buttons, this[0]);
                     return orig.call(this, cfg);
                 }
                 return orig.apply(this, arguments);
@@ -623,23 +830,27 @@
         });
         bar.appendChild(btnClear);
 
-        // Si el módulo tiene enlace "Restaurar" en el menú Acciones (#dropdown1), añadir botón directo Papelera
-        var dd = document.getElementById('dropdown1');
-        if (dd) {
-            var links = dd.querySelectorAll('a[href]');
-            for (var i = 0; i < links.length; i++) {
-                var txt = (links[i].textContent || '').trim().toLowerCase();
-                var href = links[i].getAttribute('href') || '';
-                if (txt.indexOf('restaurar') !== -1 && href && href !== '#' && !bar.querySelector('.cmi-dtb-trash')) {
-                    var btnTrash = document.createElement('a');
-                    btnTrash.href = href;
-                    btnTrash.className = 'dt-button cmi-dtb-trash';
-                    btnTrash.setAttribute('data-cmi-std', '1');
-                    btnTrash.title = 'Ver registros eliminados y restaurar';
-                    btnTrash.innerHTML = '<i class="material-icons">restore</i><span>Papelera</span>';
-                    bar.appendChild(btnTrash);
-                    break;
-                }
+        // Si el módulo tiene enlace "Restaurar" / "Papelera" en #dropdown1, en .cmi-bo-hero o en la config original, añadir botón directo Papelera
+        var tblNode = wrap.querySelector('table.dataTable');
+        var trashLink = findModuleActionLink(['restaurar', 'papelera'], true);
+        if (!bar.querySelector('.cmi-dtb-trash')) {
+            if (tblNode && typeof tblNode.__cmiTrashAction === 'function') {
+                var btnTrashAct = document.createElement('button');
+                btnTrashAct.type = 'button';
+                btnTrashAct.className = 'dt-button cmi-dtb-trash';
+                btnTrashAct.setAttribute('data-cmi-std', '1');
+                btnTrashAct.title = 'Ver registros eliminados y restaurar';
+                btnTrashAct.innerHTML = '<i class="material-icons">restore</i><span>Papelera</span>';
+                btnTrashAct.addEventListener('click', function (ev) { tblNode.__cmiTrashAction(ev, dtInstance, btnTrashAct, {}); });
+                bar.appendChild(btnTrashAct);
+            } else if (trashLink && !/\/(administracion|restore)\b/i.test(window.location.pathname || '')) {
+                var btnTrash = document.createElement('a');
+                btnTrash.href = trashLink.href;
+                btnTrash.className = 'dt-button cmi-dtb-trash';
+                btnTrash.setAttribute('data-cmi-std', '1');
+                btnTrash.title = 'Ver registros eliminados y restaurar';
+                btnTrash.innerHTML = '<i class="material-icons">restore</i><span>Papelera</span>';
+                bar.appendChild(btnTrash);
             }
         }
     }

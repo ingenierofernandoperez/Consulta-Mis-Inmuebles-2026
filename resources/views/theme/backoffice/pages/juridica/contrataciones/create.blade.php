@@ -20,7 +20,7 @@
         'subtitle' => 'Selecciona el pilar (Venta, Arriendo, Corretaje o Avalúo R.A.A.), vincula inmueble y partes desde la BD y compila el documento legal al instante.',
         'actions' => [
             ['label' => 'Volver a Contrataciones', 'url' => route('backoffice.juridica.contrataciones.index'), 'icon' => 'arrow_back'],
-            ['label' => 'Biblioteca de Modelos', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'menu_book'],
+            ['label' => 'Biblioteca de Modelos', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'import_contacts'],
         ],
     ])
 

@@ -28,7 +28,7 @@
     $heroActions = [
         ['url' => route('backoffice.user.create'), 'label' => 'Nuevo Usuario', 'icon' => 'person_add', 'primary' => true],
         ['url' => route('backoffice.user.export'), 'label' => 'Exportar Excel', 'icon' => 'file_download'],
-        ['url' => route('backoffice.user.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
+        ['url' => route('backoffice.user.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
         ['url' => route('backoffice.user.carnets'), 'label' => 'Carnets PDF', 'icon' => 'contact_mail', 'blank' => true],
     ];
 @endphp

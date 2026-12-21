@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'work_outline',
+        'icon' => 'work',
         'title' => 'Cargo: ' . $position->name,
         'subtitle' => ($users ?? collect())->count() . ' usuario(s) con este cargo asignado.',
         'actions' => [

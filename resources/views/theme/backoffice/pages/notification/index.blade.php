@@ -118,9 +118,9 @@
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
-            color: #334155 !important;
-            background: #f8fafc !important;
-            border-bottom: 2px solid #e2e8f0 !important;
+            color: #ffffff !important;
+            background: linear-gradient(180deg, #166534 0%, #14532d 100%) !important;
+            border-bottom: none !important;
         }
         #notifications-crud-table tbody tr {
             background-color: #ffffff !important;

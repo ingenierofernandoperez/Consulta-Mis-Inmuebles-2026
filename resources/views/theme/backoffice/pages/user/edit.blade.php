@@ -30,7 +30,7 @@
 @endphp
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'manage_accounts',
+        'icon' => 'supervisor_account',
         'title' => 'Editar Usuario: ' . ($user->fullname ?: trim($user->name . ' ' . $user->last_name)),
         'subtitle' => 'Actualiza datos personales, contacto, ubicación, foto o contraseña.',
         'actions' => [
@@ -45,7 +45,7 @@
         <a href="{{ route('backoffice.user.edit', $user) }}" class="cmi-subnav-tab is-active"><i class="material-icons">edit</i> Editar Datos</a>
         <a href="{{ route('backoffice.user.assign_role', $user) }}" class="cmi-subnav-tab"><i class="material-icons">security</i> Roles</a>
         <a href="{{ route('backoffice.user.assign_permission', $user) }}" class="cmi-subnav-tab"><i class="material-icons">vpn_key</i> Permisos</a>
-        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab"><i class="material-icons">work_outline</i> Cargos</a>
+        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab"><i class="material-icons">work</i> Cargos</a>
         <a href="{{ route('backoffice.user.assign_speciality', $user) }}" class="cmi-subnav-tab"><i class="material-icons">school</i> Especialidades</a>
     </div>
     @endif

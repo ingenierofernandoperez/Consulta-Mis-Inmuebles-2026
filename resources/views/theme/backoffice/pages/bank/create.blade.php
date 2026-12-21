@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'add_business',
+        'icon' => 'store',
         'title' => 'Registrar Entidad Bancaria o Billetera',
         'subtitle' => 'Agrega un banco, billetera digital, fintech o cooperativa para usarla en Agencias, Usuarios y Pasarelas de Pago.',
         'actions' => [

@@ -49,12 +49,12 @@ class Bank extends Model
         'Neobanco / Fintech' => [
             'bg' => '#ede9fe',
             'color' => '#5b21b6',
-            'icon' => 'bolt',
+            'icon' => 'flash_on',
         ],
         'Cooperativa Financiera' => [
             'bg' => '#dbeafe',
             'color' => '#1e40af',
-            'icon' => 'groups',
+            'icon' => 'group',
         ],
     ];
 

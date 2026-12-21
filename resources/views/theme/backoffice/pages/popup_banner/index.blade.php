@@ -3,6 +3,9 @@
 @section('title', 'Módulo: Banner Ventana Emergente (Popup)')
 
 @section('head')
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
     @include('theme.backoffice.layouts.includes.module-modern-styles')
     <style>
         .pb-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
@@ -31,10 +34,6 @@
             box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22); margin-right: 8px;
         }
         .pb-table { width: 100%; border-collapse: collapse; }
-        .pb-table thead th {
-            background: #f8fafc; color: #334155 !important; font-size: 11.5px; font-weight: 800;
-            text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px; border-bottom: 2px solid #e2e8f0;
-        }
         .pb-table tbody td {
             padding: 13px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #1e293b !important; font-size: 13px;
         }
@@ -187,7 +186,7 @@
                 </div>
             @else
                 <div style="overflow-x:auto;">
-                    <table class="pb-table">
+                    <table id="popupBannersTable" class="pb-table display" style="width:100%">
                         <thead>
                             <tr>
                                 <th>Prioridad</th>
@@ -321,7 +320,32 @@
 @endsection
 
 @section('foot')
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
 <script>
+$(function() {
+    if ($('#popupBannersTable').length) {
+        $('#popupBannersTable').DataTable({
+            responsive: true,
+            pageLength: 15,
+            order: [[0, 'desc']],
+            buttons: [
+                {
+                    text: 'Nuevo Banner Emergente',
+                    action: function () { window.location = "{{ route('backoffice.popup_banner.create') }}"; }
+                }
+            ],
+            columnDefs: [{ orderable: false, targets: [7] }]
+        });
+    }
+});
 (function() {
     var payloads = @json($previewPayloads);
     var mask = document.getElementById('pbPreviewMask');
@@ -376,8 +400,9 @@
         mask.classList.add('open');
     }
 
-    document.querySelectorAll('.pb-open-preview').forEach(function(btn) {
-        btn.addEventListener('click', function() { openPreview(this.getAttribute('data-id')); });
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest ? e.target.closest('.pb-open-preview') : null;
+        if (btn) openPreview(btn.getAttribute('data-id'));
     });
     if (closeBtn) closeBtn.addEventListener('click', function() { mask.classList.remove('open'); });
     if (mask) mask.addEventListener('click', function(e) { if (e.target === mask) mask.classList.remove('open'); });

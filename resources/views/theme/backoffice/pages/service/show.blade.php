@@ -33,7 +33,7 @@
         'actions' => [
             ['label' => 'Editar Servicio', 'url' => route('backoffice.service.edit', $service), 'icon' => 'edit', 'primary' => true],
             ['label' => 'Ver en Web', 'url' => url('detalle-de-servicio/' . $service->slug), 'icon' => 'public', 'blank' => true],
-            ['label' => 'Brochure 3D', 'url' => route('frontoffice.catalogo.servicio', $service->slug ?: $service->id) . '#page/1', 'icon' => 'auto_stories', 'blank' => true],
+            ['label' => 'Brochure 3D', 'url' => route('frontoffice.catalogo.servicio', $service->slug ?: $service->id) . '#page/1', 'icon' => 'import_contacts', 'blank' => true],
             ['label' => 'Volver al Listado', 'url' => route('backoffice.service.index'), 'icon' => 'arrow_back'],
         ],
     ])

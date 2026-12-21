@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'add_moderator',
+        'icon' => 'security',
         'title' => 'Crear Nuevo Rol',
         'subtitle' => 'Define el nombre, prefijo técnico (slug) y alcance funcional del rol.',
         'actions' => [

@@ -1282,7 +1282,7 @@
             },
             category: {
                 title: 'Nueva Categoría de Inmueble',
-                icon: 'category',
+                icon: 'label',
                 label: 'Nombre de la Categoría',
                 placeholder: 'Ej: Apartamento, Casa Campestre, Apartaestudio, Bodega, Local...',
                 hint: 'Se guardará en el catálogo de Categorías y quedará seleccionada automáticamente.',

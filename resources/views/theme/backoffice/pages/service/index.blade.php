@@ -34,14 +34,14 @@
         'actions' => [
             ['label' => 'Nuevo Servicio', 'url' => route('backoffice.service.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Imprimir Portafolio', 'url' => route('backoffice.service.print'), 'icon' => 'print', 'blank' => true],
-            ['label' => 'Catálogo 3D', 'url' => route('frontoffice.catalogo.servicios') . '#page/1', 'icon' => 'auto_stories', 'blank' => true],
+            ['label' => 'Catálogo 3D', 'url' => route('frontoffice.catalogo.servicios') . '#page/1', 'icon' => 'import_contacts', 'blank' => true],
             ['label' => 'Ver en Sitio Web', 'url' => route('frontoffice.servicios.index'), 'icon' => 'public', 'blank' => true],
         ],
     ])
 
     <div class="srv-kpi-grid">
         <div class="srv-kpi-card">
-            <span class="srv-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">work_outline</i></span>
+            <span class="srv-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">work</i></span>
             <div><div class="srv-kpi-num">{{ $stats['total'] ?? 0 }}</div><div class="srv-kpi-lbl">Servicios Registrados</div></div>
         </div>
         <div class="srv-kpi-card">

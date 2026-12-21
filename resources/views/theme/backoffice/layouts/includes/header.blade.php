@@ -6,13 +6,13 @@
         // 2. Portafolio Inmobiliario
         ['title' => 'Inmuebles (Propiedades)', 'cat' => '2 · Portafolio', 'icon' => 'location_city', 'url' => route('backoffice.property.index')],
         ['title' => 'Ingresar Nuevo Inmueble', 'cat' => '2 · Portafolio', 'icon' => 'add_circle', 'url' => route('backoffice.property.create')],
-        ['title' => 'Categorías de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'category', 'url' => route('backoffice.category.index')],
+        ['title' => 'Categorías de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'label', 'url' => route('backoffice.category.index')],
         ['title' => 'Estados de Gestión (Venta / Arriendo / Dual)', 'cat' => '2 · Portafolio', 'icon' => 'flag', 'url' => route('backoffice.status.index')],
         ['title' => 'Atributos Internos / Externos / Sector', 'cat' => '2 · Portafolio', 'icon' => 'playlist_add_check', 'url' => route('backoffice.internalattribute.index')],
         ['title' => 'Entidades Cercanas y Conjuntos', 'cat' => '2 · Portafolio', 'icon' => 'place', 'url' => route('backoffice.entity.index')],
         ['title' => 'Inventarios de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'assignment_turned_in', 'url' => route('backoffice.inventory.index')],
-        ['title' => 'Revista 3D · Arriendos (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.arriendos')],
-        ['title' => 'Revista 3D · Ventas (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.ventas')],
+        ['title' => 'Revista 3D · Arriendos (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'import_contacts', 'url' => route('frontoffice.catalogo.arriendos')],
+        ['title' => 'Revista 3D · Ventas (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'import_contacts', 'url' => route('frontoffice.catalogo.ventas')],
         ['title' => 'Manual Operativo 3D · Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'import_contacts', 'url' => route('frontoffice.manual.ingresar-inmueble')],
         // 3. Jurídica y Contrataciones
         ['title' => 'Jurídica · Documentos (658 Modelos Dinámicos)', 'cat' => '3 · Jurídica', 'icon' => 'description', 'url' => route('backoffice.juridica.documentos.index')],
@@ -26,7 +26,7 @@
         ['title' => 'Nuevo Sobre de Firma Electrónica', 'cat' => '3 · Jurídica', 'icon' => 'send', 'url' => route('backoffice.juridica.firmas.create')],
         // 4. Servicios y Tienda
         ['title' => 'Catálogo de Servicios Profesionales', 'cat' => '4 · Servicios', 'icon' => 'star', 'url' => route('backoffice.service.index')],
-        ['title' => 'Catálogo 3D · Servicios (Flipbook)', 'cat' => '4 · Servicios', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.servicios')],
+        ['title' => 'Catálogo 3D · Servicios (Flipbook)', 'cat' => '4 · Servicios', 'icon' => 'import_contacts', 'url' => route('frontoffice.catalogo.servicios')],
         ['title' => 'Tienda de Enseres / Productos', 'cat' => '4 · Servicios', 'icon' => 'shopping_basket', 'url' => route('backoffice.product.index')],
         // 5. Tesorería y Financiero
         ['title' => 'Recaudos y Pagos en Línea', 'cat' => '5 · Financiero', 'icon' => 'payment', 'url' => route('backoffice.payment.index')],
@@ -43,7 +43,7 @@
         ['title' => 'Ventana Emergente Inicio (Popup)', 'cat' => '7 · Portal Web', 'icon' => 'announcement', 'url' => route('backoffice.popup_banner.index')],
         ['title' => 'Banners del Sitio', 'cat' => '7 · Portal Web', 'icon' => 'panorama', 'url' => route('backoffice.banner.index')],
         ['title' => 'Noticias y Blog SEO', 'cat' => '7 · Portal Web', 'icon' => 'dvr', 'url' => route('backoffice.post.index')],
-        ['title' => 'Glosario Inmobiliario', 'cat' => '7 · Portal Web', 'icon' => 'menu_book', 'url' => route('backoffice.glossary.index')],
+        ['title' => 'Glosario Inmobiliario', 'cat' => '7 · Portal Web', 'icon' => 'import_contacts', 'url' => route('backoffice.glossary.index')],
         ['title' => 'Preguntas Frecuentes (FAQ)', 'cat' => '7 · Portal Web', 'icon' => 'help_outline', 'url' => route('backoffice.faq.index')],
         // 8. Organización y Sistema
         ['title' => 'Agencias (Nosotros)', 'cat' => '8 · Organización', 'icon' => 'business', 'url' => route('backoffice.agency.index')],

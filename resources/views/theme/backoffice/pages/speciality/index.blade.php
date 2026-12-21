@@ -32,7 +32,7 @@
             ['url' => route('backoffice.speciality.create'), 'label' => 'Nueva Especialidad', 'icon' => 'add_circle', 'primary' => true],
             ['url' => route('backoffice.user.index'), 'label' => 'Ver Usuarios', 'icon' => 'group'],
             ['url' => route('backoffice.speciality.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
-            ['url' => route('backoffice.speciality.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
+            ['url' => route('backoffice.speciality.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
         ],
     ])
 

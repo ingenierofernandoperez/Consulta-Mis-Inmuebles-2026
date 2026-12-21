@@ -138,11 +138,11 @@ class UserController extends Controller
                             $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar usuario"><i class="material-icons">restore</i><span>Restaurar</span></a>';
                         }
                     } else {
-                        $actions .= '<a href="' . route('backoffice.user.carnet', $user) . '" target="_blank" class="cmi-act-btn cmi-act-card" title="Carnet PDF"><i class="material-icons">badge</i></a>';
+                        $actions .= '<a href="' . route('backoffice.user.carnet', $user) . '" target="_blank" class="cmi-act-btn cmi-act-card" title="Carnet PDF"><i class="material-icons">contact_mail</i></a>';
                         $actions .= '<a href="' . route('backoffice.user.show', $user) . '" class="cmi-act-btn cmi-act-view" title="Ver ficha"><i class="material-icons">visibility</i></a>';
                         $actions .= '<a href="' . route('backoffice.user.edit', $user) . '" class="cmi-act-btn cmi-act-edit" title="Editar"><i class="material-icons">edit</i></a>';
                         if ($isAdmin) {
-                            $actions .= '<a href="' . route('backoffice.user.assign_role', $user) . '" class="cmi-act-btn cmi-act-role" title="Roles y Permisos"><i class="material-icons">admin_panel_settings</i></a>';
+                            $actions .= '<a href="' . route('backoffice.user.assign_role', $user) . '" class="cmi-act-btn cmi-act-role" title="Roles y Permisos"><i class="material-icons">security</i></a>';
                         }
                         if ($isAdmin && (int) $user->id !== (int) $auth->id) {
                             $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';

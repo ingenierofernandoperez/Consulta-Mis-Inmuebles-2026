@@ -49,7 +49,7 @@
         'subtitle' => 'Genera, compila y controla contratos dinámicos de Venta/Promesa, Arrendamiento, Corretaje y Avalúos Certificados R.A.A. con sello criptográfico SHA-256 y exportación Word / PDF.',
         'actions' => [
             ['label' => 'Nueva Contratación', 'url' => route('backoffice.juridica.contrataciones.create'), 'icon' => 'add_circle_outline', 'primary' => true],
-            ['label' => 'Biblioteca de Modelos Dinámicos', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'menu_book'],
+            ['label' => 'Biblioteca de Modelos Dinámicos', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'import_contacts'],
         ],
     ])
 

@@ -32,7 +32,7 @@
             ['url' => route('backoffice.permission.create'), 'label' => 'Nuevo Permiso', 'icon' => 'add_circle', 'primary' => true],
             ['url' => route('backoffice.role.index'), 'label' => 'Ver Roles', 'icon' => 'security'],
             ['url' => route('backoffice.permission.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
-            ['url' => route('backoffice.permission.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
+            ['url' => route('backoffice.permission.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
         ],
     ])
 

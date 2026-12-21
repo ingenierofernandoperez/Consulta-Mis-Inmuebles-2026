@@ -547,7 +547,7 @@
         font-size: 0.78rem;
     }
 
-    /* Clean Action Buttons inside DataTables */
+    /* Clean Action Buttons inside DataTables (Unificados con sistema semántico CMI) */
     .cmi-tbl-actions {
         display: inline-flex;
         align-items: center;
@@ -562,25 +562,29 @@
         gap: 4px;
         min-width: 31px;
         height: 31px;
-        padding: 0 7px;
+        padding: 0 8px;
         border-radius: 8px;
         border: 1px solid #cbd5e1;
-        background: #ffffff;
+        background: #f8fafc;
         color: #1e293b !important;
         text-decoration: none !important;
         font-size: 0.76rem;
         font-weight: 700;
         transition: all 0.15s ease;
     }
-    .cmi-act-btn i { font-size: 16px !important; line-height: 1; }
-    .cmi-act-view:hover { background: #0f172a; border-color: #0f172a; color: #ffffff !important; }
-    .cmi-act-edit:hover { background: #1b5e20; border-color: #1b5e20; color: #ffffff !important; }
-    .cmi-act-card:hover { background: #0369a1; border-color: #0369a1; color: #ffffff !important; }
-    .cmi-act-role:hover { background: #6d28d9; border-color: #6d28d9; color: #ffffff !important; }
-    .cmi-act-del { color: #b91c1c !important; border-color: #fecaca; background: #fef2f2; }
-    .cmi-act-del:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
-    .cmi-act-restore { color: #166534 !important; border-color: #86efac; background: #ecfdf5; padding: 0 10px; }
-    .cmi-act-restore:hover { background: #15803d; border-color: #15803d; color: #ffffff !important; }
+    .cmi-act-btn i { font-size: 16px !important; line-height: 1; color: inherit !important; }
+    .cmi-act-view { background: #ecfdf5 !important; border-color: #a7f3d0 !important; color: #166534 !important; }
+    .cmi-act-view:hover { background: #15803d !important; border-color: #15803d !important; color: #ffffff !important; }
+    .cmi-act-edit { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
+    .cmi-act-edit:hover { background: #1d4ed8 !important; border-color: #1d4ed8 !important; color: #ffffff !important; }
+    .cmi-act-card { background: #e0f2fe !important; border-color: #bae6fd !important; color: #0369a1 !important; }
+    .cmi-act-card:hover { background: #0284c7 !important; border-color: #0284c7 !important; color: #ffffff !important; }
+    .cmi-act-role { background: #f3e8ff !important; border-color: #ddd6fe !important; color: #6d28d9 !important; }
+    .cmi-act-role:hover { background: #6d28d9 !important; border-color: #6d28d9 !important; color: #ffffff !important; }
+    .cmi-act-del { color: #b91c1c !important; border-color: #fecaca !important; background: #fef2f2 !important; }
+    .cmi-act-del:hover { background: #dc2626 !important; border-color: #dc2626 !important; color: #ffffff !important; }
+    .cmi-act-restore { color: #ffffff !important; border-color: #15803d !important; background: #15803d !important; padding: 0 11px; }
+    .cmi-act-restore:hover { background: #166534 !important; border-color: #166534 !important; color: #ffffff !important; }
 
     /* Clean Non-Overlapping Form Layout */
     .cmi-form-section {

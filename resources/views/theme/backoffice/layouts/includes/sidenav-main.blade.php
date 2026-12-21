@@ -80,7 +80,7 @@
             @php $__propCatActive = $__r(['backoffice.category.*', 'backoffice.status.*', 'backoffice.condition.*', 'backoffice.stratum.*', 'backoffice.zone.*', 'backoffice.typearea.*', 'backoffice.tag.*']); @endphp
             <li class="bold {{ $__propCatActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">category</i>
+                    <i class="material-icons">label</i>
                     <span class="menu-title">Catálogos de Inmuebles</span>
                 </a>
                 <div class="collapsible-body">
@@ -130,7 +130,7 @@
             </li>
             <li class="bold">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">menu_book</i>
+                    <i class="material-icons">import_contacts</i>
                     <span class="menu-title">Revistas y Catálogos 3D</span>
                 </a>
                 <div class="collapsible-body">
@@ -267,7 +267,7 @@
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">list_alt</i><span>Gestionar Notificaciones</span></a></li>
+                        <li class="{{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">view_list</i><span>Gestionar Notificaciones</span></a></li>
                         <li class="{{ $__r('backoffice.notification.create') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.create') }}"><i class="material-icons">add_alert</i><span>Enviar Notificación</span></a></li>
                         <li class="{{ $__r('backoffice.typenotification.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typenotification.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Notificación</span></a></li>
                     </ul>
@@ -324,12 +324,12 @@
             @php $__kbActive = $__r(['backoffice.glossary.*', 'backoffice.typeglossary.*', 'backoffice.faq.*', 'backoffice.socialnetwork.*']); @endphp
             <li class="bold {{ $__kbActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">menu_book</i>
+                    <i class="material-icons">import_contacts</i>
                     <span class="menu-title">Glosario, FAQ y Redes</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.glossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.glossary.index') }}"><i class="material-icons">menu_book</i><span>Glosario Inmobiliario</span></a></li>
+                        <li class="{{ $__r('backoffice.glossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.glossary.index') }}"><i class="material-icons">import_contacts</i><span>Glosario Inmobiliario</span></a></li>
                         <li class="{{ $__r('backoffice.typeglossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeglossary.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Glosario</span></a></li>
                         <li class="{{ $__r('backoffice.faq.*') ? 'active' : '' }}"><a href="{{ route('backoffice.faq.index') }}"><i class="material-icons">help_outline</i><span>Preguntas Frecuentes</span></a></li>
                         <li class="{{ $__r('backoffice.socialnetwork.*') ? 'active' : '' }}"><a href="{{ route('backoffice.socialnetwork.index') }}"><i class="material-icons">share</i><span>Redes Sociales</span></a></li>
@@ -425,8 +425,8 @@
             <li class="bold {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos</span></a></li>
             <li class="bold {{ $__r('backoffice.juridica.contrataciones.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">gavel</i><span>Contrataciones</span></a></li>
             <li class="cmi-nav-header">Revistas 3D y Notificaciones</li>
-            <li class="bold"><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">menu_book</i><span>Revista 3D Arriendos</span></a></li>
-            <li class="bold"><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">menu_book</i><span>Revista 3D Ventas</span></a></li>
+            <li class="bold"><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Arriendos</span></a></li>
+            <li class="bold"><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Ventas</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i><span>Mis Notificaciones</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual 3D Inmuebles</span></a></li>
 

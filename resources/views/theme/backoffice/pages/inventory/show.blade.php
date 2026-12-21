@@ -79,7 +79,7 @@
     {{-- KPIs DE INSPECCIÓN --}}
     <div class="cmi-kpi-grid" style="margin-bottom:18px;">
         <div class="cmi-kpi-card">
-            <div class="cmi-kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="material-icons">meeting_room</i></div>
+            <div class="cmi-kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="material-icons">weekend</i></div>
             <div>
                 <div class="cmi-kpi-val">{{ $summary['enabled_spaces'] }}</div>
                 <div class="cmi-kpi-lbl">Espacios Activos ({{ $summary['total_items'] }} ítems)</div>
@@ -354,7 +354,7 @@
 
             @if($inventory->observations)
                 <div class="inv-card">
-                    <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">notes</i> Observaciones Generales</h6>
+                    <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">subject</i> Observaciones Generales</h6>
                     <p style="margin:0;font-size:13.2px;color:#334155;white-space:pre-line;">{{ $inventory->observations }}</p>
                 </div>
             @endif

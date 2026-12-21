@@ -58,7 +58,7 @@
         <div class="card">
             <div class="card-content">
                 <div class="cmi-form-section-head">
-                    <i class="material-icons">home_work</i>
+                    <i class="material-icons">domain</i>
                     <div>
                         <h6>Mis Inmuebles Activos ({{ count($properties) }})</h6>
                         <p>Propiedades asignadas actualmente a tu cuenta como agente responsable.</p>

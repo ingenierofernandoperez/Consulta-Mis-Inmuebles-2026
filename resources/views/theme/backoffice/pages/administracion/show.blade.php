@@ -649,7 +649,7 @@
 
         <!-- 3. GRÁFICAS ESTADÍSTICAS: INVENTARIO DE INMUEBLES -->
         <div class="cmi-section-heading">
-            <h5><i class="material-icons">bar_chart</i> Gráficas Estadísticas de Inventario y Audiencia</h5>
+            <h5><i class="material-icons">assessment</i> Gráficas Estadísticas de Inventario y Audiencia</h5>
         </div>
 
         <div class="cmi-chart-grid-2">
@@ -658,7 +658,7 @@
                 <div class="cmi-dash-card-header">
                     <div class="cmi-dash-card-title-group">
                         <div class="cmi-dash-icon-pill" style="background: #e8f5e9; color: #2e7d32;">
-                            <i class="material-icons">bar_chart</i>
+                            <i class="material-icons">assessment</i>
                         </div>
                         <div>
                             <h6 class="cmi-dash-card-title">Inmuebles por Categoría</h6>
@@ -790,7 +790,7 @@
 
         <!-- 5. CENTRO UNIFICADO DE DATATABLES (GA4 + INMUEBLES + USUARIOS) -->
         <div class="cmi-section-heading">
-            <h5><i class="material-icons">table_chart</i> Explorador de Datos y Tablas Dinámicas</h5>
+            <h5><i class="material-icons">view_list</i> Explorador de Datos y Tablas Dinámicas</h5>
         </div>
 
         <div class="cmi-dash-card" style="margin-bottom: 22px;">

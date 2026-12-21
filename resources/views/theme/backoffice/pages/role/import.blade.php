@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'upload_file',
+        'icon' => 'cloud_upload',
         'title' => 'Importar Roles desde Excel',
         'subtitle' => 'Carga masiva de roles en formato .xlsx, .xls o .csv.',
         'actions' => [

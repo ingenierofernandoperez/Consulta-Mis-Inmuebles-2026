@@ -86,7 +86,7 @@ class PopupBanner extends Model
             ],
             'post' => [
                 'label' => 'Noticia / Artículo',
-                'icon' => 'article',
+                'icon' => 'description',
                 'fa' => 'fa-newspaper-o',
                 'desc' => 'Muestra una noticia o artículo del portal inmobiliario.',
             ],
@@ -98,19 +98,19 @@ class PopupBanner extends Model
             ],
             'catalog' => [
                 'label' => 'Catálogo 3D (Flipbook)',
-                'icon' => 'menu_book',
+                'icon' => 'import_contacts',
                 'fa' => 'fa-book',
                 'desc' => 'Enlaza directamente a la revista 3D de Arriendos, Ventas o Servicios.',
             ],
             'glossary' => [
                 'label' => '¿Sabías Qué? (Glosario)',
-                'icon' => 'lightbulb',
+                'icon' => 'lightbulb_outline',
                 'fa' => 'fa-lightbulb-o',
                 'desc' => 'Muestra un término inmobiliario aleatorio del glosario con suscripción.',
             ],
             'custom' => [
                 'label' => 'Evento / Anuncio Libre',
-                'icon' => 'campaign',
+                'icon' => 'announcement',
                 'fa' => 'fa-bullhorn',
                 'desc' => 'Campaña personalizada, jornada de puertas abiertas, feria o promoción.',
             ],

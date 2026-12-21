@@ -46,14 +46,14 @@
         <a href="{{ route('backoffice.user.show', $user) }}" class="cmi-subnav-tab is-active"><i class="material-icons">person</i> Ficha General</a>
         <a href="{{ route('backoffice.user.assign_role', $user) }}" class="cmi-subnav-tab"><i class="material-icons">security</i> Roles ({{ $user->roles->count() }})</a>
         <a href="{{ route('backoffice.user.assign_permission', $user) }}" class="cmi-subnav-tab"><i class="material-icons">vpn_key</i> Permisos ({{ $user->permissions->count() }})</a>
-        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab"><i class="material-icons">work_outline</i> Cargos ({{ $user->positions->count() }})</a>
+        <a href="{{ route('backoffice.user.assign_position', $user) }}" class="cmi-subnav-tab"><i class="material-icons">work</i> Cargos ({{ $user->positions->count() }})</a>
         <a href="{{ route('backoffice.user.assign_speciality', $user) }}" class="cmi-subnav-tab"><i class="material-icons">school</i> Especialidades ({{ $user->specialities->count() }})</a>
     </div>
     @endif
 
     <div class="cmi-kpi-grid">
         <div class="cmi-kpi-box">
-            <div class="cmi-kpi-ico is-green"><i class="material-icons">home_work</i></div>
+            <div class="cmi-kpi-ico is-green"><i class="material-icons">domain</i></div>
             <div>
                 <div class="cmi-kpi-val">{{ $activePropertiesCount ?? 0 }}</div>
                 <div class="cmi-kpi-lbl">Inmuebles Activos ({{ $propertiesCount ?? 0 }} total)</div>

@@ -42,10 +42,10 @@
             <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;">Revistas y Catálogos 3D</div>
             <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px;">
                 <a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#15803d;font-size:18px;">menu_book</i> Revista 3D · Arriendos
+                    <i class="material-icons" style="color:#15803d;font-size:18px;">import_contacts</i> Revista 3D · Arriendos
                 </a>
                 <a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#1d4ed8;font-size:18px;">menu_book</i> Revista 3D · Ventas
+                    <i class="material-icons" style="color:#1d4ed8;font-size:18px;">import_contacts</i> Revista 3D · Ventas
                 </a>
                 <a href="{{ route('frontoffice.catalogo.servicios') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
                     <i class="material-icons" style="color:#d97706;font-size:18px;">star</i> Catálogo 3D · Servicios

@@ -37,7 +37,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'article',
+        'icon' => 'description',
         'title' => 'Gestión de Noticias y Blog Inmobiliario',
         'subtitle' => 'Administra publicaciones, categorías, extractos, fuentes y estado editorial del portal.',
         'actions' => [

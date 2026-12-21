@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'upload_file',
+        'icon' => 'cloud_upload',
         'title' => 'Importar Entidades Bancarias (Excel / CSV)',
         'subtitle' => 'Carga masiva o actualización sin duplicados usando el mismo formato de exportación del módulo.',
         'actions' => [

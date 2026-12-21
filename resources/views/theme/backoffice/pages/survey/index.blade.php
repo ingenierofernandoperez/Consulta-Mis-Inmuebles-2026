@@ -66,7 +66,7 @@
         </div>
         <div class="sv-kpi">
             <div><strong>{{ $totalResponses ?? 0 }}</strong><span>Participaciones Recibidas</span></div>
-            <i class="material-icons" style="font-size:32px;color:#a16207;">bar_chart</i>
+            <i class="material-icons" style="font-size:32px;color:#a16207;">assessment</i>
         </div>
     </div>
 

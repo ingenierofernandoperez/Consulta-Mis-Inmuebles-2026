@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'add_card',
+        'icon' => 'credit_card',
         'title' => 'Configurar Nueva Pasarela de Pago',
         'subtitle' => 'Selecciona el proveedor colombiano e ingresa las llaves o datos de recaudo.',
         'actions' => [

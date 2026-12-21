@@ -57,7 +57,7 @@ class SystemNotification extends Model
             ],
             'announcement' => [
                 'label' => 'Comunicado',
-                'icon' => 'campaign',
+                'icon' => 'announcement',
                 'color' => '#2e7d32',
                 'bg' => '#e8f5e9',
                 'badge_class' => 'green lighten-5 green-text text-darken-2',

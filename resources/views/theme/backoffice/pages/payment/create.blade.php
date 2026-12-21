@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'add_card',
+        'icon' => 'credit_card',
         'title' => 'Registrar Nuevo Pago / Recaudo',
         'subtitle' => 'Asocia pagador, inmueble, pasarela colombiana, soporte y estado del pago.',
         'actions' => [

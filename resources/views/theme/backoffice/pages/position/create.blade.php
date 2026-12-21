@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'work_outline',
+        'icon' => 'work',
         'title' => 'Crear Nuevo Cargo',
         'subtitle' => 'Registra un cargo organizacional para asignarlo a los miembros del equipo.',
         'actions' => [

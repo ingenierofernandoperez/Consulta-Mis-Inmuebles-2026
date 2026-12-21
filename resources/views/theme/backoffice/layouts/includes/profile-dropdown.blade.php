@@ -9,7 +9,7 @@
     <li><a href="{{ route('backoffice.user.profile') }}"><i class="material-icons">person_outline</i> Mi Perfil</a></li>
     <li><a href="{{ route('backoffice.user.profile_edit_password') }}"><i class="material-icons">lock_open</i> Cambiar Contraseña</a></li>
     <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i> Mis Notificaciones</a></li>
-    <li><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">menu_book</i> Manual Operativo 3D</a></li>
+    <li><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i> Manual Operativo 3D</a></li>
     <li class="divider"></li>
     <li><a href="{{ url('/') }}" target="_blank"><i class="material-icons">public</i> Ver Sitio Web</a></li>
     <li><a href="{{ url('/depurar') }}"><i class="material-icons">cached</i> Depurar Caché</a></li>

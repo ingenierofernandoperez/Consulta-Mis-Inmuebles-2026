@@ -27,7 +27,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'add_business',
+        'icon' => 'store',
         'title' => 'Registrar Nueva Agencia',
         'subtitle' => 'Completa los datos legales, contacto, redes y ubicación de la agencia inmobiliaria.',
         'actions' => [

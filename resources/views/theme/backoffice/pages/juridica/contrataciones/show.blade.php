@@ -203,7 +203,7 @@
 
             @if($contract->observations)
                 <div class="exp-card" style="margin-top:16px;">
-                    <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">notes</i> Observaciones Internas</h6>
+                    <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">subject</i> Observaciones Internas</h6>
                     <p style="margin:0;font-size:13.5px;color:#334155;white-space:pre-line;">{{ $contract->observations }}</p>
                 </div>
             @endif

@@ -56,7 +56,7 @@ class Payment extends Model
             'label' => 'En verificación',
             'badge_bg' => '#fef3c7',
             'badge_color' => '#92400e',
-            'icon' => 'hourglass_top',
+            'icon' => 'hourglass_empty',
             'fa' => 'fa-clock-o',
         ],
         'pending' => [

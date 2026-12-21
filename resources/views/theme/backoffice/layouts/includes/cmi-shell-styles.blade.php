@@ -861,6 +861,10 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
     color: inherit !important;
 }
 
+/* Utilidades de compatibilidad Bootstrap -> Materialize para contraste garantizado */
+#main .text-white { color: #ffffff !important; }
+#main .text-black { color: #0f172a !important; }
+
 /* Botones oscuros/coloreados SIEMPRE texto e ícono blanco */
 #main .btn.green,
 #main .btn.green.darken-1,
@@ -878,6 +882,11 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
 #main .btn.pink,
 #main .btn.brown,
 #main .btn.black,
+#main .btn.grey.darken-2,
+#main .btn.grey.darken-3,
+#main .btn.grey.darken-4,
+#main .btn.orange.darken-3,
+#main .btn.orange.darken-4,
 #main .btn.white-text,
 #main .btn-small.green,
 #main .btn-small.blue,
@@ -887,8 +896,11 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
 #main .btn-small.red,
 #main .btn-small.teal,
 #main .btn-small.indigo,
+#main .btn-small.grey.darken-2,
+#main .btn-small.grey.darken-3,
+#main .btn-small.grey.darken-4,
 #main .btn-small.white-text,
-#main .btn:not(.white):not(.amber):not(.yellow):not(.lime):not(.grey.lighten-4):not(.grey.lighten-3):not(.grey.lighten-2):not(.black-text) {
+#main .btn:not(.white):not(.amber):not(.yellow):not(.lime):not(.black-text) {
     color: #ffffff !important;
 }
 
@@ -898,17 +910,35 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
     color: #ffffff !important;
 }
 
-/* Botones claros / ámbar -> texto oscuro de alto contraste */
-#main .btn.amber,
+/* Botones claros / ámbar claro / grises claros -> texto oscuro de alto contraste WCAG AAA */
+#main .btn.amber:not(.darken-3):not(.darken-4),
 #main .btn.yellow,
 #main .btn.lime,
 #main .btn.white,
+#main .btn.grey.lighten-2,
+#main .btn.grey.lighten-3,
+#main .btn.grey.lighten-4,
+#main .btn.grey.lighten-5,
 #main .btn.black-text,
-#main .btn-small.amber,
+#main .btn-small.amber:not(.darken-3):not(.darken-4),
 #main .btn-small.yellow,
+#main .btn-small.lime,
 #main .btn-small.white,
+#main .btn-small.grey.lighten-2,
+#main .btn-small.grey.lighten-3,
+#main .btn-small.grey.lighten-4,
+#main .btn-small.grey.lighten-5,
 #main .btn-small.black-text {
     color: #0f172a !important;
+}
+
+/* Ámbar oscuro con texto blanco -> oscurecer fondo para contraste WCAG AA (>5.0:1) */
+#main .btn.amber.darken-3.white-text,
+#main .btn-small.amber.darken-3.white-text,
+#main .btn.amber.darken-4.white-text,
+#main .btn-small.amber.darken-4.white-text {
+    background-color: #b45309 !important;
+    color: #ffffff !important;
 }
 
 #main .btn-flat {
@@ -1668,8 +1698,9 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
     cursor: not-allowed !important;
 }
 
-/* Botones de acción en filas de tablas legacy (.divAcciones) */
-#main .divAcciones {
+/* Botones de acción en filas de TODAS las tablas (.divAcciones y .cmi-tbl-actions unificados) */
+#main .divAcciones,
+#main .cmi-tbl-actions {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1680,13 +1711,16 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
 #main .divAcciones a.dt-button,
 #main .divAcciones button.dt-button,
 #main .divAcciones a,
-#main .divAcciones button {
+#main .divAcciones button,
+#main .cmi-tbl-actions .cmi-act-btn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 4px !important;
-    min-height: 30px !important;
-    padding: 4px 10px !important;
+    min-width: 31px !important;
+    min-height: 31px !important;
+    height: 31px !important;
+    padding: 4px 9px !important;
     margin: 0 !important;
     border-radius: 8px !important;
     font-size: 11.8px !important;
@@ -1696,54 +1730,131 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
     background-image: none !important;
     box-shadow: none !important;
     transition: all 0.14s ease !important;
+    cursor: pointer;
 }
 
-#main .divAcciones .cmi-row-view {
+#main .divAcciones .cmi-row-view,
+#main .cmi-tbl-actions .cmi-act-view {
     background: #ecfdf5 !important;
     border: 1px solid #a7f3d0 !important;
     color: #166534 !important;
 }
-#main .divAcciones .cmi-row-view:hover {
+#main .divAcciones .cmi-row-view:hover,
+#main .cmi-tbl-actions .cmi-act-view:hover {
     background: #15803d !important;
     border-color: #15803d !important;
     color: #ffffff !important;
 }
 
-#main .divAcciones .cmi-row-edit {
+#main .divAcciones .cmi-row-edit,
+#main .cmi-tbl-actions .cmi-act-edit {
     background: #eff6ff !important;
     border: 1px solid #bfdbfe !important;
     color: #1d4ed8 !important;
 }
-#main .divAcciones .cmi-row-edit:hover {
+#main .divAcciones .cmi-row-edit:hover,
+#main .cmi-tbl-actions .cmi-act-edit:hover {
     background: #1d4ed8 !important;
     border-color: #1d4ed8 !important;
     color: #ffffff !important;
 }
 
+#main .divAcciones .cmi-row-info,
+#main .cmi-tbl-actions .cmi-act-card {
+    background: #e0f2fe !important;
+    border: 1px solid #bae6fd !important;
+    color: #0369a1 !important;
+}
+#main .divAcciones .cmi-row-info:hover,
+#main .cmi-tbl-actions .cmi-act-card:hover {
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-purple,
+#main .cmi-tbl-actions .cmi-act-role {
+    background: #f3e8ff !important;
+    border: 1px solid #ddd6fe !important;
+    color: #6d28d9 !important;
+}
+#main .divAcciones .cmi-row-purple:hover,
+#main .cmi-tbl-actions .cmi-act-role:hover {
+    background: #6d28d9 !important;
+    border-color: #6d28d9 !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-print {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+#main .divAcciones .cmi-row-print:hover {
+    background: #1e293b !important;
+    border-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-amber {
+    background: #fef3c7 !important;
+    border: 1px solid #fde68a !important;
+    color: #92400e !important;
+}
+#main .divAcciones .cmi-row-amber:hover {
+    background: #d97706 !important;
+    border-color: #d97706 !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-muted {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: default;
+}
+
 #main .divAcciones .cmi-row-del,
-#main .divAcciones .botonEliminar {
+#main .divAcciones .botonEliminar,
+#main .cmi-tbl-actions .cmi-act-del {
     background: #fef2f2 !important;
     border: 1px solid #fecaca !important;
     color: #b91c1c !important;
 }
 #main .divAcciones .cmi-row-del:hover,
-#main .divAcciones .botonEliminar:hover {
+#main .divAcciones .botonEliminar:hover,
+#main .cmi-tbl-actions .cmi-act-del:hover {
     background: #dc2626 !important;
     border-color: #dc2626 !important;
     color: #ffffff !important;
 }
 
 #main .divAcciones .cmi-row-restore,
-#main .divAcciones .botonRestaurar {
+#main .divAcciones .botonRestaurar,
+#main .cmi-tbl-actions .cmi-act-restore {
     background: #15803d !important;
     border: 1px solid #15803d !important;
+    color: #ffffff !important;
+    padding: 4px 11px !important;
+}
+#main .divAcciones .cmi-row-restore:hover,
+#main .divAcciones .botonRestaurar:hover,
+#main .cmi-tbl-actions .cmi-act-restore:hover {
+    background: #166534 !important;
+    border-color: #166534 !important;
     color: #ffffff !important;
 }
 
 #main .divAcciones a i.material-icons,
-#main .divAcciones button i.material-icons {
-    font-size: 15px !important;
+#main .divAcciones button i.material-icons,
+#main .cmi-tbl-actions .cmi-act-btn i.material-icons {
+    font-size: 16px !important;
     line-height: 1 !important;
+    color: inherit !important;
+}
+#main .divAcciones a:hover *,
+#main .divAcciones button:hover *,
+#main .cmi-tbl-actions .cmi-act-btn:hover * {
     color: inherit !important;
 }
 

@@ -25,7 +25,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'mark_email_read',
+        'icon' => 'drafts',
         'title' => 'Detalle del Mensaje de Contacto',
         'subtitle' => 'Información completa del cliente, mensaje, cita programada y dirección IP.',
         'actions' => [

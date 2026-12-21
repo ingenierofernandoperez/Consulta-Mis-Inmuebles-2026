@@ -61,7 +61,7 @@
 
     <div class="jur-kpi-grid">
         <div class="jur-kpi-card">
-            <span class="jur-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">menu_book</i></span>
+            <span class="jur-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">import_contacts</i></span>
             <div>
                 <div class="jur-kpi-num">{{ $stats['total'] ?? 0 }}</div>
                 <div class="jur-kpi-lbl">Títulos en Índice Jurídico</div>

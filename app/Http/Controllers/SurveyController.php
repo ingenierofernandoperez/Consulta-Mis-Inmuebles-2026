@@ -35,7 +35,7 @@ class SurveyController extends Controller
                 ->addColumn('action', function($survey){
                     $actions = '<div class="divAcciones">';
                     $actions .= '<a href="'.url('encuestas/' . $survey->slug).'" target="_blank" class="btn btn-small teal darken-2 text-white" style="margin-right: 3px;" title="Ver en Sitio Web"><i class="material-icons">open_in_new</i></a>';
-                    $actions .= '<a href="'.route("backoffice.survey_response.index", $survey).'" class="btn btn-small green text-white" style="margin-right: 3px;" title="Ver Resultados"><i class="material-icons">bar_chart</i></a>';
+                    $actions .= '<a href="'.route("backoffice.survey_response.index", $survey).'" class="btn btn-small green text-white" style="margin-right: 3px;" title="Ver Resultados"><i class="material-icons">assessment</i></a>';
                     $actions .= '<a href="'.route("backoffice.survey.show", $survey).'" class="btn btn-small blue text-white" style="margin-right: 3px;" title="Ver / Preguntas"><i class="material-icons">help_outline</i></a>';
                     $actions .= '<a href="'.route("backoffice.survey.edit", $survey).'" class="btn btn-small orange text-white" style="margin-right: 3px;" title="Editar"><i class="material-icons">edit</i></a>';
                     $actions .= '<a href="javascript:void(0)" data-name="'.$survey->name.'" data-id="'.$survey->id.'" class="btn btn-small red text-white botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';

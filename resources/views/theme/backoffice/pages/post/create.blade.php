@@ -27,7 +27,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'post_add',
+        'icon' => 'note_add',
         'title' => 'Publicar Nueva Noticia',
         'subtitle' => 'Redacta título, extracto, contenido enriquecido, imagen de portada y fuente.',
         'actions' => [

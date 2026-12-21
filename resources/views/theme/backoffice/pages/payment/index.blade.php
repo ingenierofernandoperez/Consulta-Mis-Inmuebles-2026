@@ -28,21 +28,21 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'payments',
+        'icon' => 'payment',
         'title' => 'Módulo de Pagos y Recaudos',
         'subtitle' => 'Controla recaudos de cánones, avalúos, administraciones, transferencias y pagos en línea de pasarelas de Colombia.',
         'actions' => [
             ['label' => 'Registrar Pago', 'url' => route('backoffice.payment.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Pasarelas Colombia', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'credit_card'],
             ['label' => 'Bancos Colombia', 'url' => route('backoffice.bank.index'), 'icon' => 'account_balance'],
-            ['label' => 'Recibos de Caja', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'receipt_long'],
+            ['label' => 'Recibos de Caja', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'receipt'],
             ['label' => 'Ver /pagos Web', 'url' => route('frontoffice.pagos.index'), 'icon' => 'public', 'blank' => true],
         ],
     ])
 
     <div class="pay-kpi-grid">
         <div class="pay-kpi-card">
-            <span class="pay-kpi-ico" style="background:#dcfce7;color:#166534;"><i class="material-icons">savings</i></span>
+            <span class="pay-kpi-ico" style="background:#dcfce7;color:#166534;"><i class="material-icons">account_balance_wallet</i></span>
             <div>
                 <div class="pay-kpi-num">${{ number_format($stats['approved_total'] ?? 0, 0, ',', '.') }}</div>
                 <div class="pay-kpi-lbl">Total Aprobado ({{ $stats['approved_count'] ?? 0 }} pagos)</div>

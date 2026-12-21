@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'upload_file',
+        'icon' => 'cloud_upload',
         'title' => 'Importar Usuarios desde Excel',
         'subtitle' => 'Carga masiva de usuarios mediante archivo .xlsx, .xls o .csv.',
         'actions' => [
@@ -30,7 +30,7 @@
                 @csrf
                 <div class="cmi-form-section" style="margin-bottom:0;">
                     <div class="cmi-form-section-head">
-                        <i class="material-icons">table_view</i>
+                        <i class="material-icons">grid_on</i>
                         <div>
                             <h6>Seleccionar Archivo Excel</h6>
                             <p>Asegúrate de respetar el formato de columnas de la exportación de usuarios (máximo 5 MB).</p>

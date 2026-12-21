@@ -25,14 +25,14 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'work_outline',
+        'icon' => 'work',
         'title' => 'Gestión de Cargos',
         'subtitle' => 'Catálogo de cargos organizacionales asignables a los colaboradores y agentes.',
         'actions' => [
             ['url' => route('backoffice.position.create'), 'label' => 'Nuevo Cargo', 'icon' => 'add_circle', 'primary' => true],
             ['url' => route('backoffice.user.index'), 'label' => 'Ver Usuarios', 'icon' => 'group'],
             ['url' => route('backoffice.position.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
-            ['url' => route('backoffice.position.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
+            ['url' => route('backoffice.position.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
         ],
     ])
 

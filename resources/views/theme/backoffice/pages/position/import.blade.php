@@ -15,7 +15,7 @@
 @section('content')
 <div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'upload_file',
+        'icon' => 'cloud_upload',
         'title' => 'Importar Cargos desde Excel',
         'subtitle' => 'Carga masiva de cargos en formato .xlsx, .xls o .csv.',
         'actions' => [

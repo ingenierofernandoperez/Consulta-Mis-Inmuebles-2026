@@ -25,12 +25,12 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'receipt_long',
+        'icon' => 'receipt',
         'title' => 'Recibos de Caja',
         'subtitle' => 'Emite, consulta, imprime en PDF y gestiona los recibos de caja de la inmobiliaria.',
         'actions' => [
             ['label' => 'Nuevo Recibo', 'url' => route('backoffice.cashreceipt.create'), 'icon' => 'add_circle_outline', 'primary' => true],
-            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payments'],
+            ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payment'],
         ],
     ])
 <section class="users-list-wrapper section">
