@@ -31,21 +31,37 @@
                 </a>
             </div>
 
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;">Módulos Clave</div>
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;">Revistas y Catálogos 3D</div>
             <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px;">
-                <a href="{{ route('backoffice.speciality.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                <a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                    <i class="material-icons" style="color:#15803d;font-size:18px;">auto_stories</i> Revista 3D · Arriendos
+                </a>
+                <a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                    <i class="material-icons" style="color:#1d4ed8;font-size:18px;">auto_stories</i> Revista 3D · Ventas
+                </a>
+                <a href="{{ route('frontoffice.catalogo.servicios') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                    <i class="material-icons" style="color:#d97706;font-size:18px;">star</i> Catálogo 3D · Servicios
+                </a>
+                <a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;">
+                    <i class="material-icons" style="color:#6d28d9;font-size:18px;">import_contacts</i> Manual 3D · Ingresar Inmueble
+                </a>
+            </div>
+
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;">Accesos por Área</div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px;">
+                <a href="{{ route('backoffice.property.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                    <i class="material-icons" style="color:#15803d;font-size:18px;">location_city</i> Portafolio de Inmuebles
+                </a>
+                <a href="{{ route('backoffice.speciality.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
                     <i class="material-icons" style="color:#15803d;font-size:18px;">school</i> Especialidades
                 </a>
-                <a href="{{ route('backoffice.bank.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                <a href="{{ route('backoffice.bank.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
                     <i class="material-icons" style="color:#1d4ed8;font-size:18px;">account_balance</i> Bancos Colombia
                 </a>
-                <a href="{{ route('backoffice.paymentgateway.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#0369a1;font-size:18px;">payment</i> Pasarelas de Pago
+                <a href="{{ route('backoffice.paymentgateway.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
+                    <i class="material-icons" style="color:#0369a1;font-size:18px;">credit_card</i> Pasarelas de Pago
                 </a>
-                <a href="{{ route('backoffice.service.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#d97706;font-size:18px;">star</i> Catálogo de Servicios
-                </a>
-                <a href="{{ route('backoffice.popup_banner.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;">
+                <a href="{{ route('backoffice.popup_banner.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;">
                     <i class="material-icons" style="color:#7c3aed;font-size:18px;">campaign</i> Banner Emergente
                 </a>
             </div>

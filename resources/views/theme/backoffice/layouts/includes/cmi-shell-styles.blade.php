@@ -412,14 +412,43 @@ body {
 
 /* Sidebar Section Dividers */
 .sidenav-main.cmi-sidenav li.cmi-nav-header {
-    padding: 14px 18px 5px !important;
-    font-size: 10px !important;
+    padding: 15px 18px 5px !important;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 9.8px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.09em !important;
+    letter-spacing: 0.1em !important;
     text-transform: uppercase;
-    color: rgba(134, 239, 172, 0.65) !important;
+    color: rgba(134, 239, 172, 0.72) !important;
     line-height: 1.2 !important;
     pointer-events: none;
+}
+
+.sidenav-main.cmi-sidenav li.cmi-nav-header.is-first {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 10px !important;
+}
+
+.sidenav-main.cmi-sidenav .collapsible-header {
+    position: relative;
+}
+
+.sidenav-main.cmi-sidenav .collapsible-header::after {
+    content: "expand_more";
+    font-family: "Material Icons";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17px;
+    color: rgba(148, 163, 184, 0.7);
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.sidenav-main.cmi-sidenav li.active > .collapsible-header::after {
+    transform: translateY(-50%) rotate(180deg);
+    color: #86efac;
 }
 
 /* Sidebar Links */
