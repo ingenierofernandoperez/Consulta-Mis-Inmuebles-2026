@@ -22,6 +22,8 @@
         ['title' => 'Contrataciones · Corretajes', 'cat' => '3 · Jurídica', 'icon' => 'business_center', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje'])],
         ['title' => 'Contrataciones · Avalúos Certificados R.A.A.', 'cat' => '3 · Jurídica', 'icon' => 'verified_user', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo'])],
         ['title' => 'Nueva Contratación Jurídica', 'cat' => '3 · Jurídica', 'icon' => 'note_add', 'url' => route('backoffice.juridica.contrataciones.create')],
+        ['title' => 'Firmas Electrónicas y Evidencia Forense', 'cat' => '3 · Jurídica', 'icon' => 'border_color', 'url' => route('backoffice.juridica.firmas.index')],
+        ['title' => 'Nuevo Sobre de Firma Electrónica', 'cat' => '3 · Jurídica', 'icon' => 'send', 'url' => route('backoffice.juridica.firmas.create')],
         // 4. Servicios y Tienda
         ['title' => 'Catálogo de Servicios Profesionales', 'cat' => '4 · Servicios', 'icon' => 'star', 'url' => route('backoffice.service.index')],
         ['title' => 'Catálogo 3D · Servicios (Flipbook)', 'cat' => '4 · Servicios', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.servicios')],

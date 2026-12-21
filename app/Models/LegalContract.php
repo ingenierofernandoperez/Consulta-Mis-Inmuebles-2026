@@ -210,6 +210,13 @@ class LegalContract extends Model
         return $this->belongsTo(User::class, 'guarantor_user_id');
     }
 
+    public function signatureEnvelopes()
+    {
+        return $this->hasMany(SignatureEnvelope::class, 'signable_id')
+            ->where('signable_type', self::class)
+            ->latest('id');
+    }
+
     // HELPERS
 
     public function typeMeta(): array

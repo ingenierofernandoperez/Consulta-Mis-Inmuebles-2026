@@ -39,6 +39,7 @@
         'actions' => array_values(array_filter([
             ['label' => $template->hasBody() ? 'Editar / Parametrizar' : 'Cargar Texto del Modelo', 'url' => route('backoffice.juridica.documentos.edit', $template->id), 'icon' => 'tune', 'primary' => true],
             $template->hasBody() ? ['label' => 'Usar en Contratación', 'url' => route('backoffice.juridica.contrataciones.create', ['template_id' => $template->id, 'type' => $template->contracting_category ?: 'venta']), 'icon' => 'gavel'] : null,
+            $template->hasBody() ? ['label' => 'Enviar a Firma Electrónica', 'url' => route('backoffice.juridica.firmas.create', ['source' => 'modelo', 'id' => $template->id]), 'icon' => 'border_color'] : null,
             ['label' => 'Volver a Biblioteca', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'arrow_back'],
         ])),
     ])

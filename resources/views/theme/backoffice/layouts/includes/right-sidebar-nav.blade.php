@@ -25,6 +25,14 @@
                     <i class="material-icons" style="color:#1d4ed8;font-size:22px;">description</i>
                     <span>Modelos Jurídicos</span>
                 </a>
+                <a href="{{ route('backoffice.juridica.firmas.create') }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 10px;text-align:center;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;">
+                    <i class="material-icons" style="color:#0f766e;font-size:22px;">border_color</i>
+                    <span>Solicitar Firma</span>
+                </a>
+                <a href="{{ route('backoffice.inventory.create') }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 10px;text-align:center;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;">
+                    <i class="material-icons" style="color:#4d7c3f;font-size:22px;">assignment_turned_in</i>
+                    <span>Nuevo Inventario</span>
+                </a>
                 <a href="{{ route('backoffice.notification.create') }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 10px;text-align:center;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;">
                     <i class="material-icons" style="color:#6d28d9;font-size:22px;">add_alert</i>
                     <span>Notificación</span>

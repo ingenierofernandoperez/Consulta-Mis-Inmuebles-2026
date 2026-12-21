@@ -50,6 +50,7 @@
         'subtitle' => $tMeta['full_label'] . ' · ' . $tMeta['law'],
         'actions' => [
             ['label' => 'Imprimir / PDF Notarial', 'url' => route('backoffice.juridica.contrataciones.print', $contract->id), 'icon' => 'print', 'primary' => true, 'blank' => true],
+            ['label' => 'Solicitar Firmas Electrónicas', 'url' => route('backoffice.juridica.firmas.create', ['source' => 'contrato', 'id' => $contract->id]), 'icon' => 'border_color'],
             ['label' => 'Descargar Word (.doc)', 'url' => route('backoffice.juridica.contrataciones.word', $contract->id), 'icon' => 'description'],
             ['label' => 'Editar', 'url' => route('backoffice.juridica.contrataciones.edit', $contract->id), 'icon' => 'edit'],
             ['label' => 'Volver', 'url' => route('backoffice.juridica.contrataciones.index'), 'icon' => 'arrow_back'],
@@ -80,6 +81,34 @@
 
     <div class="exp-grid">
         <div>
+            {{-- FIRMAS ELECTRÓNICAS INTEGRADAS (LEY 527/1999 · DECRETO 2364/2012) --}}
+            <div class="exp-card" style="border-color:#bbf7d0;background:linear-gradient(180deg,#f0fdf4,#ffffff);">
+                <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">border_color</i> Firmas Electrónicas (Ley 527/1999)</h6>
+                @if(empty($envelopes) || $envelopes->isEmpty())
+                    <p style="font-size:12.2px;color:#475569;margin:0 0 10px;">
+                        Envía este contrato a firma electrónica remota por WhatsApp o correo con OTP, firma manuscrita y certificado forense.
+                    </p>
+                    <a href="{{ route('backoffice.juridica.firmas.create', ['source' => 'contrato', 'id' => $contract->id]) }}" class="btn-small green darken-3 white-text" style="width:100%;">
+                        <i class="material-icons">border_color</i><span>Solicitar Firmas Electrónicas</span>
+                    </a>
+                @else
+                    @foreach($envelopes as $env)
+                        @php $em = $env->statusMeta(); @endphp
+                        <div style="border:1px solid #d1fae5;border-radius:10px;padding:9px 11px;background:#fff;margin-bottom:8px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                                <a href="{{ route('backoffice.juridica.firmas.show', $env->id) }}" style="font-family:monospace;font-weight:800;font-size:12px;color:#0f172a;">{{ $env->code }}</a>
+                                <span style="background:{{ $em['bg'] }};color:{{ $em['color'] }};padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;">{{ $em['label'] }}</span>
+                            </div>
+                            <div style="font-size:11.5px;color:#475569;margin:5px 0;">Avance: <strong>{{ $env->signedCount() }}/{{ $env->totalSignersCount() }} firmantes</strong></div>
+                            <div style="display:flex;gap:6px;">
+                                <a href="{{ route('backoffice.juridica.firmas.show', $env->id) }}" class="btn-small green darken-3 white-text" style="flex:1;">Gestionar</a>
+                                <a href="{{ route('backoffice.juridica.firmas.certificate', $env->id) }}" target="_blank" class="btn-small blue darken-2 white-text" style="flex:1;">Certificado</a>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+
             {{-- RESUMEN ECONÓMICO --}}
             <div class="exp-card">
                 <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">payment</i> Resumen Económico</h6>

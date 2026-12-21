@@ -154,6 +154,12 @@
                     </ul>
                 </div>
             </li>
+            <li class="bold {{ $__r('backoffice.juridica.firmas.*') ? 'active' : '' }}">
+                <a class="waves-effect waves-green {{ $__r('backoffice.juridica.firmas.*') ? 'active' : '' }}" href="{{ route('backoffice.juridica.firmas.index') }}">
+                    <i class="material-icons">border_color</i>
+                    <span class="menu-title">Firmas Electrónicas</span>
+                </a>
+            </li>
             @php $__histOpActive = $__r(['backoffice.management.*', 'backoffice.lease.*', 'backoffice.sale.*', 'backoffice.swap.*']); @endphp
             <li class="bold {{ $__histOpActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">

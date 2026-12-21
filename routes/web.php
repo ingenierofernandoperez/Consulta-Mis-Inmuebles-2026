@@ -28,6 +28,7 @@ use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\DigitalSignatureController;
 use App\Http\Controllers\EntityController;
 use App\Http\Controllers\FormatController;
 use App\Http\Controllers\GenderController;
@@ -53,6 +54,7 @@ use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyCatalogController;
 use App\Http\Controllers\PropertyDetailsController;
 use App\Http\Controllers\PublicationController;
+use App\Http\Controllers\PublicSignatureController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SwapController;
 use App\Http\Controllers\ServiceController;
@@ -244,6 +246,13 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('wompi/response', function (\Illuminate\Http\Request $request) {
         return app(\App\Http\Controllers\PaymentWebhookController::class)->gatewayResponse($request, 'wompi');
     })->name('wompi.response');
+
+    // FIRMA ELECTRÓNICA PÚBLICA Y VERIFICACIÓN QR (LEY 527/1999 · DECRETO 2364/2012)
+    Route::get('firmar/{token}', [PublicSignatureController::class, 'showSigningPage'])->name('firma.sign');
+    Route::post('firmar/{token}/otp', [PublicSignatureController::class, 'requestOtp'])->name('firma.otp')->middleware('throttle:10,1');
+    Route::post('firmar/{token}/firmar', [PublicSignatureController::class, 'submitSignature'])->name('firma.submit')->middleware('throttle:10,1');
+    Route::post('firmar/{token}/rechazar', [PublicSignatureController::class, 'rejectSignature'])->name('firma.reject')->middleware('throttle:10,1');
+    Route::get('verificar-firma/{code}', [PublicSignatureController::class, 'verify'])->name('firma.verify');
     
     Route::get('suscribirme', [SubscriptionController::class, 'publicPage'])->name('suscribirme');
     Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store')->middleware('throttle:5,1');
@@ -355,6 +364,17 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
         Route::post('contrataciones/{id}/restore_ajax', [LegalContractController::class, 'restoreAjax'])->name('contrataciones.restore_ajax');
         Route::get('contrataciones/{id}', [LegalContractController::class, 'show'])->name('contrataciones.show');
         Route::delete('contrataciones/{id}', [LegalContractController::class, 'destroy'])->name('contrataciones.destroy');
+
+        // Firmas Electrónicas y Evidencia Forense (Ley 527/1999 · Decreto 2364/2012 · CGP Art. 244)
+        Route::get('firmas', [DigitalSignatureController::class, 'index'])->name('firmas.index');
+        Route::get('firmas/create', [DigitalSignatureController::class, 'create'])->name('firmas.create');
+        Route::post('firmas', [DigitalSignatureController::class, 'store'])->name('firmas.store');
+        Route::post('firmas/{envelope}/firmante/{signer}/enviar-correo', [DigitalSignatureController::class, 'sendEmailInvite'])->name('firmas.send_email');
+        Route::get('firmas/{id}/certificado', [DigitalSignatureController::class, 'certificate'])->name('firmas.certificate');
+        Route::post('firmas/{id}/anular', [DigitalSignatureController::class, 'cancel'])->name('firmas.cancel');
+        Route::post('firmas/{id}/restore_ajax', [DigitalSignatureController::class, 'restoreAjax'])->name('firmas.restore_ajax');
+        Route::get('firmas/{id}', [DigitalSignatureController::class, 'show'])->name('firmas.show');
+        Route::delete('firmas/{id}', [DigitalSignatureController::class, 'destroy'])->name('firmas.destroy');
     });
 
 // PAYMENT RESPONSES
@@ -1186,13 +1206,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('stratum_make_import', [StratumController::class, 'make_import'])->name('stratum.make_import');
     Route::get('stratum/generate', [StratumController::class, 'generate'])->name('stratum.generate');
     Route::get('stratum/print', [StratumController::class, 'print'])->name('stratum.print');
-// INVENTORY
-    Route::resource('inventory', InventoryController::class);
-    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
-    Route::get('inventory/create', [InventoryController::class, 'create'])->name('inventory.create');
-    Route::get('inventory/{inventory}/edit', [InventoryController::class, 'edit'])->name('inventory.edit');
-    Route::get('inventory/{inventory}/show', [InventoryController::class, 'show'])->name('inventory.show');
-    Route::delete('inventory/{inventory}/destroy', [InventoryController::class, 'destroy'])->name('inventory.destroy');
+// INVENTORY (ACTAS DINÁMICAS DE INVENTARIO DE INMUEBLES)
     Route::get('inventory/restore', [InventoryController::class, 'restore'])->name('inventory.restore');
     Route::post('inventory_make_restore', [InventoryController::class, 'make_restore'])->name('inventory.make_restore');
     Route::get('inventory_export', [InventoryController::class, 'export'])->name('inventory.export');
@@ -1200,6 +1214,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('inventory_make_import', [InventoryController::class, 'make_import'])->name('inventory.make_import');
     Route::get('inventory/generate', [InventoryController::class, 'generate'])->name('inventory.generate');
     Route::get('inventory/print', [InventoryController::class, 'print'])->name('inventory.print');
+    Route::get('inventory/{id}/imprimir', [InventoryController::class, 'printItem'])->name('inventory.print_item');
+    Route::post('inventory/{id}/status', [InventoryController::class, 'updateStatus'])->name('inventory.update_status');
+    Route::post('inventory/{id}/duplicate', [InventoryController::class, 'duplicate'])->name('inventory.duplicate');
+    Route::post('inventory/{id}/restore_ajax', [InventoryController::class, 'restoreAjax'])->name('inventory.restore_ajax');
+    Route::resource('inventory', InventoryController::class);
+    Route::get('inventory/{inventory}/show', [InventoryController::class, 'show'])->name('inventory.show.legacy');
+    Route::delete('inventory/{inventory}/destroy', [InventoryController::class, 'destroy'])->name('inventory.destroy.legacy');
 // CONDITION
     Route::resource('condition', ConditionController::class);
     Route::get('condition', [ConditionController::class, 'index'])->name('condition.index');

@@ -7,6 +7,7 @@ use App\Models\LegalContract;
 use App\Models\LegalDocumentTemplate;
 use App\Models\Neighborhood;
 use App\Models\Property;
+use App\Models\SignatureEnvelope;
 use App\Models\User;
 use App\Services\LegalDocumentCatalogSeeder;
 use App\Services\LegalTemplateEngine;
@@ -26,6 +27,7 @@ class LegalContractController extends Controller
     {
         LegalContract::ensureSchemaReady();
         LegalDocumentTemplate::ensureSchemaReady();
+        SignatureEnvelope::ensureSchemaReady();
         if ($syncCatalog) {
             LegalDocumentCatalogSeeder::syncFullIndex(false);
         }
@@ -223,10 +225,17 @@ class LegalContractController extends Controller
 
         $qrSvg = $this->generateVerificationQr($contract);
 
+        try {
+            $envelopes = $contract->signatureEnvelopes()->with('signers')->get();
+        } catch (\Throwable $e) {
+            $envelopes = collect();
+        }
+
         return view('theme.backoffice.pages.juridica.contrataciones.show', [
             'contract' => $contract,
             'contractTypes' => LegalContract::CONTRACT_TYPES,
             'statusMeta' => LegalContract::STATUS_META,
+            'envelopes' => $envelopes,
             'qrSvg' => $qrSvg,
         ]);
     }
@@ -371,10 +380,17 @@ class LegalContractController extends Controller
         $agency = $contract->agency ?: Agency::where('active', 'Si')->orWhere('id', 1)->first();
         $qrSvg = $this->generateVerificationQr($contract);
 
+        try {
+            $latestEnvelope = $contract->signatureEnvelopes()->with('signers')->first();
+        } catch (\Throwable $e) {
+            $latestEnvelope = null;
+        }
+
         return view('theme.backoffice.pages.juridica.contrataciones.print', [
             'contract' => $contract,
             'agency' => $agency,
             'template' => $contract->template,
+            'latestEnvelope' => $latestEnvelope,
             'qrSvg' => $qrSvg,
             'isQuickPreview' => false,
         ]);

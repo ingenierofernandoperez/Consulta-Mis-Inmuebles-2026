@@ -178,60 +178,90 @@
                         };
                     }
 
-                    doc.pageMargins = [30, 82, 30, 44];
+                    doc.pageMargins = [30, 88, 30, 58];
                     doc.defaultStyle = { fontSize: 8.5, color: '#0f172a' };
 
-                    // Membrete corporativo repetido en todas las páginas
+                    // Marca de agua central translúcida en TODAS las páginas (igual a la papelería oficial)
+                    if (window.__CMI_LOGO_B64) {
+                        var isLand = cfg.orientation === 'landscape';
+                        var wmW = isLand ? 340 : 320;
+                        var pageW = isLand ? 792 : 612;
+                        var pageH = isLand ? 612 : 792;
+                        doc.background = function () {
+                            return {
+                                image: window.__CMI_LOGO_B64,
+                                width: wmW,
+                                opacity: 0.10,
+                                absolutePosition: {
+                                    x: Math.round((pageW - wmW) / 2),
+                                    y: Math.round((pageH - wmW) / 2)
+                                }
+                            };
+                        };
+                    }
+
+                    // Membrete corporativo oficial repetido en todas las páginas
                     doc.header = function () {
-                        var leftBlock = [];
+                        var lineEnd = cfg.orientation === 'landscape' ? 732 : 552;
+                        var brandCols = [];
                         if (window.__CMI_LOGO_B64) {
-                            leftBlock.push({ image: window.__CMI_LOGO_B64, width: 38, margin: [0, 0, 10, 0] });
+                            brandCols.push({ image: window.__CMI_LOGO_B64, width: 46, margin: [0, 0, 10, 0] });
                         }
-                        leftBlock.push({
+                        brandCols.push({
+                            width: 'auto',
                             stack: [
-                                { text: CMI_META.company, bold: true, fontSize: 11, color: '#0f291e' },
-                                { text: CMI_META.nit + ' · ' + CMI_META.address, fontSize: 7.5, color: '#475569', margin: [0, 2, 0, 0] },
-                                { text: CMI_META.contact, fontSize: 7.5, color: '#15803d', bold: true, margin: [0, 1, 0, 0] }
+                                {
+                                    text: [
+                                        { text: 'CONSULTA ', bold: true, fontSize: 13.5, color: '#4d7c3f' },
+                                        { text: 'MIS INMUEBLES S.A.S', bold: false, fontSize: 13.5, color: '#2f3538' }
+                                    ]
+                                },
+                                { text: 'TU NUEVO COMIENZO EMPIEZA HOY !', fontSize: 7.5, bold: true, color: '#d4a62a', alignment: 'right', margin: [0, 1, 0, 0] },
+                                { text: 'NIT  901575056-8', fontSize: 7, color: '#555555', alignment: 'right', margin: [0, 1, 0, 0] }
                             ]
                         });
 
                         return {
-                            margin: [30, 18, 30, 8],
+                            margin: [30, 14, 30, 6],
                             stack: [
                                 {
                                     columns: [
-                                        { width: '*', columns: leftBlock },
+                                        { width: '*', columns: brandCols },
                                         {
-                                            width: 190,
+                                            width: 175,
                                             alignment: 'right',
                                             stack: [
-                                                { text: 'REPORTE OFICIAL', bold: true, fontSize: 9, color: '#15803d' },
-                                                { text: reportTitle, bold: true, fontSize: 8.5, color: '#0f172a', margin: [0, 2, 0, 0] },
-                                                { text: 'Emitido: ' + emittedAt, fontSize: 7.5, color: '#64748b', margin: [0, 2, 0, 0] }
+                                                { text: 'REPORTE OFICIAL', bold: true, fontSize: 8.5, color: '#4d7c3f' },
+                                                { text: reportTitle, bold: true, fontSize: 8.2, color: '#0f172a', margin: [0, 2, 0, 0] },
+                                                { text: 'Emitido: ' + emittedAt, fontSize: 7.2, color: '#64748b', margin: [0, 2, 0, 0] }
                                             ]
                                         }
                                     ]
                                 },
                                 {
-                                    canvas: [{ type: 'line', x1: 0, y1: 6, x2: (cfg.orientation === 'landscape' ? 732 : 552), y2: 6, lineWidth: 1.5, lineColor: '#16a34a' }]
+                                    canvas: [{ type: 'line', x1: 0, y1: 6, x2: lineEnd, y2: 6, lineWidth: 1.2, lineColor: '#4d7c3f' }]
                                 }
                             ]
                         };
                     };
 
-                    // Pie de página corporativo con numeración en todas las páginas
+                    // Pie de página corporativo oficial idéntico al formato institucional con paginación
                     doc.footer = function (currentPage, pageCount) {
+                        var lineEnd = cfg.orientation === 'landscape' ? 732 : 552;
                         return {
-                            margin: [30, 8, 30, 14],
+                            margin: [30, 4, 30, 10],
                             stack: [
                                 {
-                                    canvas: [{ type: 'line', x1: 0, y1: 0, x2: (cfg.orientation === 'landscape' ? 732 : 552), y2: 0, lineWidth: 0.6, lineColor: '#cbd5e1' }]
+                                    canvas: [{ type: 'line', x1: 0, y1: 0, x2: lineEnd, y2: 0, lineWidth: 0.8, lineColor: '#334155' }]
                                 },
+                                { text: 'Carrera 3 # 8-39 Edificio El Escorial Oficina T6. Barrio La Pola. Ibagué, Colombia', alignment: 'center', fontSize: 7.2, color: '#111827', margin: [0, 4, 0, 0] },
+                                { text: 'WhatsApp +57 320 305 2255', alignment: 'center', fontSize: 7.2, color: '#111827', margin: [0, 1, 0, 0] },
                                 {
-                                    margin: [0, 5, 0, 0],
+                                    margin: [0, 2, 0, 0],
                                     columns: [
-                                        { text: CMI_META.company + ' · Reporte generado por ' + CMI_META.userName, fontSize: 7.5, color: '#64748b' },
-                                        { text: 'Página ' + currentPage + ' de ' + pageCount, alignment: 'right', fontSize: 7.5, bold: true, color: '#0f291e' }
+                                        { text: 'www.consultamisinmuebles.com', fontSize: 7.2, color: '#4d7c3f', decoration: 'underline', alignment: 'left' },
+                                        { text: 'Página ' + currentPage + ' de ' + pageCount, fontSize: 7.5, bold: true, color: '#0f172a', alignment: 'center' },
+                                        { text: 'info@consultamisinmuebles.com', fontSize: 7.2, color: '#4d7c3f', decoration: 'underline', alignment: 'right' }
                                     ]
                                 }
                             ]
