@@ -1281,17 +1281,27 @@ class Property extends Model
             'order', 'remove_documents', 'remove_plans', 'remove_videos', 'remove_audios',
         ]);
 
-        // Garantizar valores por defecto seguros para columnas numéricas o enum
+        // Garantizar valores por defecto seguros para columnas numéricas, precios (NOT NULL en MySQL) o enum
+        foreach ([
+            'sale_price', 'sale_price_old', 'sale_price_range',
+            'rental_price', 'rental_price_old', 'rental_price_range',
+            'administration_price', 'swap_price',
+        ] as $moneyCol) {
+            if (!isset($payload[$moneyCol]) || $payload[$moneyCol] === null || $payload[$moneyCol] === '') {
+                $payload[$moneyCol] = 0;
+            }
+        }
         $payload['code'] = trim((string) ($payload['code'] ?? self::nextUniqueCode()));
         $payload['slug'] = $slug ?: ('inmueble-' . $payload['code']);
         $payload['title'] = $payload['title'] ?? ('Inmueble ' . $payload['code']);
         $payload['subtitle'] = $payload['subtitle'] ?? 'Agente Inmobiliario';
-        $payload['area'] = ($payload['area'] === null || $payload['area'] === '') ? (int) ($payload['total_area'] ?? 0) : $payload['area'];
-        $payload['built_area'] = ($payload['built_area'] === null || $payload['built_area'] === '') ? 0 : $payload['built_area'];
-        $payload['bedrooms'] = ($payload['bedrooms'] === null || $payload['bedrooms'] === '') ? 0 : $payload['bedrooms'];
-        $payload['bathrooms'] = ($payload['bathrooms'] === null || $payload['bathrooms'] === '') ? 0 : $payload['bathrooms'];
-        $payload['garages'] = ($payload['garages'] === null || $payload['garages'] === '') ? 0 : $payload['garages'];
-        $payload['floors'] = ($payload['floors'] === null || $payload['floors'] === '') ? 0 : $payload['floors'];
+        $payload['area'] = (!isset($payload['area']) || $payload['area'] === null || $payload['area'] === '') ? (int) ($payload['total_area'] ?? 0) : $payload['area'];
+        $payload['built_area'] = (!isset($payload['built_area']) || $payload['built_area'] === null || $payload['built_area'] === '') ? 0 : $payload['built_area'];
+        $payload['total_area'] = (!isset($payload['total_area']) || $payload['total_area'] === null || $payload['total_area'] === '') ? 0 : $payload['total_area'];
+        $payload['bedrooms'] = (!isset($payload['bedrooms']) || $payload['bedrooms'] === null || $payload['bedrooms'] === '') ? 0 : $payload['bedrooms'];
+        $payload['bathrooms'] = (!isset($payload['bathrooms']) || $payload['bathrooms'] === null || $payload['bathrooms'] === '') ? 0 : $payload['bathrooms'];
+        $payload['garages'] = (!isset($payload['garages']) || $payload['garages'] === null || $payload['garages'] === '') ? 0 : $payload['garages'];
+        $payload['floors'] = (!isset($payload['floors']) || $payload['floors'] === null || $payload['floors'] === '') ? 0 : $payload['floors'];
         $payload['admin_included'] = $payload['admin_included'] ?? 'No';
         $payload['active'] = $payload['active'] ?? 'Si';
         $payload['title_flag'] = $payload['title_flag'] ?? 'No';

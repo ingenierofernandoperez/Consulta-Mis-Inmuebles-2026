@@ -795,12 +795,24 @@ class PropertyController extends Controller
                 ? array_values((array) $request->input('entities'))
                 : null;
 
-            // Defaults seguros en campos numéricos si vienen vacíos
+            // Defaults seguros en campos numéricos y precios (evita SQLSTATE 1048 Column cannot be null en MySQL)
+            foreach ([
+                'sale_price', 'sale_price_old', 'sale_price_range',
+                'rental_price', 'rental_price_old', 'rental_price_range',
+                'administration_price', 'swap_price',
+            ] as $moneyCol) {
+                if ($property->{$moneyCol} === null || $property->{$moneyCol} === '') {
+                    $property->{$moneyCol} = 0;
+                }
+            }
             if ($property->area === null || $property->area === '') {
                 $property->area = (int) ($property->total_area ?? 0);
             }
             if ($property->built_area === null || $property->built_area === '') {
                 $property->built_area = 0;
+            }
+            if ($property->total_area === null || $property->total_area === '') {
+                $property->total_area = 0;
             }
             if ($property->bedrooms === null || $property->bedrooms === '') {
                 $property->bedrooms = 0;

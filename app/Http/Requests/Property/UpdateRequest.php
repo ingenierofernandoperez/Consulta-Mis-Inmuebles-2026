@@ -60,10 +60,10 @@ class UpdateRequest extends FormRequest
             if ($this->has($field)) {
                 $raw = $this->input($field);
                 if ($raw === null || trim((string) $raw) === '') {
-                    $cleaned[$field] = null;
+                    $cleaned[$field] = 0;
                 } else {
                     $digits = preg_replace('/[^\d]/', '', (string) $raw);
-                    $cleaned[$field] = $digits === '' ? null : $digits;
+                    $cleaned[$field] = $digits === '' ? 0 : $digits;
                 }
             }
         }
@@ -116,11 +116,12 @@ class UpdateRequest extends FormRequest
         }
 
         // Coherencia automática según Estado de Gestión (Solo Arriendo / Solo Venta / Vendo y Arriendo)
+        // Usar 0 (nunca NULL) en columnas de precio porque en MySQL son NOT NULL
         $opMode = Status::classifyById($this->input('status_id'));
         if ($opMode === 'sale') {
-            $cleaned['rental_price'] = null;
-            $cleaned['rental_price_old'] = null;
-            $cleaned['rental_price_range'] = null;
+            $cleaned['rental_price'] = 0;
+            $cleaned['rental_price_old'] = 0;
+            $cleaned['rental_price_range'] = 0;
             $cleaned['admin_included'] = 'No';
             $cleaned['utilities_included'] = 'No';
             $cleaned['short_term_rental'] = 'No';
@@ -129,10 +130,10 @@ class UpdateRequest extends FormRequest
             $cleaned['debtor_id'] = null;
             $cleaned['debtors_ids'] = [];
         } elseif ($opMode === 'rental') {
-            $cleaned['sale_price'] = null;
-            $cleaned['sale_price_old'] = null;
-            $cleaned['sale_price_range'] = null;
-            $cleaned['swap_price'] = null;
+            $cleaned['sale_price'] = 0;
+            $cleaned['sale_price_old'] = 0;
+            $cleaned['sale_price_range'] = 0;
+            $cleaned['swap_price'] = 0;
             $cleaned['accepts_financing'] = 'No';
             $cleaned['accepts_swap'] = 'No';
             $cleaned['is_new_project'] = 'No';
