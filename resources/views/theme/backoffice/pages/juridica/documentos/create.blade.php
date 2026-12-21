@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'post_add',
+        'icon' => 'note_add',
         'title' => 'Crear Nuevo Modelo Jurídico Dinámico',
         'subtitle' => 'Registra un título jurídico adicional o parametriza de inmediato una plantilla con variables inteligentes.',
         'actions' => [

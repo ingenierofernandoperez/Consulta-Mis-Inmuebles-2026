@@ -67,7 +67,7 @@
 
     @if($template->legal_basis)
         <div class="jur-panel" style="background:#f8fafc;padding:12px 16px;">
-            <strong style="color:#0f291e;font-size:12.5px;"><i class="material-icons tiny" style="vertical-align:middle;">balance</i> Fundamento Normativo:</strong>
+            <strong style="color:#0f291e;font-size:12.5px;"><i class="material-icons tiny" style="vertical-align:middle;">gavel</i> Fundamento Normativo:</strong>
             <span style="font-size:13px;color:#334155;margin-left:6px;">{{ $template->legal_basis }}</span>
         </div>
     @endif
@@ -81,14 +81,15 @@
                 Cuando tengas el texto del modelo, haz clic abajo para pegarlo y parametrizarlo con variables automáticas.
             </p>
             <a href="{{ route('backoffice.juridica.documentos.edit', $template->id) }}" class="btn waves-effect waves-light green darken-3 white-text" style="border-radius:10px;text-transform:none;font-weight:800;">
-                <i class="material-icons left">post_add</i>Cargar y Dinamizar Ahora
+                <i class="material-icons">note_add</i><span>Cargar y Dinamizar Ahora</span>
             </a>
         </div>
     @else
         <div class="jur-show-grid">
             <div class="jur-panel">
-                <h6 style="margin:0 0 6px;font-size:14.5px;font-weight:800;color:#0f291e;display:flex;align-items:center;gap:6px;">
-                    <i class="material-icons green-text text-darken-3" style="font-size:19px;">play_circle</i> Simulador y Generador Rápido
+                <h6 style="margin:0 0 6px;font-size:14.5px;font-weight:800;color:#0f291e;display:flex;align-items:center;gap:7px;">
+                    <i class="material-icons green-text text-darken-3" style="font-size:20px;flex-shrink:0;">play_circle_filled</i>
+                    <span>Simulador y Generador Rápido</span>
                 </h6>
                 <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Completa las variables para probar el documento en vivo o descargarlo directamente.</p>
 
@@ -103,16 +104,19 @@
                         @endforeach
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-                        <button type="button" id="btnQuickPreview" class="btn waves-effect waves-light green darken-3 white-text" style="border-radius:10px;text-transform:none;font-weight:800;">
-                            <i class="material-icons left">auto_awesome</i>Actualizar Vista Previa
+                    <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px;">
+                        <button type="button" id="btnQuickPreview" class="btn waves-effect waves-light green darken-3 white-text" style="width:100%;">
+                            <i class="material-icons">stars</i>
+                            <span>Actualizar Vista Previa</span>
                         </button>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                            <button type="submit" class="btn-small blue-grey darken-3 white-text" style="border-radius:9px;text-transform:none;font-weight:700;">
-                                <i class="material-icons left" style="margin-right:4px;">print</i>Imprimir / PDF
+                            <button type="submit" class="btn-small blue-grey darken-3 white-text" style="width:100%;">
+                                <i class="material-icons">print</i>
+                                <span>Imprimir / PDF</span>
                             </button>
-                            <button type="button" id="btnQuickWord" class="btn-small deep-purple darken-2 white-text" style="border-radius:9px;text-transform:none;font-weight:700;">
-                                <i class="material-icons left" style="margin-right:4px;">description</i>Word (.doc)
+                            <button type="button" id="btnQuickWord" class="btn-small deep-purple darken-2 white-text" style="width:100%;">
+                                <i class="material-icons">description</i>
+                                <span>Word (.doc)</span>
                             </button>
                         </div>
                     </div>

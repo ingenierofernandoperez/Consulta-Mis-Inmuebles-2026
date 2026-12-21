@@ -7,7 +7,7 @@
         <div style="font-size:11px;color:#bbf7d0;margin-top:2px;">{{ optional($__pu)->email }}</div>
     </li>
     <li><a href="{{ route('backoffice.user.profile') }}"><i class="material-icons">person_outline</i> Mi Perfil</a></li>
-    <li><a href="{{ route('backoffice.user.profile_edit_password') }}"><i class="material-icons">lock_reset</i> Cambiar Contraseña</a></li>
+    <li><a href="{{ route('backoffice.user.profile_edit_password') }}"><i class="material-icons">lock_open</i> Cambiar Contraseña</a></li>
     <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i> Mis Notificaciones</a></li>
     <li><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">menu_book</i> Manual Operativo 3D</a></li>
     <li class="divider"></li>
@@ -16,7 +16,7 @@
     <li class="divider"></li>
     <li>
         <a href="{{ route('logout') }}" style="color:#b91c1c !important;" onclick="event.preventDefault(); document.getElementById('logout').submit();">
-            <i class="material-icons" style="color:#dc2626 !important;">logout</i> Cerrar Sesión
+            <i class="material-icons" style="color:#dc2626 !important;">exit_to_app</i> Cerrar Sesión
         </a>
     </li>
 </ul>

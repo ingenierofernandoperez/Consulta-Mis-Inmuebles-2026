@@ -147,7 +147,7 @@
         </h6>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btnInsertStarterBoilerplate" class="jur-tb-btn" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;">
-                <i class="material-icons" style="font-size:15px;">auto_fix_high</i> Insertar Estructura Jurídica Base
+                <i class="material-icons" style="font-size:15px;">build</i> Insertar Estructura Jurídica Base
             </button>
             <button type="button" id="btnInsertCustomVar" class="jur-tb-btn" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;">
                 <i class="material-icons" style="font-size:15px;">code</i> + Variable Personalizada
@@ -179,7 +179,7 @@
 
             <div class="jur-detected-box">
                 <div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
-                    <span><i class="material-icons tiny" style="vertical-align:middle;">radar</i> Variables detectadas automáticamente en este modelo:</span>
+                    <span><i class="material-icons tiny" style="vertical-align:middle;">track_changes</i> Variables detectadas automáticamente en este modelo:</span>
                     <span id="jurDetectedCount" style="background:#1d4ed8;color:#fff;padding:1px 8px;border-radius:999px;font-size:11px;">0</span>
                 </div>
                 <div id="jurDetectedList" style="font-size:12px;color:#475569;">Escribe o inserta variables del panel derecho con doble llave, ej: <code>@{{parte1.nombre}}</code>.</div>
@@ -188,7 +188,7 @@
 
         <div class="jur-vars-panel">
             <div style="font-size:13px;font-weight:800;color:#0f291e;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-                <i class="material-icons green-text text-darken-3" style="font-size:18px;">data_object</i> Variables Clic-e-Insertar
+                <i class="material-icons green-text text-darken-3" style="font-size:18px;">code</i> Variables Clic-e-Insertar
             </div>
             <div style="font-size:11.5px;color:#64748b;margin-bottom:10px;">Haz clic en cualquier variable para insertarla en la posición del cursor.</div>
 
@@ -214,7 +214,7 @@
 </div>
 
 <div class="jur-form-section">
-    <h6 class="jur-sec-title"><i class="material-icons green-text text-darken-3">sticky_note_2</i> 3. Notas Jurídicas y Control</h6>
+    <h6 class="jur-sec-title"><i class="material-icons green-text text-darken-3">note</i> 3. Notas Jurídicas y Control</h6>
     <div class="jur-grid-2">
         <div class="jur-field">
             <label for="jur_notes">Notas internas / Instrucciones de diligenciamiento</label>

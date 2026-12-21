@@ -176,7 +176,7 @@
 
 {{-- SECCIÓN 3: PARTES CONTRATANTES --}}
 <div class="ctr-sec">
-    <h6 class="ctr-sec-h"><i class="material-icons green-text text-darken-3">groups</i> 3. Partes Contratantes (Auto-relleno desde Usuarios BD)</h6>
+    <h6 class="ctr-sec-h"><i class="material-icons green-text text-darken-3">group</i> 3. Partes Contratantes (Auto-relleno desde Usuarios BD)</h6>
 
     {{-- PARTE 1 --}}
     <div class="ctr-party-box">
@@ -258,7 +258,7 @@
 
 {{-- SECCIÓN 4: CONDICIONES ECONÓMICAS Y ESPECÍFICAS POR PILAR --}}
 <div class="ctr-sec">
-    <h6 class="ctr-sec-h"><i class="material-icons green-text text-darken-3">payments</i> 4. Condiciones Económicas y Parámetros Específicos</h6>
+    <h6 class="ctr-sec-h"><i class="material-icons green-text text-darken-3">payment</i> 4. Condiciones Económicas y Parámetros Específicos</h6>
 
     <div class="ctr-g4" style="margin-bottom:16px;">
         <div class="ctr-f">
@@ -367,10 +367,10 @@
 <div class="ctr-sec">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
         <h6 style="margin:0;font-size:15px;font-weight:800;color:#0f291e;display:flex;align-items:center;gap:8px;">
-            <i class="material-icons green-text text-darken-3">auto_awesome</i> 5. Documento Compilado y Edición Final
+            <i class="material-icons green-text text-darken-3">stars</i> 5. Documento Compilado y Edición Final
         </h6>
         <button type="button" id="btnCompileContract" class="btn waves-effect waves-light amber darken-2 black-text" style="border-radius:10px;text-transform:none;font-weight:800;">
-            <i class="material-icons left">bolt</i>Compilar Documento Dinámico con estos Datos
+            <i class="material-icons">flash_on</i><span>Compilar Documento Dinámico con estos Datos</span>
         </button>
     </div>
 

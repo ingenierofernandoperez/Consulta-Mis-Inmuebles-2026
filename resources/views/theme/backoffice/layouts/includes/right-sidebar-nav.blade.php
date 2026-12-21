@@ -14,7 +14,7 @@
             <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:10px;">Creación Rápida</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;">
                 <a href="{{ route('backoffice.property.create') }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 10px;text-align:center;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;">
-                    <i class="material-icons" style="color:#15803d;font-size:22px;">add_home</i>
+                    <i class="material-icons" style="color:#15803d;font-size:22px;">add_circle</i>
                     <span>Nuevo Inmueble</span>
                 </a>
                 <a href="{{ route('backoffice.juridica.contrataciones.create') }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 10px;text-align:center;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;">
@@ -34,10 +34,10 @@
             <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;">Revistas y Catálogos 3D</div>
             <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px;">
                 <a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#15803d;font-size:18px;">auto_stories</i> Revista 3D · Arriendos
+                    <i class="material-icons" style="color:#15803d;font-size:18px;">menu_book</i> Revista 3D · Arriendos
                 </a>
                 <a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
-                    <i class="material-icons" style="color:#1d4ed8;font-size:18px;">auto_stories</i> Revista 3D · Ventas
+                    <i class="material-icons" style="color:#1d4ed8;font-size:18px;">menu_book</i> Revista 3D · Ventas
                 </a>
                 <a href="{{ route('frontoffice.catalogo.servicios') }}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;border-bottom:1px solid #f1f5f9;">
                     <i class="material-icons" style="color:#d97706;font-size:18px;">star</i> Catálogo 3D · Servicios
@@ -62,7 +62,7 @@
                     <i class="material-icons" style="color:#0369a1;font-size:18px;">credit_card</i> Pasarelas de Pago
                 </a>
                 <a href="{{ route('backoffice.popup_banner.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 13px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:600;">
-                    <i class="material-icons" style="color:#7c3aed;font-size:18px;">campaign</i> Banner Emergente
+                    <i class="material-icons" style="color:#7c3aed;font-size:18px;">announcement</i> Banner Emergente
                 </a>
             </div>
 
@@ -72,7 +72,7 @@
                     <i class="material-icons" style="font-size:18px;">cached</i> Limpiar y Depurar Caché
                 </a>
                 <a href="https://wa.me/573203052255?text=Hola%2C%20necesito%20soporte%20en%20el%20panel%20administrativo%20de%20Consulta%20Mis%20Inmuebles." target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;border-radius:10px;background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:12.5px;font-weight:800;text-decoration:none;">
-                    <i class="material-icons" style="font-size:18px;">support_agent</i> Soporte WhatsApp (+57 320 305 2255)
+                    <i class="material-icons" style="font-size:18px;">headset_mic</i> Soporte WhatsApp (+57 320 305 2255)
                 </a>
             </div>
         </div>

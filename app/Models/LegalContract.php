@@ -56,7 +56,7 @@ class LegalContract extends Model
             'prefix' => 'VTA',
             'color' => '#1b5e20',
             'bg' => '#dcfce7',
-            'icon' => 'home_work',
+            'icon' => 'home',
             'primary_role' => 'Promitente Vendedor / Propietario',
             'secondary_role' => 'Promitente Comprador',
             'law' => 'Código Civil Arts. 1611, 1849–1949 · Ley 1579/2012',
@@ -78,7 +78,7 @@ class LegalContract extends Model
             'prefix' => 'COR',
             'color' => '#b45309',
             'bg' => '#fef3c7',
-            'icon' => 'handshake',
+            'icon' => 'business_center',
             'primary_role' => 'Consignante / Propietario',
             'secondary_role' => 'Corredor Inmobiliario (Agencia)',
             'law' => 'Código de Comercio Arts. 1340–1346 · Ley 1480/2011',
@@ -89,7 +89,7 @@ class LegalContract extends Model
             'prefix' => 'AVA',
             'color' => '#6d28d9',
             'bg' => '#ede9fe',
-            'icon' => 'verified',
+            'icon' => 'verified_user',
             'primary_role' => 'Solicitante / Cliente',
             'secondary_role' => 'Perito Avaluador R.A.A. / A.N.A.',
             'law' => 'Ley 1673 de 2013 · Decreto 556 de 2014 · Res. IGAC 620/2008',
@@ -113,11 +113,11 @@ class LegalContract extends Model
     ];
 
     public const STATUS_META = [
-        'borrador' => ['label' => 'Borrador', 'bg' => '#f1f5f9', 'color' => '#475569', 'icon' => 'edit_note'],
+        'borrador' => ['label' => 'Borrador', 'bg' => '#f1f5f9', 'color' => '#475569', 'icon' => 'edit'],
         'en_revision' => ['label' => 'En Revisión Jurídica', 'bg' => '#fef3c7', 'color' => '#92400e', 'icon' => 'rate_review'],
-        'enviado_firma' => ['label' => 'Enviado a Firma', 'bg' => '#dbeafe', 'color' => '#1e40af', 'icon' => 'draw'],
-        'vigente' => ['label' => 'Firmado / Vigente', 'bg' => '#dcfce7', 'color' => '#166534', 'icon' => 'verified'],
-        'finalizado' => ['label' => 'Finalizado / Cumplido', 'bg' => '#e0e7ff', 'color' => '#3730a3', 'icon' => 'task_alt'],
+        'enviado_firma' => ['label' => 'Enviado a Firma', 'bg' => '#dbeafe', 'color' => '#1e40af', 'icon' => 'border_color'],
+        'vigente' => ['label' => 'Firmado / Vigente', 'bg' => '#dcfce7', 'color' => '#166534', 'icon' => 'verified_user'],
+        'finalizado' => ['label' => 'Finalizado / Cumplido', 'bg' => '#e0e7ff', 'color' => '#3730a3', 'icon' => 'check_circle'],
         'anulado' => ['label' => 'Anulado', 'bg' => '#fee2e2', 'color' => '#991b1b', 'icon' => 'block'],
     ];
 

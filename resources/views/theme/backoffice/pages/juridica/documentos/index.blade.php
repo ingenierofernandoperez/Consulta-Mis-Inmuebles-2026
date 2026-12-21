@@ -5,6 +5,7 @@
 @section('head')
     @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
     <style>
         .jur-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
@@ -67,7 +68,7 @@
             </div>
         </div>
         <div class="jur-kpi-card">
-            <span class="jur-kpi-ico" style="background:#dcfce7;color:#166534;"><i class="material-icons">verified</i></span>
+            <span class="jur-kpi-ico" style="background:#dcfce7;color:#166534;"><i class="material-icons">verified_user</i></span>
             <div>
                 <div class="jur-kpi-num">{{ $stats['listos'] ?? 0 }}</div>
                 <div class="jur-kpi-lbl">Modelos Dinámicos Listos</div>
@@ -92,7 +93,7 @@
     <div class="jur-banner">
         <div>
             <div style="font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;">
-                <i class="material-icons" style="color:#fde047;">auto_awesome</i>
+                <i class="material-icons" style="color:#fde047;">stars</i>
                 Flujo de Dinamización Progresiva de Modelos
             </div>
             <p>
@@ -115,7 +116,7 @@
                 <span class="jur-cnt">{{ $stats['total'] ?? 0 }}</span>
             </button>
             <button type="button" class="jur-chip" data-preset="ready">
-                <i class="material-icons" style="font-size:15px;">verified</i> Dinámicos Listos
+                <i class="material-icons" style="font-size:15px;">verified_user</i> Dinámicos Listos
                 <span class="jur-cnt">{{ $stats['listos'] ?? 0 }}</span>
             </button>
             <button type="button" class="jur-chip" data-preset="core">
@@ -170,7 +171,7 @@
             </div>
             <div>
                 <button type="button" id="btnResetFilters" class="btn-flat waves-effect" style="height:40px;border:1px solid #cbd5e1;border-radius:10px;text-transform:none;font-weight:700;color:#334155;">
-                    <i class="material-icons left" style="margin-right:4px;">filter_alt_off</i>Limpiar
+                    <i class="material-icons">clear_all</i><span>Limpiar</span>
                 </button>
             </div>
         </div>
@@ -201,7 +202,14 @@
 
 @section('foot')
     <script src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+    <script src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
     <script src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
     <script>
     $(function () {
         $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
@@ -218,8 +226,19 @@
             responsive: true,
             processing: true,
             serverSide: true,
+            dom: 'Bfrtip',
             pageLength: 25,
-            lengthMenu: [[15, 25, 50, 100], [15, 25, 50, 100]],
+            lengthMenu: [[15, 25, 50, 100, -1], ['15', '25', '50', '100', 'Todos']],
+            buttons: [
+                { text: 'Nuevo Modelo', className: 'dt-button', action: function () { window.location = "{{ route('backoffice.juridica.documentos.create') }}"; } },
+                { extend: 'pdfHtml5', className: 'dt-button', text: 'PDF' },
+                { extend: 'excelHtml5', className: 'dt-button', text: 'Excel' },
+                { extend: 'csvHtml5', className: 'dt-button', text: 'CSV' },
+                { extend: 'print', className: 'dt-button', text: 'Imprimir' },
+                { extend: 'copyHtml5', className: 'dt-button', text: 'Copiar' },
+                'colvis',
+                'pageLength'
+            ],
             ajax: {
                 url: "{{ route('backoffice.juridica.documentos.index') }}",
                 data: function (d) {

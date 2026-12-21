@@ -155,7 +155,7 @@ class LegalDocumentTemplateController extends Controller
 
                     $btns = '<div style="display:inline-flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;">';
                     $btns .= '<a href="' . $editUrl . '" title="' . $editTitle . '" style="display:inline-flex;align-items:center;gap:3px;background:' . $editColor . ';color:#fff;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;text-decoration:none;">'
-                        . '<i class="material-icons" style="font-size:15px;">' . ($row->hasBody() ? 'tune' : 'post_add') . '</i>'
+                        . '<i class="material-icons" style="font-size:15px;">' . ($row->hasBody() ? 'tune' : 'note_add') . '</i>'
                         . ($row->hasBody() ? 'Dinamizar' : 'Cargar') . '</a>';
                     $btns .= '<a href="' . $showUrl . '" title="Ver ficha y probar variables" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#f1f5f9;color:#0f172a;border-radius:8px;text-decoration:none;"><i class="material-icons" style="font-size:17px;">visibility</i></a>';
                     if ($row->hasBody()) {

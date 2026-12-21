@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'edit_document',
+        'icon' => 'edit',
         'title' => 'Editar Contratación · ' . $contract->code,
         'subtitle' => $contract->title,
         'actions' => [

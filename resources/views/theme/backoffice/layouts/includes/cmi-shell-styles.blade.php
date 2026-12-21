@@ -3,7 +3,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
-   CMI BACKOFFICE EXECUTIVE SHELL (SIDEBAR + TOPBAR + BREADCRUMBS + FOOTER)
+   CMI BACKOFFICE EXECUTIVE SHELL + GLOBAL MODERNIZATION + CONTRAST GUARD
+   Aplica automáticamente a TODOS los módulos (modernos, legacy y futuros)
    ============================================================================ */
 :root {
     --cmi-shell-bg: #f4f7f6;
@@ -24,20 +25,21 @@ body {
     overflow-y: auto !important;
 }
 
-/* Remove harsh legacy black top strip behind content */
 #main .content-wrapper-before {
-    background: linear-gradient(180deg, rgba(15, 39, 30, 0.06) 0%, rgba(244, 247, 246, 0) 100%) !important;
-    height: 110px !important;
+    background: linear-gradient(180deg, rgba(15, 39, 30, 0.05) 0%, rgba(244, 247, 246, 0) 100%) !important;
+    height: 90px !important;
     top: 64px !important;
 }
 
 #main > .row > .col > .container {
     width: 97% !important;
-    max-width: 1520px !important;
-    padding-bottom: 28px;
+    max-width: 1540px !important;
+    padding-bottom: 32px;
 }
 
-/* ---------------- EXECUTIVE TOPBAR ---------------- */
+/* ============================================================================
+   1. EXECUTIVE TOPBAR (CON OFFSET EXACTO PARA NO SUPERPONERSE CON EL SIDEBAR)
+   ============================================================================ */
 #header .navbar,
 #header .navbar-main {
     background: linear-gradient(90deg, #081510 0%, #0f281e 58%, #143728 100%) !important;
@@ -51,12 +53,21 @@ body {
     justify-content: space-between;
     padding: 0 18px 0 22px;
     height: 64px;
+    transition: padding-left 0.25s ease;
 }
 
-/* Quick Smart Search inside Topbar */
+@media (min-width: 993px) {
+    #header .navbar-main.sideNav-lock .nav-wrapper {
+        padding-left: 268px !important;
+    }
+    #header .navbar-main:not(.sideNav-lock) .nav-wrapper {
+        padding-left: 84px !important;
+    }
+}
+
 .cmi-top-search-wrap {
     position: relative;
-    flex: 1 1 340px;
+    flex: 1 1 300px;
     max-width: 440px;
     margin-right: 14px;
 }
@@ -64,8 +75,8 @@ body {
 .cmi-top-search-box {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 11px;
     padding: 0 12px;
     height: 40px;
@@ -73,7 +84,7 @@ body {
 }
 
 .cmi-top-search-box:focus-within {
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.17);
     border-color: rgba(134, 239, 172, 0.65);
     box-shadow: 0 0 0 3px rgba(110, 176, 79, 0.22);
 }
@@ -98,14 +109,14 @@ body {
 }
 
 .cmi-top-search-box input::placeholder {
-    color: rgba(226, 232, 240, 0.72) !important;
+    color: rgba(226, 232, 240, 0.74) !important;
 }
 
 .cmi-top-kbd {
     font-size: 10.5px;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.72);
-    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.11);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 6px;
     padding: 2px 6px;
@@ -161,33 +172,33 @@ body {
     margin-left: auto;
     font-size: 10.5px;
     font-weight: 700;
-    color: #64748b;
+    color: #475569;
     background: #f1f5f9;
     padding: 2px 8px;
     border-radius: 999px;
+    white-space: nowrap;
 }
 
-/* Quick Topbar Action Pills */
 .cmi-top-quick-actions {
     display: flex;
     align-items: center;
-    gap: 7px;
-    margin-right: 10px;
+    gap: 8px;
+    margin-right: 12px;
 }
 
 .cmi-top-pill-btn {
     display: inline-flex !important;
     align-items: center;
-    gap: 5px;
-    height: 34px !important;
+    gap: 6px;
+    height: 35px !important;
     line-height: 1 !important;
-    padding: 0 11px !important;
+    padding: 0 12px !important;
     border-radius: 9px;
-    font-size: 12px !important;
+    font-size: 12.2px !important;
     font-weight: 700;
-    color: #ecfdf5 !important;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.20);
     text-decoration: none !important;
     transition: all 0.16s ease;
     white-space: nowrap;
@@ -196,27 +207,27 @@ body {
 .cmi-top-pill-btn:hover {
     background: rgba(110, 176, 79, 0.30);
     border-color: rgba(134, 239, 172, 0.55);
+    color: #ffffff !important;
     transform: translateY(-1px);
 }
 
 .cmi-top-pill-btn.is-accent {
-    background: #6eb04f !important;
-    border-color: #86efac !important;
+    background: #16a34a !important;
+    border-color: #4ade80 !important;
     color: #ffffff !important;
 }
 
 .cmi-top-pill-btn.is-accent:hover {
-    background: #5b9b3e !important;
+    background: #15803d !important;
 }
 
 .cmi-top-pill-btn i {
     font-size: 16px !important;
     height: auto !important;
     line-height: 1 !important;
-    color: inherit !important;
+    color: #ffffff !important;
 }
 
-/* Right Navbar Icons */
 #header ul.navbar-list {
     background: transparent !important;
     display: flex;
@@ -233,7 +244,7 @@ body {
     min-width: 40px;
     padding: 0 9px !important;
     border-radius: 10px;
-    color: #e2e8f0 !important;
+    color: #f1f5f9 !important;
     transition: background 0.16s ease;
 }
 
@@ -245,7 +256,7 @@ body {
     gap: 8px;
     padding: 0 10px 0 6px !important;
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 #header ul.navbar-list .avatar-status img {
@@ -258,7 +269,7 @@ body {
 .cmi-profile-name-chip {
     font-size: 12.5px;
     font-weight: 700;
-    color: #f8fafc;
+    color: #ffffff;
     max-width: 125px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -266,7 +277,6 @@ body {
     line-height: 1.2;
 }
 
-/* Polished Dropdowns */
 #profile-dropdown,
 #notifications-dropdown {
     border-radius: 14px !important;
@@ -297,30 +307,42 @@ body {
     color: #15803d !important;
 }
 
-/* ---------------- EXECUTIVE SIDEBAR ---------------- */
+/* ============================================================================
+   2. EXECUTIVE SIDEBAR (SIN RECORTE IZQUIERDO NI SOLAPAMIENTO)
+   ============================================================================ */
 .sidenav-main.cmi-sidenav {
     background: linear-gradient(180deg, #08130f 0%, #0d2018 52%, #08130f 100%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
     box-shadow: 6px 0 28px rgba(4, 14, 10, 0.20) !important;
+    left: 0 !important;
 }
 
 .sidenav-main.cmi-sidenav .brand-sidebar {
-    background: rgba(5, 14, 10, 0.92) !important;
+    background: rgba(5, 14, 10, 0.96) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: none !important;
+    left: 0 !important;
 }
 
 .sidenav-main.cmi-sidenav .brand-sidebar .logo-wrapper {
     background: transparent !important;
-    padding: 15px 14px 15px 18px !important;
+    padding: 14px 40px 14px 14px !important;
+    display: flex;
+    align-items: center;
+    height: 64px;
+    box-sizing: border-box;
 }
 
 .sidenav-main.cmi-sidenav .brand-sidebar a.brand-logo {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
     display: flex !important;
     align-items: center;
     gap: 10px;
     padding: 0 !important;
     color: #ffffff !important;
+    min-width: 0;
 }
 
 .cmi-brand-img-box {
@@ -328,7 +350,7 @@ body {
     height: 34px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(134, 239, 172, 0.30);
+    border: 1px solid rgba(134, 239, 172, 0.32);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -346,6 +368,7 @@ body {
     display: flex;
     flex-direction: column;
     line-height: 1.1;
+    min-width: 0;
 }
 
 .cmi-brand-stack .logo-text {
@@ -358,16 +381,25 @@ body {
 }
 
 .cmi-brand-sub {
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 700;
     color: #86efac;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.sidenav-main.cmi-sidenav .navbar-toggler {
-    color: rgba(226, 232, 240, 0.72) !important;
+.sidenav-main.cmi-sidenav .brand-sidebar .logo-wrapper a.navbar-toggler {
+    right: 12px !important;
+    top: 4px !important;
+    color: rgba(226, 232, 240, 0.78) !important;
+}
+
+.sidenav-main.cmi-sidenav .brand-sidebar .logo-wrapper a.navbar-toggler i {
+    font-size: 18px !important;
 }
 
 .sidenav-main.cmi-sidenav ul.sidenav {
@@ -375,9 +407,8 @@ body {
     padding-bottom: 70px !important;
 }
 
-/* Sidebar Inline Search */
 .cmi-side-filter-wrap {
-    padding: 10px 14px 6px;
+    padding: 10px 12px 6px;
 }
 
 .cmi-side-filter-input {
@@ -385,21 +416,19 @@ body {
     box-sizing: border-box !important;
     height: 34px !important;
     margin: 0 !important;
-    padding: 0 11px 0 32px !important;
+    padding: 0 10px 0 32px !important;
     border-radius: 9px !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
     font-size: 12.5px !important;
 }
 
 .cmi-side-filter-input::placeholder {
-    color: rgba(203, 213, 225, 0.58) !important;
+    color: rgba(203, 213, 225, 0.62) !important;
 }
 
-.cmi-side-filter-box {
-    position: relative;
-}
+.cmi-side-filter-box { position: relative; }
 
 .cmi-side-filter-box i {
     position: absolute;
@@ -410,16 +439,15 @@ body {
     pointer-events: none;
 }
 
-/* Sidebar Section Dividers */
 .sidenav-main.cmi-sidenav li.cmi-nav-header {
-    padding: 15px 18px 5px !important;
+    padding: 14px 16px 5px !important;
     margin-top: 4px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     font-size: 9.8px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.1em !important;
+    letter-spacing: 0.09em !important;
     text-transform: uppercase;
-    color: rgba(134, 239, 172, 0.72) !important;
+    color: rgba(134, 239, 172, 0.76) !important;
     line-height: 1.2 !important;
     pointer-events: none;
 }
@@ -442,7 +470,7 @@ body {
     top: 50%;
     transform: translateY(-50%);
     font-size: 17px;
-    color: rgba(148, 163, 184, 0.7);
+    color: rgba(148, 163, 184, 0.75);
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
@@ -451,28 +479,32 @@ body {
     color: #86efac;
 }
 
-/* Sidebar Links */
 .sidenav-main.cmi-sidenav .sidenav li > a {
-    color: #cbd5e1 !important;
+    color: #e2e8f0 !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     border-radius: 0 22px 22px 0 !important;
-    margin-right: 12px !important;
-    height: 41px !important;
-    line-height: 41px !important;
+    margin-right: 10px !important;
+    padding-left: 16px !important;
+    padding-right: 30px !important;
+    height: 40px !important;
+    line-height: 40px !important;
     transition: all 0.16s ease !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .sidenav-main.cmi-sidenav .sidenav li > a > i.material-icons {
-    color: rgba(148, 163, 184, 0.85) !important;
+    color: rgba(148, 163, 184, 0.90) !important;
     font-size: 19px !important;
-    margin-right: 13px !important;
-    line-height: 41px !important;
-    height: 41px !important;
+    margin-right: 12px !important;
+    line-height: 40px !important;
+    height: 40px !important;
 }
 
 .sidenav-main.cmi-sidenav .sidenav li > a:hover {
-    background: rgba(255, 255, 255, 0.07) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
     color: #ffffff !important;
 }
 
@@ -482,7 +514,7 @@ body {
 
 .sidenav-main.cmi-sidenav .sidenav li.active > a,
 .sidenav-main.cmi-sidenav .sidenav li > a.active {
-    background: linear-gradient(90deg, rgba(110, 176, 79, 0.28) 0%, rgba(22, 163, 74, 0.10) 100%) !important;
+    background: linear-gradient(90deg, rgba(110, 176, 79, 0.30) 0%, rgba(22, 163, 74, 0.10) 100%) !important;
     color: #ffffff !important;
     box-shadow: inset 3px 0 0 #6eb04f !important;
 }
@@ -493,12 +525,12 @@ body {
 }
 
 .sidenav-main.cmi-sidenav .sidenav .collapsible-body {
-    background: rgba(0, 0, 0, 0.22) !important;
+    background: rgba(0, 0, 0, 0.24) !important;
     padding: 3px 0 !important;
 }
 
 .sidenav-main.cmi-sidenav .sidenav .collapsible-body li a {
-    padding-left: 44px !important;
+    padding-left: 42px !important;
     font-size: 12.5px !important;
     font-weight: 500 !important;
     height: 36px !important;
@@ -513,12 +545,12 @@ body {
 }
 
 .cmi-nav-badge {
-    margin-left: auto;
-    float: right;
-    margin-top: 11px;
-    background: rgba(110, 176, 79, 0.24);
-    color: #86efac;
-    border: 1px solid rgba(134, 239, 172, 0.35);
+    position: absolute;
+    right: 12px;
+    top: 11px;
+    background: rgba(110, 176, 79, 0.28);
+    color: #bbf7d0;
+    border: 1px solid rgba(134, 239, 172, 0.42);
     font-size: 9.5px;
     font-weight: 800;
     padding: 1px 7px;
@@ -526,15 +558,17 @@ body {
     line-height: 16px;
 }
 
-/* Collapse mode adjustments */
 .sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-side-filter-wrap,
 .sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-nav-header,
 .sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-brand-sub,
-.sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-nav-badge {
+.sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-nav-badge,
+.sidenav-main.nav-collapsed:not(.nav-expanded) .collapsible-header::after {
     display: none !important;
 }
 
-/* ---------------- MODERN BREADCRUMBS BAR ---------------- */
+/* ============================================================================
+   3. MODERN BREADCRUMBS & FOOTER
+   ============================================================================ */
 #breadcrumbs-wrapper.cmi-breadcrumbs-bar {
     background: transparent !important;
     padding: 16px 0 8px !important;
@@ -615,14 +649,8 @@ body {
     text-decoration: none;
 }
 
-#breadcrumbs-wrapper ol.breadcrumbs li a:hover {
-    text-decoration: underline;
-}
-
-#breadcrumbs-wrapper ol.breadcrumbs li.active {
-    color: #0f172a !important;
-    font-weight: 700;
-}
+#breadcrumbs-wrapper ol.breadcrumbs li a:hover { text-decoration: underline; }
+#breadcrumbs-wrapper ol.breadcrumbs li.active { color: #0f172a !important; font-weight: 700; }
 
 .cmi-bc-dropdown-btn {
     display: inline-flex !important;
@@ -641,11 +669,8 @@ body {
     text-transform: none !important;
 }
 
-.cmi-bc-dropdown-btn:hover {
-    background: #dcfce7 !important;
-}
+.cmi-bc-dropdown-btn:hover { background: #dcfce7 !important; }
 
-/* ---------------- MODERN FOOTER ---------------- */
 footer.page-footer.cmi-footer {
     background: #ffffff !important;
     background-image: none !important;
@@ -663,9 +688,472 @@ footer.page-footer.cmi-footer .footer-copyright {
     padding: 12px 0;
 }
 
-footer.page-footer.cmi-footer a {
-    color: #15803d !important;
+footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
+
+/* ============================================================================
+   4. GARANTÍA GLOBAL DE CONTRASTE Y ALINEACIÓN EN BOTONES (TODO EL BACKEND)
+   ============================================================================ */
+#main .btn,
+#main .btn-small,
+#main .btn-large,
+#main button.btn,
+#main a.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: auto !important;
+    min-height: 36px !important;
+    line-height: 1.28 !important;
+    padding: 8px 15px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    letter-spacing: 0.01em !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    color: #ffffff !important;
+}
+
+#main .btn-small {
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    font-size: 12.2px !important;
+}
+
+#main .btn i.material-icons,
+#main .btn-small i.material-icons,
+#main .btn-large i.material-icons {
+    float: none !important;
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    height: auto !important;
+    color: inherit !important;
+}
+
+/* Botones oscuros/coloreados SIEMPRE texto e ícono blanco */
+#main .btn.green,
+#main .btn.green.darken-1,
+#main .btn.green.darken-2,
+#main .btn.green.darken-3,
+#main .btn.green.darken-4,
+#main .btn.blue,
+#main .btn.indigo,
+#main .btn.teal,
+#main .btn.cyan,
+#main .btn.purple,
+#main .btn.deep-purple,
+#main .btn.blue-grey,
+#main .btn.red,
+#main .btn.pink,
+#main .btn.brown,
+#main .btn.black,
+#main .btn.white-text,
+#main .btn-small.green,
+#main .btn-small.blue,
+#main .btn-small.blue-grey,
+#main .btn-small.deep-purple,
+#main .btn-small.purple,
+#main .btn-small.red,
+#main .btn-small.teal,
+#main .btn-small.indigo,
+#main .btn-small.white-text,
+#main .btn:not(.white):not(.amber):not(.yellow):not(.lime):not(.grey.lighten-4):not(.grey.lighten-3):not(.grey.lighten-2):not(.black-text) {
+    color: #ffffff !important;
+}
+
+/* Botón por defecto sin color explícito -> verde corporativo */
+#main .btn:not([class*="red"]):not([class*="blue"]):not([class*="amber"]):not([class*="yellow"]):not([class*="orange"]):not([class*="purple"]):not([class*="grey"]):not([class*="white"]):not([class*="teal"]):not([class*="indigo"]):not([class*="cyan"]):not([class*="pink"]):not([class*="brown"]):not([class*="black"]):not(.cmi-btn-cancel):not(.cmi-btn-danger) {
+    background-color: #15803d !important;
+    color: #ffffff !important;
+}
+
+/* Botones claros / ámbar -> texto oscuro de alto contraste */
+#main .btn.amber,
+#main .btn.yellow,
+#main .btn.lime,
+#main .btn.white,
+#main .btn.black-text,
+#main .btn-small.amber,
+#main .btn-small.yellow,
+#main .btn-small.white,
+#main .btn-small.black-text {
+    color: #0f172a !important;
+}
+
+#main .btn-flat {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    height: auto !important;
+    min-height: 36px !important;
+    line-height: 1.28 !important;
+    padding: 7px 13px !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    color: #1e293b !important;
+}
+
+/* ============================================================================
+   5. MODERNIZACIÓN UNIVERSAL DE TODOS LOS MÓDULOS LEGACY Y ACTUALES
+   ============================================================================ */
+#main .card,
+#main .card-panel {
+    border-radius: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+    background: #ffffff;
+}
+
+#main .card .card-content {
+    padding: 20px 22px;
+}
+
+#main .users-list-wrapper fieldset,
+#main #basic-form fieldset,
+#main form fieldset {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 13px !important;
+    padding: 18px 20px 12px !important;
+    margin-bottom: 20px !important;
+    background: #fbfdfc !important;
+}
+
+#main form fieldset legend {
+    border: none !important;
+    padding: 0 8px !important;
+}
+
+#main form fieldset legend h6,
+#main form fieldset legend h5 {
+    margin: 0 !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    color: #14532d !important;
+    background: #ecfdf5 !important;
+    border: 1px solid #bbf7d0 !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    display: inline-block;
+}
+
+/* Tablas DataTables Universales (Moderniza los 60+ módulos de golpe) */
+#main .dataTables_wrapper {
+    font-size: 13.2px;
+    color: #1e293b;
+}
+
+#main .dataTables_wrapper .dt-buttons {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-bottom: 14px !important;
+    float: left;
+}
+
+#main .dataTables_wrapper .dt-buttons .dt-button,
+#main .dataTables_wrapper .dt-buttons button.dt-button,
+#main .dataTables_wrapper .dt-buttons a.dt-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    border-radius: 9px !important;
+    padding: 6px 12px !important;
+    margin: 0 !important;
+    font-size: 12.2px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    text-decoration: none !important;
+    transition: all 0.15s ease !important;
+    cursor: pointer;
+}
+
+#main .dataTables_wrapper .dt-buttons .dt-button i.material-icons {
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: inherit !important;
+}
+
+#main .dataTables_wrapper .dt-buttons .dt-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10) !important;
+}
+
+/* Botones estandarizados por función semántica */
+#main .dt-buttons .dt-button.cmi-dtb-create {
+    background: #15803d !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-create:hover { background: #166534 !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-pdf {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-pdf:hover { background: #b91c1c !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-excel {
+    background: #166534 !important;
+    border-color: #166534 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-excel:hover { background: #14532d !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-csv {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-csv:hover { background: #115e59 !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-import {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-import:hover { background: #1e40af !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-print {
+    background: #334155 !important;
+    border-color: #334155 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-print:hover { background: #1e293b !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-copy {
+    background: #4338ca !important;
+    border-color: #4338ca !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-copy:hover { background: #3730a3 !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-neutral {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-neutral:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+/* DataTables Filter & Pagination */
+#main .dataTables_filter {
+    margin-bottom: 14px !important;
+}
+#main .dataTables_filter label {
+    color: #334155 !important;
     font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+#main .dataTables_filter input {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 9px !important;
+    padding: 0 12px !important;
+    height: 36px !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 230px !important;
+    font-size: 13px !important;
+}
+#main .dataTables_filter input:focus {
+    border-color: #15803d !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
+}
+
+#main table.dataTable {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    margin-top: 8px !important;
+    margin-bottom: 14px !important;
+    width: 100% !important;
+}
+
+#main table.dataTable thead th,
+#main table.dataTable thead tr th {
+    background: linear-gradient(180deg, #166534 0%, #14532d 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 11.8px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 12px 10px !important;
+    border-bottom: none !important;
+    vertical-align: middle !important;
+}
+
+#main table.dataTable tbody td {
+    color: #1e293b !important;
+    background-color: #ffffff;
+    padding: 10px 11px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    vertical-align: middle !important;
+    font-size: 13px !important;
+}
+
+#main table.dataTable tbody tr:nth-child(even) td { background-color: #f8fafc; }
+#main table.dataTable tbody tr:hover td { background-color: #f0fdf4 !important; }
+
+#main .dataTables_info {
+    color: #475569 !important;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    padding-top: 10px !important;
+}
+
+#main .dataTables_paginate {
+    padding-top: 8px !important;
+}
+
+#main .dataTables_paginate .paginate_button {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    padding: 5px 11px !important;
+    margin: 0 2px !important;
+    font-weight: 700 !important;
+    font-size: 12.2px !important;
+}
+
+#main .dataTables_paginate .paginate_button.current,
+#main .dataTables_paginate .paginate_button:hover:not(.disabled) {
+    background: #15803d !important;
+    background-image: none !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+}
+
+#main .dataTables_paginate .paginate_button.disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+}
+
+/* Botones de acción en filas de tablas legacy (.divAcciones) */
+#main .divAcciones {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    flex-wrap: nowrap;
+}
+
+#main .divAcciones a.dt-button,
+#main .divAcciones button.dt-button,
+#main .divAcciones a,
+#main .divAcciones button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    font-size: 11.8px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    line-height: 1.2 !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    transition: all 0.14s ease !important;
+}
+
+#main .divAcciones .cmi-row-view {
+    background: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    color: #166534 !important;
+}
+#main .divAcciones .cmi-row-view:hover {
+    background: #15803d !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-edit {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+}
+#main .divAcciones .cmi-row-edit:hover {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-del,
+#main .divAcciones .botonEliminar {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    color: #b91c1c !important;
+}
+#main .divAcciones .cmi-row-del:hover,
+#main .divAcciones .botonEliminar:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones .cmi-row-restore,
+#main .divAcciones .botonRestaurar {
+    background: #15803d !important;
+    border: 1px solid #15803d !important;
+    color: #ffffff !important;
+}
+
+#main .divAcciones a i.material-icons,
+#main .divAcciones button i.material-icons {
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: inherit !important;
+}
+
+/* Dropdown de Colvis / PageLength en DataTables */
+div.dt-button-collection {
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18) !important;
+    padding: 6px !important;
+    background: #ffffff !important;
+}
+
+div.dt-button-collection .dt-button {
+    border-radius: 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    background: #ffffff !important;
+    border: none !important;
+    text-align: left !important;
+}
+
+div.dt-button-collection .dt-button.active {
+    background: #ecfdf5 !important;
+    color: #166534 !important;
+    font-weight: 800 !important;
 }
 
 @media (max-width: 992px) {

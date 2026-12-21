@@ -5,49 +5,49 @@
         ['title' => 'Mis Notificaciones Recibidas', 'cat' => '1 · Inicio', 'icon' => 'inbox', 'url' => route('backoffice.notification.inbox')],
         // 2. Portafolio Inmobiliario
         ['title' => 'Inmuebles (Propiedades)', 'cat' => '2 · Portafolio', 'icon' => 'location_city', 'url' => route('backoffice.property.index')],
-        ['title' => 'Ingresar Nuevo Inmueble', 'cat' => '2 · Portafolio', 'icon' => 'add_home', 'url' => route('backoffice.property.create')],
+        ['title' => 'Ingresar Nuevo Inmueble', 'cat' => '2 · Portafolio', 'icon' => 'add_circle', 'url' => route('backoffice.property.create')],
         ['title' => 'Categorías de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'category', 'url' => route('backoffice.category.index')],
         ['title' => 'Estados de Gestión (Venta / Arriendo / Dual)', 'cat' => '2 · Portafolio', 'icon' => 'flag', 'url' => route('backoffice.status.index')],
-        ['title' => 'Atributos Internos / Externos / Sector', 'cat' => '2 · Portafolio', 'icon' => 'checklist', 'url' => route('backoffice.internalattribute.index')],
+        ['title' => 'Atributos Internos / Externos / Sector', 'cat' => '2 · Portafolio', 'icon' => 'playlist_add_check', 'url' => route('backoffice.internalattribute.index')],
         ['title' => 'Entidades Cercanas y Conjuntos', 'cat' => '2 · Portafolio', 'icon' => 'place', 'url' => route('backoffice.entity.index')],
-        ['title' => 'Inventarios de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'fact_check', 'url' => route('backoffice.inventory.index')],
-        ['title' => 'Revista 3D · Arriendos (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'auto_stories', 'url' => route('frontoffice.catalogo.arriendos')],
-        ['title' => 'Revista 3D · Ventas (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'auto_stories', 'url' => route('frontoffice.catalogo.ventas')],
+        ['title' => 'Inventarios de Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'assignment_turned_in', 'url' => route('backoffice.inventory.index')],
+        ['title' => 'Revista 3D · Arriendos (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.arriendos')],
+        ['title' => 'Revista 3D · Ventas (Flipbook)', 'cat' => '2 · Portafolio', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.ventas')],
         ['title' => 'Manual Operativo 3D · Inmuebles', 'cat' => '2 · Portafolio', 'icon' => 'import_contacts', 'url' => route('frontoffice.manual.ingresar-inmueble')],
         // 3. Jurídica y Contrataciones
         ['title' => 'Jurídica · Documentos (658 Modelos Dinámicos)', 'cat' => '3 · Jurídica', 'icon' => 'description', 'url' => route('backoffice.juridica.documentos.index')],
         ['title' => 'Jurídica · Central de Contrataciones', 'cat' => '3 · Jurídica', 'icon' => 'gavel', 'url' => route('backoffice.juridica.contrataciones.index')],
-        ['title' => 'Contrataciones · Ventas y Promesas', 'cat' => '3 · Jurídica', 'icon' => 'home_work', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'venta'])],
+        ['title' => 'Contrataciones · Ventas y Promesas', 'cat' => '3 · Jurídica', 'icon' => 'home', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'venta'])],
         ['title' => 'Contrataciones · Arrendamientos', 'cat' => '3 · Jurídica', 'icon' => 'vpn_key', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'arriendo'])],
-        ['title' => 'Contrataciones · Corretajes', 'cat' => '3 · Jurídica', 'icon' => 'handshake', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje'])],
-        ['title' => 'Contrataciones · Avalúos Certificados R.A.A.', 'cat' => '3 · Jurídica', 'icon' => 'verified', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo'])],
-        ['title' => 'Nueva Contratación Jurídica', 'cat' => '3 · Jurídica', 'icon' => 'post_add', 'url' => route('backoffice.juridica.contrataciones.create')],
+        ['title' => 'Contrataciones · Corretajes', 'cat' => '3 · Jurídica', 'icon' => 'business_center', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje'])],
+        ['title' => 'Contrataciones · Avalúos Certificados R.A.A.', 'cat' => '3 · Jurídica', 'icon' => 'verified_user', 'url' => route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo'])],
+        ['title' => 'Nueva Contratación Jurídica', 'cat' => '3 · Jurídica', 'icon' => 'note_add', 'url' => route('backoffice.juridica.contrataciones.create')],
         // 4. Servicios y Tienda
         ['title' => 'Catálogo de Servicios Profesionales', 'cat' => '4 · Servicios', 'icon' => 'star', 'url' => route('backoffice.service.index')],
-        ['title' => 'Catálogo 3D · Servicios (Flipbook)', 'cat' => '4 · Servicios', 'icon' => 'auto_stories', 'url' => route('frontoffice.catalogo.servicios')],
-        ['title' => 'Tienda de Enseres / Productos', 'cat' => '4 · Servicios', 'icon' => 'shopping_bag', 'url' => route('backoffice.product.index')],
+        ['title' => 'Catálogo 3D · Servicios (Flipbook)', 'cat' => '4 · Servicios', 'icon' => 'menu_book', 'url' => route('frontoffice.catalogo.servicios')],
+        ['title' => 'Tienda de Enseres / Productos', 'cat' => '4 · Servicios', 'icon' => 'shopping_basket', 'url' => route('backoffice.product.index')],
         // 5. Tesorería y Financiero
-        ['title' => 'Recaudos y Pagos en Línea', 'cat' => '5 · Financiero', 'icon' => 'payments', 'url' => route('backoffice.payment.index')],
-        ['title' => 'Recibos de Caja (PDF)', 'cat' => '5 · Financiero', 'icon' => 'receipt_long', 'url' => route('backoffice.cashreceipt.index')],
+        ['title' => 'Recaudos y Pagos en Línea', 'cat' => '5 · Financiero', 'icon' => 'payment', 'url' => route('backoffice.payment.index')],
+        ['title' => 'Recibos de Caja (PDF)', 'cat' => '5 · Financiero', 'icon' => 'receipt', 'url' => route('backoffice.cashreceipt.index')],
         ['title' => 'Pasarelas de Pago Colombia', 'cat' => '5 · Financiero', 'icon' => 'credit_card', 'url' => route('backoffice.paymentgateway.index')],
         ['title' => 'Bancos y Billeteras Colombia', 'cat' => '5 · Financiero', 'icon' => 'account_balance', 'url' => route('backoffice.bank.index')],
-        ['title' => 'Comisiones Inmobiliarias', 'cat' => '5 · Financiero', 'icon' => 'percent', 'url' => route('backoffice.commission.index')],
+        ['title' => 'Comisiones Inmobiliarias', 'cat' => '5 · Financiero', 'icon' => 'trending_up', 'url' => route('backoffice.commission.index')],
         // 6. CRM y Comunicación
-        ['title' => 'Atención al Cliente (PQRSF)', 'cat' => '6 · CRM', 'icon' => 'support_agent', 'url' => route('backoffice.pqrsf.index')],
+        ['title' => 'Atención al Cliente (PQRSF)', 'cat' => '6 · CRM', 'icon' => 'headset_mic', 'url' => route('backoffice.pqrsf.index')],
         ['title' => 'Gestionar Notificaciones Internas', 'cat' => '6 · CRM', 'icon' => 'notifications_active', 'url' => route('backoffice.notification.index')],
         ['title' => 'Encuestas Inmobiliarias', 'cat' => '6 · CRM', 'icon' => 'assignment', 'url' => route('backoffice.survey.index')],
         ['title' => 'Suscripciones / Boletín', 'cat' => '6 · CRM', 'icon' => 'mail_outline', 'url' => route('backoffice.subscription.index')],
         // 7. Portal Web y Marketing
-        ['title' => 'Ventana Emergente Inicio (Popup)', 'cat' => '7 · Portal Web', 'icon' => 'campaign', 'url' => route('backoffice.popup_banner.index')],
+        ['title' => 'Ventana Emergente Inicio (Popup)', 'cat' => '7 · Portal Web', 'icon' => 'announcement', 'url' => route('backoffice.popup_banner.index')],
         ['title' => 'Banners del Sitio', 'cat' => '7 · Portal Web', 'icon' => 'panorama', 'url' => route('backoffice.banner.index')],
-        ['title' => 'Noticias y Blog SEO', 'cat' => '7 · Portal Web', 'icon' => 'newspaper', 'url' => route('backoffice.post.index')],
+        ['title' => 'Noticias y Blog SEO', 'cat' => '7 · Portal Web', 'icon' => 'dvr', 'url' => route('backoffice.post.index')],
         ['title' => 'Glosario Inmobiliario', 'cat' => '7 · Portal Web', 'icon' => 'menu_book', 'url' => route('backoffice.glossary.index')],
         ['title' => 'Preguntas Frecuentes (FAQ)', 'cat' => '7 · Portal Web', 'icon' => 'help_outline', 'url' => route('backoffice.faq.index')],
         // 8. Organización y Sistema
-        ['title' => 'Agencias (Nosotros)', 'cat' => '8 · Organización', 'icon' => 'apartment', 'url' => route('backoffice.agency.index')],
+        ['title' => 'Agencias (Nosotros)', 'cat' => '8 · Organización', 'icon' => 'business', 'url' => route('backoffice.agency.index')],
         ['title' => 'Usuarios y Agentes', 'cat' => '8 · Organización', 'icon' => 'face', 'url' => route('backoffice.user.index')],
         ['title' => 'Roles y Permisos', 'cat' => '8 · Organización', 'icon' => 'security', 'url' => route('backoffice.role.index')],
-        ['title' => 'Cargos', 'cat' => '8 · Organización', 'icon' => 'badge', 'url' => Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position')],
+        ['title' => 'Cargos', 'cat' => '8 · Organización', 'icon' => 'work', 'url' => Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position')],
         ['title' => 'Especialidades Profesionales', 'cat' => '8 · Organización', 'icon' => 'school', 'url' => route('backoffice.speciality.index')],
         ['title' => 'Barrios, Ciudades y Departamentos', 'cat' => '8 · Organización', 'icon' => 'map', 'url' => route('backoffice.neighborhood.index')],
         ['title' => 'Depurar y Limpiar Caché', 'cat' => '8 · Sistema', 'icon' => 'cached', 'url' => url('/depurar')],
@@ -68,10 +68,10 @@
 
                 <div class="cmi-top-quick-actions hide-on-med-and-down">
                     <a href="{{ route('backoffice.property.create') }}" class="cmi-top-pill-btn is-accent" title="Registrar nuevo inmueble">
-                        <i class="material-icons">add_home</i><span>+ Inmueble</span>
+                        <i class="material-icons">add_circle</i><span>Inmueble</span>
                     </a>
                     <a href="{{ route('backoffice.juridica.contrataciones.create') }}" class="cmi-top-pill-btn" title="Nueva contratación jurídica">
-                        <i class="material-icons">gavel</i><span>+ Contrato</span>
+                        <i class="material-icons">gavel</i><span>Contrato</span>
                     </a>
                     <a href="{{ url('/') }}" target="_blank" class="cmi-top-pill-btn" title="Abrir sitio web público">
                         <i class="material-icons">open_in_new</i><span>Sitio Web</span>

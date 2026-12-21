@@ -9,7 +9,7 @@
         @hasSection('dropdowns')
             <div>
                 <a class="dropdown-settings btn-flat cmi-bc-dropdown-btn" href="#!" data-target="dropdown1">
-                    <i class="material-icons" style="font-size:17px;">bolt</i>
+                    <i class="material-icons" style="font-size:17px;">flash_on</i>
                     <span>Acciones</span>
                     <i class="material-icons" style="font-size:17px;">expand_more</i>
                 </a>

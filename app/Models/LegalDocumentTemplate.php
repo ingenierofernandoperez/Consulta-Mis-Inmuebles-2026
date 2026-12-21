@@ -52,7 +52,7 @@ class LegalDocumentTemplate extends Model
     public const STATUS_META = [
         'pendiente_modelo' => ['label' => 'Pendiente de Modelo', 'bg' => '#fef3c7', 'color' => '#92400e', 'icon' => 'hourglass_empty'],
         'parametrizado' => ['label' => 'Parametrizado', 'bg' => '#dbeafe', 'color' => '#1e40af', 'icon' => 'tune'],
-        'publicado' => ['label' => 'Dinámico Listo', 'bg' => '#dcfce7', 'color' => '#166534', 'icon' => 'verified'],
+        'publicado' => ['label' => 'Dinámico Listo', 'bg' => '#dcfce7', 'color' => '#166534', 'icon' => 'verified_user'],
     ];
 
     public const PARTS = [

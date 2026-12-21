@@ -82,7 +82,7 @@
         <div>
             {{-- RESUMEN ECONÓMICO --}}
             <div class="exp-card">
-                <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">payments</i> Resumen Económico</h6>
+                <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">payment</i> Resumen Económico</h6>
                 <div class="exp-kv"><span>Pilar</span><span style="color:{{ $tMeta['color'] }};">{{ $tMeta['label'] }}</span></div>
                 <div class="exp-kv"><span>Valor Principal</span><span>{{ $contract->formattedAmount() }}</span></div>
                 <div class="exp-kv"><span>Honorarios / Comisión</span><span style="color:#166534;">{{ $contract->formattedCommission() }}</span></div>
@@ -93,7 +93,7 @@
 
             {{-- PARTES --}}
             <div class="exp-card">
-                <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">groups</i> Partes Contratantes</h6>
+                <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">group</i> Partes Contratantes</h6>
                 <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;">
                     <div style="font-size:11px;font-weight:800;color:#15803d;text-transform:uppercase;">{{ $p1['role'] ?? $tMeta['primary_role'] }}</div>
                     <div style="font-size:13.5px;font-weight:800;color:#0f172a;">{{ $p1['name'] ?? 'Sin diligenciar' }}</div>

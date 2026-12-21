@@ -5,6 +5,7 @@
 @section('head')
     @include('theme.backoffice.layouts.includes.module-modern-styles')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
     <style>
         .ctr-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
@@ -145,7 +146,14 @@
 
 @section('foot')
     <script src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+    <script src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
     <script src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+    <script src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
     <script>
     $(function () {
         $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
@@ -160,7 +168,19 @@
             responsive: true,
             processing: true,
             serverSide: true,
+            dom: 'Bfrtip',
             pageLength: 20,
+            lengthMenu: [[10, 20, 50, 100, -1], ['10', '20', '50', '100', 'Todos']],
+            buttons: [
+                { text: 'Nueva Contratación', className: 'dt-button', action: function () { window.location = "{{ route('backoffice.juridica.contrataciones.create') }}"; } },
+                { extend: 'pdfHtml5', className: 'dt-button', text: 'PDF' },
+                { extend: 'excelHtml5', className: 'dt-button', text: 'Excel' },
+                { extend: 'csvHtml5', className: 'dt-button', text: 'CSV' },
+                { extend: 'print', className: 'dt-button', text: 'Imprimir' },
+                { extend: 'copyHtml5', className: 'dt-button', text: 'Copiar' },
+                'colvis',
+                'pageLength'
+            ],
             ajax: {
                 url: "{{ route('backoffice.juridica.contrataciones.index') }}",
                 data: function (d) {
