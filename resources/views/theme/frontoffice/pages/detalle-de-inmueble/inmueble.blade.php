@@ -227,10 +227,6 @@
             margin: 25mm 12mm 19mm 12mm;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
         body {
             margin: 0;
             padding: 0;
@@ -766,7 +762,7 @@
                         <table class="cmi-price-tbl">
                             <tr>
                                 @if($showSalePrice)
-                                    <td style="{{ $showRentPrice ? 'border-right:1px solid rgba(255,255,255,0.28);padding-right:8px;' : '' }}">
+                                    <td style="{{ $showRentPrice ? 'border-right:1px solid #3f7f47;padding-right:8px;' : '' }}">
                                         <div class="cmi-price-lbl">Precio de Venta</div>
                                         <div class="cmi-price-val" style="{{ $showRentPrice ? 'font-size:11.5pt;' : '' }}">
                                             {{ $pdfCurrencySym }}{{ $property->money_sale_price() }} <span style="font-size:7.5pt;font-weight:normal;">{{ $pdfCurrencyIso }}</span>
@@ -796,7 +792,7 @@
                             </tr>
                         </table>
                         @if($adminNum > 0 && !$showRentPrice)
-                            <div class="cmi-price-sub" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:3px;">
+                            <div class="cmi-price-sub" style="margin-top:4px;border-top:1px solid #3f7f47;padding-top:3px;">
                                 Administraci&oacute;n PH: {{ $pdfCurrencySym }}{{ $property->money_administration_price() }}/mes
                             </div>
                         @endif

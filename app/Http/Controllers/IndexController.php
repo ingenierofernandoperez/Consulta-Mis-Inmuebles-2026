@@ -401,6 +401,7 @@ class IndexController extends Controller
             'entities',
         ]))
             ->setPaper('letter', 'portrait')
+            ->setWarnings(false)
             ->setOptions([
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled' => true,
