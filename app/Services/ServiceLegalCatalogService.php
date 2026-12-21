@@ -1128,12 +1128,12 @@ class ServiceLegalCatalogService
             : ($tpl['image_style'] ?? 'editorial-emerald');
 
         $rawDesc = trim((string) ($service->description ?? ''));
-        $plainDescLen = mb_strlen(trim(strip_tags(html_entity_decode($rawDesc))), 'UTF-8');
+        $hasCustomLegalInDb = !empty($legalFramework);
 
         return [
             'badge' => !empty($service->badge) ? $service->badge : ($tpl['badge'] ?? 'Servicio Certificado'),
             'subtitle' => !empty($service->subtitle) ? $service->subtitle : ($tpl['subtitle'] ?? ''),
-            'description' => $plainDescLen >= 260 ? $rawDesc : ($tpl['description'] ?? $rawDesc),
+            'description' => ($hasCustomLegalInDb && $rawDesc !== '') ? $rawDesc : ($tpl['description'] ?? $rawDesc),
             'legal_framework' => !empty($legalFramework) ? $legalFramework : ($tpl['legal_framework'] ?? []),
             'deliverables' => !empty($deliverables) ? $deliverables : ($tpl['deliverables'] ?? []),
             'requirements' => !empty($requirements) ? $requirements : ($tpl['requirements'] ?? []),
