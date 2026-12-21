@@ -2530,7 +2530,7 @@ class IndexController extends Controller
         ]);
     }
 
-    public function services()
+    public function services(Request $request)
     {
         $properties = Property::where('active', 'Si')
         ->orderBy(DB::raw('RAND()'))
@@ -2553,10 +2553,44 @@ class IndexController extends Controller
         ->orderBy('id', 'ASC')
         ->get();
         Service::ensureSchemaReady();
-        $services = Service::with(['type_service', 'type_period'])
-        ->where('active', 'Si')
-        ->orderBy('name', 'ASC')
-        ->paginate(16);
+
+        $allActiveServices = Service::with(['type_service'])
+            ->where('active', 'Si')
+            ->orderBy('name', 'ASC')
+            ->get();
+        $allServiceCategories = $allActiveServices
+            ->map(function ($s) { return optional($s->type_service)->name; })
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        $selectedCat = trim((string) $request->input('categoria', ''));
+        $searchTerm = trim((string) $request->input('q', ''));
+
+        $servicesQuery = Service::with(['type_service', 'type_period'])
+            ->where('active', 'Si');
+
+        if ($selectedCat !== '' && $selectedCat !== 'all') {
+            $servicesQuery->whereHas('type_service', function ($q) use ($selectedCat) {
+                $q->where('slug', $selectedCat)
+                  ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($selectedCat, 'UTF-8')]);
+            });
+        }
+
+        if ($searchTerm !== '') {
+            $like = '%' . $searchTerm . '%';
+            $servicesQuery->where(function ($q) use ($like) {
+                $q->where('name', 'LIKE', $like)
+                  ->orWhere('description', 'LIKE', $like)
+                  ->orWhere('slug', 'LIKE', $like);
+            });
+        }
+
+        $services = $servicesQuery
+            ->orderBy('name', 'ASC')
+            ->paginate(8)
+            ->withQueryString();
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', 1)
         ->first();
@@ -2589,6 +2623,10 @@ class IndexController extends Controller
             'users' => $users,
             'agencies' => $agencies,
             'services' => $services,
+            'allServiceCategories' => $allServiceCategories,
+            'totalActiveServices' => $allActiveServices->count(),
+            'selectedCat' => $selectedCat,
+            'searchTerm' => $searchTerm,
             'countries' => $countries,
             'states' => $states,
             'cities' => $cities,
@@ -2602,7 +2640,7 @@ class IndexController extends Controller
         ]);
     }
 
-    public function posts()
+    public function posts(Request $request)
     {
         $properties = Property::where('active', 'Si')
         ->orderBy(DB::raw('RAND()'))
@@ -2627,9 +2665,11 @@ class IndexController extends Controller
         $services = Service::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $posts = Post::where('active', 'Si')
+        $posts = Post::with(['author', 'category_post'])
+        ->where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->paginate(4);
+        ->paginate(8)
+        ->withQueryString();
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', 1)
         ->first();
@@ -2701,9 +2741,11 @@ class IndexController extends Controller
         $services = Service::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
-        $posts = Post::where('active', 'Si')
+        $posts = Post::with(['author', 'category_post'])
+        ->where('active', 'Si')
         ->orderBy('created_at', 'DESC')
-        ->get();
+        ->paginate(8)
+        ->withQueryString();
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', 1)
         ->first();

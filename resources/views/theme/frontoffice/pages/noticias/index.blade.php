@@ -36,6 +36,12 @@
             <div class="cmi-mod-layout">
                 <div>
                     @if(isset($posts) && count($posts) > 0)
+                        @if(method_exists($posts, 'total'))
+                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding:10px 14px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;font-size:13px;color:#475569;font-weight:600;">
+                                <span>Mostrando <strong style="color:#0f172a;">{{ $posts->firstItem() }}–{{ $posts->lastItem() }}</strong> de <strong style="color:#1b5e20;">{{ $posts->total() }}</strong> noticias</span>
+                                <span>Página <strong style="color:#0f172a;">{{ $posts->currentPage() }}</strong> de {{ $posts->lastPage() }}</span>
+                            </div>
+                        @endif
                         <div class="cmi-ed-grid">
                             @foreach ($posts as $post)
                                 @php

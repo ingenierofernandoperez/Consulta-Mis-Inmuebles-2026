@@ -91,12 +91,17 @@
 
 @section('content')
 @php
-    $categoryNames = collect($services->items() ?? $services)
-        ->map(fn($s) => optional($s->type_service)->name)
-        ->filter()
-        ->unique()
-        ->sort()
-        ->values();
+    $categoryNames = isset($allServiceCategories)
+        ? $allServiceCategories
+        : collect($services->items() ?? $services)
+            ->map(fn($s) => optional($s->type_service)->name)
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+    $totalServicesCount = $totalActiveServices ?? (method_exists($services, 'total') ? $services->total() : count($services));
+    $curCat = $selectedCat ?? request('categoria', '');
+    $curSearch = $searchTerm ?? request('q', '');
 @endphp
 <div class="cmi-mod-page">
     <section class="cmi-mod-hero">
@@ -137,16 +142,35 @@
                     @if(isset($services) && count($services) > 0)
                         <div class="cmi-srv-toolbar">
                             <div class="cmi-srv-filter-pills" id="cmiSrvCatPills">
-                                <button type="button" class="cmi-srv-filter-btn is-active" data-cat="all">Todos ({{ count($services) }})</button>
+                                <a href="{{ route('frontoffice.servicios.index', $curSearch ? ['q' => $curSearch] : []) }}"
+                                    class="cmi-srv-filter-btn {{ ($curCat === '' || $curCat === 'all') ? 'is-active' : '' }}"
+                                    style="text-decoration:none;">
+                                    Todos ({{ $totalServicesCount }})
+                                </a>
                                 @foreach($categoryNames as $catName)
-                                    <button type="button" class="cmi-srv-filter-btn" data-cat="{{ \Illuminate\Support\Str::slug($catName) }}">{{ $catName }}</button>
+                                    @php $cSlug = \Illuminate\Support\Str::slug($catName); @endphp
+                                    <a href="{{ route('frontoffice.servicios.index', array_filter(['categoria' => $cSlug, 'q' => $curSearch])) }}"
+                                        class="cmi-srv-filter-btn {{ $curCat === $cSlug ? 'is-active' : '' }}"
+                                        style="text-decoration:none;">
+                                        {{ $catName }}
+                                    </a>
                                 @endforeach
                             </div>
-                            <div class="cmi-srv-search-wrap">
+                            <form method="GET" action="{{ route('frontoffice.servicios.index') }}" class="cmi-srv-search-wrap" style="margin:0;">
+                                @if($curCat !== '' && $curCat !== 'all')
+                                    <input type="hidden" name="categoria" value="{{ $curCat }}">
+                                @endif
                                 <i class="fa fa-search"></i>
-                                <input type="text" id="cmiSrvSearch" class="cmi-srv-search" placeholder="Buscar servicio o ley (ej. 820, R.A.A.)...">
-                            </div>
+                                <input type="text" id="cmiSrvSearch" name="q" value="{{ $curSearch }}" class="cmi-srv-search" placeholder="Buscar servicio o ley (ej. 820, R.A.A.)...">
+                            </form>
                         </div>
+
+                        @if(method_exists($services, 'total'))
+                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:13px;color:#475569;font-weight:600;">
+                                <span>Mostrando <strong style="color:#0f172a;">{{ $services->firstItem() }}–{{ $services->lastItem() }}</strong> de <strong style="color:#1b5e20;">{{ $services->total() }}</strong> servicios</span>
+                                <span>Página <strong style="color:#0f172a;">{{ $services->currentPage() }}</strong> de {{ $services->lastPage() }}</span>
+                            </div>
+                        @endif
 
                         <div class="cmi-ed-grid" id="cmiSrvGrid">
                             @foreach ($services as $service)
@@ -237,8 +261,13 @@
                     @else
                         <div class="cmi-empty-state">
                             <i class="fa fa-briefcase"></i>
-                            <h4>Próximamente nuevos servicios</h4>
-                            <p>Escríbenos por WhatsApp para recibir asesoría personalizada.</p>
+                            <h4>{{ ($curSearch !== '' || ($curCat !== '' && $curCat !== 'all')) ? 'No encontramos servicios con ese filtro' : 'Próximamente nuevos servicios' }}</h4>
+                            <p>{{ ($curSearch !== '' || ($curCat !== '' && $curCat !== 'all')) ? 'Prueba con otro criterio o vuelve a ver el portafolio completo.' : 'Escríbenos por WhatsApp para recibir asesoría personalizada.' }}</p>
+                            @if($curSearch !== '' || ($curCat !== '' && $curCat !== 'all'))
+                                <a href="{{ route('frontoffice.servicios.index') }}" class="cmi-btn-emerald" style="margin-top:12px;">
+                                    Ver todos los servicios
+                                </a>
+                            @endif
                         </div>
                     @endif
                 </div>
