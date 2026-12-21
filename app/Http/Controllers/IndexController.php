@@ -2959,6 +2959,8 @@ class IndexController extends Controller
             'message' => 'required|string',
         ]);
 
+        \App\Models\Pqrsf::ensureTableExists();
+
         $pqrsf = Pqrsf::create([
             'type' => $request->type,
             'name' => $request->name,
