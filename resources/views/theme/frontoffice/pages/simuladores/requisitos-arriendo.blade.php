@@ -113,7 +113,7 @@
                 <ul class="cmi-res-list" id="req_docs_list"></ul>
 
                 <div class="cmi-sim-actions-row">
-                    <a href="{{ route('frontoffice.inmuebles-en-arriendo.index') }}" class="cmi-sim-btn-outline" style="border-color:#1b5e20;color:#1b5e20 !important;">
+                    <a href="{{ route('frontoffice.index.inmuebles-en-arriendo') }}" class="cmi-sim-btn-outline" style="border-color:#1b5e20;color:#1b5e20 !important;">
                         <i class="fa fa-key"></i> Ver Inmuebles en Arriendo
                     </a>
                     <a id="req_wa_btn" href="#" target="_blank" rel="noopener noreferrer" class="cmi-sim-btn-wa">
