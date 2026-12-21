@@ -51,17 +51,82 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 0 18px 0 22px;
     height: 64px;
     transition: padding-left 0.25s ease;
 }
 
+.cmi-top-mobile-left {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cmi-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(134, 239, 172, 0.35);
+    background: rgba(22, 163, 74, 0.28);
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.cmi-mobile-menu-btn:hover,
+.cmi-mobile-menu-btn:focus {
+    background: rgba(22, 163, 74, 0.48);
+    outline: none;
+}
+
+.cmi-mobile-menu-btn i {
+    font-size: 23px !important;
+    line-height: 1 !important;
+    height: auto !important;
+    color: #ffffff !important;
+}
+
+.cmi-mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(134, 239, 172, 0.28);
+    flex-shrink: 0;
+}
+
+.cmi-mobile-brand img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
 @media (min-width: 993px) {
     #header .navbar-main.sideNav-lock .nav-wrapper {
-        padding-left: 268px !important;
+        padding-left: 276px !important;
     }
     #header .navbar-main:not(.sideNav-lock) .nav-wrapper {
         padding-left: 84px !important;
+    }
+    #main {
+        padding-left: 260px !important;
+    }
+    #main.main-full {
+        padding-left: 68px !important;
+    }
+    .nav-lock ~ footer,
+    footer.page-footer.cmi-footer {
+        padding-left: 260px !important;
     }
 }
 
@@ -308,20 +373,86 @@ body {
 }
 
 /* ============================================================================
-   2. EXECUTIVE SIDEBAR (SIN RECORTE IZQUIERDO NI SOLAPAMIENTO)
+   2. EXECUTIVE SIDEBAR (DESKTOP 260px / ICON-RAIL 68px / MÓVIL DRAWER FULL)
    ============================================================================ */
-.sidenav-main.cmi-sidenav {
-    background: linear-gradient(180deg, #08130f 0%, #0d2018 52%, #08130f 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
-    box-shadow: 6px 0 28px rgba(4, 14, 10, 0.20) !important;
-    left: 0 !important;
+.cmi-mobile-drawer-head,
+.cmi-mobile-backdrop {
+    display: none;
 }
 
-.sidenav-main.cmi-sidenav .brand-sidebar {
-    background: rgba(5, 14, 10, 0.96) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: none !important;
-    left: 0 !important;
+@media (min-width: 993px) {
+    .sidenav-main.cmi-sidenav {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 260px !important;
+        height: 100vh !important;
+        z-index: 1001 !important;
+        overflow: hidden !important;
+        background: linear-gradient(180deg, #08130f 0%, #0d2018 52%, #08130f 100%) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 6px 0 28px rgba(4, 14, 10, 0.22) !important;
+        transform: none !important;
+    }
+
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) {
+        width: 68px !important;
+    }
+
+    .sidenav-main.cmi-sidenav .brand-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: inherit !important;
+        height: 64px !important;
+        background: rgba(5, 14, 10, 0.98) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: none !important;
+        z-index: 1002 !important;
+        overflow: hidden !important;
+    }
+
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out {
+        position: fixed !important;
+        top: 64px !important;
+        left: 0 !important;
+        width: inherit !important;
+        height: calc(100vh - 64px) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        transform: translateX(0) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-bottom: 70px !important;
+    }
+
+    /* Modo contraído (icon-rail 68px): iconos perfectamente centrados, sin texto recortado */
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .brand-sidebar .logo-wrapper {
+        padding: 14px 0 !important;
+        justify-content: center !important;
+    }
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .cmi-brand-stack,
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .navbar-toggler {
+        display: none !important;
+    }
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .sidenav li > a {
+        padding: 0 !important;
+        margin-right: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 0 !important;
+    }
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .sidenav li > a > i.material-icons {
+        margin: 0 !important;
+        float: none !important;
+    }
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .sidenav li > a > span {
+        display: none !important;
+    }
+    .sidenav-main.cmi-sidenav.nav-collapsed:not(.nav-expanded) .collapsible-body {
+        display: none !important;
+    }
 }
 
 .sidenav-main.cmi-sidenav .brand-sidebar .logo-wrapper {
@@ -400,11 +531,6 @@ body {
 
 .sidenav-main.cmi-sidenav .brand-sidebar .logo-wrapper a.navbar-toggler i {
     font-size: 18px !important;
-}
-
-.sidenav-main.cmi-sidenav ul.sidenav {
-    background: transparent !important;
-    padding-bottom: 70px !important;
 }
 
 .cmi-side-filter-wrap {
@@ -1156,19 +1282,279 @@ div.dt-button-collection .dt-button.active {
     font-weight: 800 !important;
 }
 
+/* ============================================================================
+   6. DISEÑO RESPONSIVO MÓVIL Y TABLET (<= 992px) — DRAWER EJECUTIVO NÍTIDO
+   ============================================================================ */
 @media (max-width: 992px) {
+    body.cmi-mobile-nav-open {
+        overflow: hidden !important;
+    }
+
+    /* Topbar limpio y proporcionado en móvil/tablet */
+    #header .navbar,
+    #header .navbar-fixed,
+    #header .navbar-main {
+        height: 60px !important;
+        line-height: 60px !important;
+    }
+
+    #header .navbar-main .nav-wrapper {
+        padding: 0 10px !important;
+        height: 60px !important;
+        gap: 8px !important;
+    }
+
+    .cmi-top-mobile-left {
+        display: inline-flex !important;
+    }
+
     .cmi-top-quick-actions,
     .cmi-top-kbd,
     .cmi-profile-name-chip {
         display: none !important;
     }
+
     .cmi-top-search-wrap {
-        max-width: none;
-        margin-left: 44px;
+        flex: 1 1 auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
     }
+
+    .cmi-top-search-box {
+        height: 38px !important;
+        padding: 0 10px !important;
+    }
+
+    .cmi-top-search-box input {
+        font-size: 13px !important;
+        height: 34px !important;
+    }
+
+    #header ul.navbar-list {
+        flex-shrink: 0 !important;
+        gap: 2px !important;
+    }
+
+    #header ul.navbar-list > li > a {
+        min-width: 36px !important;
+        height: 36px !important;
+        padding: 0 6px !important;
+    }
+
+    #header ul.navbar-list .profile-button {
+        padding: 0 4px !important;
+    }
+
+    /* Ocultar brand-sidebar fijo de escritorio para que NUNCA tape el topbar ni el botón hamburguesa */
+    .sidenav-main.cmi-sidenav {
+        position: static !important;
+        width: 0 !important;
+        height: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    .sidenav-main.cmi-sidenav .brand-sidebar,
+    .sidenav-main.cmi-sidenav .btn-sidenav-toggle,
+    .drag-target {
+        display: none !important;
+    }
+
+    /* Drawer lateral móvil con fondo oscuro real, contraste alto, scroll táctil y animación suave */
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: min(300px, 86vw) !important;
+        max-width: 300px !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 0 90px 0 !important;
+        background: linear-gradient(180deg, #08130f 0%, #0d2018 55%, #08130f 100%) !important;
+        border-right: 1px solid rgba(134, 239, 172, 0.22) !important;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.50) !important;
+        z-index: 1050 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        transform: translateX(-110%) !important;
+        visibility: hidden !important;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease !important;
+    }
+
+    body.cmi-mobile-nav-open .sidenav-main.cmi-sidenav ul.sidenav#slide-out {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+    }
+
+    /* Encabezado propio del drawer móvil con logo y botón cerrar */
+    .cmi-mobile-drawer-head {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 14px !important;
+        background: rgba(4, 12, 9, 0.98) !important;
+        border-bottom: 1px solid rgba(134, 239, 172, 0.16);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        line-height: 1.2 !important;
+    }
+
+    .cmi-mobile-drawer-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .cmi-mobile-drawer-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+    }
+
+    .cmi-mobile-drawer-close:hover {
+        background: rgba(239, 68, 68, 0.35);
+    }
+
+    .cmi-mobile-drawer-close i {
+        font-size: 20px !important;
+        line-height: 1 !important;
+        color: #ffffff !important;
+    }
+
+    /* Garantizar textos, headers y flechas siempre visibles dentro del drawer móvil */
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out li > a {
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 15px !important;
+        padding-right: 34px !important;
+        margin-right: 8px !important;
+        height: 44px !important;
+        line-height: 44px !important;
+        font-size: 13.5px !important;
+        color: #f1f5f9 !important;
+    }
+
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out li > a > span,
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .menu-title {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .collapsible-body li a {
+        padding-left: 40px !important;
+        height: 40px !important;
+        line-height: 40px !important;
+        font-size: 13px !important;
+    }
+
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .cmi-nav-header,
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .cmi-side-filter-wrap,
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .cmi-nav-badge,
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out .collapsible-header::after {
+        display: block !important;
+    }
+
+    /* Backdrop oscuro táctil */
+    .cmi-mobile-backdrop {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 8, 5, 0.62);
+        backdrop-filter: blur(2px);
+        z-index: 1040;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.24s ease;
+    }
+
+    body.cmi-mobile-nav-open .cmi-mobile-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Contenido principal y footer sin padding izquierdo fantasma */
+    #main,
+    #main.main-full,
+    .nav-lock ~ footer,
+    footer.page-footer.cmi-footer {
+        padding-left: 0 !important;
+    }
+
+    #main > .row > .col > .container {
+        width: 100% !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
     .cmi-bc-title {
         border-right: none;
         padding-right: 0;
+    }
+
+    /* DataTables y barras de herramientas 100% adaptables en móvil */
+    #main .dataTables_wrapper .dt-buttons {
+        float: none !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
+    }
+
+    #main .dataTables_filter {
+        float: none !important;
+        text-align: left !important;
+        width: 100% !important;
+    }
+
+    #main .dataTables_filter label {
+        width: 100% !important;
+        display: flex !important;
+    }
+
+    #main .dataTables_filter input {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+    }
+
+    #main .responsive-table,
+    #main .cmi-table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .cmi-mobile-brand {
+        display: none !important;
+    }
+    .cmi-top-search-results {
+        position: fixed !important;
+        top: 62px !important;
+        left: 10px !important;
+        right: 10px !important;
+        max-height: 70vh !important;
+    }
+    .cmi-bc-inner {
+        padding: 10px 12px !important;
     }
 }
 </style>

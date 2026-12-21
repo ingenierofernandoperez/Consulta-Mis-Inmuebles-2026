@@ -59,10 +59,19 @@
     <div class="navbar navbar-fixed">
         <nav class="navbar-main navbar-color nav-collapsible sideNav-lock navbar-dark">
             <div class="nav-wrapper">
+                <div class="cmi-top-mobile-left">
+                    <button type="button" id="cmiMobileMenuBtn" class="cmi-mobile-menu-btn" aria-label="Abrir menú de navegación" aria-expanded="false" title="Abrir menú">
+                        <i class="material-icons">menu</i>
+                    </button>
+                    <a href="{{ route('backoffice.administracion.show') }}" class="cmi-mobile-brand" title="Consulta Mis Inmuebles · Panel">
+                        <img src="{{ asset('assets/logo.png') }}" alt="CMI">
+                    </a>
+                </div>
+
                 <div class="cmi-top-search-wrap">
                     <div class="cmi-top-search-box">
                         <i class="material-icons">search</i>
-                        <input type="text" id="cmiQuickSearchInput" autocomplete="off" placeholder="Ir rápido a un módulo (Ej: Jurídica, Especialidades, Inmuebles, Bancos)...">
+                        <input type="text" id="cmiQuickSearchInput" autocomplete="off" placeholder="Ir rápido a un módulo (Ej: Inmuebles, Jurídica, Inventarios)...">
                         <span class="cmi-top-kbd">Ctrl+K</span>
                     </div>
                     <div class="cmi-top-search-results" id="cmiQuickSearchResults"></div>

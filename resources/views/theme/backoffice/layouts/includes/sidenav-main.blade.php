@@ -31,6 +31,20 @@
     </div>
 
     <ul class="sidenav sidenav-collapsible leftside-navigation collapsible sidenav-fixed menu-shadow" id="slide-out" data-menu="menu-navigation" data-collapsible="menu-accordion">
+        <li class="cmi-mobile-drawer-head">
+            <div class="cmi-mobile-drawer-brand">
+                <span class="cmi-brand-img-box">
+                    <img src="{{ asset('assets/logo.png') }}" alt="Consulta Mis Inmuebles">
+                </span>
+                <div class="cmi-brand-stack">
+                    <span class="logo-text">Inmobiliaria</span>
+                    <span class="cmi-brand-sub">Consulta Mis Inmuebles</span>
+                </div>
+            </div>
+            <button type="button" id="cmiMobileMenuClose" class="cmi-mobile-drawer-close" aria-label="Cerrar menú">
+                <i class="material-icons">close</i>
+            </button>
+        </li>
         <li class="cmi-side-filter-wrap">
             <div class="cmi-side-filter-box">
                 <i class="material-icons">filter_list</i>
@@ -427,22 +441,88 @@
         @endif
     </ul>
     <div class="navigation-background"></div>
-    <a class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only green darken-3" href="javascript:void(0);" data-target="slide-out">
-        <i class="material-icons">menu</i>
-    </a>
 </aside>
+<div id="cmiMobileBackdrop" class="cmi-mobile-backdrop" aria-hidden="true"></div>
 
 <script>
 (function () {
-    var input = document.getElementById('cmiSidebarFilter');
+    // 1. Controlador profesional y 100% estable del menú responsivo móvil/tablet (<= 992px)
+    var openBtn = document.getElementById('cmiMobileMenuBtn');
+    var closeBtn = document.getElementById('cmiMobileMenuClose');
+    var backdrop = document.getElementById('cmiMobileBackdrop');
     var nav = document.getElementById('slide-out');
+    var body = document.body;
+
+    function openMobileMenu() {
+        if (window.innerWidth > 992) return;
+        body.classList.add('cmi-mobile-nav-open');
+        if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+        // Evitar overlay duplicado si Materialize intentó abrir el suyo
+        document.querySelectorAll('.sidenav-overlay').forEach(function (ov) {
+            ov.style.display = 'none';
+        });
+    }
+
+    function closeMobileMenu() {
+        body.classList.remove('cmi-mobile-nav-open');
+        if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (openBtn) {
+        openBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (body.classList.contains('cmi-mobile-nav-open')) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
+            }
+        });
+    }
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            closeMobileMenu();
+        });
+    }
+    if (backdrop) {
+        backdrop.addEventListener('click', closeMobileMenu);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && body.classList.contains('cmi-mobile-nav-open')) {
+            closeMobileMenu();
+        }
+    });
+
+    if (nav) {
+        nav.addEventListener('click', function (e) {
+            var a = e.target.closest('a[href]');
+            if (!a) return;
+            var href = a.getAttribute('href') || '';
+            if (href && href !== '#' && href.indexOf('javascript:') !== 0 && !a.classList.contains('collapsible-header')) {
+                closeMobileMenu();
+            }
+        });
+    }
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 992) {
+            closeMobileMenu();
+            // Resetear cualquier transform inline que Materialize M.Sidenav haya aplicado al cambiar de tamaño
+            if (nav) nav.style.transform = '';
+        }
+    });
+
+    // 2. Filtro instantáneo de módulos en el menú lateral
+    var input = document.getElementById('cmiSidebarFilter');
     if (!input || !nav) return;
 
     input.addEventListener('input', function () {
         var q = (this.value || '').toLowerCase().trim();
         var topItems = nav.querySelectorAll(':scope > li');
         topItems.forEach(function (li) {
-            if (li.classList.contains('cmi-side-filter-wrap')) return;
+            if (li.classList.contains('cmi-side-filter-wrap') || li.classList.contains('cmi-mobile-drawer-head')) return;
             if (li.classList.contains('cmi-nav-header')) {
                 li.style.display = q === '' ? '' : 'none';
                 return;
