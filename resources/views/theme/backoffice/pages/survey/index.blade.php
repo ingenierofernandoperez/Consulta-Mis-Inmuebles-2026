@@ -46,7 +46,7 @@
             <form action="{{ route('backoffice.survey.seed_defaults') }}" method="POST" style="display:inline;">
                 @csrf
                 <button type="submit" class="cmi-bo-btn" style="cursor:pointer;">
-                    <i class="material-icons">auto_awesome</i> Sincronizar Catálogo (102+ Encuestas)
+                    <i class="material-icons">stars</i> Sincronizar Catálogo (102+ Encuestas)
                 </button>
             </form>
             <a href="{{ route('backoffice.survey.create') }}" class="cmi-bo-btn cmi-bo-btn-primary">

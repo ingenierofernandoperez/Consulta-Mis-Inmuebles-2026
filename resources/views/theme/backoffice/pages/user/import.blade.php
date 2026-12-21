@@ -19,7 +19,7 @@
         'title' => 'Importar Usuarios desde Excel',
         'subtitle' => 'Carga masiva de usuarios mediante archivo .xlsx, .xls o .csv.',
         'actions' => [
-            ['url' => route('backoffice.user.export'), 'label' => 'Descargar Plantilla/Actual', 'icon' => 'download'],
+            ['url' => route('backoffice.user.export'), 'label' => 'Descargar Plantilla/Actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.user.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])

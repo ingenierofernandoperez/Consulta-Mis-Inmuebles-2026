@@ -31,7 +31,7 @@
         'actions' => [
             ['url' => route('backoffice.position.create'), 'label' => 'Nuevo Cargo', 'icon' => 'add_circle', 'primary' => true],
             ['url' => route('backoffice.user.index'), 'label' => 'Ver Usuarios', 'icon' => 'group'],
-            ['url' => route('backoffice.position.export'), 'label' => 'Exportar', 'icon' => 'download'],
+            ['url' => route('backoffice.position.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
             ['url' => route('backoffice.position.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
         ],
     ])
@@ -52,7 +52,7 @@
             </div>
         </div>
         <div class="cmi-kpi-box">
-            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete_outline</i></div>
+            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete</i></div>
             <div>
                 <div class="cmi-kpi-val">{{ $trashedCount ?? 0 }}</div>
                 <div class="cmi-kpi-lbl">En Papelera</div>

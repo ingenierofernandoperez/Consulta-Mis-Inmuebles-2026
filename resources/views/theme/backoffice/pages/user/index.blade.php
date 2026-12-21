@@ -27,9 +27,9 @@
     $isAdmin = auth()->check() && auth()->user()->has_role(config('app.administrador_role'));
     $heroActions = [
         ['url' => route('backoffice.user.create'), 'label' => 'Nuevo Usuario', 'icon' => 'person_add', 'primary' => true],
-        ['url' => route('backoffice.user.export'), 'label' => 'Exportar Excel', 'icon' => 'download'],
+        ['url' => route('backoffice.user.export'), 'label' => 'Exportar Excel', 'icon' => 'file_download'],
         ['url' => route('backoffice.user.import'), 'label' => 'Importar', 'icon' => 'upload_file'],
-        ['url' => route('backoffice.user.carnets'), 'label' => 'Carnets PDF', 'icon' => 'badge', 'blank' => true],
+        ['url' => route('backoffice.user.carnets'), 'label' => 'Carnets PDF', 'icon' => 'contact_mail', 'blank' => true],
     ];
 @endphp
 <div class="section cmi-bo-wrap">
@@ -57,7 +57,7 @@
             </div>
         </div>
         <div class="cmi-kpi-box">
-            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete_outline</i></div>
+            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete</i></div>
             <div>
                 <div class="cmi-kpi-val">{{ $trashedCount ?? 0 }}</div>
                 <div class="cmi-kpi-lbl">En Papelera</div>

@@ -88,7 +88,7 @@
 <div class="cmi-bo-wrap">
     <div class="cmi-bo-hero">
         <div class="cmi-bo-hero-left">
-            <div class="cmi-bo-hero-icon"><i class="material-icons">campaign</i></div>
+            <div class="cmi-bo-hero-icon"><i class="material-icons">announcement</i></div>
             <div>
                 <h5>Banner Ventana Emergente (Página Inicial)</h5>
                 <p>Configura el popup elegante de inicio: elige inmueble en venta/arriendo, servicio, noticia, encuesta, catálogo 3D o evento con periodicidad y botones de participación.</p>
@@ -203,7 +203,7 @@
                         <tbody>
                             @foreach($popups as $pb)
                                 @php
-                                    $mod = $moduleOptions[$pb->module_type] ?? ['label' => $pb->module_type, 'icon' => 'campaign'];
+                                    $mod = $moduleOptions[$pb->module_type] ?? ['label' => $pb->module_type, 'icon' => 'announcement'];
                                     $thm = $themeOptions[$pb->theme_style] ?? ['label' => $pb->theme_style, 'swatch' => '#1b5e20'];
                                     $isLive = $activeCurrent && $activeCurrent->id === $pb->id;
                                     $isScheduled = $pb->isCurrentlyScheduled();
@@ -294,7 +294,7 @@
     @if($trashed->isNotEmpty())
         <div class="card" style="margin-top:16px;">
             <div class="card-content" style="padding:16px 20px;">
-                <h6 style="margin:0 0 12px;font-weight:800;color:#64748b;"><i class="material-icons tiny" style="vertical-align:middle;">delete_outline</i> Papelera ({{ $trashed->count() }})</h6>
+                <h6 style="margin:0 0 12px;font-weight:800;color:#64748b;"><i class="material-icons tiny" style="vertical-align:middle;">delete</i> Papelera ({{ $trashed->count() }})</h6>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;">
                     @foreach($trashed as $tr)
                         <div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;">

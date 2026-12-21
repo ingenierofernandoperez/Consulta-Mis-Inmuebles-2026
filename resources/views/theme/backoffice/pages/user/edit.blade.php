@@ -68,7 +68,7 @@
         {{-- 1. Información Personal y Contacto --}}
         <div class="cmi-form-section">
             <div class="cmi-form-section-head">
-                <i class="material-icons">badge</i>
+                <i class="material-icons">contact_mail</i>
                 <div>
                     <h6>1. Información Personal y Contacto</h6>
                     <p>Nombres, documento, teléfonos y correos electrónicos.</p>

@@ -35,7 +35,7 @@
         'actions' => [
             ['label' => 'Registrar Contacto', 'url' => route('backoffice.index.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Ver Formulario Web', 'url' => route('frontoffice.contactanos.index_contact'), 'icon' => 'public', 'blank' => true],
-            ['label' => 'Restaurar', 'url' => route('backoffice.index.restore'), 'icon' => 'restore_from_trash'],
+            ['label' => 'Restaurar', 'url' => route('backoffice.index.restore'), 'icon' => 'restore'],
         ],
     ])
 <section class="users-list-wrapper section">

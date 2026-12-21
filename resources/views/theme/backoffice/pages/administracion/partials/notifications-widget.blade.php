@@ -31,7 +31,7 @@
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             @if($__isManager)
                 <span class="cmi-mini-stat" title="Notificaciones activas">
-                    <i class="material-icons">campaign</i> {{ $__dashStats['active'] }} activas
+                    <i class="material-icons">announcement</i> {{ $__dashStats['active'] }} activas
                 </span>
                 <span class="cmi-mini-stat" title="Tasa promedio de lectura confirmada" style="background: #f0fdf4; color: #166534;">
                     <i class="material-icons">done_all</i> {{ $__dashStats['read_rate'] }}% leídas

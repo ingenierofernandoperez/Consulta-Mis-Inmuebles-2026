@@ -19,7 +19,7 @@
         'title' => 'Importar Especialidades desde Excel',
         'subtitle' => 'Carga masiva de especialidades en formato .xlsx, .xls o .csv.',
         'actions' => [
-            ['url' => route('backoffice.speciality.export'), 'label' => 'Exportar actual', 'icon' => 'download'],
+            ['url' => route('backoffice.speciality.export'), 'label' => 'Exportar actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.speciality.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])

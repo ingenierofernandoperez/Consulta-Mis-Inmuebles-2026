@@ -33,7 +33,7 @@
         <form method="POST" action="{{ route('backoffice.service.enrich_single', $service->id) }}" style="margin:0;" onsubmit="return confirm('¿Sobreescribir los textos actuales de este servicio con la plantilla legal Colombia 2026?');">
             @csrf
             <button type="submit" class="btn-small green darken-3 white-text" style="border-radius:8px;text-transform:none;font-weight:700;">
-                <i class="material-icons left" style="margin-right:5px;">auto_fix_high</i>Cargar Plantilla Legal 2026
+                <i class="material-icons left" style="margin-right:5px;">build</i>Cargar Plantilla Legal 2026
             </button>
         </form>
     </div>

@@ -36,7 +36,7 @@
         'subtitle' => 'Documento: ' . ($user->document ?: 'Sin documento') . ' · Correo: ' . ($user->email ?: 'Sin correo'),
         'actions' => [
             ['url' => route('backoffice.user.edit', $user), 'label' => 'Editar Usuario', 'icon' => 'edit', 'primary' => true],
-            ['url' => route('backoffice.user.carnet', $user), 'label' => 'Carnet PDF', 'icon' => 'badge', 'blank' => true],
+            ['url' => route('backoffice.user.carnet', $user), 'label' => 'Carnet PDF', 'icon' => 'contact_mail', 'blank' => true],
             ['url' => route('backoffice.user.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])
@@ -74,7 +74,7 @@
             </div>
         </div>
         <div class="cmi-kpi-box">
-            <div class="cmi-kpi-ico is-amber"><i class="material-icons">workspace_premium</i></div>
+            <div class="cmi-kpi-ico is-amber"><i class="material-icons">star</i></div>
             <div>
                 <div class="cmi-kpi-val">{{ $user->positions->count() + $user->specialities->count() }}</div>
                 <div class="cmi-kpi-lbl">Cargos y Especialidades</div>
@@ -167,7 +167,7 @@
             <div class="card">
                 <div class="card-content">
                     <div class="cmi-form-section-head">
-                        <i class="material-icons">admin_panel_settings</i>
+                        <i class="material-icons">security</i>
                         <div>
                             <h6>Roles, Cargos, Especialidades y Permisos Asignados</h6>
                             <p>Control de acceso y perfil organizacional activo para este usuario.</p>

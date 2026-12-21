@@ -135,7 +135,7 @@
             </button>
             @if(($stats['trashed'] ?? 0) > 0)
                 <button type="button" class="jur-chip" data-preset="trashed" style="border-color:#fca5a5;color:#991b1b;">
-                    <i class="material-icons" style="font-size:15px;">delete_outline</i> Papelera
+                    <i class="material-icons" style="font-size:15px;">delete</i> Papelera
                     <span class="jur-cnt">{{ $stats['trashed'] }}</span>
                 </button>
             @endif

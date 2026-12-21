@@ -304,7 +304,7 @@
                     <div class="prop-kpi-num" style="color:#b91c1c;">{{ $stats['trashed'] ?? 0 }}</div>
                     <div class="prop-kpi-label">En papelera (Restaurables)</div>
                 </div>
-                <span class="prop-kpi-icon" style="background:#fee2e2;color:#b91c1c;"><i class="material-icons">restore_from_trash</i></span>
+                <span class="prop-kpi-icon" style="background:#fee2e2;color:#b91c1c;"><i class="material-icons">restore</i></span>
             </button>
         @endif
     </div>

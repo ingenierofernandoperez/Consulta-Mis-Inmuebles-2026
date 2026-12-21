@@ -43,7 +43,7 @@
         'actions' => [
             ['label' => 'Nueva Noticia', 'url' => route('backoffice.post.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Ver en Sitio Web', 'url' => route('frontoffice.noticias.index'), 'icon' => 'public', 'blank' => true],
-            ['label' => 'Restaurar', 'url' => route('backoffice.post.restore'), 'icon' => 'restore_from_trash'],
+            ['label' => 'Restaurar', 'url' => route('backoffice.post.restore'), 'icon' => 'restore'],
         ],
     ])
 <section class="users-list-wrapper section">

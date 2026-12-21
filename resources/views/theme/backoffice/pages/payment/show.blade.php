@@ -96,7 +96,7 @@
                             <i class="material-icons left">check_circle</i>Aprobar Pago
                         </button>
                         <button type="button" class="btn amber darken-3 white-text btnSetStatus" data-status="in_review" style="border-radius:10px;text-transform:none;font-weight:700;">
-                            <i class="material-icons left">hourglass_top</i>Marcar En Verificación
+                            <i class="material-icons left">hourglass_empty</i>Marcar En Verificación
                         </button>
                         <button type="button" class="btn red darken-2 white-text btnSetStatus" data-status="rejected" style="border-radius:10px;text-transform:none;font-weight:700;">
                             <i class="material-icons left">cancel</i>Rechazar Pago

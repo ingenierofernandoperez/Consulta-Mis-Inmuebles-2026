@@ -218,7 +218,7 @@
             <!-- Metadatos -->
             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #edf2f7;">
                 <span class="ns-pill" style="background: #f1f5f9; color: #334155;">
-                    <i class="material-icons">groups</i>
+                    <i class="material-icons">group</i>
                     @if($notification->target_type === 'all')
                         Destinatarios: Masivo (Todos los roles)
                     @elseif($notification->target_type === 'roles')

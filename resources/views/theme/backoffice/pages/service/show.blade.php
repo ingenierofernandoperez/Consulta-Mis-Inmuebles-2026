@@ -27,7 +27,7 @@
 @endphp
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'verified',
+        'icon' => 'verified_user',
         'title' => $service->name,
         'subtitle' => $p['subtitle'] ?: 'Ficha administrativa completa del servicio con respaldo legal y multimedia.',
         'actions' => [
@@ -75,7 +75,7 @@
 
             {{-- Entregables & Requisitos --}}
             <div class="srv-card">
-                <h6><i class="material-icons">checklist</i> Entregables y Requisitos</h6>
+                <h6><i class="material-icons">playlist_add_check</i> Entregables y Requisitos</h6>
                 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;">
                     <div>
                         <strong style="color:#166534;font-size:13px;display:block;margin-bottom:8px;">✓ Entregables incluidos</strong>
@@ -149,7 +149,7 @@
                 <div class="srv-card">
                     <h6><i class="material-icons">picture_as_pdf</i> Brochure PDF Adjunto</h6>
                     <a href="{{ $service->fileUrl() }}" target="_blank" class="btn green darken-3 white-text" style="width:100%;border-radius:10px;text-transform:none;font-weight:700;">
-                        <i class="material-icons left">download</i>Abrir / Descargar PDF
+                        <i class="material-icons left">file_download</i>Abrir / Descargar PDF
                     </a>
                 </div>
             @endif

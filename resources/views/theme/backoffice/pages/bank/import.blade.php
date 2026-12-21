@@ -19,7 +19,7 @@
         'title' => 'Importar Entidades Bancarias (Excel / CSV)',
         'subtitle' => 'Carga masiva o actualización sin duplicados usando el mismo formato de exportación del módulo.',
         'actions' => [
-            ['label' => 'Descargar Plantilla Excel', 'url' => route('backoffice.bank.export'), 'icon' => 'download'],
+            ['label' => 'Descargar Plantilla Excel', 'url' => route('backoffice.bank.export'), 'icon' => 'file_download'],
             ['label' => 'Volver al Listado', 'url' => route('backoffice.bank.index'), 'icon' => 'arrow_back'],
         ],
     ])

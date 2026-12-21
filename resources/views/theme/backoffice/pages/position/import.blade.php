@@ -19,7 +19,7 @@
         'title' => 'Importar Cargos desde Excel',
         'subtitle' => 'Carga masiva de cargos en formato .xlsx, .xls o .csv.',
         'actions' => [
-            ['url' => route('backoffice.position.export'), 'label' => 'Exportar actual', 'icon' => 'download'],
+            ['url' => route('backoffice.position.export'), 'label' => 'Exportar actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.position.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])

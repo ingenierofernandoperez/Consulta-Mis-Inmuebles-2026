@@ -85,7 +85,7 @@
             </button>
         @endforeach
         <button type="button" class="inv-pill-btn trash" data-status="all" data-trashed="1">
-            <i class="material-icons" style="font-size:15px;">delete_outline</i> Papelera ({{ $stats['trashed'] }})
+            <i class="material-icons" style="font-size:15px;">delete</i> Papelera ({{ $stats['trashed'] }})
         </button>
     </div>
 

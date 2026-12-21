@@ -48,11 +48,11 @@
             <div><div class="pg-kpi-num">{{ $stats['active'] ?? 0 }}</div><div class="pg-kpi-lbl">Activas en /pagos</div></div>
         </div>
         <div class="pg-kpi-card">
-            <span class="pg-kpi-ico" style="background:#f0fdf4;color:#166534;"><i class="material-icons">verified</i></span>
+            <span class="pg-kpi-ico" style="background:#f0fdf4;color:#166534;"><i class="material-icons">verified_user</i></span>
             <div><div class="pg-kpi-num">{{ $stats['ready'] ?? 0 }}</div><div class="pg-kpi-lbl">Listas para Cobro</div></div>
         </div>
         <div class="pg-kpi-card">
-            <span class="pg-kpi-ico" style="background:#fef9c3;color:#a16207;"><i class="material-icons">bolt</i></span>
+            <span class="pg-kpi-ico" style="background:#fef9c3;color:#a16207;"><i class="material-icons">flash_on</i></span>
             <div><div class="pg-kpi-num">{{ $stats['production'] ?? 0 }}</div><div class="pg-kpi-lbl">Activas en Producción</div></div>
         </div>
     </div>
@@ -65,7 +65,7 @@
         <form method="POST" action="{{ route('backoffice.paymentgateway.seed_colombia') }}" style="margin:0;">
             @csrf
             <button type="submit" class="btn waves-effect waves-light green darken-3" style="border-radius:10px;text-transform:none;font-weight:700;">
-                <i class="material-icons left">auto_awesome</i>Cargar 8 Pasarelas Colombia
+                <i class="material-icons left">stars</i>Cargar 8 Pasarelas Colombia
             </button>
         </form>
     </div>

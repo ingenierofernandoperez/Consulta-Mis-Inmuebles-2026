@@ -14,7 +14,7 @@
         <div style="padding: 18px 22px; border-bottom: 1px solid #edf2f7; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
                 <h5 style="margin: 0; font-weight: 700; color: #0f172a; font-size: 1.2rem;">
-                    <i class="material-icons left orange-text">restore_from_trash</i>Notificaciones Eliminadas
+                    <i class="material-icons left orange-text">restore</i>Notificaciones Eliminadas
                 </h5>
             </div>
             <a href="{{ route('backoffice.notification.index') }}" class="btn waves-effect waves-light white black-text" style="border: 1px solid #cbd5e1; box-shadow: none; text-transform: none; border-radius: 8px;">
@@ -24,7 +24,7 @@
         <div class="card-content">
             @if($notifications->isEmpty())
                 <div class="center-align" style="padding: 36px 10px; color: #64748b;">
-                    <i class="material-icons" style="font-size: 48px; color: #cbd5e1;">delete_outline</i>
+                    <i class="material-icons" style="font-size: 48px; color: #cbd5e1;">delete</i>
                     <p>La papelera está vacía.</p>
                 </div>
             @else

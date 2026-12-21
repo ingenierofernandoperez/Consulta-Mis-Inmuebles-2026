@@ -35,7 +35,7 @@
         'actions' => [
             ['label' => 'Nueva Agencia', 'url' => route('backoffice.agency.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Ver Nosotros', 'url' => route('frontoffice.nosotros.index'), 'icon' => 'public', 'blank' => true],
-            ['label' => 'Restaurar', 'url' => route('backoffice.agency.restore'), 'icon' => 'restore_from_trash'],
+            ['label' => 'Restaurar', 'url' => route('backoffice.agency.restore'), 'icon' => 'restore'],
         ],
     ])
 <section class="users-list-wrapper section">

@@ -37,7 +37,7 @@
             ['label' => 'Nueva Entidad', 'url' => route('backoffice.bank.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Pasarelas de Pago', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'credit_card'],
             ['label' => 'Directorio Imprimible', 'url' => route('backoffice.bank.print'), 'icon' => 'print', 'blank' => true],
-            ['label' => 'Papelera', 'url' => route('backoffice.bank.restore'), 'icon' => 'restore_from_trash'],
+            ['label' => 'Papelera', 'url' => route('backoffice.bank.restore'), 'icon' => 'restore'],
         ],
     ])
 
@@ -55,14 +55,14 @@
             <div><div class="bk-kpi-num">{{ $stats['digitales'] ?? 0 }}</div><div class="bk-kpi-lbl">Billeteras / Fintech</div></div>
         </div>
         <div class="bk-kpi-card">
-            <span class="bk-kpi-ico" style="background:#fef9c3;color:#a16207;"><i class="material-icons">verified</i></span>
+            <span class="bk-kpi-ico" style="background:#fef9c3;color:#a16207;"><i class="material-icons">verified_user</i></span>
             <div><div class="bk-kpi-num">{{ $stats['active'] ?? 0 }}</div><div class="bk-kpi-lbl">Activas en Selectores</div></div>
         </div>
     </div>
 
     <div class="bk-seed-bar">
         <div style="font-size:13px;color:#14532d;line-height:1.45;max-width:740px;">
-            <strong><i class="material-icons tiny" style="vertical-align:middle;">auto_awesome</i> Catálogo Oficial Colombia (ACH / PSE):</strong>
+            <strong><i class="material-icons tiny" style="vertical-align:middle;">stars</i> Catálogo Oficial Colombia (ACH / PSE):</strong>
             Carga o actualiza con 1 clic los <strong>22 bancos, billeteras digitales y neobancos</strong> principales de Colombia (Bancolombia, Davivienda, Bogotá, BBVA, Occidente, Popular, AV Villas, Agrario, Caja Social, Scotiabank, Itaú, Falabella, Nequi, Daviplata, Nu, Lulo, Dale!, RappiPay...) y sus tipos de cuenta.
             @if(isset($accountTypes) && $accountTypes->isNotEmpty())
                 <div class="bk-types-strip">

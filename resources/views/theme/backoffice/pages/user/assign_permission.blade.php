@@ -72,7 +72,7 @@
                 <div class="cmi-form-section perm-role-group" data-role-group="{{ $role->id }}">
                     <div class="cmi-form-section-head" style="justify-content:space-between;flex-wrap:wrap;">
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <i class="material-icons">shield</i>
+                            <i class="material-icons">security</i>
                             <div>
                                 <h6>Rol: {{ $role->name }} <span class="cmi-badge-blue" style="margin-left:6px;">{{ $role->permissions->count() }} permisos</span></h6>
                                 <p>Prefijo del rol: <code class="cmi-code-pill">{{ $role->slug }}</code></p>

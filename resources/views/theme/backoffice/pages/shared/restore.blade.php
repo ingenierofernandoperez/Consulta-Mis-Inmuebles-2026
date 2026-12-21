@@ -18,7 +18,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'restore_from_trash',
+        'icon' => 'restore',
         'title' => 'Papelera · ' . $moduleTitle,
         'subtitle' => 'Recupera registros eliminados con un clic. Se muestran ' . $items->count() . ' registro(s) en papelera.',
         'actions' => [
@@ -41,7 +41,7 @@
         <div class="card-content">
             @if($items->isEmpty())
                 <div style="text-align:center;padding:38px 16px;">
-                    <i class="material-icons" style="font-size:52px;color:#15803d;">check_circle_outline</i>
+                    <i class="material-icons" style="font-size:52px;color:#15803d;">check_circle</i>
                     <h6 style="font-weight:800;color:#0f172a;margin:10px 0 6px;">La papelera de {{ $moduleTitle }} está vacía</h6>
                     <p style="color:#64748b;margin:0 0 18px;font-size:13.5px;">No hay registros eliminados pendientes de recuperación.</p>
                     <a href="{{ route($indexRoute) }}" class="btn green darken-3 white-text">

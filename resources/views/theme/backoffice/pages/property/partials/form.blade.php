@@ -249,7 +249,7 @@
             <div id="oculta_tf" class="prop-title-studio prop-title-studio-custom prop-mt-12 {{ $valTitleFlag === 'Si' ? '' : 'oculta_tf' }}">
                 <div class="prop-title-studio-head">
                     <div class="prop-title-studio-badge">
-                        <i class="material-icons">edit_note</i>
+                        <i class="material-icons">edit</i>
                         <div>
                             <label for="title" style="margin:0;cursor:pointer;">Título Personalizado del Inmueble <span class="req">*</span></label>
                             <small>Escribe tu propio titular o aplica en 1 clic cualquiera de las sugerencias persuasivas basadas en los datos del inmueble.</small>
@@ -263,7 +263,7 @@
 
                 <div class="prop-title-sugg-wrap">
                     <div class="prop-title-sugg-head">
-                        <span><i class="material-icons">auto_awesome</i> Sugerencias persuasivas según tus opciones actuales (clic para usar):</span>
+                        <span><i class="material-icons">stars</i> Sugerencias persuasivas según tus opciones actuales (clic para usar):</span>
                     </div>
                     <div class="prop-title-sugg-grid" id="customTitleSuggestions"></div>
                 </div>
@@ -273,7 +273,7 @@
             <div id="autoTitlePreviewBox" class="prop-title-studio prop-mt-12 {{ $valTitleFlag === 'Si' ? 'oculta_tf' : '' }}">
                 <div class="prop-title-studio-head">
                     <div class="prop-title-studio-badge">
-                        <i class="material-icons">auto_awesome</i>
+                        <i class="material-icons">stars</i>
                         <div>
                             <strong>Título Automático Persuasivo en Vivo</strong>
                             <small>Se actualiza dinámicamente según estado, categoría, ubicación, áreas, opciones comerciales y atributos seleccionados.</small>
@@ -289,16 +289,16 @@
 
                 <div class="prop-title-tabs" id="autoTitleStyleTabs" role="tablist" aria-label="Estilo del título automático">
                     <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'persuasive' ? 'is-active' : '' }}" data-title-style="persuasive">
-                        <i class="material-icons">bolt</i> Persuasivo Comercial
+                        <i class="material-icons">flash_on</i> Persuasivo Comercial
                     </button>
                     <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'premium' ? 'is-active' : '' }}" data-title-style="premium">
-                        <i class="material-icons">workspace_premium</i> Premium / Exclusivo
+                        <i class="material-icons">star</i> Premium / Exclusivo
                     </button>
                     <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'opportunity' ? 'is-active' : '' }}" data-title-style="opportunity">
-                        <i class="material-icons">local_fire_department</i> Oportunidad / Urgencia
+                        <i class="material-icons">whatshot</i> Oportunidad / Urgencia
                     </button>
                     <button type="button" class="prop-title-tab {{ $valAutoTitleStyle === 'seo' ? 'is-active' : '' }}" data-title-style="seo">
-                        <i class="material-icons">travel_explore</i> SEO / Directo
+                        <i class="material-icons">public</i> SEO / Directo
                     </button>
                 </div>
 
@@ -897,7 +897,7 @@
                         <div class="prop-attr-tools">
                             <input type="text" class="prop-attr-search" placeholder="Filtrar {{ strtolower($block['title']) }}..." data-search-group="{{ $block['id'] }}">
                             <button type="button" class="prop-attr-btn prop-toggle-inactive" data-toggle-inactive="{{ $block['id'] }}" title="Mostrar u ocultar atributos inactivos y en papelera">
-                                <i class="material-icons">restore_from_trash</i> Inactivos / Papelera
+                                <i class="material-icons">restore</i> Inactivos / Papelera
                             </button>
                             <button type="button" class="prop-attr-btn prop-btn-add-inline" data-new-attr="{{ $block['id'] }}">
                                 <i class="material-icons">add</i> Nuevo
@@ -923,7 +923,7 @@
                             <i class="material-icons">explore</i> Descubrir nuevas (GPS / Ciudad)
                         </button>
                         <button type="button" class="prop-attr-btn prop-toggle-inactive" id="btnToggleInactiveEntities" title="Mostrar entidades inactivas y en papelera">
-                            <i class="material-icons">restore_from_trash</i> Inactivas / Papelera
+                            <i class="material-icons">restore</i> Inactivas / Papelera
                         </button>
                         <button type="button" class="prop-attr-btn prop-btn-add-inline" id="btnNewEntityModal">
                             <i class="material-icons">add</i> Nueva Entidad
@@ -1062,7 +1062,7 @@
                 </div>
                 <div class="prop-gallery-toolbar">
                     <label class="prop-upload-btn prop-upload-btn-outline" for="photos">
-                        <i class="material-icons">add_photo_alternate</i>
+                        <i class="material-icons">add_a_photo</i>
                         <span>Agregar Fotos a la Galería (Máx. 200)</span>
                     </label>
                     <input type="file" id="photos" name="photos[]" accept="image/*" multiple style="display:none;" />

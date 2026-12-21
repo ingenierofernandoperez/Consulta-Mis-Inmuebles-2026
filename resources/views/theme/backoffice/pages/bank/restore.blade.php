@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'restore_from_trash',
+        'icon' => 'restore',
         'title' => 'Papelera de Entidades Bancarias',
         'subtitle' => 'Restaura cualquier banco o billetera eliminada previamente.',
         'actions' => [

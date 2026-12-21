@@ -551,7 +551,7 @@
     @if($isAdmin)
         <!-- 1. RESUMEN INMOBILIARIO Y OPERATIVO -->
         <div class="cmi-section-heading">
-            <h5><i class="material-icons">apartment</i> Resumen Inmobiliario y Operativo</h5>
+            <h5><i class="material-icons">location_city</i> Resumen Inmobiliario y Operativo</h5>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <span class="cmi-mini-stat"><i class="material-icons">people</i> {{ $activeUsers->count() }} usuarios activos</span>
                 <span class="cmi-mini-stat"><i class="material-icons">build</i> {{ $activeServices->count() }} servicios</span>
@@ -605,7 +605,7 @@
 
         <!-- 2. GOOGLE ANALYTICS 4 (KPIs) -->
         <div class="cmi-section-heading">
-            <h5><i class="material-icons">analytics</i> Google Analytics 4 (Últimos 30 días)</h5>
+            <h5><i class="material-icons">assessment</i> Google Analytics 4 (Últimos 30 días)</h5>
             <span class="cmi-ga-status-pill">
                 <span class="cmi-ga-dot"></span> Conexión GA4 activa
             </span>
@@ -618,7 +618,7 @@
                     <div class="cmi-kpi-lbl">Usuarios Activos</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #e3f2fd; color: #1976d2;">
-                    <i class="material-icons">groups</i>
+                    <i class="material-icons">group</i>
                 </div>
             </div>
             <div class="cmi-kpi-card" style="border-top: 3px solid #4caf50;">
@@ -1054,7 +1054,7 @@
                     <div class="cmi-kpi-sub">Ver o actualizar datos</div>
                 </div>
                 <div class="cmi-kpi-icon" style="background: #e3f2fd; color: #1565c0;">
-                    <i class="material-icons">badge</i>
+                    <i class="material-icons">contact_mail</i>
                 </div>
             </a>
             @if($isManager)
@@ -1065,7 +1065,7 @@
                         <div class="cmi-kpi-sub">Crear o auditar lecturas</div>
                     </div>
                     <div class="cmi-kpi-icon" style="background: #ede9fe; color: #6d28d9;">
-                        <i class="material-icons">campaign</i>
+                        <i class="material-icons">announcement</i>
                     </div>
                 </a>
             @endif

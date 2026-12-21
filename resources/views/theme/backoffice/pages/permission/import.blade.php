@@ -19,7 +19,7 @@
         'title' => 'Importar Permisos desde Excel',
         'subtitle' => 'Carga masiva de permisos en formato .xlsx, .xls o .csv.',
         'actions' => [
-            ['url' => route('backoffice.permission.export'), 'label' => 'Exportar actual', 'icon' => 'download'],
+            ['url' => route('backoffice.permission.export'), 'label' => 'Exportar actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.permission.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])

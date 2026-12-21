@@ -15,7 +15,7 @@
 @section('content')
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'restore_from_trash',
+        'icon' => 'restore',
         'title' => 'Papelera de Servicios Eliminados',
         'subtitle' => 'Restaura cualquier servicio eliminado temporalmente con 1 clic.',
         'actions' => [

@@ -19,7 +19,7 @@
         'title' => 'Importar Roles desde Excel',
         'subtitle' => 'Carga masiva de roles en formato .xlsx, .xls o .csv.',
         'actions' => [
-            ['url' => route('backoffice.role.export'), 'label' => 'Exportar actual', 'icon' => 'download'],
+            ['url' => route('backoffice.role.export'), 'label' => 'Exportar actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.role.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
         ],
     ])

@@ -274,7 +274,7 @@
         <div class="card nf-card">
             <div class="card-content" style="padding: 24px;">
                 <h6 class="nf-section-title">
-                    <i class="material-icons">edit_notifications</i>
+                    <i class="material-icons">notifications_active</i>
                     1. Contenido y Estilo de la Notificación
                 </h6>
 
@@ -358,7 +358,7 @@
 
                 <!-- Destinatarios -->
                 <h6 class="nf-section-title">
-                    <i class="material-icons">groups</i>
+                    <i class="material-icons">group</i>
                     2. Destinatarios (Segmentación)
                 </h6>
 
@@ -375,7 +375,7 @@
                     </div>
                     <div class="nf-target-card {{ $currentTarget === 'roles' ? 'selected' : '' }}" data-target="roles">
                         <div class="nf-tc-title">
-                            <i class="material-icons" style="color: #1565c0;">badge</i>
+                            <i class="material-icons" style="color: #1565c0;">contact_mail</i>
                             Personalizado por Rol
                         </div>
                         <div class="nf-tc-desc">

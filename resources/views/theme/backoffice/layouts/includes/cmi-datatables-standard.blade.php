@@ -401,6 +401,7 @@
                 // Conservar texto dinámico de pageLength
             }
 
+            btn.classList.remove('cmi-dtb-neutral', 'cmi-dtb-create', 'cmi-dtb-pdf', 'cmi-dtb-excel', 'cmi-dtb-csv', 'cmi-dtb-import', 'cmi-dtb-print', 'cmi-dtb-copy', 'cmi-dtb-reload', 'cmi-dtb-trash', 'cmi-dtb-clear');
             btn.classList.add(cls);
             btn.setAttribute('data-cmi-std', '1');
             if (icon) {
@@ -536,7 +537,7 @@
                     btnTrash.className = 'dt-button cmi-dtb-trash';
                     btnTrash.setAttribute('data-cmi-std', '1');
                     btnTrash.title = 'Ver registros eliminados y restaurar';
-                    btnTrash.innerHTML = '<i class="material-icons">restore_from_trash</i><span>Papelera</span>';
+                    btnTrash.innerHTML = '<i class="material-icons">restore</i><span>Papelera</span>';
                     bar.appendChild(btnTrash);
                     break;
                 }
@@ -582,7 +583,7 @@
                 var aR = document.createElement('a');
                 aR.href = restoreHref;
                 aR.className = 'cmi-bc-quick-btn is-amber';
-                aR.innerHTML = '<i class="material-icons">restore_from_trash</i><span>Papelera</span>';
+                aR.innerHTML = '<i class="material-icons">restore</i><span>Papelera</span>';
                 wrap.appendChild(aR);
             }
             actionsParent.insertBefore(wrap, actionsParent.firstChild);

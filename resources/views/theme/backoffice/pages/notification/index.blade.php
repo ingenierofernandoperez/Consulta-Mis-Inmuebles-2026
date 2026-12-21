@@ -211,7 +211,7 @@
                     <div class="notif-kpi-label">Activas Actualmente</div>
                 </div>
                 <div class="notif-kpi-icon" style="background: #e8f5e9; color: #2e7d32;">
-                    <i class="material-icons">campaign</i>
+                    <i class="material-icons">announcement</i>
                 </div>
             </div>
             <div class="notif-kpi-card">
@@ -220,7 +220,7 @@
                     <div class="notif-kpi-label">Envíos a Destinatarios</div>
                 </div>
                 <div class="notif-kpi-icon" style="background: #fff3e0; color: #ef6c00;">
-                    <i class="material-icons">groups</i>
+                    <i class="material-icons">group</i>
                 </div>
             </div>
             <div class="notif-kpi-card">
@@ -252,7 +252,7 @@
                     </a>
                     @if(($stats['trashed'] ?? 0) > 0)
                         <a href="{{ route('backoffice.notification.restore') }}" class="btn waves-effect waves-light orange lighten-5 orange-text text-darken-3" style="box-shadow: none; text-transform: none; border-radius: 8px;">
-                            <i class="material-icons left">restore_from_trash</i>Papelera ({{ $stats['trashed'] }})
+                            <i class="material-icons left">restore</i>Papelera ({{ $stats['trashed'] }})
                         </a>
                     @endif
                     <a href="{{ route('backoffice.notification.create') }}" class="btn waves-effect waves-light" style="background: #6EB04F; text-transform: none; border-radius: 8px; font-weight: 600;">

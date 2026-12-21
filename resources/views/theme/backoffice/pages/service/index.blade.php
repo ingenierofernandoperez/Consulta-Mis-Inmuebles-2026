@@ -60,7 +60,7 @@
 
     <div class="srv-legal-bar">
         <div style="font-size:13px;line-height:1.45;max-width:720px;">
-            <strong style="color:#fde047;"><i class="material-icons tiny" style="vertical-align:middle;">verified</i> Motor Legal Colombiano Integrado:</strong>
+            <strong style="color:#fde047;"><i class="material-icons tiny" style="vertical-align:middle;">verified_user</i> Motor Legal Colombiano Integrado:</strong>
             Sincroniza automáticamente todos los servicios con leyes colombianas actualizadas (Ley 675/2001, Ley 820/2003, Ley 1673/2013 R.A.A., Decreto 556/2014, CGP, Ley 1581/2012, Ley 2300/2023 y RAC 100), entregables, requisitos y FAQs SEO.
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -68,7 +68,7 @@
                 @csrf
                 <input type="hidden" name="overwrite" value="0">
                 <button type="submit" class="btn waves-effect waves-light amber darken-2 black-text" style="border-radius:10px;text-transform:none;font-weight:800;">
-                    <i class="material-icons left">auto_fix_high</i>Completar Vacíos Legales
+                    <i class="material-icons left">build</i>Completar Vacíos Legales
                 </button>
             </form>
             <form method="POST" action="{{ route('backoffice.service.enrich_legal') }}" style="margin:0;" onsubmit="return confirm('¿Actualizar TODOS los servicios con el paquete legal colombiano 2026 completo?');">

@@ -49,14 +49,14 @@
             </div>
         </div>
         <div class="pay-kpi-card">
-            <span class="pay-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">calendar_today</i></span>
+            <span class="pay-kpi-ico" style="background:#eff6ff;color:#1d4ed8;"><i class="material-icons">date_range</i></span>
             <div>
                 <div class="pay-kpi-num">${{ number_format($stats['month_total'] ?? 0, 0, ',', '.') }}</div>
                 <div class="pay-kpi-lbl">Recaudo del Mes Actual</div>
             </div>
         </div>
         <div class="pay-kpi-card">
-            <span class="pay-kpi-ico" style="background:#fef3c7;color:#92400e;"><i class="material-icons">hourglass_top</i></span>
+            <span class="pay-kpi-ico" style="background:#fef3c7;color:#92400e;"><i class="material-icons">hourglass_empty</i></span>
             <div>
                 <div class="pay-kpi-num">{{ $stats['in_review_count'] ?? 0 }}</div>
                 <div class="pay-kpi-lbl">Por Verificar (Transferencia/Nequi)</div>

@@ -280,7 +280,7 @@
 {{-- SECCIÓN 5: ENTREGABLES Y REQUISITOS --}}
 <div class="srv-sec">
     <div class="srv-sec-head">
-        <h6 class="srv-sec-title"><i class="material-icons">checklist</i> 5. Entregables del Servicio y Requisitos del Cliente</h6>
+        <h6 class="srv-sec-title"><i class="material-icons">playlist_add_check</i> 5. Entregables del Servicio y Requisitos del Cliente</h6>
         <span class="srv-sec-sub">Escribe un ítem por línea; el sitio web los convertirá automáticamente en listas interactivas.</span>
     </div>
     <div class="srv-grid-2">

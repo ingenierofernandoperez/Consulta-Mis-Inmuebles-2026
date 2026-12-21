@@ -1,6 +1,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <style>
 /* ============================================================================
    CMI BACKOFFICE EXECUTIVE SHELL + GLOBAL MODERNIZATION + CONTRAST GUARD
@@ -1007,110 +1008,223 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
 }
 
 #main .dataTables_wrapper .dt-buttons .dt-button i.material-icons {
-    font-size: 15px !important;
+    font-size: 16px !important;
     line-height: 1 !important;
+    width: 1em !important;
+    max-width: 1.2em !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
     color: inherit !important;
+}
+
+/* Protección global contra espaciado ancho en íconos Material Icons dentro de cualquier botón o badge */
+#main i.material-icons,
+#breadcrumbs-wrapper i.material-icons,
+#header i.material-icons,
+.sidenav-main i.material-icons {
+    max-width: 1.35em;
+    overflow: hidden;
+    vertical-align: middle;
 }
 
 #main .dataTables_wrapper .dt-buttons .dt-button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12) !important;
 }
 
-/* Botones estandarizados por función semántica */
-#main .dt-buttons .dt-button.cmi-dtb-create {
+/* Botones estandarizados por función semántica (especificidad superior (1,4,1) para ganar SIEMPRE al estilo blanco base) */
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-create,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-create,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-create {
     background: #15803d !important;
+    background-color: #15803d !important;
     border-color: #15803d !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-create:hover { background: #166534 !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-create:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-create:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-create:hover {
+    background: #166534 !important;
+    background-color: #166534 !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-pdf {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-pdf,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-pdf,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-pdf {
     background: #dc2626 !important;
+    background-color: #dc2626 !important;
     border-color: #dc2626 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-pdf:hover { background: #b91c1c !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-pdf:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-pdf:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-pdf:hover {
+    background: #b91c1c !important;
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-excel {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-excel,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-excel,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-excel {
     background: #166534 !important;
+    background-color: #166534 !important;
     border-color: #166534 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-excel:hover { background: #14532d !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-excel:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-excel:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-excel:hover {
+    background: #14532d !important;
+    background-color: #14532d !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-csv {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-csv,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-csv,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-csv {
     background: #0f766e !important;
+    background-color: #0f766e !important;
     border-color: #0f766e !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-csv:hover { background: #115e59 !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-csv:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-csv:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-csv:hover {
+    background: #115e59 !important;
+    background-color: #115e59 !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-import {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-import,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-import,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-import {
     background: #1d4ed8 !important;
+    background-color: #1d4ed8 !important;
     border-color: #1d4ed8 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-import:hover { background: #1e40af !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-import:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-import:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-import:hover {
+    background: #1e40af !important;
+    background-color: #1e40af !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-print {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-print,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-print,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-print {
     background: #334155 !important;
+    background-color: #334155 !important;
     border-color: #334155 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-print:hover { background: #1e293b !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-print:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-print:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-print:hover {
+    background: #1e293b !important;
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-copy {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-copy,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-copy,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-copy {
     background: #4338ca !important;
+    background-color: #4338ca !important;
     border-color: #4338ca !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-copy:hover { background: #3730a3 !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-copy:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-copy:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-copy:hover {
+    background: #3730a3 !important;
+    background-color: #3730a3 !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-reload {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-reload,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-reload,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-reload {
     background: #0284c7 !important;
+    background-color: #0284c7 !important;
     border-color: #0284c7 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-reload:hover { background: #0369a1 !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-reload:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-reload:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-reload:hover {
+    background: #0369a1 !important;
+    background-color: #0369a1 !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-trash {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-trash,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-trash,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-trash {
     background: #b45309 !important;
+    background-color: #b45309 !important;
     border-color: #b45309 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-trash:hover { background: #92400e !important; }
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-trash:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-trash:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-trash:hover {
+    background: #92400e !important;
+    background-color: #92400e !important;
+    color: #ffffff !important;
+}
 
-#main .dt-buttons .dt-button.cmi-dtb-clear {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-clear,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-clear,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-clear {
     background: #475569 !important;
+    background-color: #475569 !important;
     border-color: #475569 !important;
     color: #ffffff !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-clear:hover { background: #334155 !important; }
-
-#main .dt-buttons .dt-button.cmi-dtb-create *,
-#main .dt-buttons .dt-button.cmi-dtb-pdf *,
-#main .dt-buttons .dt-button.cmi-dtb-excel *,
-#main .dt-buttons .dt-button.cmi-dtb-csv *,
-#main .dt-buttons .dt-button.cmi-dtb-import *,
-#main .dt-buttons .dt-button.cmi-dtb-print *,
-#main .dt-buttons .dt-button.cmi-dtb-copy *,
-#main .dt-buttons .dt-button.cmi-dtb-reload *,
-#main .dt-buttons .dt-button.cmi-dtb-trash *,
-#main .dt-buttons .dt-button.cmi-dtb-clear * {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-clear:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-clear:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-clear:hover {
+    background: #334155 !important;
+    background-color: #334155 !important;
     color: #ffffff !important;
 }
 
-#main .dt-buttons .dt-button.cmi-dtb-neutral {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-create *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-pdf *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-excel *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-csv *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-import *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-print *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-copy *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-reload *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-trash *,
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-clear * {
+    color: #ffffff !important;
+}
+
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-neutral,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-neutral,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-neutral {
     background: #f8fafc !important;
+    background-color: #f8fafc !important;
     border-color: #cbd5e1 !important;
     color: #0f172a !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-neutral * {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-neutral * {
     color: #0f172a !important;
 }
-#main .dt-buttons .dt-button.cmi-dtb-neutral:hover {
+#main .dataTables_wrapper .dt-buttons .dt-button.cmi-dtb-neutral:hover,
+#main .dataTables_wrapper .dt-buttons button.dt-button.cmi-dtb-neutral:hover,
+#main .dataTables_wrapper .dt-buttons a.dt-button.cmi-dtb-neutral:hover {
     background: #e2e8f0 !important;
+    background-color: #e2e8f0 !important;
     color: #0f172a !important;
 }
 

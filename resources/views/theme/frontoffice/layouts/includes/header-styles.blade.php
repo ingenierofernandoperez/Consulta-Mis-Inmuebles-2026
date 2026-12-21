@@ -1066,4 +1066,74 @@
             max-width: 100% !important;
         }
     }
+
+    /* =========================================================================
+       BLINDAJE GLOBAL DE CONTRASTE Y ESPACIADO DE ÍCONOS EN FRONTOFFICE
+       (Corrige style.css .btn:hover/:focus que ponía texto gris/blanco ilegible)
+       ========================================================================= */
+    .btn.btn-default,
+    .btn.btn-default:hover,
+    .btn.btn-default:focus,
+    .btn.btn-default:active,
+    .btn.btn-primary,
+    .btn.btn-primary:hover,
+    .btn.btn-primary:focus,
+    .btn.btn-success,
+    .btn.btn-success:hover,
+    .btn.btn-success:focus,
+    .btn.btn-danger,
+    .btn.btn-danger:hover,
+    .btn.btn-danger:focus,
+    .btn.btn-info,
+    .btn.btn-info:hover,
+    .btn.btn-info:focus,
+    .btn.btn-warning,
+    .btn.btn-warning:hover,
+    .btn.btn-warning:focus,
+    .btn.btn-dark,
+    .btn.btn-dark:hover,
+    .btn.btn-dark:focus,
+    .btn.btn-grey-dark,
+    .btn.btn-grey-dark:hover,
+    .btn.btn-grey-dark:focus {
+        color: #ffffff !important;
+    }
+
+    .btn.btn-default:focus,
+    .btn.btn-default:active {
+        background-color: #15803d !important;
+        color: #ffffff !important;
+    }
+
+    .btn.btn-default *,
+    .btn.btn-primary *,
+    .btn.btn-success *,
+    .btn.btn-danger *,
+    .btn.btn-info *,
+    .btn.btn-dark *,
+    .btn.btn-grey-dark * {
+        color: #ffffff !important;
+    }
+
+    .btn.btn-white,
+    .btn.btn-light,
+    .btn.btn-outline-dark,
+    .btn.btn-outline-secondary {
+        color: #0f172a !important;
+    }
+
+    .btn i.fa,
+    .btn i.material-icons,
+    a.btn i.fa,
+    a.btn i.material-icons {
+        margin-right: 5px;
+        vertical-align: middle;
+        flex-shrink: 0;
+    }
+
+    i.material-icons {
+        max-width: 1.3em;
+        overflow: hidden;
+        vertical-align: middle;
+    }
 </style>
