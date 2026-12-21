@@ -151,6 +151,20 @@
                     </li>
                 </ul>
                 <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                    <li><a class="collapsible-header waves-effect waves-green" href="JavaScript:void(0)"><i class="material-icons iconosGrandes">gavel</i><span data-i18n="Jurídica">Jurídica</span></a>
+                        <div class="collapsible-body">
+                            <ul class="collapsible" data-collapsible="accordion">
+                                <li><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons iconosGrandes">description</i><span>Documentos (Modelos)</span></a></li>
+                                <li><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons iconosGrandes">assignment_turned_in</i><span>Contrataciones</span></a></li>
+                                <li><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'venta']) }}"><i class="material-icons iconosGrandes">home_work</i><span>Ventas / Promesas</span></a></li>
+                                <li><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'arriendo']) }}"><i class="material-icons iconosGrandes">vpn_key</i><span>Arrendamientos</span></a></li>
+                                <li><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje']) }}"><i class="material-icons iconosGrandes">handshake</i><span>Corretajes</span></a></li>
+                                <li><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo']) }}"><i class="material-icons iconosGrandes">verified</i><span>Avalúos R.A.A.</span></a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+                <ul class="collapsible collapsible-sub" data-collapsible="accordion">
                     <li><a class="collapsible-header waves-effect waves-green" href="JavaScript:void(0)"><i class="material-icons iconosGrandes">store</i><span data-i18n="Banner">Banner</span></a>
                         <div class="collapsible-body">
                             <ul class="collapsible" data-collapsible="accordion">
@@ -264,6 +278,8 @@
         <li><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons iconosGrandes">campaign</i><span>Banner Emergente</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
+        <li><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons iconosGrandes">description</i><span>Jurídica · Modelos</span></a></li>
+        <li><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons iconosGrandes">gavel</i><span>Jurídica · Contrataciones</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
     </ul>
@@ -280,6 +296,8 @@
         <li><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons iconosGrandes">notifications_active</i><span>Mis Notificaciones</span></a></li>
         <li><a href="{{ route('backoffice.user.index') }}"><i class="material-icons iconosGrandes">face</i><span data-i18n="Usuarios">Usuarios</span></a></li>
         <li><a href="{{ route('backoffice.property.index') }}"><i class="material-icons iconosGrandes">location_city</i><span data-i18n="Inmuebles">Inmuebles</span></a></li>
+        <li><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons iconosGrandes">description</i><span>Jurídica · Modelos</span></a></li>
+        <li><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons iconosGrandes">gavel</i><span>Jurídica · Contrataciones</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons iconosGrandes">import_contacts</i><span class="menu-title" data-i18n="Documentación">Documentación</span></a></li>
         <li class="bold"><a class="waves-effect waves-green " href="#" target="_blank"><i class="material-icons iconosGrandes">help_outline</i><span class="menu-title" data-i18n="Soporte">Soporte</span></a></li>
     </ul>

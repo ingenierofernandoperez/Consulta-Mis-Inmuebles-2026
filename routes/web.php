@@ -37,6 +37,8 @@ use App\Http\Controllers\IndexController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LeaseController;
+use App\Http\Controllers\LegalContractController;
+use App\Http\Controllers\LegalDocumentTemplateController;
 use App\Http\Controllers\ManagementController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ModuleController;
@@ -321,6 +323,39 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
     Route::resource('payment', \App\Http\Controllers\PaymentController::class);
 // ADMINISTRACION
     Route::get('administracion', [AdminController::class, 'show'])->name('administracion.show');
+
+// JURÍDICA — DOCUMENTOS (MODELOS DINÁMICOS) Y CONTRATACIONES
+    Route::prefix('juridica')->as('juridica.')->group(function () {
+        // Documentos / Modelos Dinámicos
+        Route::post('documentos/sync-index', [LegalDocumentTemplateController::class, 'syncIndex'])->name('documentos.sync_index');
+        Route::get('documentos', [LegalDocumentTemplateController::class, 'index'])->name('documentos.index');
+        Route::get('documentos/create', [LegalDocumentTemplateController::class, 'create'])->name('documentos.create');
+        Route::post('documentos', [LegalDocumentTemplateController::class, 'store'])->name('documentos.store');
+        Route::get('documentos/{id}/edit', [LegalDocumentTemplateController::class, 'edit'])->name('documentos.edit');
+        Route::match(['put', 'patch'], 'documentos/{id}', [LegalDocumentTemplateController::class, 'update'])->name('documentos.update');
+        Route::post('documentos/{id}/preview-compile', [LegalDocumentTemplateController::class, 'previewCompile'])->name('documentos.preview_compile');
+        Route::match(['get', 'post'], 'documentos/{id}/quick-print', [LegalDocumentTemplateController::class, 'quickPrint'])->name('documentos.quick_print');
+        Route::match(['get', 'post'], 'documentos/{id}/quick-word', [LegalDocumentTemplateController::class, 'quickExportWord'])->name('documentos.quick_word');
+        Route::post('documentos/{id}/duplicate', [LegalDocumentTemplateController::class, 'duplicate'])->name('documentos.duplicate');
+        Route::post('documentos/{id}/toggle-active', [LegalDocumentTemplateController::class, 'toggleActive'])->name('documentos.toggle_active');
+        Route::post('documentos/{id}/restore_ajax', [LegalDocumentTemplateController::class, 'restoreAjax'])->name('documentos.restore_ajax');
+        Route::get('documentos/{id}', [LegalDocumentTemplateController::class, 'show'])->name('documentos.show');
+        Route::delete('documentos/{id}', [LegalDocumentTemplateController::class, 'destroy'])->name('documentos.destroy');
+
+        // Contrataciones (Venta, Arriendo, Corretaje y Avalúos R.A.A.)
+        Route::post('contrataciones/compile-ajax', [LegalContractController::class, 'compileAjax'])->name('contrataciones.compile_ajax');
+        Route::get('contrataciones', [LegalContractController::class, 'index'])->name('contrataciones.index');
+        Route::get('contrataciones/create', [LegalContractController::class, 'create'])->name('contrataciones.create');
+        Route::post('contrataciones', [LegalContractController::class, 'store'])->name('contrataciones.store');
+        Route::get('contrataciones/{id}/edit', [LegalContractController::class, 'edit'])->name('contrataciones.edit');
+        Route::match(['put', 'patch'], 'contrataciones/{id}', [LegalContractController::class, 'update'])->name('contrataciones.update');
+        Route::post('contrataciones/{id}/status', [LegalContractController::class, 'updateStatus'])->name('contrataciones.update_status');
+        Route::get('contrataciones/{id}/imprimir', [LegalContractController::class, 'print'])->name('contrataciones.print');
+        Route::get('contrataciones/{id}/word', [LegalContractController::class, 'exportWord'])->name('contrataciones.word');
+        Route::post('contrataciones/{id}/restore_ajax', [LegalContractController::class, 'restoreAjax'])->name('contrataciones.restore_ajax');
+        Route::get('contrataciones/{id}', [LegalContractController::class, 'show'])->name('contrataciones.show');
+        Route::delete('contrataciones/{id}', [LegalContractController::class, 'destroy'])->name('contrataciones.destroy');
+    });
 
 // PAYMENT RESPONSES
 Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::class, 'epaycoResponse'])->name('epayco.response');
