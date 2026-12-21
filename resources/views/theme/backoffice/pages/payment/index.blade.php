@@ -34,6 +34,7 @@
         'actions' => [
             ['label' => 'Registrar Pago', 'url' => route('backoffice.payment.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Pasarelas Colombia', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'credit_card'],
+            ['label' => 'Bancos Colombia', 'url' => route('backoffice.bank.index'), 'icon' => 'account_balance'],
             ['label' => 'Recibos de Caja', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'receipt_long'],
             ['label' => 'Ver /pagos Web', 'url' => route('frontoffice.pagos.index'), 'icon' => 'public', 'blank' => true],
         ],

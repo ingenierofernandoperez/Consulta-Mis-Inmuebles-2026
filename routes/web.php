@@ -729,12 +729,9 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('cities/{state_id}', [EntityController::class, 'cities'])->name('entity.cities');
     Route::get('neighborhoods/{city_id}', [EntityController::class, 'neighborhoods'])->name('entity.neighborhoods');
 // BANK
-    Route::resource('bank', BankController::class);
-    Route::get('bank', [BankController::class, 'index'])->name('bank.index');
-    Route::get('bank/create', [BankController::class, 'create'])->name('bank.create');
-    Route::get('bank/{bank}/edit', [BankController::class, 'edit'])->name('bank.edit');
-    Route::get('bank/{bank}/show', [BankController::class, 'show'])->name('bank.show');
-    Route::delete('bank/{bank}/destroy', [BankController::class, 'destroy'])->name('bank.destroy');
+    Route::post('bank/seed-colombia', [BankController::class, 'seedColombia'])->name('bank.seed_colombia');
+    Route::post('bank/{id}/toggle-active', [BankController::class, 'toggleActive'])->name('bank.toggle_active');
+    Route::post('bank/{id}/restore_ajax', [BankController::class, 'restoreAjax'])->name('bank.restore_ajax');
     Route::get('bank/restore', [BankController::class, 'restore'])->name('bank.restore');
     Route::post('bank_make_restore', [BankController::class, 'make_restore'])->name('bank.make_restore');
     Route::get('bank_export', [BankController::class, 'export'])->name('bank.export');
@@ -742,6 +739,9 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('bank_make_import', [BankController::class, 'make_import'])->name('bank.make_import');
     Route::get('bank/generate', [BankController::class, 'generate'])->name('bank.generate');
     Route::get('bank/print', [BankController::class, 'print'])->name('bank.print');
+    Route::resource('bank', BankController::class);
+    Route::get('bank/{bank}/show', [BankController::class, 'show'])->name('bank.show.legacy');
+    Route::delete('bank/{bank}/destroy', [BankController::class, 'destroy'])->name('bank.destroy.legacy');
 // GENDER
     Route::resource('gender', GenderController::class);
     Route::get('gender', [GenderController::class, 'index'])->name('gender.index');

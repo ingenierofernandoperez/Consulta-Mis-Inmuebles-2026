@@ -1,43 +1,46 @@
 <?php
 
 namespace App\Http\Requests\Bank;
+
 use App\Models\Bank;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
-        return $this->user()->can('create', Bank::class);
+        return $this->user() && $this->user()->can('create', Bank::class);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
-            'name' => 'required|unique:banks|max:255',
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp',
-            'description' => 'nullable',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('banks', 'name')->whereNull('deleted_at'),
+            ],
+            'code' => 'nullable|string|max:30',
+            'entity_type' => 'nullable|string|max:40',
+            'website' => 'nullable|url|max:255',
+            'color' => 'nullable|string|max:20',
+            'active' => 'nullable|in:Si,No',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'description' => 'nullable|string|max:2000',
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required' => 'El nombre es requerido',
-            'name.unique' => 'El nombre ya está ocupado',
-            'description.nullable' => 'La descripción es opcional',
-            'image.nullable' => 'La bandera es opcional',
-            'image.mimes' => 'Solo estas extensiones jpeg,png,jpg,gif,bmp,svg,webp,tiff,wbmp son permitidas',
+            'name.required' => 'El nombre de la entidad bancaria es requerido.',
+            'name.unique' => 'Ya existe una entidad bancaria activa con ese nombre.',
+            'website.url' => 'El sitio web debe iniciar por https:// o http://.',
+            'image.image' => 'El logo debe ser un archivo de imagen válido.',
+            'image.mimes' => 'Solo se permiten logos en formato PNG, JPG, JPEG, WEBP, GIF o SVG.',
+            'image.max' => 'El logo no debe superar 3 MB.',
         ];
     }
 }

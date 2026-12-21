@@ -1,147 +1,112 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Bancos')
+@section('title', 'Detalle del Banco: ' . $bank->name)
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
+    <style>
+        .bk-show-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 991px) { .bk-show-grid { grid-template-columns: 1fr; } }
+        .bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(15,23,42,.04); }
+        .bk-card h6 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; font-weight: 800; color: #14532d; display: flex; align-items: center; gap: 8px; }
+    </style>
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.bank.index') }}" class="black-text">Bancos</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.create') }}">Crear</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.edit', $bank) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li class="breadcrumb-item active">{{ $bank->name }}</li>
 @endsection
 
 @section('content')
-<div class="section users-view">
-    <div class="card-panel">
-        <div class="row">
-            <div class="col s12 m7">
-                <div class="display-flex media">
-                    <a href="javascript:void(0);" class="avatar">
-                        @if ($bank->image != NULL)
-                            <img src="{{ url('images/banks/images/'.$bank->image) }}" class="z-depth-2" height="80" width="80" />
-                        @else
-                            <img src="{{ url('images/banks/images/image_default.png') }}" class="z-depth-2" height="80" width="80" />
+@php
+    $badge = $bank->entityBadge();
+    $logoUrl = $bank->logoUrl();
+@endphp
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'account_balance',
+        'title' => $bank->name,
+        'subtitle' => ($bank->entity_type ?: 'Banco') . ($bank->code ? (' · Código ACH/PSE ' . $bank->code) : ''),
+        'actions' => [
+            ['label' => 'Editar Entidad', 'url' => route('backoffice.bank.edit', $bank), 'icon' => 'edit', 'primary' => true],
+            ['label' => 'Pasarelas de Pago', 'url' => route('backoffice.paymentgateway.index'), 'icon' => 'credit_card'],
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.bank.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
+
+    <div class="bk-show-grid">
+        <div>
+            <div class="bk-card">
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+                    @if($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="{{ $bank->name }}" style="width:80px;height:80px;border-radius:14px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;padding:6px;">
+                    @else
+                        <span style="width:80px;height:80px;border-radius:14px;background:{{ $bank->brandColor() }};color:#fff;font-size:26px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">
+                            {{ $bank->initials() }}
+                        </span>
+                    @endif
+                    <div>
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:{{ $badge['bg'] }};color:{{ $badge['color'] }};padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;">
+                            <i class="material-icons" style="font-size:14px;">{{ $badge['icon'] }}</i> {{ $bank->entity_type ?: 'Banco' }}
+                        </span>
+                        <h5 style="margin:6px 0 4px;font-weight:900;color:#0f172a;">{{ $bank->name }}</h5>
+                        @if(!empty($bank->website))
+                            <a href="{{ $bank->website }}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-size:13px;font-weight:700;">{{ $bank->website }} ↗</a>
                         @endif
-                    </a>
-                    <div class="media-body">
-                        <h6 class="media-heading">
-                            <span class="users-view-name black-text">&nbsp;&nbsp;&nbsp;{{ $bank->name }} </span>
-                            <span class="green-text">@</span>
-                            <span class="users-view-username black-text">{{ $bank->description }}</span>
-                        </h6>
-                        <span class="green-text">&nbsp;&nbsp;&nbsp;ID:</span>
-                        <span class="users-view-id black-text">{{ $bank->id }}</span>
                     </div>
                 </div>
-            </div>
-            <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="app-email.html" class="btn-small btn-light-green"><i class="material-icons">mail_outline</i></a>
-                <a href="{{ route('backoffice.bank.edit', $bank) }}" class="btn-small green">Editar</a>
+
+                <table class="striped black-text" style="font-size:13.5px;">
+                    <tbody>
+                        <tr><td><strong>Código ACH / PSE:</strong></td><td>{{ $bank->code ?: 'No asignado' }}</td></tr>
+                        <tr><td><strong>Slug:</strong></td><td><code>{{ $bank->slug ?: '—' }}</code></td></tr>
+                        <tr><td><strong>Estado:</strong></td><td><span class="chip {{ ($bank->active === 'Si' && !$bank->trashed()) ? 'green lighten-5 green-text' : 'red lighten-5 red-text' }}">{{ $bank->trashed() ? 'En Papelera' : ($bank->active === 'Si' ? 'Activo' : 'Inactivo') }}</span></td></tr>
+                        <tr><td><strong>Descripción:</strong></td><td>{{ $bank->description ?: 'Sin observaciones adicionales.' }}</td></tr>
+                        <tr><td><strong>Registrado:</strong></td><td>{{ $bank->createdData() }}</td></tr>
+                        <tr><td><strong>Última actualización:</strong></td><td>{{ $bank->updatedData() }}</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
 
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12 m3">
-                    <table class="striped">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Registrado:</td>
-                                <td>{{ $bank->created_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Actualizado:</td>
-                                <td class="users-view-latest-activity black-text">{{ $bank->updated_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Estado:</td>
-                                <td><span class=" users-view-status chip green lighten-5 green-text">Activo</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <div>
+            <div class="bk-card">
+                <h6><i class="material-icons">credit_card</i> Pasarelas / Canales Vinculados ({{ $relatedGateways->count() }})</h6>
+                @if($relatedGateways->isEmpty())
+                    <p style="font-size:13px;color:#64748b;margin:0 0 10px;">Aún no hay pasarelas configuradas con esta entidad.</p>
+                @else
+                    @foreach($relatedGateways as $gw)
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;">
+                            <div>
+                                <strong style="color:#0f172a;font-size:13px;">{{ $gw->name }}</strong>
+                                <div style="font-size:11.5px;color:#64748b;">{{ $gw->account_type ?: $gw->type }} {{ $gw->account_id ? ('· ' . $gw->account_id) : '' }}</div>
+                            </div>
+                            <a href="{{ route('backoffice.paymentgateway.edit', $gw) }}" class="btn-small green darken-2 white-text" style="border-radius:8px;text-transform:none;">Configurar</a>
+                        </div>
+                    @endforeach
+                @endif
+                <a href="{{ route('backoffice.paymentgateway.create') }}" class="btn-small grey lighten-3 black-text" style="border-radius:8px;box-shadow:none;text-transform:none;font-weight:700;">
+                    <i class="material-icons left">add</i>Vincular en Pasarelas de Pago
+                </a>
             </div>
-        </div>
-    </div>
 
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Información de la Banco</h6>
-                    <table class="striped responsive">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Banco:</td>
-                                <td>{{ $bank->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Prefijo:</td>
-                                <td>{{ $bank->slug }}</td>
-                            </tr>
-                            <tr>
-                                <td>Descripción:</td>
-                                <td>{{ $bank->description }}</td>
-                            </tr>
-                            <tr>
-                                <td>Imagen</td>
-                                <td>
-                                    @if ($bank->image != NULL)
-                                    <img src="{{ url('images/banks/images/'.$bank->image) }}" class="z-depth-2" height="80" width="80" />
-                                    @else
-                                    <img src="{{ url('images/banks/images/image_default.png') }}" class="z-depth-2" height="80" width="80" />
-                                    @endif</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="bk-card">
+                <h6><i class="material-icons">store</i> Agencias Asociadas ({{ $bank->agencies->count() }})</h6>
+                @if($bank->agencies->isEmpty())
+                    <p style="font-size:13px;color:#64748b;margin:0;">Ninguna agencia tiene asignado este banco actualmente.</p>
+                @else
+                    @foreach($bank->agencies as $ag)
+                        <div style="padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:7px;font-size:13px;">
+                            <strong style="color:#0f172a;">{{ $ag->name }}</strong>
+                            @if(!empty($ag->account_number))
+                                <div style="font-size:11.5px;color:#475569;">Cuenta: {{ $ag->account_number }}</div>
+                            @endif
+                        </div>
+                    @endforeach
+                @endif
             </div>
         </div>
     </div>
 </div>
-<form method="post" action="{{ route('backoffice.bank.destroy', $bank) }}" name="delete_form">
-	{{ csrf_field() }}
-	{{ method_field('DELETE') }}
-</form>
-@endsection
-
-@section('foot')
-    <script type="text/javascript">
-        function enviar_formulario()
-        {
-            swal({
-                title: "Deseas eliminar este banco?",
-                text: "Esta acción no se puede deshacer",
-                type: "warning",
-                showCancelButton: true,
-                closeOnConfirm: false,
-                showLoaderOnConfirm: true,
-                confirmButtonText: "Si, continuar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if(result.value) {
-                    document.delete_form.submit();
-                }else{
-                    swal(
-                        'Operación cancelada',
-                        'Registro no eliminado',
-                        'error'
-                    )
-                }
-            });
-        }
-    </script>
 @endsection

@@ -125,12 +125,25 @@
         <small id="hint_account_id"></small>
     </div>
     <div class="pg-field pg-manual-only" data-field="bank_name">
-        <label for="pg_bank_name" id="lbl_bank_name">Banco o Billetera</label>
-        <input type="text" id="pg_bank_name" name="bank_name" class="pg-input" value="{{ old('bank_name', $paymentgateway->bank_name) }}" placeholder="Ej: Bancolombia / Nequi / Daviplata">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label for="pg_bank_name" id="lbl_bank_name">Banco o Billetera</label>
+            <a href="{{ route('backoffice.bank.index') }}" target="_blank" style="font-size:11px;font-weight:700;color:#1b5e20;">+ Gestionar Bancos ↗</a>
+        </div>
+        <input type="text" id="pg_bank_name" name="bank_name" list="pgBanksList" class="pg-input" value="{{ old('bank_name', $paymentgateway->bank_name) }}" placeholder="Selecciona o escribe: Bancolombia, Nequi, Daviplata...">
+        <datalist id="pgBanksList">
+            @foreach(($banks ?? collect()) as $bk)
+                <option value="{{ $bk->name }}">{{ $bk->entity_type ?: 'Banco' }}{{ $bk->code ? (' · ACH ' . $bk->code) : '' }}</option>
+            @endforeach
+        </datalist>
     </div>
     <div class="pg-field pg-manual-only" data-field="account_type">
         <label for="pg_account_type" id="lbl_account_type">Tipo de Cuenta / Llave</label>
-        <input type="text" id="pg_account_type" name="account_type" class="pg-input" value="{{ old('account_type', $paymentgateway->account_type) }}" placeholder="Ej: Cuenta de Ahorros / Llave Bre-B">
+        <input type="text" id="pg_account_type" name="account_type" list="pgAccountTypesList" class="pg-input" value="{{ old('account_type', $paymentgateway->account_type) }}" placeholder="Ej: Cuenta de Ahorros / Llave Bre-B">
+        <datalist id="pgAccountTypesList">
+            @foreach(($accountTypes ?? collect()) as $at)
+                <option value="{{ $at->name }}"></option>
+            @endforeach
+        </datalist>
     </div>
     <div class="pg-field pg-manual-only" data-field="account_holder">
         <label for="pg_account_holder" id="lbl_account_holder">Titular y NIT</label>

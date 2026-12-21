@@ -1,8 +1,9 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Bancos')
+@section('title', 'Importar Bancos desde Excel')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
@@ -11,55 +12,41 @@
     <li class="breadcrumb-item active">Importar</li>
 @endsection
 
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.create') }}">Crear</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.bank.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
-@endsection
-
 @section('content')
-<div class="section users-view">
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Bancos</h6>
-                    <form class="row" method="post" action="{{ route('backoffice.bank.make_import') }}" enctype="multipart/form-data">
-                        {{ csrf_field() }}
-                        <div class="row">
-                            <div class="file-field input-field col s12 m10 l4">
-                                <div class="btn">
-                                    <span>{{ __('Excel') }}</span>
-                                    <input type="file" id="excel" name="excel" value="{{ old('excel') }}" accept="xlsx, xls" data-default-file=".jpeg, .png, .jpg, .gif, .svg, .bmp" />
-                                    <label for="excel">{{ __('Buscar') }}</label>
-                                  </div>
-                                  <div class="file-path-wrapper">
-                                    <input class="file-path validate" type="text">
-                                  </div>
-                                @if ($errors->has('excel'))
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong style="color:red;">{{ $errors->first('excel') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
+<div class="cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'upload_file',
+        'title' => 'Importar Entidades Bancarias (Excel / CSV)',
+        'subtitle' => 'Carga masiva o actualización sin duplicados usando el mismo formato de exportación del módulo.',
+        'actions' => [
+            ['label' => 'Descargar Plantilla Excel', 'url' => route('backoffice.bank.export'), 'icon' => 'download'],
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.bank.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                            <div class="input-field col s12 m10 l8">
-                                <input type="hidden" id="online" name="online" value="0" />
-                                <button class="btn waves-effect waves-light right" type="submit">Importar
-                                    <i class="material-icons right">send</i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+    <div class="card" style="border-radius:14px;">
+        <div class="card-content">
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 15px;margin-bottom:18px;font-size:13px;color:#14532d;">
+                <strong>Formato admitido:</strong> Columnas <code>Nombre</code>, <code>Codigo ACH/PSE</code>, <code>Tipo Entidad</code>, <code>Sitio Web</code>, <code>Activo (Si/No)</code>, <code>Descripcion</code> (o el archivo exacto generado por <em>Exportar Excel</em>).
             </div>
+
+            <form method="POST" action="{{ route('backoffice.bank.make_import') }}" enctype="multipart/form-data">
+                @csrf
+                <div style="margin-bottom:16px;">
+                    <label for="excel" style="font-weight:700;color:#0f172a;display:block;margin-bottom:6px;">Archivo Excel o CSV (.xlsx, .xls, .csv) *</label>
+                    <input type="file" id="excel" name="excel" accept=".xlsx,.xls,.csv" required style="border:1.5px solid #cbd5e1;border-radius:10px;padding:10px;width:100%;background:#fff;">
+                    @error('excel')
+                        <div style="color:#dc2626;font-size:12.5px;margin-top:5px;"><strong>{{ $message }}</strong></div>
+                    @enderror
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                    <a href="{{ route('backoffice.bank.index') }}" class="btn grey lighten-2 black-text" style="border-radius:10px;box-shadow:none;text-transform:none;">Cancelar</a>
+                    <button type="submit" class="btn green darken-3 white-text waves-effect waves-light" style="border-radius:10px;text-transform:none;font-weight:800;">
+                        <i class="material-icons left">cloud_upload</i>Importar Entidades
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-@endsection
-
-@section('foot')
 @endsection

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bank;
 use App\Models\PaymentGateway;
+use App\Models\TypeAccountBank;
 use App\Services\ColombiaPaymentGatewayService;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -98,9 +100,12 @@ class PaymentGatewayController extends Controller
 
     public function create()
     {
+        Bank::seedColombiaBanks(false);
         $catalog = ColombiaPaymentGatewayService::catalog();
         $paymentgateway = new PaymentGateway(['test_mode' => 'Si', 'active' => 'Si', 'display_order' => 10]);
-        return view('theme.backoffice.pages.paymentgateway.create', compact('catalog', 'paymentgateway'));
+        $banks = Bank::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $accountTypes = TypeAccountBank::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        return view('theme.backoffice.pages.paymentgateway.create', compact('catalog', 'paymentgateway', 'banks', 'accountTypes'));
     }
 
     public function store(Request $request)
@@ -123,9 +128,12 @@ class PaymentGatewayController extends Controller
 
     public function edit($id)
     {
+        Bank::seedColombiaBanks(false);
         $paymentgateway = PaymentGateway::withTrashed()->findOrFail($id);
         $catalog = ColombiaPaymentGatewayService::catalog();
-        return view('theme.backoffice.pages.paymentgateway.edit', compact('paymentgateway', 'catalog'));
+        $banks = Bank::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        $accountTypes = TypeAccountBank::where('active', 'Si')->orderBy('name', 'ASC')->get();
+        return view('theme.backoffice.pages.paymentgateway.edit', compact('paymentgateway', 'catalog', 'banks', 'accountTypes'));
     }
 
     public function update(Request $request, $id)

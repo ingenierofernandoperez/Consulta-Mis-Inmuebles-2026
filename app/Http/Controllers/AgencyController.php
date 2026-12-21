@@ -80,6 +80,7 @@ class AgencyController extends Controller
     public function create()
     {
         $this->authorize('create', Agency::class);
+        Bank::seedColombiaBanks(false);
         return view('theme.backoffice.pages.agency.create', [
             'ceos' => User::where('active', '=', 'Si')->get(),
             'countries' => DB::table('countries')
@@ -90,7 +91,7 @@ class AgencyController extends Controller
             ->get(),
             'states' => State::where('active', '=', 'Si')->get(),
             'cities' => City::where('active', '=', 'Si')->get(),
-            'banks' => Bank::where('active', '=', 'Si')->get(),
+            'banks' => Bank::where('active', '=', 'Si')->orderBy('name', 'ASC')->get(),
             'type_agencies' => TypeAgency::where('active', '=', 'Si')->get(),
             'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
             'type_accounts_banks' => DB::table('type_accounts_banks')->where('active', '=', 'Si')->get(),
@@ -179,6 +180,7 @@ class AgencyController extends Controller
     public function edit(Agency $agency)
     {
         $this->authorize('update', $agency);
+        Bank::seedColombiaBanks(false);
         return view('theme.backoffice.pages.agency.edit', [
             'agency' => $agency,
             'ceos' => User::where('active', '=', 'Si')->get(),
@@ -190,7 +192,7 @@ class AgencyController extends Controller
             ->get(),
             'states' => State::where('active', '=', 'Si')->get(),
             'cities' => City::where('active', '=', 'Si')->get(),
-            'banks' => Bank::where('active', '=', 'Si')->get(),
+            'banks' => Bank::where('active', '=', 'Si')->orderBy('name', 'ASC')->get(),
             'type_agencies' => TypeAgency::where('active', '=', 'Si')->get(),
             'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
             'type_accounts_banks' => DB::table('type_accounts_banks')->where('active', '=', 'Si')->get(),

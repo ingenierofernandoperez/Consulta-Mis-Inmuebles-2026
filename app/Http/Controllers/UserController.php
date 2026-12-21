@@ -197,7 +197,7 @@ class UserController extends Controller
             'cities' => $cities,
             'neighborhoods' => $neighborhoods,
             'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'banks' => Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'banks' => (function () { Bank::seedColombiaBanks(false); return Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(); })(),
             'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'bank_accounts' => collect(),
             'type_accounts_banks' => DB::table('type_accounts_banks')
@@ -308,7 +308,7 @@ class UserController extends Controller
             'type_peoples' => TypePeople::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'type_documents' => TypeDocument::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
-            'banks' => Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'banks' => (function () { Bank::seedColombiaBanks(false); return Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(); })(),
             'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'bank_accounts' => $bankAccounts,
         ]);

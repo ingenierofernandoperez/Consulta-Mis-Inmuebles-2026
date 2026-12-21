@@ -11,14 +11,18 @@ class BankPolicy
     use HandlesAuthorization;
 
     /**
-     * Determine whether the user can view any models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
+     * Administradores tienen acceso total al módulo de Bancos.
      */
+    public function before(User $user, $ability)
+    {
+        if (method_exists($user, 'is_admin') && $user->is_admin()) {
+            return true;
+        }
+    }
+
     public function viewAny(User $user)
     {
-        return false;
+        return $user->has_permission('index-bank');
     }
 
     public function index(User $user)
@@ -26,89 +30,48 @@ class BankPolicy
         return $user->has_permission('index-bank');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Bank  $bank
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function view(User $user, Bank $bank)
+    public function view(User $user, ?Bank $bank = null)
     {
-        return $user->has_permission('view-bank');
+        return $user->has_permission('view-bank') || $user->has_permission('index-bank');
     }
 
-    /**
-     * Determine whether the user can create models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
     public function create(User $user)
     {
         return $user->has_permission('create-bank');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     *
-     * @param  \App\User  $user
-     * @param  \App\Bank  $bank
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function update(User $user, Bank $bank)
+    public function update(User $user, ?Bank $bank = null)
     {
         return $user->has_permission('update-bank');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     *
-     * @param  \App\User  $user
-     * @param  \App\Bank  $bank
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function delete(User $user, Bank $bank)
+    public function delete(User $user, ?Bank $bank = null)
     {
         return $user->has_permission('delete-bank');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     *
-     * @param  \App\User  $user
-     * @param  \App\Bank  $bank
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function restore(User $user, Bank $bank)
+    public function restore(User $user, ?Bank $bank = null)
     {
-        return $user->has_permission('restore-bank');
+        return $user->has_permission('restore-bank') || $user->has_permission('update-bank');
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     *
-     * @param  \App\User  $user
-     * @param  \App\Bank  $bank
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function forceDelete(User $user, Bank $bank)
+    public function forceDelete(User $user, ?Bank $bank = null)
     {
         return $user->has_permission('forcedelete-bank');
     }
 
-    public function print(User $user, Bank $bank)
+    public function print(User $user, ?Bank $bank = null)
     {
-        return $user->has_permission('print-bank');
+        return $user->has_permission('print-bank') || $user->has_permission('index-bank');
     }
 
-    public function import(User $user, Bank $bank)
+    public function import(User $user, ?Bank $bank = null)
     {
-        return $user->has_permission('import-bank');
+        return $user->has_permission('import-bank') || $user->has_permission('create-bank');
     }
 
-    public function export(User $user, Bank $bank)
+    public function export(User $user, ?Bank $bank = null)
     {
-        return $user->has_permission('export-bank');
+        return $user->has_permission('export-bank') || $user->has_permission('index-bank');
     }
 }

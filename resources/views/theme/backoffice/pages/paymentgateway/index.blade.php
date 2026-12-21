@@ -32,6 +32,7 @@
         'subtitle' => 'Administra Wompi (Bancolombia), ePayco, PayU Latam, Bold.co, Mercado Pago, Transferencia Bancaria, Nequi/Bre-B y Daviplata.',
         'actions' => [
             ['label' => 'Nueva Pasarela', 'url' => route('backoffice.paymentgateway.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Bancos Colombia', 'url' => route('backoffice.bank.index'), 'icon' => 'account_balance'],
             ['label' => 'Ir a Recaudos', 'url' => route('backoffice.payment.index'), 'icon' => 'payments'],
             ['label' => 'Ver /pagos Web', 'url' => route('frontoffice.pagos.index'), 'icon' => 'public', 'blank' => true],
         ],

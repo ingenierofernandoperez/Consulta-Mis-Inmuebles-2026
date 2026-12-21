@@ -145,6 +145,7 @@
                                 <li><a href="{{ route('backoffice.cashreceipt.index') }}"><i class="material-icons iconosGrandes">receipt</i><span data-i18n="Recibos de Caja">Recibos de Caja</span></a></li>
                                 <li><a href="{{ route('backoffice.paymentgateway.index') }}"><i class="material-icons iconosGrandes">payment</i><span data-i18n="Pasarelas de Pago">Pasarelas de Pago</span></a></li>
                                 <li><a href="{{ route('backoffice.payment.index') }}"><i class="material-icons iconosGrandes">account_balance_wallet</i><span data-i18n="Recaudos">Recaudos</span></a></li>
+                                <li><a href="{{ route('backoffice.bank.index') }}"><i class="material-icons iconosGrandes">account_balance</i><span data-i18n="Bancos">Bancos Colombia</span></a></li>
                             </ul>
                         </div>
                     </li>
