@@ -154,20 +154,14 @@ class GlossaryController extends Controller
         return response()->json(['success' => true, 'message' => "Término del glosario eliminado exitosamente."], 200);
     }
 
-    public function restore(Glossary $glossary, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.glossary.restore', [
-            'glossaries' => Glossary::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Glossary::class, 'Glosario', 'backoffice.glossary.index', 'backoffice.glossary.make_restore');
     }
 
-    public function make_restore(Glossary $glossary, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-glossary', $user);
-        $glossary->restore();
-        alert('Éxito','Término del glosario restaurado','success');
-        return redirect()->route('backoffice.glossary.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Glossary::class, 'backoffice.glossary.index', 'Glosario', $id);
     }
 
     public function forcedelete(Glossary $glossary)
@@ -175,9 +169,9 @@ class GlossaryController extends Controller
         //
     }
 
-    public function print(Glossary $glossary)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.glossary.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

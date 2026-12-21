@@ -161,20 +161,14 @@ class ManagementController extends Controller
         return response()->json(['success' => true, 'message' => 'Gestión eliminada exitosamente.'], 200);
     }
 
-    public function restore(Management $management, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('theme.backoffice.pages.management.restore', [
-            'managements' => Management::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Management::class, 'Gestión Comercial', 'backoffice.management.index', 'backoffice.management.make_restore');
     }
 
-    public function make_restore(Management $management, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-management', $user);
-        $management->restore();
-        alert('Éxito', 'Gestión restaurada correctamente.', 'success');
-        return redirect()->route('backoffice.management.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Management::class, 'backoffice.management.index', 'Gestión Comercial', $id);
     }
 
     public function forcedelete(Management $management)

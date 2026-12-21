@@ -135,20 +135,14 @@ class GenderController extends Controller
         return response()->json(['success' => true, 'message' => "Género eliminado exitosamente."], 200);
     }
 
-    public function restore(Gender $gender, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.gender.restore', [
-            'genders' => Gender::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Gender::class, 'Géneros', 'backoffice.gender.index', 'backoffice.gender.make_restore');
     }
 
-    public function make_restore(Gender $gender, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-gender', $user);
-        $gender->restore();
-        alert('Éxito','Género restaurado','success');
-        return redirect()->route('backoffice.gender.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Gender::class, 'backoffice.gender.index', 'Géneros', $id);
     }
 
     public function forcedelete(Gender $gender)
@@ -156,9 +150,9 @@ class GenderController extends Controller
         //
     }
 
-    public function print(Gender $gender)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.gender.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

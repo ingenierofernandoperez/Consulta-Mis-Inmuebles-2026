@@ -82,21 +82,21 @@ class CountryController extends Controller
      */
     public function store(StoreRequest $request, Country $country)
     {
-        if ($request->hasFile('flag'))
-        {
+        $country = $country->store($request);
+        if ($request->hasFile('flag') && $request->file('flag')->isValid()) {
             $str = [' ',',','.','ñ','Ñ','ü','Ü','á','é','í','ó','ú'];
-            $rplc =['-','','','n','n','u','u','a','e','i','o','u'];
-            $country = $country->store($request);
+            $rplc = ['-','','','n','n','u','u','a','e','i','o','u'];
             $flag = $request->file('flag');
-            $routeImageFlag = 'images/countries/flags/';
-            $extensionFlag = strtolower($flag->getClientOriginalExtension());
-            $newNameFlag = strtolower($country->country_name.".".$extensionFlag);
-            $country->flag = str_replace($str, $rplc, $newNameFlag);
-            $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
-            $flag->save();
-            return redirect()->route('backoffice.country.show', $country);
+            $routeImageFlag = public_path('images/countries/flags');
+            if (!\Illuminate\Support\Facades\File::isDirectory($routeImageFlag)) { \Illuminate\Support\Facades\File::makeDirectory($routeImageFlag, 0755, true); }
+            $newNameFlag = strtolower(str_replace($str, $rplc, $country->country_name . '.' . $flag->getClientOriginalExtension()));
+            $moved = $flag->move($routeImageFlag, $newNameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($moved, 200, 100);
+            $country->flag = $newNameFlag;
+            $country->save();
         }
+        alert()->success('Éxito', 'País creado correctamente.');
+        return redirect()->route('backoffice.country.show', $country);
     }
 
     /**
@@ -147,7 +147,7 @@ class CountryController extends Controller
             $newNameFlag = strtolower(str_replace($str, $rplc, $country->country_name).".".$extensionFlag);
             $country->flag = $newNameFlag;
             $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($nameFlag, 200, 100);
         }
         $country->update();
         return redirect()->route('backoffice.country.show',$country);
@@ -166,9 +166,14 @@ class CountryController extends Controller
         return response()->json(['success' => true, 'message' => "País eliminado exitosamente."], 200);
     }
 
-    public function restore(Country $country)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Country::class, 'Países', 'backoffice.country.index', 'backoffice.country.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Country::class, 'backoffice.country.index', 'Países', $id);
     }
 
     public function forcedelete(Country $country)
@@ -183,14 +188,14 @@ class CountryController extends Controller
         */
     }
 
-    public function print(Country $country)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.country.index', ['auto_print' => 1]);
     }
 
-    public function generate(Country $country)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.country.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -203,7 +208,7 @@ class CountryController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new CountryImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.country.index');
+        return redirect()->route('backoffice.country.index');
         alert('Éxito','Países importados','success');
     }
 
@@ -211,7 +216,7 @@ class CountryController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new CountryExport, 'Países.xlsx');
-        return redirect()->route('theme.backoffice.country.index');
+        return redirect()->route('backoffice.country.index');
         alert('Éxito','Países exportados','success');
     }
 }

@@ -135,20 +135,14 @@ class TagController extends Controller
         return response()->json(['success' => true, 'message' => "Etiqueta eliminada exitosamente."], 200);
     }
 
-    public function restore(Tag $tag, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.tag.restore', [
-            'tags' => Tag::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Tag::class, 'Etiquetas', 'backoffice.tag.index', 'backoffice.tag.make_restore');
     }
 
-    public function make_restore(Tag $tag, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-tag', $user);
-        $tag->restore();
-        alert('Éxito','Etiqueta restaurado','success');
-        return redirect()->route('backoffice.tag.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Tag::class, 'backoffice.tag.index', 'Etiquetas', $id);
     }
 
     public function forcedelete(Tag $tag)
@@ -156,9 +150,9 @@ class TagController extends Controller
         //
     }
 
-    public function print(Tag $tag)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.tag.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

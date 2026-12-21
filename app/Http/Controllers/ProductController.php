@@ -92,10 +92,7 @@ class ProductController extends Controller
             $nameImage = $product->slug.'.'.$mainImage->getClientOriginalExtension();
             $routeImageImage = 'images/products/image/';
             $productImage = $mainImage->move($routeImageImage, $nameImage);
-            Image::make($productImage)->resize(1920, 1080, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($productImage);
+            \App\Support\BackofficeCrudHelper::safeResize($productImage, 1920, 1080);
             $product->image = $nameImage;
         }
         if ($request->hasFile('file'))
@@ -156,10 +153,7 @@ class ProductController extends Controller
             $nameImage = $product->slug.'.'.$mainImage->getClientOriginalExtension();
             $routeImageImage = 'images/products/image/';
             $productImage = $mainImage->move($routeImageImage, $nameImage);
-            Image::make($productImage)->resize(1920, 1080, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($productImage);
+            \App\Support\BackofficeCrudHelper::safeResize($productImage, 1920, 1080);
             $product->image = $nameImage;
         }
         if ($request->hasFile('file'))
@@ -189,9 +183,14 @@ class ProductController extends Controller
         return response()->json(['success' => true, 'message' => "Producto eliminado exitosamente."], 200);
     }
 
-    public function restore(Product $product)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Product::class, 'Enseres / Productos', 'backoffice.product.index', 'backoffice.product.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Product::class, 'backoffice.product.index', 'Enseres / Productos', $id);
     }
 
     public function forcedelete(Product $product)
@@ -220,9 +219,9 @@ class ProductController extends Controller
         return redirect()->route('backoffice.product.index');
     }
 
-    public function print(Product $product)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.product.index', ['auto_print' => 1]);
     }
 
     public function import(Request $request, User $user)

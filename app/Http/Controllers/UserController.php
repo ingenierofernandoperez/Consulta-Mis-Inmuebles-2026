@@ -333,10 +333,7 @@ class UserController extends Controller
                     File::makeDirectory($photoDir, 0755, true);
                 }
                 $movedPhoto = $photo->move($photoDir, $namePhoto);
-                Image::make($movedPhoto)->resize(null, 600, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })->save($movedPhoto);
+                \App\Support\BackofficeCrudHelper::safeResize($movedPhoto, null, 600);
                 $user->photo = $namePhoto;
             } catch (\Throwable $e) {
                 Log::warning('Error procesando foto de usuario #' . $user->id . ': ' . $e->getMessage());
@@ -352,10 +349,7 @@ class UserController extends Controller
             }
             $barcodeGen = new BarcodeGeneratorPNG();
             $rawBarcode = $barcodeGen->getBarcode($safeToken, $barcodeGen::TYPE_CODE_128);
-            Image::make($rawBarcode)->resize(null, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($barcodeDir . '/' . $safeToken . '.png');
+            \App\Support\BackofficeCrudHelper::safeResize($rawBarcode, null, 300);
             $user->barcode = $safeToken . '.png';
         } catch (\Throwable $e) {
             Log::warning('No se pudo generar código de barras para usuario #' . $user->id . ': ' . $e->getMessage());

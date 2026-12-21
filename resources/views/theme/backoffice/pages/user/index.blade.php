@@ -215,7 +215,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUserUrl + '/' + encodeURIComponent(slug) + '/destroy',
                         method: 'DELETE',
@@ -249,7 +249,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUserUrl + '/' + encodeURIComponent(slug) + '/restore',
                         method: 'PUT',

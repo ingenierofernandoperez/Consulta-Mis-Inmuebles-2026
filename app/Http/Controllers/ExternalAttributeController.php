@@ -136,20 +136,14 @@ class ExternalAttributeController extends Controller
         return response()->json(['success' => true, 'message' => "Atributo Externo eliminado exitosamente."], 200);
     }
 
-    public function restore(ExternalAttribute $externalattribute, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.externalattribute.restore', [
-            'attributes' => ExternalAttribute::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\ExternalAttribute::class, 'Atributos Externos', 'backoffice.externalattribute.index', 'backoffice.externalattribute.make_restore');
     }
 
-    public function make_restore(ExternalAttribute $externalattribute, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-attribute', $user);
-        $externalattribute->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.externalattribute.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\ExternalAttribute::class, 'backoffice.externalattribute.index', 'Atributos Externos', $id);
     }
 
     public function forcedelete(ExternalAttribute $externalattribute)
@@ -157,9 +151,9 @@ class ExternalAttributeController extends Controller
         //
     }
 
-    public function print(ExternalAttribute $externalattribute)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.externalattribute.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

@@ -135,20 +135,14 @@ class ZoneController extends Controller
         return response()->json(['success' => true, 'message' => "Zona eliminada exitosamente."], 200);
     }
 
-    public function restore(Zone $zone, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.zone.restore', [
-            'zones' => Zone::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Zone::class, 'Zonas', 'backoffice.zone.index', 'backoffice.zone.make_restore');
     }
 
-    public function make_restore(Zone $zone, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-zone', $user);
-        $zone->restore();
-        alert('Éxito','Zona restaurada','success');
-        return redirect()->route('backoffice.zone.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Zone::class, 'backoffice.zone.index', 'Zonas', $id);
     }
 
     public function forcedelete(Zone $zone)
@@ -156,9 +150,9 @@ class ZoneController extends Controller
         //
     }
 
-    public function print(Zone $zone)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.zone.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

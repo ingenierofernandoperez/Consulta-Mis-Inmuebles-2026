@@ -135,20 +135,14 @@ class SocialNetworkController extends Controller
         return response()->json(['success' => true, 'message' => "Red social eliminada exitosamente."], 200);
     }
 
-    public function restore(SocialNetwork $socialnetwork, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.socialnetwork.restore', [
-            'socialnetworks' => SocialNetwork::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\SocialNetwork::class, 'Redes Sociales', 'backoffice.socialnetwork.index', 'backoffice.socialnetwork.make_restore');
     }
 
-    public function make_restore(SocialNetwork $socialnetwork, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-socialnetwork', $user);
-        $socialnetwork->restore();
-        alert('Éxito','Red social restaurada','success');
-        return redirect()->route('backoffice.socialnetwork.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\SocialNetwork::class, 'backoffice.socialnetwork.index', 'Redes Sociales', $id);
     }
 
     public function forcedelete(SocialNetwork $socialnetwork)
@@ -156,9 +150,9 @@ class SocialNetworkController extends Controller
         //
     }
 
-    public function print(SocialNetwork $socialnetwork)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.socialnetwork.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

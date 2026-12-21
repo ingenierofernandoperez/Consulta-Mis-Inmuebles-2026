@@ -94,7 +94,7 @@ class InspectionController extends Controller
     public function store(StoreRequest $request, Inspection $inspection)
     {
         $inspection = $inspection->store($request);
-        return redirect()->route('theme.backoffice.inspection.show', $inspection);
+        return redirect()->route('backoffice.inspection.show', $inspection);
     }
 
     /**
@@ -147,7 +147,7 @@ class InspectionController extends Controller
     public function update(UpdateRequest $request, Inspection $inspection)
     {
         $inspection->my_update($request);
-        return redirect()->route('theme.backoffice.inspection.show',$inspection);
+        return redirect()->route('backoffice.inspection.show',$inspection);
     }
 
     /**
@@ -163,9 +163,14 @@ class InspectionController extends Controller
         return response()->json(['success' => true, 'message' => "Corregimiento eliminado exitosamente."], 200);
     }
 
-    public function restore(Inspection $inspection)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Inspection::class, 'Comunas / Inspecciones', 'backoffice.inspection.index', 'backoffice.inspection.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Inspection::class, 'backoffice.inspection.index', 'Comunas / Inspecciones', $id);
     }
 
     public function forcedelete(Inspection $inspection)
@@ -173,14 +178,14 @@ class InspectionController extends Controller
         //
     }
 
-    public function print(Inspection $inspection)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.inspection.index', ['auto_print' => 1]);
     }
 
-    public function generate(Inspection $inspection)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.inspection.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -193,7 +198,7 @@ class InspectionController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new InspectionImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.inspection.index');
+        return redirect()->route('backoffice.inspection.index');
         alert('Éxito','Corregimientos importados','success');
     }
 
@@ -201,7 +206,7 @@ class InspectionController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new InspectionExport, 'Corregimientos.xlsx');
-        return redirect()->route('theme.backoffice.inspection.index');
+        return redirect()->route('backoffice.inspection.index');
         alert('Éxito','Corregimientos exportados','success');
     }
 

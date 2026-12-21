@@ -321,8 +321,8 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
     Route::resource('paymentgateway', \App\Http\Controllers\PaymentGatewayController::class);
     Route::post('paymentgateway/{id}/restore_ajax', [\App\Http\Controllers\PaymentGatewayController::class, 'restore'])->name('paymentgateway.restore_ajax');
 // CASH RECEIPTS
-    Route::resource('cashreceipt', \App\Http\Controllers\CashReceiptController::class);
     Route::get('cashreceipt/restore', [\App\Http\Controllers\CashReceiptController::class, 'restore'])->name('cashreceipt.restore');
+    Route::resource('cashreceipt', \App\Http\Controllers\CashReceiptController::class);
     Route::post('cashreceipt_make_restore/{id}', [\App\Http\Controllers\CashReceiptController::class, 'make_restore'])->name('cashreceipt.make_restore');
     Route::get('cashreceipt/{cashreceipt}/pdf', [\App\Http\Controllers\CashReceiptController::class, 'pdf'])->name('cashreceipt.pdf');
 // PAYMENTS
@@ -414,12 +414,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('contact/print', [ContactController::class, 'print'])->name('contact.print');
 */
 // INDEX
-    Route::resource('index', IndexController::class);
-    Route::get('index', [IndexController::class, 'index'])->name('index.index');
-    Route::post('index/create', [IndexController::class, 'create'])->name('index.create');
-    Route::get('index/{index}/edit', [IndexController::class, 'edit'])->name('index.edit');
-    Route::get('index/{index}/show', [IndexController::class, 'show'])->name('index.show');
-    Route::delete('index/{index}/destroy', [IndexController::class, 'destroy'])->name('index.destroy');
     Route::get('index/restore', [IndexController::class, 'restore'])->name('index.restore');
     Route::post('index_make_restore', [IndexController::class, 'make_restore'])->name('index.make_restore');
     Route::get('index_export', [IndexController::class, 'export'])->name('index.export');
@@ -427,6 +421,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('index_make_import', [IndexController::class, 'make_import'])->name('index.make_import');
     Route::get('index/generate', [IndexController::class, 'generate'])->name('index.generate');
     Route::get('index/print', [IndexController::class, 'print'])->name('index.print');
+    Route::resource('index', IndexController::class);
+    Route::get('index', [IndexController::class, 'index'])->name('index.index');
+    Route::post('index/create', [IndexController::class, 'create'])->name('index.create');
+    Route::get('index/{index}/edit', [IndexController::class, 'edit'])->name('index.edit');
+    Route::get('index/{index}/show', [IndexController::class, 'show'])->name('index.show');
+    Route::delete('index/{index}/destroy', [IndexController::class, 'destroy'])->name('index.destroy');
 // USER
     Route::get('user/generate', [UserController::class, 'generate'])->name('user.generate');
     Route::get('user/print', [UserController::class, 'print'])->name('user.print');
@@ -459,12 +459,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::put('profile/{user}/update', [UserController::class, 'update'])->name('user.profile_update');
     Route::get('logout', [UserController::class, 'logout'])->name('user.logout');
 // AGENCY
-    Route::resource('agency', AgencyController::class);
-    Route::get('agency', [AgencyController::class, 'index'])->name('agency.index');
-    Route::get('agency/create', [AgencyController::class, 'create'])->name('agency.create');
-    Route::get('agency/{agency}/edit', [AgencyController::class, 'edit'])->name('agency.edit');
-    Route::get('agency/{agency}/show', [AgencyController::class, 'show'])->name('agency.show');
-    Route::delete('agency/{agency}/destroy', [AgencyController::class, 'destroy'])->name('agency.destroy');
     Route::get('agency/restore', [AgencyController::class, 'restore'])->name('agency.restore');
     Route::post('agency_make_restore', [AgencyController::class, 'make_restore'])->name('agency.make_restore');
     Route::get('agency_export', [AgencyController::class, 'export'])->name('agency.export');
@@ -472,6 +466,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('agency_make_import', [AgencyController::class, 'make_import'])->name('agency.make_import');
     Route::get('agency/generate', [AgencyController::class, 'generate'])->name('agency.generate');
     Route::get('agency/print', [AgencyController::class, 'print'])->name('agency.print');
+    Route::resource('agency', AgencyController::class);
+    Route::get('agency', [AgencyController::class, 'index'])->name('agency.index');
+    Route::get('agency/create', [AgencyController::class, 'create'])->name('agency.create');
+    Route::get('agency/{agency}/edit', [AgencyController::class, 'edit'])->name('agency.edit');
+    Route::get('agency/{agency}/show', [AgencyController::class, 'show'])->name('agency.show');
+    Route::delete('agency/{agency}/destroy', [AgencyController::class, 'destroy'])->name('agency.destroy');
     Route::get('states/{country_id}', [AgencyController::class, 'states'])->name('agency.states');
     Route::get('cities/{state_id}', [AgencyController::class, 'cities'])->name('agency.cities');
 // BANNER VENTANA EMERGENTE (POPUP INICIO)
@@ -485,12 +485,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::delete('popup-banner/{id}', [\App\Http\Controllers\PopupBannerController::class, 'destroy'])->name('popup_banner.destroy');
     Route::post('popup-banner/{id}/restore', [\App\Http\Controllers\PopupBannerController::class, 'restore'])->name('popup_banner.restore');
 // BANNER
-    Route::resource('banner', BannerController::class);
-    Route::get('banner', [BannerController::class, 'index'])->name('banner.index');
-    Route::get('banner/create', [BannerController::class, 'create'])->name('banner.create');
-    Route::get('banner/{banner}/edit', [BannerController::class, 'edit'])->name('banner.edit');
-    Route::get('banner/{banner}/show', [BannerController::class, 'show'])->name('banner.show');
-    Route::delete('banner/{banner}/destroy', [BannerController::class, 'destroy'])->name('banner.destroy');
     Route::get('banner/restore', [BannerController::class, 'restore'])->name('banner.restore');
     Route::post('banner_make_restore', [BannerController::class, 'make_restore'])->name('banner.make_restore');
     Route::get('banner_export', [BannerController::class, 'export'])->name('banner.export');
@@ -498,15 +492,15 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('banner_make_import', [BannerController::class, 'make_import'])->name('banner.make_import');
     Route::get('banner/generate', [BannerController::class, 'generate'])->name('banner.generate');
     Route::get('banner/print', [BannerController::class, 'print'])->name('banner.print');
+    Route::resource('banner', BannerController::class);
+    Route::get('banner', [BannerController::class, 'index'])->name('banner.index');
+    Route::get('banner/create', [BannerController::class, 'create'])->name('banner.create');
+    Route::get('banner/{banner}/edit', [BannerController::class, 'edit'])->name('banner.edit');
+    Route::get('banner/{banner}/show', [BannerController::class, 'show'])->name('banner.show');
+    Route::delete('banner/{banner}/destroy', [BannerController::class, 'destroy'])->name('banner.destroy');
     Route::get('states/{country_id}', [BannerController::class, 'states'])->name('banner.states');
     Route::get('cities/{state_id}', [BannerController::class, 'cities'])->name('banner.cities');
 // FORM
-    Route::resource('form', FormController::class);
-    Route::get('form', [FormController::class, 'index'])->name('form.index');
-    Route::get('form/create', [FormController::class, 'create'])->name('form.create');
-    Route::get('form/{form}/edit', [FormController::class, 'edit'])->name('form.edit');
-    Route::get('form/{form}/show', [FormController::class, 'show'])->name('form.show');
-    Route::delete('form/{form}/destroy', [FormController::class, 'destroy'])->name('form.destroy');
     Route::get('form/restore', [FormController::class, 'restore'])->name('form.restore');
     Route::post('form_make_restore', [FormController::class, 'make_restore'])->name('form.make_restore');
     Route::get('form_export', [FormController::class, 'export'])->name('form.export');
@@ -514,13 +508,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('form_make_import', [FormController::class, 'make_import'])->name('form.make_import');
     Route::get('form/generate', [FormController::class, 'generate'])->name('form.generate');
     Route::get('form/print', [FormController::class, 'print'])->name('form.print');
+    Route::resource('form', FormController::class);
+    Route::get('form', [FormController::class, 'index'])->name('form.index');
+    Route::get('form/create', [FormController::class, 'create'])->name('form.create');
+    Route::get('form/{form}/edit', [FormController::class, 'edit'])->name('form.edit');
+    Route::get('form/{form}/show', [FormController::class, 'show'])->name('form.show');
+    Route::delete('form/{form}/destroy', [FormController::class, 'destroy'])->name('form.destroy');
 // GLOSSARY
-    Route::resource('glossary', GlossaryController::class);
-    Route::get('glossary', [GlossaryController::class, 'index'])->name('glossary.index');
-    Route::get('glossary/create', [GlossaryController::class, 'create'])->name('glossary.create');
-    Route::get('glossary/{glossary}/edit', [GlossaryController::class, 'edit'])->name('glossary.edit');
-    Route::get('glossary/{glossary}/show', [GlossaryController::class, 'show'])->name('glossary.show');
-    Route::delete('glossary/{glossary}/destroy', [GlossaryController::class, 'destroy'])->name('glossary.destroy');
     Route::get('glossary/restore', [GlossaryController::class, 'restore'])->name('glossary.restore');
     Route::post('glossary_make_restore', [GlossaryController::class, 'make_restore'])->name('glossary.make_restore');
     Route::get('glossary_export', [GlossaryController::class, 'export'])->name('glossary.export');
@@ -528,6 +522,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('glossary_make_import', [GlossaryController::class, 'make_import'])->name('glossary.make_import');
     Route::get('glossary/generate', [GlossaryController::class, 'generate'])->name('glossary.generate');
     Route::get('glossary/print', [GlossaryController::class, 'print'])->name('glossary.print');
+    Route::resource('glossary', GlossaryController::class);
+    Route::get('glossary', [GlossaryController::class, 'index'])->name('glossary.index');
+    Route::get('glossary/create', [GlossaryController::class, 'create'])->name('glossary.create');
+    Route::get('glossary/{glossary}/edit', [GlossaryController::class, 'edit'])->name('glossary.edit');
+    Route::get('glossary/{glossary}/show', [GlossaryController::class, 'show'])->name('glossary.show');
+    Route::delete('glossary/{glossary}/destroy', [GlossaryController::class, 'destroy'])->name('glossary.destroy');
 // SUBSCRIPTION
     Route::resource('subscription', SubscriptionController::class);
     Route::get('subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
@@ -543,12 +543,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('faq/{faq}/show', [App\Http\Controllers\FaqController::class, 'show'])->name('faq.show');
     Route::delete('faq/{faq}/destroy', [App\Http\Controllers\FaqController::class, 'destroy'])->name('faq.destroy');
 // MANAGEMENT
-    Route::resource('management', ManagementController::class);
-    Route::get('management', [ManagementController::class, 'index'])->name('management.index');
-    Route::get('management/create', [ManagementController::class, 'create'])->name('management.create');
-    Route::get('management/{management}/edit', [ManagementController::class, 'edit'])->name('management.edit');
-    Route::get('management/{management}/show', [ManagementController::class, 'show'])->name('management.show');
-    Route::delete('management/{management}/destroy', [ManagementController::class, 'destroy'])->name('management.destroy');
     Route::get('management/restore', [ManagementController::class, 'restore'])->name('management.restore');
     Route::post('management_make_restore', [ManagementController::class, 'make_restore'])->name('management.make_restore');
     Route::get('management_export', [ManagementController::class, 'export'])->name('management.export');
@@ -556,13 +550,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('management_make_import', [ManagementController::class, 'make_import'])->name('management.make_import');
     Route::get('management/generate', [ManagementController::class, 'generate'])->name('management.generate');
     Route::get('management/print', [ManagementController::class, 'print'])->name('management.print');
+    Route::resource('management', ManagementController::class);
+    Route::get('management', [ManagementController::class, 'index'])->name('management.index');
+    Route::get('management/create', [ManagementController::class, 'create'])->name('management.create');
+    Route::get('management/{management}/edit', [ManagementController::class, 'edit'])->name('management.edit');
+    Route::get('management/{management}/show', [ManagementController::class, 'show'])->name('management.show');
+    Route::delete('management/{management}/destroy', [ManagementController::class, 'destroy'])->name('management.destroy');
 // LEASE
-    Route::resource('lease', LeaseController::class);
-    Route::get('lease', [LeaseController::class, 'index'])->name('lease.index');
-    Route::get('lease/create', [LeaseController::class, 'create'])->name('lease.create');
-    Route::get('lease/{lease}/edit', [LeaseController::class, 'edit'])->name('lease.edit');
-    Route::get('lease/{lease}/show', [LeaseController::class, 'show'])->name('lease.show');
-    Route::delete('lease/{lease}/destroy', [LeaseController::class, 'destroy'])->name('lease.destroy');
     Route::get('lease/restore', [LeaseController::class, 'restore'])->name('lease.restore');
     Route::post('lease_make_restore', [LeaseController::class, 'make_restore'])->name('lease.make_restore');
     Route::get('lease_export', [LeaseController::class, 'export'])->name('lease.export');
@@ -570,13 +564,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('lease_make_import', [LeaseController::class, 'make_import'])->name('lease.make_import');
     Route::get('lease/generate', [LeaseController::class, 'generate'])->name('lease.generate');
     Route::get('lease/print', [LeaseController::class, 'print'])->name('lease.print');
+    Route::resource('lease', LeaseController::class);
+    Route::get('lease', [LeaseController::class, 'index'])->name('lease.index');
+    Route::get('lease/create', [LeaseController::class, 'create'])->name('lease.create');
+    Route::get('lease/{lease}/edit', [LeaseController::class, 'edit'])->name('lease.edit');
+    Route::get('lease/{lease}/show', [LeaseController::class, 'show'])->name('lease.show');
+    Route::delete('lease/{lease}/destroy', [LeaseController::class, 'destroy'])->name('lease.destroy');
 // SALE
-    Route::resource('sale', SaleController::class);
-    Route::get('sale', [SaleController::class, 'index'])->name('sale.index');
-    Route::get('sale/create', [SaleController::class, 'create'])->name('sale.create');
-    Route::get('sale/{sale}/edit', [SaleController::class, 'edit'])->name('sale.edit');
-    Route::get('sale/{sale}/show', [SaleController::class, 'show'])->name('sale.show');
-    Route::delete('sale/{sale}/destroy', [SaleController::class, 'destroy'])->name('sale.destroy');
     Route::get('sale/restore', [SaleController::class, 'restore'])->name('sale.restore');
     Route::post('sale_make_restore', [SaleController::class, 'make_restore'])->name('sale.make_restore');
     Route::get('sale_export', [SaleController::class, 'export'])->name('sale.export');
@@ -584,13 +578,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('sale_make_import', [SaleController::class, 'make_import'])->name('sale.make_import');
     Route::get('sale/generate', [SaleController::class, 'generate'])->name('sale.generate');
     Route::get('sale/print', [SaleController::class, 'print'])->name('sale.print');
+    Route::resource('sale', SaleController::class);
+    Route::get('sale', [SaleController::class, 'index'])->name('sale.index');
+    Route::get('sale/create', [SaleController::class, 'create'])->name('sale.create');
+    Route::get('sale/{sale}/edit', [SaleController::class, 'edit'])->name('sale.edit');
+    Route::get('sale/{sale}/show', [SaleController::class, 'show'])->name('sale.show');
+    Route::delete('sale/{sale}/destroy', [SaleController::class, 'destroy'])->name('sale.destroy');
 // SALE
-    Route::resource('swap', SwapController::class);
-    Route::get('swap', [SwapController::class, 'index'])->name('swap.index');
-    Route::get('swap/create', [SwapController::class, 'create'])->name('swap.create');
-    Route::get('swap/{swap}/edit', [SwapController::class, 'edit'])->name('swap.edit');
-    Route::get('swap/{swap}/show', [SwapController::class, 'show'])->name('swap.show');
-    Route::delete('swap/{swap}/destroy', [SwapController::class, 'destroy'])->name('swap.destroy');
     Route::get('swap/restore', [SwapController::class, 'restore'])->name('swap.restore');
     Route::post('swap_make_restore', [SwapController::class, 'make_restore'])->name('swap.make_restore');
     Route::get('swap_export', [SwapController::class, 'export'])->name('swap.export');
@@ -598,6 +592,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('swap_make_import', [SwapController::class, 'make_import'])->name('swap.make_import');
     Route::get('swap/generate', [SwapController::class, 'generate'])->name('swap.generate');
     Route::get('swap/print', [SwapController::class, 'print'])->name('swap.print');
+    Route::resource('swap', SwapController::class);
+    Route::get('swap', [SwapController::class, 'index'])->name('swap.index');
+    Route::get('swap/create', [SwapController::class, 'create'])->name('swap.create');
+    Route::get('swap/{swap}/edit', [SwapController::class, 'edit'])->name('swap.edit');
+    Route::get('swap/{swap}/show', [SwapController::class, 'show'])->name('swap.show');
+    Route::delete('swap/{swap}/destroy', [SwapController::class, 'destroy'])->name('swap.destroy');
 // SERVICE
     Route::post('service/enrich-legal', [ServiceController::class, 'enrichLegal'])->name('service.enrich_legal');
     Route::post('service/{id}/enrich-legal', [ServiceController::class, 'enrichSingle'])->name('service.enrich_single');
@@ -615,12 +615,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('service/{service}/show', [ServiceController::class, 'show'])->name('service.show.legacy');
     Route::delete('service/{service}/destroy', [ServiceController::class, 'destroy'])->name('service.destroy.legacy');
 // SOCIAL NETWORK
-    Route::resource('socialnetwork', SocialNetworkController::class);
-    Route::get('socialnetwork', [SocialNetworkController::class, 'index'])->name('socialnetwork.index');
-    Route::get('socialnetwork/create', [SocialNetworkController::class, 'create'])->name('socialnetwork.create');
-    Route::get('socialnetwork/{socialnetwork}/edit', [SocialNetworkController::class, 'edit'])->name('socialnetwork.edit');
-    Route::get('socialnetwork/{socialnetwork}/show', [SocialNetworkController::class, 'show'])->name('socialnetwork.show');
-    Route::delete('socialnetwork/{socialnetwork}/destroy', [SocialNetworkController::class, 'destroy'])->name('socialnetwork.destroy');
     Route::get('socialnetwork/restore', [SocialNetworkController::class, 'restore'])->name('socialnetwork.restore');
     Route::post('socialnetwork_make_restore', [SocialNetworkController::class, 'make_restore'])->name('socialnetwork.make_restore');
     Route::get('socialnetwork_export', [SocialNetworkController::class, 'export'])->name('socialnetwork.export');
@@ -628,6 +622,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('socialnetwork_make_import', [SocialNetworkController::class, 'make_import'])->name('socialnetwork.make_import');
     Route::get('socialnetwork/generate', [SocialNetworkController::class, 'generate'])->name('socialnetwork.generate');
     Route::get('socialnetwork/print', [SocialNetworkController::class, 'print'])->name('socialnetwork.print');
+    Route::resource('socialnetwork', SocialNetworkController::class);
+    Route::get('socialnetwork', [SocialNetworkController::class, 'index'])->name('socialnetwork.index');
+    Route::get('socialnetwork/create', [SocialNetworkController::class, 'create'])->name('socialnetwork.create');
+    Route::get('socialnetwork/{socialnetwork}/edit', [SocialNetworkController::class, 'edit'])->name('socialnetwork.edit');
+    Route::get('socialnetwork/{socialnetwork}/show', [SocialNetworkController::class, 'show'])->name('socialnetwork.show');
+    Route::delete('socialnetwork/{socialnetwork}/destroy', [SocialNetworkController::class, 'destroy'])->name('socialnetwork.destroy');
 // ROLE
     Route::get('role/restore', [RoleController::class, 'restore'])->name('role.restore');
     Route::post('role_make_restore', [RoleController::class, 'make_restore'])->name('role.make_restore');
@@ -674,12 +674,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::resource('position', PositionController::class);
     Route::delete('position/{position}/destroy', [PositionController::class, 'destroy'])->name('position.destroy_ajax');
 // COUNTRY
-    Route::resource('country', CountryController::class);
-    Route::get('country', [CountryController::class, 'index'])->name('country.index');
-    Route::get('country/create', [CountryController::class, 'create'])->name('country.create');
-    Route::get('country/{country}/edit', [CountryController::class, 'edit'])->name('country.edit');
-    Route::get('country/{country}/show', [CountryController::class, 'show'])->name('country.show');
-    Route::delete('country/{country}/destroy', [CountryController::class, 'destroy'])->name('country.destroy');
     Route::get('country/restore', [CountryController::class, 'restore'])->name('country.restore');
     Route::post('country_make_restore', [CountryController::class, 'make_restore'])->name('country.make_restore');
     Route::get('country_export', [CountryController::class, 'export'])->name('country.export');
@@ -687,14 +681,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('country_make_import', [CountryController::class, 'make_import'])->name('country.make_import');
     Route::get('country/generate', [CountryController::class, 'generate'])->name('country.generate');
     Route::get('country/print', [CountryController::class, 'print'])->name('country.print');
+    Route::resource('country', CountryController::class);
+    Route::get('country', [CountryController::class, 'index'])->name('country.index');
+    Route::get('country/create', [CountryController::class, 'create'])->name('country.create');
+    Route::get('country/{country}/edit', [CountryController::class, 'edit'])->name('country.edit');
+    Route::get('country/{country}/show', [CountryController::class, 'show'])->name('country.show');
+    Route::delete('country/{country}/destroy', [CountryController::class, 'destroy'])->name('country.destroy');
 // STATE
-    Route::resource('state', StateController::class);
-    Route::get('states/list', [StateController::class, 'getSates'])->name('states.list');
-    Route::get('state', [StateController::class, 'index'])->name('state.index');
-    Route::get('state/create', [StateController::class, 'create'])->name('state.create');
-    Route::get('state/{state}/edit', [StateController::class, 'edit'])->name('state.edit');
-    Route::get('state/{state}/show', [StateController::class, 'show'])->name('state.show');
-    Route::delete('state/{state}/destroy', [StateController::class, 'destroy'])->name('state.destroy');
     Route::get('state/restore', [StateController::class, 'restore'])->name('state.restore');
     Route::post('state_make_restore', [StateController::class, 'make_restore'])->name('state.make_restore');
     Route::get('state_export', [StateController::class, 'export'])->name('state.export');
@@ -702,13 +695,14 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('state_make_import', [StateController::class, 'make_import'])->name('state.make_import');
     Route::get('state/generate', [StateController::class, 'generate'])->name('state.generate');
     Route::get('state/print', [StateController::class, 'print'])->name('state.print');
+    Route::resource('state', StateController::class);
+    Route::get('states/list', [StateController::class, 'getSates'])->name('states.list');
+    Route::get('state', [StateController::class, 'index'])->name('state.index');
+    Route::get('state/create', [StateController::class, 'create'])->name('state.create');
+    Route::get('state/{state}/edit', [StateController::class, 'edit'])->name('state.edit');
+    Route::get('state/{state}/show', [StateController::class, 'show'])->name('state.show');
+    Route::delete('state/{state}/destroy', [StateController::class, 'destroy'])->name('state.destroy');
 // CITY
-    Route::resource('city', CityController::class);
-    Route::get('city', [CityController::class, 'index'])->name('city.index');
-    Route::get('city/create', [CityController::class, 'create'])->name('city.create');
-    Route::get('city/{city}/edit', [CityController::class, 'edit'])->name('city.edit');
-    Route::get('city/{city}/show', [CityController::class, 'show'])->name('city.show');
-    Route::delete('city/{city}/destroy', [CityController::class, 'destroy'])->name('city.destroy');
     Route::get('city/restore', [CityController::class, 'restore'])->name('city.restore');
     Route::post('city_make_restore', [CityController::class, 'make_restore'])->name('city.make_restore');
     Route::get('city_export', [CityController::class, 'export'])->name('city.export');
@@ -716,14 +710,14 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('city_make_import', [CityController::class, 'make_import'])->name('city.make_import');
     Route::get('city/generate', [CityController::class, 'generate'])->name('city.generate');
     Route::get('city/print', [CityController::class, 'print'])->name('city.print');
+    Route::resource('city', CityController::class);
+    Route::get('city', [CityController::class, 'index'])->name('city.index');
+    Route::get('city/create', [CityController::class, 'create'])->name('city.create');
+    Route::get('city/{city}/edit', [CityController::class, 'edit'])->name('city.edit');
+    Route::get('city/{city}/show', [CityController::class, 'show'])->name('city.show');
+    Route::delete('city/{city}/destroy', [CityController::class, 'destroy'])->name('city.destroy');
     Route::get('states/{country_id}', [CityController::class, 'states'])->name('city.states');
 // INSPECTION
-    Route::resource('inspection', InspectionController::class);
-    Route::get('inspection', [InspectionController::class, 'index'])->name('inspection.index');
-    Route::get('inspection/create', [InspectionController::class, 'create'])->name('inspection.create');
-    Route::get('inspection/{inspection}/edit', [InspectionController::class, 'edit'])->name('inspection.edit');
-    Route::get('inspection/{inspection}/show', [InspectionController::class, 'show'])->name('inspection.show');
-    Route::delete('inspection/{inspection}/destroy', [InspectionController::class, 'destroy'])->name('inspection.destroy');
     Route::get('inspection/restore', [InspectionController::class, 'restore'])->name('inspection.restore');
     Route::post('inspection_make_restore', [InspectionController::class, 'make_restore'])->name('inspection.make_restore');
     Route::get('inspection_export', [InspectionController::class, 'export'])->name('inspection.export');
@@ -731,15 +725,15 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('inspection_make_import', [InspectionController::class, 'make_import'])->name('inspection.make_import');
     Route::get('inspection/generate', [InspectionController::class, 'generate'])->name('inspection.generate');
     Route::get('inspection/print', [InspectionController::class, 'print'])->name('inspection.print');
+    Route::resource('inspection', InspectionController::class);
+    Route::get('inspection', [InspectionController::class, 'index'])->name('inspection.index');
+    Route::get('inspection/create', [InspectionController::class, 'create'])->name('inspection.create');
+    Route::get('inspection/{inspection}/edit', [InspectionController::class, 'edit'])->name('inspection.edit');
+    Route::get('inspection/{inspection}/show', [InspectionController::class, 'show'])->name('inspection.show');
+    Route::delete('inspection/{inspection}/destroy', [InspectionController::class, 'destroy'])->name('inspection.destroy');
     Route::get('states/{country_id}', [InspectionController::class, 'states'])->name('inspection.states');
     Route::get('cities/{state_id}', [InspectionController::class, 'cities'])->name('inspection.cities');
 // NEIGHBORHOOD
-    Route::resource('neighborhood', NeighborhoodController::class);
-    Route::get('neighborhood', [NeighborhoodController::class, 'index'])->name('neighborhood.index');
-    Route::get('neighborhood/create', [NeighborhoodController::class, 'create'])->name('neighborhood.create');
-    Route::get('neighborhood/{neighborhood}/edit', [NeighborhoodController::class, 'edit'])->name('neighborhood.edit');
-    Route::get('neighborhood/{neighborhood}/show', [NeighborhoodController::class, 'show'])->name('neighborhood.show');
-    Route::delete('neighborhood/{neighborhood}/destroy', [NeighborhoodController::class, 'destroy'])->name('neighborhood.destroy');
     Route::get('neighborhood/restore', [NeighborhoodController::class, 'restore'])->name('neighborhood.restore');
     Route::post('neighborhood_make_restore', [NeighborhoodController::class, 'make_restore'])->name('neighborhood.make_restore');
     Route::get('neighborhood_export', [NeighborhoodController::class, 'export'])->name('neighborhood.export');
@@ -747,16 +741,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('neighborhood_make_import', [NeighborhoodController::class, 'make_import'])->name('neighborhood.make_import');
     Route::get('neighborhood/generate', [NeighborhoodController::class, 'generate'])->name('neighborhood.generate');
     Route::get('neighborhood/print', [NeighborhoodController::class, 'print'])->name('neighborhood.print');
+    Route::resource('neighborhood', NeighborhoodController::class);
+    Route::get('neighborhood', [NeighborhoodController::class, 'index'])->name('neighborhood.index');
+    Route::get('neighborhood/create', [NeighborhoodController::class, 'create'])->name('neighborhood.create');
+    Route::get('neighborhood/{neighborhood}/edit', [NeighborhoodController::class, 'edit'])->name('neighborhood.edit');
+    Route::get('neighborhood/{neighborhood}/show', [NeighborhoodController::class, 'show'])->name('neighborhood.show');
+    Route::delete('neighborhood/{neighborhood}/destroy', [NeighborhoodController::class, 'destroy'])->name('neighborhood.destroy');
     Route::get('states/{country_id}', [NeighborhoodController::class, 'states'])->name('inspection.states');
     Route::get('cities/{state_id}', [NeighborhoodController::class, 'cities'])->name('inspection.cities');
     Route::get('inspections/{city_id}', [NeighborhoodController::class, 'inspections'])->name('neighborhood.inspections');
 // COMPLEX
-    Route::resource('complex', ComplexController::class);
-    Route::get('complex', [ComplexController::class, 'index'])->name('complex.index');
-    Route::get('complex/create', [ComplexController::class, 'create'])->name('complex.create');
-    Route::get('complex/{complex}/edit', [ComplexController::class, 'edit'])->name('complex.edit');
-    Route::get('complex/{complex}/show', [ComplexController::class, 'show'])->name('complex.show');
-    Route::delete('complex/{complex}/destroy', [ComplexController::class, 'destroy'])->name('complex.destroy');
     Route::get('complex/restore', [ComplexController::class, 'restore'])->name('complex.restore');
     Route::post('complex_make_restore', [ComplexController::class, 'make_restore'])->name('complex.make_restore');
     Route::get('complex_export', [ComplexController::class, 'export'])->name('complex.export');
@@ -764,16 +758,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('complex_make_import', [ComplexController::class, 'make_import'])->name('complex.make_import');
     Route::get('complex/generate', [ComplexController::class, 'generate'])->name('complex.generate');
     Route::get('complex/print', [ComplexController::class, 'print'])->name('complex.print');
+    Route::resource('complex', ComplexController::class);
+    Route::get('complex', [ComplexController::class, 'index'])->name('complex.index');
+    Route::get('complex/create', [ComplexController::class, 'create'])->name('complex.create');
+    Route::get('complex/{complex}/edit', [ComplexController::class, 'edit'])->name('complex.edit');
+    Route::get('complex/{complex}/show', [ComplexController::class, 'show'])->name('complex.show');
+    Route::delete('complex/{complex}/destroy', [ComplexController::class, 'destroy'])->name('complex.destroy');
     Route::get('states/{country_id}', [ComplexController::class, 'states'])->name('inspection.states');
     Route::get('cities/{state_id}', [ComplexController::class, 'cities'])->name('inspection.cities');
     Route::get('inspections/{city_id}', [ComplexController::class, 'inspections'])->name('complex.inspections');
 // ENTITY
-    Route::resource('entity', EntityController::class);
-    Route::get('entity', [EntityController::class, 'index'])->name('entity.index');
-    Route::get('entity/create', [EntityController::class, 'create'])->name('entity.create');
-    Route::get('entity/{entity}/edit', [EntityController::class, 'edit'])->name('entity.edit');
-    Route::get('entity/{entity}/show', [EntityController::class, 'show'])->name('entity.show');
-    Route::delete('entity/{entity}/destroy', [EntityController::class, 'destroy'])->name('entity.destroy');
     Route::get('entity/restore', [EntityController::class, 'restore'])->name('entity.restore');
     Route::post('entity_make_restore', [EntityController::class, 'make_restore'])->name('entity.make_restore');
     Route::get('entity_export', [EntityController::class, 'export'])->name('entity.export');
@@ -781,6 +775,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('entity_make_import', [EntityController::class, 'make_import'])->name('entity.make_import');
     Route::get('entity/generate', [EntityController::class, 'generate'])->name('entity.generate');
     Route::get('entity/print', [EntityController::class, 'print'])->name('entity.print');
+    Route::resource('entity', EntityController::class);
+    Route::get('entity', [EntityController::class, 'index'])->name('entity.index');
+    Route::get('entity/create', [EntityController::class, 'create'])->name('entity.create');
+    Route::get('entity/{entity}/edit', [EntityController::class, 'edit'])->name('entity.edit');
+    Route::get('entity/{entity}/show', [EntityController::class, 'show'])->name('entity.show');
+    Route::delete('entity/{entity}/destroy', [EntityController::class, 'destroy'])->name('entity.destroy');
     Route::get('states/{country_id}', [EntityController::class, 'states'])->name('entity.states');
     Route::get('cities/{state_id}', [EntityController::class, 'cities'])->name('entity.cities');
     Route::get('neighborhoods/{city_id}', [EntityController::class, 'neighborhoods'])->name('entity.neighborhoods');
@@ -799,12 +799,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('bank/{bank}/show', [BankController::class, 'show'])->name('bank.show.legacy');
     Route::delete('bank/{bank}/destroy', [BankController::class, 'destroy'])->name('bank.destroy.legacy');
 // GENDER
-    Route::resource('gender', GenderController::class);
-    Route::get('gender', [GenderController::class, 'index'])->name('gender.index');
-    Route::get('gender/create', [GenderController::class, 'create'])->name('gender.create');
-    Route::get('gender/{gender}/edit', [GenderController::class, 'edit'])->name('gender.edit');
-    Route::get('gender/{gender}/show', [GenderController::class, 'show'])->name('gender.show');
-    Route::delete('gender/{gender}/destroy', [GenderController::class, 'destroy'])->name('gender.destroy');
     Route::get('gender/restore', [GenderController::class, 'restore'])->name('gender.restore');
     Route::post('gender_make_restore', [GenderController::class, 'make_restore'])->name('gender.make_restore');
     Route::get('gender_export', [GenderController::class, 'export'])->name('gender.export');
@@ -812,13 +806,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('gender_make_import', [GenderController::class, 'make_import'])->name('gender.make_import');
     Route::get('gender/generate', [GenderController::class, 'generate'])->name('gender.generate');
     Route::get('gender/print', [GenderController::class, 'print'])->name('gender.print');
+    Route::resource('gender', GenderController::class);
+    Route::get('gender', [GenderController::class, 'index'])->name('gender.index');
+    Route::get('gender/create', [GenderController::class, 'create'])->name('gender.create');
+    Route::get('gender/{gender}/edit', [GenderController::class, 'edit'])->name('gender.edit');
+    Route::get('gender/{gender}/show', [GenderController::class, 'show'])->name('gender.show');
+    Route::delete('gender/{gender}/destroy', [GenderController::class, 'destroy'])->name('gender.destroy');
 // POST
-    Route::resource('post', PostController::class);
-    Route::get('post', [PostController::class, 'index'])->name('post.index');
-    Route::get('post/create', [PostController::class, 'create'])->name('post.create');
-    Route::get('post/{post}/edit', [PostController::class, 'edit'])->name('post.edit');
-    Route::get('post/{post}/show', [PostController::class, 'show'])->name('post.show');
-    Route::delete('post/{post}/destroy', [PostController::class, 'destroy'])->name('post.destroy');
     Route::get('post/restore', [PostController::class, 'restore'])->name('post.restore');
     Route::post('post_make_restore', [PostController::class, 'make_restore'])->name('post.make_restore');
     Route::get('post_export', [PostController::class, 'export'])->name('post.export');
@@ -826,13 +820,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('post_make_import', [PostController::class, 'make_import'])->name('post.make_import');
     Route::get('post/generate', [PostController::class, 'generate'])->name('post.generate');
     Route::get('post/print', [PostController::class, 'print'])->name('post.print');
+    Route::resource('post', PostController::class);
+    Route::get('post', [PostController::class, 'index'])->name('post.index');
+    Route::get('post/create', [PostController::class, 'create'])->name('post.create');
+    Route::get('post/{post}/edit', [PostController::class, 'edit'])->name('post.edit');
+    Route::get('post/{post}/show', [PostController::class, 'show'])->name('post.show');
+    Route::delete('post/{post}/destroy', [PostController::class, 'destroy'])->name('post.destroy');
 // CATEGORY
-    Route::resource('category', CategoryController::class);
-    Route::get('category', [CategoryController::class, 'index'])->name('category.index');
-    Route::get('category/create', [CategoryController::class, 'create'])->name('category.create');
-    Route::get('category/{category}/edit', [CategoryController::class, 'edit'])->name('category.edit');
-    Route::get('category/{category}/show', [CategoryController::class, 'show'])->name('category.show');
-    Route::delete('category/{category}/destroy', [CategoryController::class, 'destroy'])->name('category.destroy');
     Route::get('category/restore', [CategoryController::class, 'restore'])->name('category.restore');
     Route::post('category_make_restore', [CategoryController::class, 'make_restore'])->name('category.make_restore');
     Route::get('category_export', [CategoryController::class, 'export'])->name('category.export');
@@ -840,13 +834,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('category_make_import', [CategoryController::class, 'make_import'])->name('category.make_import');
     Route::get('category/generate', [CategoryController::class, 'generate'])->name('category.generate');
     Route::get('category/print', [CategoryController::class, 'print'])->name('category.print');
+    Route::resource('category', CategoryController::class);
+    Route::get('category', [CategoryController::class, 'index'])->name('category.index');
+    Route::get('category/create', [CategoryController::class, 'create'])->name('category.create');
+    Route::get('category/{category}/edit', [CategoryController::class, 'edit'])->name('category.edit');
+    Route::get('category/{category}/show', [CategoryController::class, 'show'])->name('category.show');
+    Route::delete('category/{category}/destroy', [CategoryController::class, 'destroy'])->name('category.destroy');
 // CATEGORY POST
-    Route::resource('categorypost', CategoryPostController::class);
-    Route::get('categorypost', [CategoryPostController::class, 'index'])->name('categorypost.index');
-    Route::get('categorypost/create', [CategoryPostController::class, 'create'])->name('categorypost.create');
-    Route::get('categorypost/{categorypost}/edit', [CategoryPostController::class, 'edit'])->name('categorypost.edit');
-    Route::get('categorypost/{categorypost}/show', [CategoryPostController::class, 'show'])->name('categorypost.show');
-    Route::delete('categorypost/{categorypost}/destroy', [CategoryPostController::class, 'destroy'])->name('categorypost.destroy');
     Route::get('categorypost/restore', [CategoryPostController::class, 'restore'])->name('categorypost.restore');
     Route::post('categorypost_make_restore', [CategoryPostController::class, 'make_restore'])->name('categorypost.make_restore');
     Route::get('categorypost_export', [CategoryPostController::class, 'export'])->name('categorypost.export');
@@ -854,41 +848,41 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('categorypost_make_import', [CategoryPostController::class, 'make_import'])->name('categorypost.make_import');
     Route::get('categorypost/generate', [CategoryPostController::class, 'generate'])->name('categorypost.generate');
     Route::get('categorypost/print', [CategoryPostController::class, 'print'])->name('categorypost.print');
+    Route::resource('categorypost', CategoryPostController::class);
+    Route::get('categorypost', [CategoryPostController::class, 'index'])->name('categorypost.index');
+    Route::get('categorypost/create', [CategoryPostController::class, 'create'])->name('categorypost.create');
+    Route::get('categorypost/{categorypost}/edit', [CategoryPostController::class, 'edit'])->name('categorypost.edit');
+    Route::get('categorypost/{categorypost}/show', [CategoryPostController::class, 'show'])->name('categorypost.show');
+    Route::delete('categorypost/{categorypost}/destroy', [CategoryPostController::class, 'destroy'])->name('categorypost.destroy');
 // COMMENT POST
+    Route::get('commentpost/restore', [CommentPostController::class, 'restore'])->name('commentpost.restore');
+    Route::match(['get', 'post'], 'commentpost_make_restore', [CommentPostController::class, 'make_restore'])->name('commentpost.make_restore');
+    Route::get('commentpost_export', [CommentPostController::class, 'export'])->name('commentpost.export');
+    Route::get('commentpost_import', [CommentPostController::class, 'import'])->name('commentpost.import');
+    Route::get('commentpost_make_import', [CommentPostController::class, 'make_import'])->name('commentpost.make_import');
+    Route::get('commentpost/generate', [CommentPostController::class, 'generate'])->name('commentpost.generate');
+    Route::get('commentpost/print', [CommentPostController::class, 'print'])->name('commentpost.print');
     Route::resource('commentpost', CommentPostController::class);
     Route::get('commentpost', [CommentPostController::class, 'index'])->name('commentpost.index');
     Route::get('commentpost/create', [CommentPostController::class, 'create'])->name('commentpost.create');
     Route::get('commentpost/{commentpost}/edit', [CommentPostController::class, 'edit'])->name('commentpost.edit');
     Route::get('commentpost/{commentpost}/show', [CommentPostController::class, 'show'])->name('commentpost.show');
     Route::delete('commentpost/{commentpost}/destroy', [CommentPostController::class, 'destroy'])->name('commentpost.destroy');
-    Route::get('commentpost/restore', [CommentPostController::class, 'restore'])->name('commentpost.restore');
-    Route::get('commentpost_make_restore', [CommentPostController::class, 'make_restore'])->name('commentpost.make_restore');
-    Route::get('commentpost_export', [CommentPostController::class, 'export'])->name('commentpost.export');
-    Route::get('commentpost_import', [CommentPostController::class, 'import'])->name('commentpost.import');
-    Route::get('commentpost_make_import', [CommentPostController::class, 'make_import'])->name('commentpost.make_import');
-    Route::get('commentpost/generate', [CommentPostController::class, 'generate'])->name('commentpost.generate');
-    Route::get('commentpost/print', [CommentPostController::class, 'print'])->name('commentpost.print');
 // COMMENT
+    Route::get('comment/restore', [CommentController::class, 'restore'])->name('comment.restore');
+    Route::match(['get', 'post'], 'comment_make_restore', [CommentController::class, 'make_restore'])->name('comment.make_restore');
+    Route::get('comment_export', [CommentController::class, 'export'])->name('comment.export');
+    Route::get('comment_import', [CommentController::class, 'import'])->name('comment.import');
+    Route::get('comment_make_import', [CommentController::class, 'make_import'])->name('comment.make_import');
+    Route::get('comment/generate', [CommentController::class, 'generate'])->name('comment.generate');
+    Route::get('comment/print', [CommentController::class, 'print'])->name('comment.print');
     Route::resource('comment', CommentController::class);
     Route::get('comment', [CommentController::class, 'index'])->name('comment.index');
     Route::get('comment/create', [CommentController::class, 'create'])->name('comment.create');
     Route::get('comment/{comment}/edit', [CommentController::class, 'edit'])->name('comment.edit');
     Route::get('comment/{comment}/show', [CommentController::class, 'show'])->name('comment.show');
     Route::delete('comment/{comment}/destroy', [CommentController::class, 'destroy'])->name('comment.destroy');
-    Route::get('comment/restore', [CommentController::class, 'restore'])->name('comment.restore');
-    Route::get('comment_make_restore', [CommentController::class, 'make_restore'])->name('comment.make_restore');
-    Route::get('comment_export', [CommentController::class, 'export'])->name('comment.export');
-    Route::get('comment_import', [CommentController::class, 'import'])->name('comment.import');
-    Route::get('comment_make_import', [CommentController::class, 'make_import'])->name('comment.make_import');
-    Route::get('comment/generate', [CommentController::class, 'generate'])->name('comment.generate');
-    Route::get('comment/print', [CommentController::class, 'print'])->name('comment.print');
 // STATUS
-    Route::resource('status', StatusController::class);
-    Route::get('status', [StatusController::class, 'index'])->name('status.index');
-    Route::get('status/create', [StatusController::class, 'create'])->name('status.create');
-    Route::get('status/{status}/edit', [StatusController::class, 'edit'])->name('status.edit');
-    Route::get('status/{status}/show', [StatusController::class, 'show'])->name('status.show');
-    Route::delete('status/{status}/destroy', [StatusController::class, 'destroy'])->name('status.destroy');
     Route::get('status/restore', [StatusController::class, 'restore'])->name('status.restore');
     Route::post('status_make_restore', [StatusController::class, 'make_restore'])->name('status.make_restore');
     Route::get('status_export', [StatusController::class, 'export'])->name('status.export');
@@ -896,13 +890,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('status_make_import', [StatusController::class, 'make_import'])->name('status.make_import');
     Route::get('status/generate', [StatusController::class, 'generate'])->name('status.generate');
     Route::get('status/print', [StatusController::class, 'print'])->name('status.print');
+    Route::resource('status', StatusController::class);
+    Route::get('status', [StatusController::class, 'index'])->name('status.index');
+    Route::get('status/create', [StatusController::class, 'create'])->name('status.create');
+    Route::get('status/{status}/edit', [StatusController::class, 'edit'])->name('status.edit');
+    Route::get('status/{status}/show', [StatusController::class, 'show'])->name('status.show');
+    Route::delete('status/{status}/destroy', [StatusController::class, 'destroy'])->name('status.destroy');
 // INTERNAL ATTRIBUTE
-    Route::resource('internalattribute', InternalAttributeController::class);
-    Route::get('internalattribute', [InternalAttributeController::class, 'index'])->name('internalattribute.index');
-    Route::get('internalattribute/create', [InternalAttributeController::class, 'create'])->name('internalattribute.create');
-    Route::get('internalattribute/{internalattribute}/edit', [InternalAttributeController::class, 'edit'])->name('internalattribute.edit');
-    Route::get('internalattribute/{internalattribute}/show', [InternalAttributeController::class, 'show'])->name('internalattribute.show');
-    Route::delete('internalattribute/{internalattribute}/destroy', [InternalAttributeController::class, 'destroy'])->name('internalattribute.destroy');
     Route::get('internalattribute/restore', [InternalAttributeController::class, 'restore'])->name('internalattribute.restore');
     Route::post('internalattribute_make_restore', [InternalAttributeController::class, 'make_restore'])->name('internalattribute.make_restore');
     Route::get('internalattribute_export', [InternalAttributeController::class, 'export'])->name('internalattribute.export');
@@ -910,13 +904,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('internalattribute_make_import', [InternalAttributeController::class, 'make_import'])->name('internalattribute.make_import');
     Route::get('internalattribute/generate', [InternalAttributeController::class, 'generate'])->name('internalattribute.generate');
     Route::get('internalattribute/print', [InternalAttributeController::class, 'print'])->name('internalattribute.print');
+    Route::resource('internalattribute', InternalAttributeController::class);
+    Route::get('internalattribute', [InternalAttributeController::class, 'index'])->name('internalattribute.index');
+    Route::get('internalattribute/create', [InternalAttributeController::class, 'create'])->name('internalattribute.create');
+    Route::get('internalattribute/{internalattribute}/edit', [InternalAttributeController::class, 'edit'])->name('internalattribute.edit');
+    Route::get('internalattribute/{internalattribute}/show', [InternalAttributeController::class, 'show'])->name('internalattribute.show');
+    Route::delete('internalattribute/{internalattribute}/destroy', [InternalAttributeController::class, 'destroy'])->name('internalattribute.destroy');
 // EXTERNAL ATTRIBUTE
-    Route::resource('externalattribute', ExternalAttributeController::class);
-    Route::get('externalattribute', [ExternalAttributeController::class, 'index'])->name('externalattribute.index');
-    Route::get('externalattribute/create', [ExternalAttributeController::class, 'create'])->name('externalattribute.create');
-    Route::get('externalattribute/{externalattribute}/edit', [ExternalAttributeController::class, 'edit'])->name('externalattribute.edit');
-    Route::get('externalattribute/{externalattribute}/show', [ExternalAttributeController::class, 'show'])->name('externalattribute.show');
-    Route::delete('externalattribute/{externalattribute}/destroy', [ExternalAttributeController::class, 'destroy'])->name('externalattribute.destroy');
     Route::get('externalattribute/restore', [ExternalAttributeController::class, 'restore'])->name('externalattribute.restore');
     Route::post('externalattribute_make_restore', [ExternalAttributeController::class, 'make_restore'])->name('externalattribute.make_restore');
     Route::get('externalattribute_export', [ExternalAttributeController::class, 'export'])->name('externalattribute.export');
@@ -924,13 +918,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('externalattribute_make_import', [ExternalAttributeController::class, 'make_import'])->name('externalattribute.make_import');
     Route::get('externalattribute/generate', [ExternalAttributeController::class, 'generate'])->name('externalattribute.generate');
     Route::get('externalattribute/print', [ExternalAttributeController::class, 'print'])->name('externalattribute.print');
+    Route::resource('externalattribute', ExternalAttributeController::class);
+    Route::get('externalattribute', [ExternalAttributeController::class, 'index'])->name('externalattribute.index');
+    Route::get('externalattribute/create', [ExternalAttributeController::class, 'create'])->name('externalattribute.create');
+    Route::get('externalattribute/{externalattribute}/edit', [ExternalAttributeController::class, 'edit'])->name('externalattribute.edit');
+    Route::get('externalattribute/{externalattribute}/show', [ExternalAttributeController::class, 'show'])->name('externalattribute.show');
+    Route::delete('externalattribute/{externalattribute}/destroy', [ExternalAttributeController::class, 'destroy'])->name('externalattribute.destroy');
 // INDUSTRY ATTRIBUTE
-    Route::resource('industryattribute', IndustryAttributeController::class);
-    Route::get('industryattribute', [IndustryAttributeController::class, 'index'])->name('industryattribute.index');
-    Route::get('industryattribute/create', [IndustryAttributeController::class, 'create'])->name('industryattribute.create');
-    Route::get('industryattribute/{industryattribute}/edit', [IndustryAttributeController::class, 'edit'])->name('industryattribute.edit');
-    Route::get('industryattribute/{industryattribute}/show', [IndustryAttributeController::class, 'show'])->name('industryattribute.show');
-    Route::delete('industryattribute/{industryattribute}/destroy', [IndustryAttributeController::class, 'destroy'])->name('industryattribute.destroy');
     Route::get('industryattribute/restore', [IndustryAttributeController::class, 'restore'])->name('industryattribute.restore');
     Route::post('industryattribute_make_restore', [IndustryAttributeController::class, 'make_restore'])->name('industryattribute.make_restore');
     Route::get('industryattribute_export', [IndustryAttributeController::class, 'export'])->name('industryattribute.export');
@@ -938,13 +932,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('industryattribute_make_import', [IndustryAttributeController::class, 'make_import'])->name('industryattribute.make_import');
     Route::get('industryattribute/generate', [IndustryAttributeController::class, 'generate'])->name('industryattribute.generate');
     Route::get('industryattribute/print', [IndustryAttributeController::class, 'print'])->name('industryattribute.print');
+    Route::resource('industryattribute', IndustryAttributeController::class);
+    Route::get('industryattribute', [IndustryAttributeController::class, 'index'])->name('industryattribute.index');
+    Route::get('industryattribute/create', [IndustryAttributeController::class, 'create'])->name('industryattribute.create');
+    Route::get('industryattribute/{industryattribute}/edit', [IndustryAttributeController::class, 'edit'])->name('industryattribute.edit');
+    Route::get('industryattribute/{industryattribute}/show', [IndustryAttributeController::class, 'show'])->name('industryattribute.show');
+    Route::delete('industryattribute/{industryattribute}/destroy', [IndustryAttributeController::class, 'destroy'])->name('industryattribute.destroy');
 // ATTRIBUTE POST
-    Route::resource('attributepost', AttributePostController::class);
-    Route::get('attributepost', [AttributePostController::class, 'index'])->name('attributepost.index');
-    Route::get('attributepost/create', [AttributePostController::class, 'create'])->name('attributepost.create');
-    Route::get('attributepost/{attributepost}/edit', [AttributePostController::class, 'edit'])->name('attributepost.edit');
-    Route::get('attributepost/{attributepost}/show', [AttributePostController::class, 'show'])->name('attributepost.show');
-    Route::delete('attributepost/{attributepost}/destroy', [AttributePostController::class, 'destroy'])->name('attributepost.destroy');
     Route::get('attributepost/restore', [AttributePostController::class, 'restore'])->name('attributepost.restore');
     Route::post('attributepost_make_restore', [AttributePostController::class, 'make_restore'])->name('attributepost.make_restore');
     Route::get('attributepost_export', [AttributePostController::class, 'export'])->name('attributepost.export');
@@ -952,13 +946,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('attributepost_make_import', [AttributePostController::class, 'make_import'])->name('attributepost.make_import');
     Route::get('attributepost/generate', [AttributePostController::class, 'generate'])->name('attributepost.generate');
     Route::get('attributepost/print', [AttributePostController::class, 'print'])->name('attributepost.print');
+    Route::resource('attributepost', AttributePostController::class);
+    Route::get('attributepost', [AttributePostController::class, 'index'])->name('attributepost.index');
+    Route::get('attributepost/create', [AttributePostController::class, 'create'])->name('attributepost.create');
+    Route::get('attributepost/{attributepost}/edit', [AttributePostController::class, 'edit'])->name('attributepost.edit');
+    Route::get('attributepost/{attributepost}/show', [AttributePostController::class, 'show'])->name('attributepost.show');
+    Route::delete('attributepost/{attributepost}/destroy', [AttributePostController::class, 'destroy'])->name('attributepost.destroy');
 // TAG
-    Route::resource('tag', TagController::class);
-    Route::get('tag', [TagController::class, 'index'])->name('tag.index');
-    Route::get('tag/create', [TagController::class, 'create'])->name('tag.create');
-    Route::get('tag/{tag}/edit', [TagController::class, 'edit'])->name('tag.edit');
-    Route::get('tag/{tag}/show', [TagController::class, 'show'])->name('tag.show');
-    Route::delete('tag/{tag}/destroy', [TagController::class, 'destroy'])->name('tag.destroy');
     Route::get('tag/restore', [TagController::class, 'restore'])->name('tag.restore');
     Route::post('tag_make_restore', [TagController::class, 'make_restore'])->name('tag.make_restore');
     Route::get('tag_export', [TagController::class, 'export'])->name('tag.export');
@@ -966,13 +960,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('tag_make_import', [TagController::class, 'make_import'])->name('tag.make_import');
     Route::get('tag/generate', [TagController::class, 'generate'])->name('tag.generate');
     Route::get('tag/print', [TagController::class, 'print'])->name('tag.print');
+    Route::resource('tag', TagController::class);
+    Route::get('tag', [TagController::class, 'index'])->name('tag.index');
+    Route::get('tag/create', [TagController::class, 'create'])->name('tag.create');
+    Route::get('tag/{tag}/edit', [TagController::class, 'edit'])->name('tag.edit');
+    Route::get('tag/{tag}/show', [TagController::class, 'show'])->name('tag.show');
+    Route::delete('tag/{tag}/destroy', [TagController::class, 'destroy'])->name('tag.destroy');
 // TAG POST
-    Route::resource('tagpost', TagPostController::class);
-    Route::get('tagpost', [TagPostController::class, 'index'])->name('tagpost.index');
-    Route::get('tagpost/create', [TagPostController::class, 'create'])->name('tagpost.create');
-    Route::get('tagpost/{tagpost}/edit', [TagPostController::class, 'edit'])->name('tagpost.edit');
-    Route::get('tagpost/{tagpost}/show', [TagPostController::class, 'show'])->name('tagpost.show');
-    Route::delete('tagpost/{tagpost}/destroy', [TagPostController::class, 'destroy'])->name('tagpost.destroy');
     Route::get('tagpost/restore', [TagPostController::class, 'restore'])->name('tagpost.restore');
     Route::post('tagpost_make_restore', [TagPostController::class, 'make_restore'])->name('tagpost.make_restore');
     Route::get('tagpost_export', [TagPostController::class, 'export'])->name('tagpost.export');
@@ -980,13 +974,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('tagpost_make_import', [TagPostController::class, 'make_import'])->name('tagpost.make_import');
     Route::get('tagpost/generate', [TagPostController::class, 'generate'])->name('tagpost.generate');
     Route::get('tagpost/print', [TagPostController::class, 'print'])->name('tagpost.print');
+    Route::resource('tagpost', TagPostController::class);
+    Route::get('tagpost', [TagPostController::class, 'index'])->name('tagpost.index');
+    Route::get('tagpost/create', [TagPostController::class, 'create'])->name('tagpost.create');
+    Route::get('tagpost/{tagpost}/edit', [TagPostController::class, 'edit'])->name('tagpost.edit');
+    Route::get('tagpost/{tagpost}/show', [TagPostController::class, 'show'])->name('tagpost.show');
+    Route::delete('tagpost/{tagpost}/destroy', [TagPostController::class, 'destroy'])->name('tagpost.destroy');
 // ZONE
-    Route::resource('zone', ZoneController::class);
-    Route::get('zone', [ZoneController::class, 'index'])->name('zone.index');
-    Route::get('zone/create', [ZoneController::class, 'create'])->name('zone.create');
-    Route::get('zone/{zone}/edit', [ZoneController::class, 'edit'])->name('zone.edit');
-    Route::get('zone/{zone}/show', [ZoneController::class, 'show'])->name('zone.show');
-    Route::delete('zone/{zone}/destroy', [ZoneController::class, 'destroy'])->name('zone.destroy');
     Route::get('zone/restore', [ZoneController::class, 'restore'])->name('zone.restore');
     Route::post('zone_make_restore', [ZoneController::class, 'make_restore'])->name('zone.make_restore');
     Route::get('zone_export', [ZoneController::class, 'export'])->name('zone.export');
@@ -994,13 +988,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('zone_make_import', [ZoneController::class, 'make_import'])->name('zone.make_import');
     Route::get('zone/generate', [ZoneController::class, 'generate'])->name('zone.generate');
     Route::get('zone/print', [ZoneController::class, 'print'])->name('zone.print');
+    Route::resource('zone', ZoneController::class);
+    Route::get('zone', [ZoneController::class, 'index'])->name('zone.index');
+    Route::get('zone/create', [ZoneController::class, 'create'])->name('zone.create');
+    Route::get('zone/{zone}/edit', [ZoneController::class, 'edit'])->name('zone.edit');
+    Route::get('zone/{zone}/show', [ZoneController::class, 'show'])->name('zone.show');
+    Route::delete('zone/{zone}/destroy', [ZoneController::class, 'destroy'])->name('zone.destroy');
 // CURRENCY
-    Route::resource('currency', CurrencyController::class);
-    Route::get('currency', [CurrencyController::class, 'index'])->name('currency.index');
-    Route::get('currency/create', [CurrencyController::class, 'create'])->name('currency.create');
-    Route::get('currency/{currency}/edit', [CurrencyController::class, 'edit'])->name('currency.edit');
-    Route::get('currency/{currency}/show', [CurrencyController::class, 'show'])->name('currency.show');
-    Route::delete('currency/{currency}/destroy', [CurrencyController::class, 'destroy'])->name('currency.destroy');
     Route::get('currency/restore', [CurrencyController::class, 'restore'])->name('currency.restore');
     Route::post('currency_make_restore', [CurrencyController::class, 'make_restore'])->name('currency.make_restore');
     Route::get('currency_export', [CurrencyController::class, 'export'])->name('currency.export');
@@ -1008,13 +1002,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('currency_make_import', [CurrencyController::class, 'make_import'])->name('currency.make_import');
     Route::get('currency/generate', [CurrencyController::class, 'generate'])->name('currency.generate');
     Route::get('currency/print', [CurrencyController::class, 'print'])->name('currency.print');
+    Route::resource('currency', CurrencyController::class);
+    Route::get('currency', [CurrencyController::class, 'index'])->name('currency.index');
+    Route::get('currency/create', [CurrencyController::class, 'create'])->name('currency.create');
+    Route::get('currency/{currency}/edit', [CurrencyController::class, 'edit'])->name('currency.edit');
+    Route::get('currency/{currency}/show', [CurrencyController::class, 'show'])->name('currency.show');
+    Route::delete('currency/{currency}/destroy', [CurrencyController::class, 'destroy'])->name('currency.destroy');
 // COMMISSION
-    Route::resource('commission', CommissionController::class);
-    Route::get('commission', [CommissionController::class, 'index'])->name('commission.index');
-    Route::get('commission/create', [CommissionController::class, 'create'])->name('commission.create');
-    Route::get('commission/{commission}/edit', [CommissionController::class, 'edit'])->name('commission.edit');
-    Route::get('commission/{commission}/show', [CommissionController::class, 'show'])->name('commission.show');
-    Route::delete('commission/{commission}/destroy', [CommissionController::class, 'destroy'])->name('commission.destroy');
     Route::get('commission/restore', [CommissionController::class, 'restore'])->name('commission.restore');
     Route::post('commission_make_restore', [CommissionController::class, 'make_restore'])->name('commission.make_restore');
     Route::get('commission_export', [CommissionController::class, 'export'])->name('commission.export');
@@ -1022,13 +1016,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('commission_make_import', [CommissionController::class, 'make_import'])->name('commission.make_import');
     Route::get('commission/generate', [CommissionController::class, 'generate'])->name('commission.generate');
     Route::get('commission/print', [CommissionController::class, 'print'])->name('commission.print');
+    Route::resource('commission', CommissionController::class);
+    Route::get('commission', [CommissionController::class, 'index'])->name('commission.index');
+    Route::get('commission/create', [CommissionController::class, 'create'])->name('commission.create');
+    Route::get('commission/{commission}/edit', [CommissionController::class, 'edit'])->name('commission.edit');
+    Route::get('commission/{commission}/show', [CommissionController::class, 'show'])->name('commission.show');
+    Route::delete('commission/{commission}/destroy', [CommissionController::class, 'destroy'])->name('commission.destroy');
 // TYPE DIRECTION
-    Route::resource('typedirection', TypeDirectionController::class);
-    Route::get('typedirection', [TypeDirectionController::class, 'index'])->name('typedirection.index');
-    Route::get('typedirection/create', [TypeDirectionController::class, 'create'])->name('typedirection.create');
-    Route::get('typedirection/{typedirection}/edit', [TypeDirectionController::class, 'edit'])->name('typedirection.edit');
-    Route::get('typedirection/{typedirection}/show', [TypeDirectionController::class, 'show'])->name('typedirection.show');
-    Route::delete('typedirection/{typedirection}/destroy', [TypeDirectionController::class, 'destroy'])->name('typedirection.destroy');
     Route::get('typedirection/restore', [TypeDirectionController::class, 'restore'])->name('typedirection.restore');
     Route::post('typedirection_make_restore', [TypeDirectionController::class, 'make_restore'])->name('typedirection.make_restore');
     Route::get('typedirection_export', [TypeDirectionController::class, 'export'])->name('typedirection.export');
@@ -1036,13 +1030,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typedirection_make_import', [TypeDirectionController::class, 'make_import'])->name('typedirection.make_import');
     Route::get('typedirection/generate', [TypeDirectionController::class, 'generate'])->name('typedirection.generate');
     Route::get('typedirection/print', [TypeDirectionController::class, 'print'])->name('typedirection.print');
+    Route::resource('typedirection', TypeDirectionController::class);
+    Route::get('typedirection', [TypeDirectionController::class, 'index'])->name('typedirection.index');
+    Route::get('typedirection/create', [TypeDirectionController::class, 'create'])->name('typedirection.create');
+    Route::get('typedirection/{typedirection}/edit', [TypeDirectionController::class, 'edit'])->name('typedirection.edit');
+    Route::get('typedirection/{typedirection}/show', [TypeDirectionController::class, 'show'])->name('typedirection.show');
+    Route::delete('typedirection/{typedirection}/destroy', [TypeDirectionController::class, 'destroy'])->name('typedirection.destroy');
 // TYPE FORM
-    Route::resource('typeform', TypeFormController::class);
-    Route::get('typeform', [TypeFormController::class, 'index'])->name('typeform.index');
-    Route::get('typeform/create', [TypeFormController::class, 'create'])->name('typeform.create');
-    Route::get('typeform/{typeform}/edit', [TypeFormController::class, 'edit'])->name('typeform.edit');
-    Route::get('typeform/{typeform}/show', [TypeFormController::class, 'show'])->name('typeform.show');
-    Route::delete('typeform/{typeform}/destroy', [TypeFormController::class, 'destroy'])->name('typeform.destroy');
     Route::get('typeform/restore', [TypeFormController::class, 'restore'])->name('typeform.restore');
     Route::post('typeform_make_restore', [TypeFormController::class, 'make_restore'])->name('typeform.make_restore');
     Route::get('typeform_export', [TypeFormController::class, 'export'])->name('typeform.export');
@@ -1050,13 +1044,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeform_make_import', [TypeFormController::class, 'make_import'])->name('typeform.make_import');
     Route::get('typeform/generate', [TypeFormController::class, 'generate'])->name('typeform.generate');
     Route::get('typeform/print', [TypeFormController::class, 'print'])->name('typeform.print');
+    Route::resource('typeform', TypeFormController::class);
+    Route::get('typeform', [TypeFormController::class, 'index'])->name('typeform.index');
+    Route::get('typeform/create', [TypeFormController::class, 'create'])->name('typeform.create');
+    Route::get('typeform/{typeform}/edit', [TypeFormController::class, 'edit'])->name('typeform.edit');
+    Route::get('typeform/{typeform}/show', [TypeFormController::class, 'show'])->name('typeform.show');
+    Route::delete('typeform/{typeform}/destroy', [TypeFormController::class, 'destroy'])->name('typeform.destroy');
 // TYPE ENTITY
-    Route::resource('typeentity', TypeEntityController::class);
-    Route::get('typeentity', [TypeEntityController::class, 'index'])->name('typeentity.index');
-    Route::get('typeentity/create', [TypeEntityController::class, 'create'])->name('typeentity.create');
-    Route::get('typeentity/{typeentity}/edit', [TypeEntityController::class, 'edit'])->name('typeentity.edit');
-    Route::get('typeentity/{typeentity}/show', [TypeEntityController::class, 'show'])->name('typeentity.show');
-    Route::delete('typeentity/{typeentity}/destroy', [TypeEntityController::class, 'destroy'])->name('typeentity.destroy');
     Route::get('typeentity/restore', [TypeEntityController::class, 'restore'])->name('typeentity.restore');
     Route::post('typeentity_make_restore', [TypeEntityController::class, 'make_restore'])->name('typeentity.make_restore');
     Route::get('typeentity_export', [TypeEntityController::class, 'export'])->name('typeentity.export');
@@ -1064,13 +1058,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeentity_make_import', [TypeEntityController::class, 'make_import'])->name('typeentity.make_import');
     Route::get('typeentity/generate', [TypeEntityController::class, 'generate'])->name('typeentity.generate');
     Route::get('typeentity/print', [TypeEntityController::class, 'print'])->name('typeentity.print');
+    Route::resource('typeentity', TypeEntityController::class);
+    Route::get('typeentity', [TypeEntityController::class, 'index'])->name('typeentity.index');
+    Route::get('typeentity/create', [TypeEntityController::class, 'create'])->name('typeentity.create');
+    Route::get('typeentity/{typeentity}/edit', [TypeEntityController::class, 'edit'])->name('typeentity.edit');
+    Route::get('typeentity/{typeentity}/show', [TypeEntityController::class, 'show'])->name('typeentity.show');
+    Route::delete('typeentity/{typeentity}/destroy', [TypeEntityController::class, 'destroy'])->name('typeentity.destroy');
 // TYPE ATTRIBUTE
-    Route::resource('typeattribute', TypeAttributeController::class);
-    Route::get('typeattribute', [TypeAttributeController::class, 'index'])->name('typeattribute.index');
-    Route::get('typeattribute/create', [TypeAttributeController::class, 'create'])->name('typeattribute.create');
-    Route::get('typeattribute/{typeattribute}/edit', [TypeAttributeController::class, 'edit'])->name('typeattribute.edit');
-    Route::get('typeattribute/{typeattribute}/show', [TypeAttributeController::class, 'show'])->name('typeattribute.show');
-    Route::delete('typeattribute/{typeattribute}/destroy', [TypeAttributeController::class, 'destroy'])->name('typeattribute.destroy');
     Route::get('typeattribute/restore', [TypeAttributeController::class, 'restore'])->name('typeattribute.restore');
     Route::post('typeattribute_make_restore', [TypeAttributeController::class, 'make_restore'])->name('typeattribute.make_restore');
     Route::get('typeattribute_export', [TypeAttributeController::class, 'export'])->name('typeattribute.export');
@@ -1078,13 +1072,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeattribute_make_import', [TypeAttributeController::class, 'make_import'])->name('typeattribute.make_import');
     Route::get('typeattribute/generate', [TypeAttributeController::class, 'generate'])->name('typeattribute.generate');
     Route::get('typeattribute/print', [TypeAttributeController::class, 'print'])->name('typeattribute.print');
+    Route::resource('typeattribute', TypeAttributeController::class);
+    Route::get('typeattribute', [TypeAttributeController::class, 'index'])->name('typeattribute.index');
+    Route::get('typeattribute/create', [TypeAttributeController::class, 'create'])->name('typeattribute.create');
+    Route::get('typeattribute/{typeattribute}/edit', [TypeAttributeController::class, 'edit'])->name('typeattribute.edit');
+    Route::get('typeattribute/{typeattribute}/show', [TypeAttributeController::class, 'show'])->name('typeattribute.show');
+    Route::delete('typeattribute/{typeattribute}/destroy', [TypeAttributeController::class, 'destroy'])->name('typeattribute.destroy');
 // TYPE COMPANY
-    Route::resource('typeagency', TypeAgencyController::class);
-    Route::get('typeagency', [TypeAgencyController::class, 'index'])->name('typeagency.index');
-    Route::get('typeagency/create', [TypeAgencyController::class, 'create'])->name('typeagency.create');
-    Route::get('typeagency/{typeagency}/edit', [TypeAgencyController::class, 'edit'])->name('typeagency.edit');
-    Route::get('typeagency/{typeagency}/show', [TypeAgencyController::class, 'show'])->name('typeagency.show');
-    Route::delete('typeagency/{typeagency}/destroy', [TypeAgencyController::class, 'destroy'])->name('typeagency.destroy');
     Route::get('typeagency/restore', [TypeAgencyController::class, 'restore'])->name('typeagency.restore');
     Route::post('typeagency_make_restore', [TypeAgencyController::class, 'make_restore'])->name('typeagency.make_restore');
     Route::get('typeagency_export', [TypeAgencyController::class, 'export'])->name('typeagency.export');
@@ -1092,13 +1086,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeagency_make_import', [TypeAgencyController::class, 'make_import'])->name('typeagency.make_import');
     Route::get('typeagency/generate', [TypeAgencyController::class, 'generate'])->name('typeagency.generate');
     Route::get('typeagency/print', [TypeAgencyController::class, 'print'])->name('typeagency.print');
+    Route::resource('typeagency', TypeAgencyController::class);
+    Route::get('typeagency', [TypeAgencyController::class, 'index'])->name('typeagency.index');
+    Route::get('typeagency/create', [TypeAgencyController::class, 'create'])->name('typeagency.create');
+    Route::get('typeagency/{typeagency}/edit', [TypeAgencyController::class, 'edit'])->name('typeagency.edit');
+    Route::get('typeagency/{typeagency}/show', [TypeAgencyController::class, 'show'])->name('typeagency.show');
+    Route::delete('typeagency/{typeagency}/destroy', [TypeAgencyController::class, 'destroy'])->name('typeagency.destroy');
 // TYPE BANNER
-    Route::resource('typebanner', TypeBannerController::class);
-    Route::get('typebanner', [TypeBannerController::class, 'index'])->name('typebanner.index');
-    Route::get('typebanner/create', [TypeBannerController::class, 'create'])->name('typebanner.create');
-    Route::get('typebanner/{typebanner}/edit', [TypeBannerController::class, 'edit'])->name('typebanner.edit');
-    Route::get('typebanner/{typebanner}/show', [TypeBannerController::class, 'show'])->name('typebanner.show');
-    Route::delete('typebanner/{typebanner}/destroy', [TypeBannerController::class, 'destroy'])->name('typebanner.destroy');
     Route::get('typebanner/restore', [TypeBannerController::class, 'restore'])->name('typebanner.restore');
     Route::post('typebanner_make_restore', [TypeBannerController::class, 'make_restore'])->name('typebanner.make_restore');
     Route::get('typebanner_export', [TypeBannerController::class, 'export'])->name('typebanner.export');
@@ -1106,13 +1100,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typebanner_make_import', [TypeBannerController::class, 'make_import'])->name('typebanner.make_import');
     Route::get('typebanner/generate', [TypeBannerController::class, 'generate'])->name('typebanner.generate');
     Route::get('typebanner/print', [TypeBannerController::class, 'print'])->name('typebanner.print');
+    Route::resource('typebanner', TypeBannerController::class);
+    Route::get('typebanner', [TypeBannerController::class, 'index'])->name('typebanner.index');
+    Route::get('typebanner/create', [TypeBannerController::class, 'create'])->name('typebanner.create');
+    Route::get('typebanner/{typebanner}/edit', [TypeBannerController::class, 'edit'])->name('typebanner.edit');
+    Route::get('typebanner/{typebanner}/show', [TypeBannerController::class, 'show'])->name('typebanner.show');
+    Route::delete('typebanner/{typebanner}/destroy', [TypeBannerController::class, 'destroy'])->name('typebanner.destroy');
 // TYPE PERIOD
-    Route::resource('typeperiod', TypePeriodController::class);
-    Route::get('typeperiod', [TypePeriodController::class, 'index'])->name('typeperiod.index');
-    Route::get('typeperiod/create', [TypePeriodController::class, 'create'])->name('typeperiod.create');
-    Route::get('typeperiod/{typeperiod}/edit', [TypePeriodController::class, 'edit'])->name('typeperiod.edit');
-    Route::get('typeperiod/{typeperiod}/show', [TypePeriodController::class, 'show'])->name('typeperiod.show');
-    Route::delete('typeperiod/{typeperiod}/destroy', [TypePeriodController::class, 'destroy'])->name('typeperiod.destroy');
     Route::get('typeperiod/restore', [TypePeriodController::class, 'restore'])->name('typeperiod.restore');
     Route::post('typeperiod_make_restore', [TypePeriodController::class, 'make_restore'])->name('typeperiod.make_restore');
     Route::get('typeperiod_export', [TypePeriodController::class, 'export'])->name('typeperiod.export');
@@ -1120,13 +1114,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeperiod_make_import', [TypePeriodController::class, 'make_import'])->name('typeperiod.make_import');
     Route::get('typeperiod/generate', [TypePeriodController::class, 'generate'])->name('typeperiod.generate');
     Route::get('typeperiod/print', [TypePeriodController::class, 'print'])->name('typeperiod.print');
+    Route::resource('typeperiod', TypePeriodController::class);
+    Route::get('typeperiod', [TypePeriodController::class, 'index'])->name('typeperiod.index');
+    Route::get('typeperiod/create', [TypePeriodController::class, 'create'])->name('typeperiod.create');
+    Route::get('typeperiod/{typeperiod}/edit', [TypePeriodController::class, 'edit'])->name('typeperiod.edit');
+    Route::get('typeperiod/{typeperiod}/show', [TypePeriodController::class, 'show'])->name('typeperiod.show');
+    Route::delete('typeperiod/{typeperiod}/destroy', [TypePeriodController::class, 'destroy'])->name('typeperiod.destroy');
 // TYPE GLOSSARY
-    Route::resource('typeglossary', TypeGlossaryController::class);
-    Route::get('typeglossary', [TypeGlossaryController::class, 'index'])->name('typeglossary.index');
-    Route::get('typeglossary/create', [TypeGlossaryController::class, 'create'])->name('typeglossary.create');
-    Route::get('typeglossary/{typeglossary}/edit', [TypeGlossaryController::class, 'edit'])->name('typeglossary.edit');
-    Route::get('typeglossary/{typeglossary}/show', [TypeGlossaryController::class, 'show'])->name('typeglossary.show');
-    Route::delete('typeglossary/{typeglossary}/destroy', [TypeGlossaryController::class, 'destroy'])->name('typeglossary.destroy');
     Route::get('typeglossary/restore', [TypeGlossaryController::class, 'restore'])->name('typeglossary.restore');
     Route::post('typeglossary_make_restore', [TypeGlossaryController::class, 'make_restore'])->name('typeglossary.make_restore');
     Route::get('typeglossary_export', [TypeGlossaryController::class, 'export'])->name('typeglossary.export');
@@ -1134,13 +1128,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeglossary_make_import', [TypeGlossaryController::class, 'make_import'])->name('typeglossary.make_import');
     Route::get('typeglossary/generate', [TypeGlossaryController::class, 'generate'])->name('typeglossary.generate');
     Route::get('typeglossary/print', [TypeGlossaryController::class, 'print'])->name('typeglossary.print');
+    Route::resource('typeglossary', TypeGlossaryController::class);
+    Route::get('typeglossary', [TypeGlossaryController::class, 'index'])->name('typeglossary.index');
+    Route::get('typeglossary/create', [TypeGlossaryController::class, 'create'])->name('typeglossary.create');
+    Route::get('typeglossary/{typeglossary}/edit', [TypeGlossaryController::class, 'edit'])->name('typeglossary.edit');
+    Route::get('typeglossary/{typeglossary}/show', [TypeGlossaryController::class, 'show'])->name('typeglossary.show');
+    Route::delete('typeglossary/{typeglossary}/destroy', [TypeGlossaryController::class, 'destroy'])->name('typeglossary.destroy');
 // TYPE SERVICE
-    Route::resource('typeservice', TypeServiceController::class);
-    Route::get('typeservice', [TypeServiceController::class, 'index'])->name('typeservice.index');
-    Route::get('typeservice/create', [TypeServiceController::class, 'create'])->name('typeservice.create');
-    Route::get('typeservice/{typeservice}/edit', [TypeServiceController::class, 'edit'])->name('typeservice.edit');
-    Route::get('typeservice/{typeservice}/show', [TypeServiceController::class, 'show'])->name('typeservice.show');
-    Route::delete('typeservice/{typeservice}/destroy', [TypeServiceController::class, 'destroy'])->name('typeservice.destroy');
     Route::get('typeservice/restore', [TypeServiceController::class, 'restore'])->name('typeservice.restore');
     Route::post('typeservice_make_restore', [TypeServiceController::class, 'make_restore'])->name('typeservice.make_restore');
     Route::get('typeservice_export', [TypeServiceController::class, 'export'])->name('typeservice.export');
@@ -1148,13 +1142,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeservice_make_import', [TypeServiceController::class, 'make_import'])->name('typeservice.make_import');
     Route::get('typeservice/generate', [TypeServiceController::class, 'generate'])->name('typeservice.generate');
     Route::get('typeservice/print', [TypeServiceController::class, 'print'])->name('typeservice.print');
+    Route::resource('typeservice', TypeServiceController::class);
+    Route::get('typeservice', [TypeServiceController::class, 'index'])->name('typeservice.index');
+    Route::get('typeservice/create', [TypeServiceController::class, 'create'])->name('typeservice.create');
+    Route::get('typeservice/{typeservice}/edit', [TypeServiceController::class, 'edit'])->name('typeservice.edit');
+    Route::get('typeservice/{typeservice}/show', [TypeServiceController::class, 'show'])->name('typeservice.show');
+    Route::delete('typeservice/{typeservice}/destroy', [TypeServiceController::class, 'destroy'])->name('typeservice.destroy');
 // TYPE PRODUCT
-    Route::resource('typeproduct', TypeProductController::class);
-    Route::get('typeproduct', [TypeProductController::class, 'index'])->name('typeproduct.index');
-    Route::get('typeproduct/create', [TypeProductController::class, 'create'])->name('typeproduct.create');
-    Route::get('typeproduct/{typeproduct}/edit', [TypeProductController::class, 'edit'])->name('typeproduct.edit');
-    Route::get('typeproduct/{typeproduct}/show', [TypeProductController::class, 'show'])->name('typeproduct.show');
-    Route::delete('typeproduct/{typeproduct}/destroy', [TypeProductController::class, 'destroy'])->name('typeproduct.destroy');
     Route::get('typeproduct/restore', [TypeProductController::class, 'restore'])->name('typeproduct.restore');
     Route::post('typeproduct_make_restore', [TypeProductController::class, 'make_restore'])->name('typeproduct.make_restore');
     Route::get('typeproduct_export', [TypeProductController::class, 'export'])->name('typeproduct.export');
@@ -1162,14 +1156,14 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeproduct_make_import', [TypeProductController::class, 'make_import'])->name('typeproduct.make_import');
     Route::get('typeproduct/generate', [TypeProductController::class, 'generate'])->name('typeproduct.generate');
     Route::get('typeproduct/print', [TypeProductController::class, 'print'])->name('typeproduct.print');
+    Route::resource('typeproduct', TypeProductController::class);
+    Route::get('typeproduct', [TypeProductController::class, 'index'])->name('typeproduct.index');
+    Route::get('typeproduct/create', [TypeProductController::class, 'create'])->name('typeproduct.create');
+    Route::get('typeproduct/{typeproduct}/edit', [TypeProductController::class, 'edit'])->name('typeproduct.edit');
+    Route::get('typeproduct/{typeproduct}/show', [TypeProductController::class, 'show'])->name('typeproduct.show');
+    Route::delete('typeproduct/{typeproduct}/destroy', [TypeProductController::class, 'destroy'])->name('typeproduct.destroy');
 
 // TYPE INVENTORY
-    Route::resource('typeinventory', TypeInventoryController::class);
-    Route::get('typeinventory', [TypeInventoryController::class, 'index'])->name('typeinventory.index');
-    Route::get('typeinventory/create', [TypeInventoryController::class, 'create'])->name('typeinventory.create');
-    Route::get('typeinventory/{typeinventory}/edit', [TypeInventoryController::class, 'edit'])->name('typeinventory.edit');
-    Route::get('typeinventory/{typeinventory}/show', [TypeInventoryController::class, 'show'])->name('typeinventory.show');
-    Route::delete('typeinventory/{typeinventory}/destroy', [TypeInventoryController::class, 'destroy'])->name('typeinventory.destroy');
     Route::get('typeinventory/restore', [TypeInventoryController::class, 'restore'])->name('typeinventory.restore');
     Route::post('typeinventory_make_restore', [TypeInventoryController::class, 'make_restore'])->name('typeinventory.make_restore');
     Route::get('typeinventory_export', [TypeInventoryController::class, 'export'])->name('typeinventory.export');
@@ -1177,14 +1171,14 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typeinventory_make_import', [TypeInventoryController::class, 'make_import'])->name('typeinventory.make_import');
     Route::get('typeinventory/generate', [TypeInventoryController::class, 'generate'])->name('typeinventory.generate');
     Route::get('typeinventory/print', [TypeInventoryController::class, 'print'])->name('typeinventory.print');
+    Route::resource('typeinventory', TypeInventoryController::class);
+    Route::get('typeinventory', [TypeInventoryController::class, 'index'])->name('typeinventory.index');
+    Route::get('typeinventory/create', [TypeInventoryController::class, 'create'])->name('typeinventory.create');
+    Route::get('typeinventory/{typeinventory}/edit', [TypeInventoryController::class, 'edit'])->name('typeinventory.edit');
+    Route::get('typeinventory/{typeinventory}/show', [TypeInventoryController::class, 'show'])->name('typeinventory.show');
+    Route::delete('typeinventory/{typeinventory}/destroy', [TypeInventoryController::class, 'destroy'])->name('typeinventory.destroy');
 
 // TYPE COMMISSION
-    Route::resource('typecommission', TypeCommissionController::class);
-    Route::get('typecommission', [TypeCommissionController::class, 'index'])->name('typecommission.index');
-    Route::get('typecommission/create', [TypeCommissionController::class, 'create'])->name('typecommission.create');
-    Route::get('typecommission/{typecommission}/edit', [TypeCommissionController::class, 'edit'])->name('typecommission.edit');
-    Route::get('typecommission/{typecommission}/show', [TypeCommissionController::class, 'show'])->name('typecommission.show');
-    Route::delete('typecommission/{typecommission}/destroy', [TypeCommissionController::class, 'destroy'])->name('typecommission.destroy');
     Route::get('typecommission/restore', [TypeCommissionController::class, 'restore'])->name('typecommission.restore');
     Route::post('typecommission_make_restore', [TypeCommissionController::class, 'make_restore'])->name('typecommission.make_restore');
     Route::get('typecommission_export', [TypeCommissionController::class, 'export'])->name('typecommission.export');
@@ -1192,13 +1186,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typecommission_make_import', [TypeCommissionController::class, 'make_import'])->name('typecommission.make_import');
     Route::get('typecommission/generate', [TypeCommissionController::class, 'generate'])->name('typecommission.generate');
     Route::get('typecommission/print', [TypeCommissionController::class, 'print'])->name('typecommission.print');
+    Route::resource('typecommission', TypeCommissionController::class);
+    Route::get('typecommission', [TypeCommissionController::class, 'index'])->name('typecommission.index');
+    Route::get('typecommission/create', [TypeCommissionController::class, 'create'])->name('typecommission.create');
+    Route::get('typecommission/{typecommission}/edit', [TypeCommissionController::class, 'edit'])->name('typecommission.edit');
+    Route::get('typecommission/{typecommission}/show', [TypeCommissionController::class, 'show'])->name('typecommission.show');
+    Route::delete('typecommission/{typecommission}/destroy', [TypeCommissionController::class, 'destroy'])->name('typecommission.destroy');
     // STRATUM
-    Route::resource('stratum', StratumController::class);
-    Route::get('stratum', [StratumController::class, 'index'])->name('stratum.index');
-    Route::get('stratum/create', [StratumController::class, 'create'])->name('stratum.create');
-    Route::get('stratum/{stratum}/edit', [StratumController::class, 'edit'])->name('stratum.edit');
-    Route::get('stratum/{stratum}/show', [StratumController::class, 'show'])->name('stratum.show');
-    Route::delete('stratum/{stratum}/destroy', [StratumController::class, 'destroy'])->name('stratum.destroy');
     Route::get('stratum/restore', [StratumController::class, 'restore'])->name('stratum.restore');
     Route::post('stratum_make_restore', [StratumController::class, 'make_restore'])->name('stratum.make_restore');
     Route::get('stratum_export', [StratumController::class, 'export'])->name('stratum.export');
@@ -1206,6 +1200,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('stratum_make_import', [StratumController::class, 'make_import'])->name('stratum.make_import');
     Route::get('stratum/generate', [StratumController::class, 'generate'])->name('stratum.generate');
     Route::get('stratum/print', [StratumController::class, 'print'])->name('stratum.print');
+    Route::resource('stratum', StratumController::class);
+    Route::get('stratum', [StratumController::class, 'index'])->name('stratum.index');
+    Route::get('stratum/create', [StratumController::class, 'create'])->name('stratum.create');
+    Route::get('stratum/{stratum}/edit', [StratumController::class, 'edit'])->name('stratum.edit');
+    Route::get('stratum/{stratum}/show', [StratumController::class, 'show'])->name('stratum.show');
+    Route::delete('stratum/{stratum}/destroy', [StratumController::class, 'destroy'])->name('stratum.destroy');
 // INVENTORY (ACTAS DINÁMICAS DE INVENTARIO DE INMUEBLES)
     Route::get('inventory/restore', [InventoryController::class, 'restore'])->name('inventory.restore');
     Route::post('inventory_make_restore', [InventoryController::class, 'make_restore'])->name('inventory.make_restore');
@@ -1222,12 +1222,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('inventory/{inventory}/show', [InventoryController::class, 'show'])->name('inventory.show.legacy');
     Route::delete('inventory/{inventory}/destroy', [InventoryController::class, 'destroy'])->name('inventory.destroy.legacy');
 // CONDITION
-    Route::resource('condition', ConditionController::class);
-    Route::get('condition', [ConditionController::class, 'index'])->name('condition.index');
-    Route::get('condition/create', [ConditionController::class, 'create'])->name('condition.create');
-    Route::get('condition/{condition}/edit', [ConditionController::class, 'edit'])->name('condition.edit');
-    Route::get('condition/{condition}/show', [ConditionController::class, 'show'])->name('condition.show');
-    Route::delete('condition/{condition}/destroy', [ConditionController::class, 'destroy'])->name('condition.destroy');
     Route::get('condition/restore', [ConditionController::class, 'restore'])->name('condition.restore');
     Route::post('condition_make_restore', [ConditionController::class, 'make_restore'])->name('condition.make_restore');
     Route::get('condition_export', [ConditionController::class, 'export'])->name('condition.export');
@@ -1235,13 +1229,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('condition_make_import', [ConditionController::class, 'make_import'])->name('condition.make_import');
     Route::get('condition/generate', [ConditionController::class, 'generate'])->name('condition.generate');
     Route::get('condition/print', [ConditionController::class, 'print'])->name('condition.print');
+    Route::resource('condition', ConditionController::class);
+    Route::get('condition', [ConditionController::class, 'index'])->name('condition.index');
+    Route::get('condition/create', [ConditionController::class, 'create'])->name('condition.create');
+    Route::get('condition/{condition}/edit', [ConditionController::class, 'edit'])->name('condition.edit');
+    Route::get('condition/{condition}/show', [ConditionController::class, 'show'])->name('condition.show');
+    Route::delete('condition/{condition}/destroy', [ConditionController::class, 'destroy'])->name('condition.destroy');
 // PUBLICATION
-    Route::resource('publication', PublicationController::class);
-    Route::get('publication', [PublicationController::class, 'index'])->name('publication.index');
-    Route::get('publication/create', [PublicationController::class, 'create'])->name('publication.create');
-    Route::get('publication/{publication}/edit', [PublicationController::class, 'edit'])->name('publication.edit');
-    Route::get('publication/{publication}/show', [PublicationController::class, 'show'])->name('publication.show');
-    Route::delete('publication/{publication}/destroy', [PublicationController::class, 'destroy'])->name('publication.destroy');
     Route::get('publication/restore', [PublicationController::class, 'restore'])->name('publication.restore');
     Route::post('publication_make_restore', [PublicationController::class, 'make_restore'])->name('publication.make_restore');
     Route::get('publication_export', [PublicationController::class, 'export'])->name('publication.export');
@@ -1249,13 +1243,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('publication_make_import', [PublicationController::class, 'make_import'])->name('publication.make_import');
     Route::get('publication/generate', [PublicationController::class, 'generate'])->name('publication.generate');
     Route::get('publication/print', [PublicationController::class, 'print'])->name('publication.print');
+    Route::resource('publication', PublicationController::class);
+    Route::get('publication', [PublicationController::class, 'index'])->name('publication.index');
+    Route::get('publication/create', [PublicationController::class, 'create'])->name('publication.create');
+    Route::get('publication/{publication}/edit', [PublicationController::class, 'edit'])->name('publication.edit');
+    Route::get('publication/{publication}/show', [PublicationController::class, 'show'])->name('publication.show');
+    Route::delete('publication/{publication}/destroy', [PublicationController::class, 'destroy'])->name('publication.destroy');
 // TYPE PEOPLE
-    Route::resource('typepeople', TypePeopleController::class);
-    Route::get('typepeople', [TypePeopleController::class, 'index'])->name('typepeople.index');
-    Route::get('typepeople/create', [TypePeopleController::class, 'create'])->name('typepeople.create');
-    Route::get('typepeople/{typepeople}/edit', [TypePeopleController::class, 'edit'])->name('typepeople.edit');
-    Route::get('typepeople/{typepeople}/show', [TypePeopleController::class, 'show'])->name('typepeople.show');
-    Route::delete('typepeople/{typepeople}/destroy', [TypePeopleController::class, 'destroy'])->name('typepeople.destroy');
     Route::get('typepeople/restore', [TypePeopleController::class, 'restore'])->name('typepeople.restore');
     Route::post('typepeople_make_restore', [TypePeopleController::class, 'make_restore'])->name('typepeople.make_restore');
     Route::get('typepeople_export', [TypePeopleController::class, 'export'])->name('typepeople.export');
@@ -1263,13 +1257,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typepeople_make_import', [TypePeopleController::class, 'make_import'])->name('typepeople.make_import');
     Route::get('typepeople/generate', [TypePeopleController::class, 'generate'])->name('typepeople.generate');
     Route::get('typepeople/print', [TypePeopleController::class, 'print'])->name('typepeople.print');
+    Route::resource('typepeople', TypePeopleController::class);
+    Route::get('typepeople', [TypePeopleController::class, 'index'])->name('typepeople.index');
+    Route::get('typepeople/create', [TypePeopleController::class, 'create'])->name('typepeople.create');
+    Route::get('typepeople/{typepeople}/edit', [TypePeopleController::class, 'edit'])->name('typepeople.edit');
+    Route::get('typepeople/{typepeople}/show', [TypePeopleController::class, 'show'])->name('typepeople.show');
+    Route::delete('typepeople/{typepeople}/destroy', [TypePeopleController::class, 'destroy'])->name('typepeople.destroy');
 // TYPE AREA
-    Route::resource('typearea', TypeAreaController::class);
-    Route::get('typearea', [TypeAreaController::class, 'index'])->name('typearea.index');
-    Route::get('typearea/create', [TypeAreaController::class, 'create'])->name('typearea.create');
-    Route::get('typearea/{typearea}/edit', [TypeAreaController::class, 'edit'])->name('typearea.edit');
-    Route::get('typearea/{typearea}/show', [TypeAreaController::class, 'show'])->name('typearea.show');
-    Route::delete('typearea/{typearea}/destroy', [TypeAreaController::class, 'destroy'])->name('typearea.destroy');
     Route::get('typearea/restore', [TypeAreaController::class, 'restore'])->name('typearea.restore');
     Route::post('typearea_make_restore', [TypeAreaController::class, 'make_restore'])->name('typearea.make_restore');
     Route::get('typearea_export', [TypeAreaController::class, 'export'])->name('typearea.export');
@@ -1277,13 +1271,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typearea_make_import', [TypeAreaController::class, 'make_import'])->name('typearea.make_import');
     Route::get('typearea/generate', [TypeAreaController::class, 'generate'])->name('typearea.generate');
     Route::get('typearea/print', [TypeAreaController::class, 'print'])->name('typearea.print');
+    Route::resource('typearea', TypeAreaController::class);
+    Route::get('typearea', [TypeAreaController::class, 'index'])->name('typearea.index');
+    Route::get('typearea/create', [TypeAreaController::class, 'create'])->name('typearea.create');
+    Route::get('typearea/{typearea}/edit', [TypeAreaController::class, 'edit'])->name('typearea.edit');
+    Route::get('typearea/{typearea}/show', [TypeAreaController::class, 'show'])->name('typearea.show');
+    Route::delete('typearea/{typearea}/destroy', [TypeAreaController::class, 'destroy'])->name('typearea.destroy');
 // TYPE COMPLEX
-    Route::resource('typecomplex', TypeComplexController::class);
-    Route::get('typecomplex', [TypeComplexController::class, 'index'])->name('typecomplex.index');
-    Route::get('typecomplex/create', [TypeComplexController::class, 'create'])->name('typecomplex.create');
-    Route::get('typecomplex/{typecomplex}/edit', [TypeComplexController::class, 'edit'])->name('typecomplex.edit');
-    Route::get('typecomplex/{typecomplex}/show', [TypeComplexController::class, 'show'])->name('typecomplex.show');
-    Route::delete('typecomplex/{typecomplex}/destroy', [TypeComplexController::class, 'destroy'])->name('typecomplex.destroy');
     Route::get('typecomplex/restore', [TypeComplexController::class, 'restore'])->name('typecomplex.restore');
     Route::post('typecomplex_make_restore', [TypeComplexController::class, 'make_restore'])->name('typecomplex.make_restore');
     Route::get('typecomplex_export', [TypeComplexController::class, 'export'])->name('typecomplex.export');
@@ -1291,13 +1285,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typecomplex_make_import', [TypeComplexController::class, 'make_import'])->name('typecomplex.make_import');
     Route::get('typecomplex/generate', [TypeComplexController::class, 'generate'])->name('typecomplex.generate');
     Route::get('typecomplex/print', [TypeComplexController::class, 'print'])->name('typecomplex.print');
+    Route::resource('typecomplex', TypeComplexController::class);
+    Route::get('typecomplex', [TypeComplexController::class, 'index'])->name('typecomplex.index');
+    Route::get('typecomplex/create', [TypeComplexController::class, 'create'])->name('typecomplex.create');
+    Route::get('typecomplex/{typecomplex}/edit', [TypeComplexController::class, 'edit'])->name('typecomplex.edit');
+    Route::get('typecomplex/{typecomplex}/show', [TypeComplexController::class, 'show'])->name('typecomplex.show');
+    Route::delete('typecomplex/{typecomplex}/destroy', [TypeComplexController::class, 'destroy'])->name('typecomplex.destroy');
 // TYPE PUBLICATION
-    Route::resource('typepublication', TypePublicationController::class);
-    Route::get('typepublication', [TypePublicationController::class, 'index'])->name('typepublication.index');
-    Route::get('typepublication/create', [TypePublicationController::class, 'create'])->name('typepublication.create');
-    Route::get('typepublication/{typepublication}/edit', [TypePublicationController::class, 'edit'])->name('typepublication.edit');
-    Route::get('typepublication/{typepublication}/show', [TypePublicationController::class, 'show'])->name('typepublication.show');
-    Route::delete('typepublication/{typepublication}/destroy', [TypePublicationController::class, 'destroy'])->name('typepublication.destroy');
     Route::get('typepublication/restore', [TypePublicationController::class, 'restore'])->name('typepublication.restore');
     Route::post('typepublication_make_restore', [TypePublicationController::class, 'make_restore'])->name('typepublication.make_restore');
     Route::get('typepublication_export', [TypePublicationController::class, 'export'])->name('typepublication.export');
@@ -1305,13 +1299,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typepublication_make_import', [TypePublicationController::class, 'make_import'])->name('typepublication.make_import');
     Route::get('typepublication/generate', [TypePublicationController::class, 'generate'])->name('typepublication.generate');
     Route::get('typepublication/print', [TypePublicationController::class, 'print'])->name('typepublication.print');
+    Route::resource('typepublication', TypePublicationController::class);
+    Route::get('typepublication', [TypePublicationController::class, 'index'])->name('typepublication.index');
+    Route::get('typepublication/create', [TypePublicationController::class, 'create'])->name('typepublication.create');
+    Route::get('typepublication/{typepublication}/edit', [TypePublicationController::class, 'edit'])->name('typepublication.edit');
+    Route::get('typepublication/{typepublication}/show', [TypePublicationController::class, 'show'])->name('typepublication.show');
+    Route::delete('typepublication/{typepublication}/destroy', [TypePublicationController::class, 'destroy'])->name('typepublication.destroy');
 // BUSINESS
-    Route::resource('business', BusinessController::class);
-    Route::get('business', [BusinessController::class, 'index'])->name('business.index');
-    Route::get('business/create', [BusinessController::class, 'create'])->name('business.create');
-    Route::get('business/{business}/edit', [BusinessController::class, 'edit'])->name('business.edit');
-    Route::get('business/{business}/show', [BusinessController::class, 'show'])->name('business.show');
-    Route::delete('business/{business}/destroy', [BusinessController::class, 'destroy'])->name('business.destroy');
     Route::get('business/restore', [BusinessController::class, 'restore'])->name('business.restore');
     Route::post('business_make_restore', [BusinessController::class, 'make_restore'])->name('business.make_restore');
     Route::get('business_export', [BusinessController::class, 'export'])->name('business.export');
@@ -1319,13 +1313,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('business_make_import', [BusinessController::class, 'make_import'])->name('business.make_import');
     Route::get('business/generate', [BusinessController::class, 'generate'])->name('business.generate');
     Route::get('business/print', [BusinessController::class, 'print'])->name('business.print');
+    Route::resource('business', BusinessController::class);
+    Route::get('business', [BusinessController::class, 'index'])->name('business.index');
+    Route::get('business/create', [BusinessController::class, 'create'])->name('business.create');
+    Route::get('business/{business}/edit', [BusinessController::class, 'edit'])->name('business.edit');
+    Route::get('business/{business}/show', [BusinessController::class, 'show'])->name('business.show');
+    Route::delete('business/{business}/destroy', [BusinessController::class, 'destroy'])->name('business.destroy');
 // CONTRACT
-    Route::resource('contract', ContractController::class);
-    Route::get('contract', [ContractController::class, 'index'])->name('contract.index');
-    Route::get('contract/create', [ContractController::class, 'create'])->name('contract.create');
-    Route::get('contract/{contract}/edit', [ContractController::class, 'edit'])->name('contract.edit');
-    Route::get('contract/{contract}/show', [ContractController::class, 'show'])->name('contract.show');
-    Route::delete('contract/{contract}/destroy', [ContractController::class, 'destroy'])->name('contract.destroy');
     Route::get('contract/restore', [ContractController::class, 'restore'])->name('contract.restore');
     Route::post('contract_make_restore', [ContractController::class, 'make_restore'])->name('contract.make_restore');
     Route::get('contract_export', [ContractController::class, 'export'])->name('contract.export');
@@ -1333,13 +1327,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('contract_make_import', [ContractController::class, 'make_import'])->name('contract.make_import');
     Route::get('contract/generate', [ContractController::class, 'generate'])->name('contract.generate');
     Route::get('contract/print', [ContractController::class, 'print'])->name('contract.print');
+    Route::resource('contract', ContractController::class);
+    Route::get('contract', [ContractController::class, 'index'])->name('contract.index');
+    Route::get('contract/create', [ContractController::class, 'create'])->name('contract.create');
+    Route::get('contract/{contract}/edit', [ContractController::class, 'edit'])->name('contract.edit');
+    Route::get('contract/{contract}/show', [ContractController::class, 'show'])->name('contract.show');
+    Route::delete('contract/{contract}/destroy', [ContractController::class, 'destroy'])->name('contract.destroy');
 // FORMAT
-    Route::resource('format', FormatController::class);
-    Route::get('format', [FormatController::class, 'index'])->name('format.index');
-    Route::get('format/create', [FormatController::class, 'create'])->name('format.create');
-    Route::get('format/{format}/edit', [FormatController::class, 'edit'])->name('format.edit');
-    Route::get('format/{format}/show', [FormatController::class, 'show'])->name('format.show');
-    Route::delete('format/{format}/destroy', [FormatController::class, 'destroy'])->name('format.destroy');
     Route::get('format/restore', [FormatController::class, 'restore'])->name('format.restore');
     Route::post('format_make_restore', [FormatController::class, 'make_restore'])->name('format.make_restore');
     Route::get('format_export', [FormatController::class, 'export'])->name('format.export');
@@ -1347,13 +1341,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('format_make_import', [FormatController::class, 'make_import'])->name('format.make_import');
     Route::get('format/generate', [FormatController::class, 'generate'])->name('format.generate');
     Route::get('format/print', [FormatController::class, 'print'])->name('format.print');
+    Route::resource('format', FormatController::class);
+    Route::get('format', [FormatController::class, 'index'])->name('format.index');
+    Route::get('format/create', [FormatController::class, 'create'])->name('format.create');
+    Route::get('format/{format}/edit', [FormatController::class, 'edit'])->name('format.edit');
+    Route::get('format/{format}/show', [FormatController::class, 'show'])->name('format.show');
+    Route::delete('format/{format}/destroy', [FormatController::class, 'destroy'])->name('format.destroy');
 // SUGGESTION
-    Route::resource('suggestion', SuggestionController::class);
-    Route::get('suggestion', [SuggestionController::class, 'index'])->name('suggestion.index');
-    Route::get('suggestion/create', [SuggestionController::class, 'create'])->name('suggestion.create');
-    Route::get('suggestion/{suggestion}/edit', [SuggestionController::class, 'edit'])->name('suggestion.edit');
-    Route::get('suggestion/{suggestion}/show', [SuggestionController::class, 'show'])->name('suggestion.show');
-    Route::delete('suggestion/{suggestion}/destroy', [SuggestionController::class, 'destroy'])->name('suggestion.destroy');
     Route::get('suggestion/restore', [SuggestionController::class, 'restore'])->name('suggestion.restore');
     Route::post('suggestion_make_restore', [SuggestionController::class, 'make_restore'])->name('suggestion.make_restore');
     Route::get('suggestion_export', [SuggestionController::class, 'export'])->name('suggestion.export');
@@ -1361,13 +1355,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('suggestion_make_import', [SuggestionController::class, 'make_import'])->name('suggestion.make_import');
     Route::get('suggestion/generate', [SuggestionController::class, 'generate'])->name('suggestion.generate');
     Route::get('suggestion/print', [SuggestionController::class, 'print'])->name('suggestion.print');
+    Route::resource('suggestion', SuggestionController::class);
+    Route::get('suggestion', [SuggestionController::class, 'index'])->name('suggestion.index');
+    Route::get('suggestion/create', [SuggestionController::class, 'create'])->name('suggestion.create');
+    Route::get('suggestion/{suggestion}/edit', [SuggestionController::class, 'edit'])->name('suggestion.edit');
+    Route::get('suggestion/{suggestion}/show', [SuggestionController::class, 'show'])->name('suggestion.show');
+    Route::delete('suggestion/{suggestion}/destroy', [SuggestionController::class, 'destroy'])->name('suggestion.destroy');
 // MESSAGE
-    Route::resource('message', MessageController::class);
-    Route::get('message', [MessageController::class, 'index'])->name('message.index');
-    Route::get('message/create', [MessageController::class, 'create'])->name('message.create');
-    Route::get('message/{message}/edit', [MessageController::class, 'edit'])->name('message.edit');
-    Route::get('message/{message}/show', [MessageController::class, 'show'])->name('message.show');
-    Route::delete('message/{message}/destroy', [MessageController::class, 'destroy'])->name('message.destroy');
     Route::get('message/restore', [MessageController::class, 'restore'])->name('message.restore');
     Route::post('message_make_restore', [MessageController::class, 'make_restore'])->name('message.make_restore');
     Route::get('message_export', [MessageController::class, 'export'])->name('message.export');
@@ -1375,6 +1369,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('message_make_import', [MessageController::class, 'make_import'])->name('message.make_import');
     Route::get('message/generate', [MessageController::class, 'generate'])->name('message.generate');
     Route::get('message/print', [MessageController::class, 'print'])->name('message.print');
+    Route::resource('message', MessageController::class);
+    Route::get('message', [MessageController::class, 'index'])->name('message.index');
+    Route::get('message/create', [MessageController::class, 'create'])->name('message.create');
+    Route::get('message/{message}/edit', [MessageController::class, 'edit'])->name('message.edit');
+    Route::get('message/{message}/show', [MessageController::class, 'show'])->name('message.show');
+    Route::delete('message/{message}/destroy', [MessageController::class, 'destroy'])->name('message.destroy');
 // NOTIFICATION
     Route::get('notification/inbox', [NotificationController::class, 'inbox'])->name('notification.inbox');
     Route::post('notification/run-migration', [NotificationController::class, 'runMigration'])->name('notification.run_migration');
@@ -1388,12 +1388,6 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('notification/{notification}/show', [NotificationController::class, 'show'])->name('notification.show_legacy');
     Route::delete('notification/{notification}/destroy', [NotificationController::class, 'destroy'])->name('notification.destroy_legacy');
 // TYPE NOTIFICATION
-    Route::resource('typenotification', TypeNotificationController::class);
-    Route::get('typenotification', [TypeNotificationController::class, 'index'])->name('typenotification.index');
-    Route::get('typenotification/create', [TypeNotificationController::class, 'create'])->name('typenotification.create');
-    Route::get('typenotification/{typenotification}/edit', [TypeNotificationController::class, 'edit'])->name('typenotification.edit');
-    Route::get('typenotification/{typenotification}/show', [TypeNotificationController::class, 'show'])->name('typenotification.show');
-    Route::delete('typenotification/{typenotification}/destroy', [TypeNotificationController::class, 'destroy'])->name('typenotification.destroy');
     Route::get('typenotification/restore', [TypeNotificationController::class, 'restore'])->name('typenotification.restore');
     Route::post('typenotification_make_restore', [TypeNotificationController::class, 'make_restore'])->name('typenotification.make_restore');
     Route::get('typenotification_export', [TypeNotificationController::class, 'export'])->name('typenotification.export');
@@ -1401,13 +1395,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('typenotification_make_import', [TypeNotificationController::class, 'make_import'])->name('typenotification.make_import');
     Route::get('typenotification/generate', [TypeNotificationController::class, 'generate'])->name('typenotification.generate');
     Route::get('typenotification/print', [TypeNotificationController::class, 'print'])->name('typenotification.print');
+    Route::resource('typenotification', TypeNotificationController::class);
+    Route::get('typenotification', [TypeNotificationController::class, 'index'])->name('typenotification.index');
+    Route::get('typenotification/create', [TypeNotificationController::class, 'create'])->name('typenotification.create');
+    Route::get('typenotification/{typenotification}/edit', [TypeNotificationController::class, 'edit'])->name('typenotification.edit');
+    Route::get('typenotification/{typenotification}/show', [TypeNotificationController::class, 'show'])->name('typenotification.show');
+    Route::delete('typenotification/{typenotification}/destroy', [TypeNotificationController::class, 'destroy'])->name('typenotification.destroy');
 // MODULE
-    Route::resource('module', ModuleController::class);
-    Route::get('module', [ModuleController::class, 'index'])->name('module.index');
-    Route::get('module/create', [ModuleController::class, 'create'])->name('module.create');
-    Route::get('module/{module}/edit', [ModuleController::class, 'edit'])->name('module.edit');
-    Route::get('module/{module}/show', [ModuleController::class, 'show'])->name('module.show');
-    Route::delete('module/{module}/destroy', [ModuleController::class, 'destroy'])->name('module.destroy');
     Route::get('module/restore', [ModuleController::class, 'restore'])->name('module.restore');
     Route::post('module_make_restore', [ModuleController::class, 'make_restore'])->name('module.make_restore');
     Route::get('module_export', [ModuleController::class, 'export'])->name('module.export');
@@ -1415,13 +1409,13 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('module_make_import', [ModuleController::class, 'make_import'])->name('module.make_import');
     Route::get('module/generate', [ModuleController::class, 'generate'])->name('module.generate');
     Route::get('module/print', [ModuleController::class, 'print'])->name('module.print');
+    Route::resource('module', ModuleController::class);
+    Route::get('module', [ModuleController::class, 'index'])->name('module.index');
+    Route::get('module/create', [ModuleController::class, 'create'])->name('module.create');
+    Route::get('module/{module}/edit', [ModuleController::class, 'edit'])->name('module.edit');
+    Route::get('module/{module}/show', [ModuleController::class, 'show'])->name('module.show');
+    Route::delete('module/{module}/destroy', [ModuleController::class, 'destroy'])->name('module.destroy');
 // PRODUCT
-    Route::resource('product', ProductController::class);
-    Route::get('product', [ProductController::class, 'index'])->name('product.index');
-    Route::get('product/create', [ProductController::class, 'create'])->name('product.create');
-    Route::get('product/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
-    Route::get('product/{product}/show', [ProductController::class, 'show'])->name('product.show');
-    Route::delete('product/{product}/destroy', [ProductController::class, 'destroy'])->name('product.destroy');
     Route::get('product/restore', [ProductController::class, 'restore'])->name('product.restore');
     Route::post('product_make_restore', [ProductController::class, 'make_restore'])->name('product.make_restore');
     Route::get('product_export', [ProductController::class, 'export'])->name('product.export');
@@ -1429,6 +1423,12 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('product_make_import', [ProductController::class, 'make_import'])->name('product.make_import');
     Route::get('product/generate', [ProductController::class, 'generate'])->name('product.generate');
     Route::get('product/print', [ProductController::class, 'print'])->name('product.print');
+    Route::resource('product', ProductController::class);
+    Route::get('product', [ProductController::class, 'index'])->name('product.index');
+    Route::get('product/create', [ProductController::class, 'create'])->name('product.create');
+    Route::get('product/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
+    Route::get('product/{product}/show', [ProductController::class, 'show'])->name('product.show');
+    Route::delete('product/{product}/destroy', [ProductController::class, 'destroy'])->name('product.destroy');
 // PROPERTY
     Route::get('property/print', [PropertyController::class, 'print'])->name('property.print');
     Route::get('property/generate', [PropertyController::class, 'generate'])->name('property.generate');

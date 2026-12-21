@@ -81,10 +81,7 @@ class CategoryController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $category->image = $namePhoto;
         }
         $category->save();
@@ -136,10 +133,7 @@ class CategoryController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $category->image = $namePhoto;
         }
         $category->update();
@@ -160,20 +154,14 @@ class CategoryController extends Controller
         return response()->json(['success' => true, 'message' => "Categoría eliminada exitosamente."], 200);
     }
 
-    public function restore(Category $category, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.category.restore', [
-            'categories' => Category::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Category::class, 'Categorías de Inmuebles', 'backoffice.category.index', 'backoffice.category.make_restore');
     }
 
-    public function make_restore(Category $category, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-category', $user);
-        $category->restore();
-        alert('Éxito','Categoria restaurada','success');
-        return redirect()->route('backoffice.category.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Category::class, 'backoffice.category.index', 'Categorías de Inmuebles', $id);
     }
 
     public function forcedelete(Category $category)
@@ -181,9 +169,9 @@ class CategoryController extends Controller
         //
     }
 
-    public function print(Category $category)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.category.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

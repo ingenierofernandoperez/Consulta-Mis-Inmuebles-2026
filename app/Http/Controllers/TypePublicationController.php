@@ -133,20 +133,14 @@ class TypePublicationController extends Controller
         return redirect()->route('backoffice.typepublication.index');
     }
 
-    public function restore(TypePublication $typepublication, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typepublication.restore', [
-            'typepublications' => TypePublication::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypePublication::class, 'Tipos de Publicación', 'backoffice.typepublication.index', 'backoffice.typepublication.make_restore');
     }
 
-    public function make_restore(TypePublication $typepublication, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typepublication', $user);
-        $typepublication->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.typepublication.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypePublication::class, 'backoffice.typepublication.index', 'Tipos de Publicación', $id);
     }
 
     public function forcedelete(TypePublication $typepublication)
@@ -154,9 +148,9 @@ class TypePublicationController extends Controller
         //
     }
 
-    public function print(TypePublication $typepublication)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typepublication.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

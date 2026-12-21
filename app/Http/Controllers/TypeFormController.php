@@ -83,7 +83,7 @@ class TypeFormController extends Controller
     public function store(StoreRequest $request, TypeForm $typeform)
     {
         $typeform = $typeform->store($request);
-        return redirect()->route('theme.backoffice.typeform.show', $typeform);
+        return redirect()->route('backoffice.typeform.show', $typeform);
     }
 
     /**
@@ -140,9 +140,14 @@ class TypeFormController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo Formulario eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeForm $typeform)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeForm::class, 'Tipos de Formulario', 'backoffice.typeform.index', 'backoffice.typeform.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeForm::class, 'backoffice.typeform.index', 'Tipos de Formulario', $id);
     }
 
     public function forcedelete(TypeForm $typeform)
@@ -150,14 +155,14 @@ class TypeFormController extends Controller
         //
     }
 
-    public function print(TypeForm $typeform)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeform.index', ['auto_print' => 1]);
     }
 
-    public function generate(TypeForm $typeform)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.typeform.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -170,7 +175,7 @@ class TypeFormController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new TypeFormImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.typeform.index');
+        return redirect()->route('backoffice.typeform.index');
         alert('Éxito','Tipo de Formularioes importados','success');
     }
 
@@ -178,7 +183,7 @@ class TypeFormController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new TypeFormExport, 'Tipo de Formularios.xlsx');
-        return redirect()->route('theme.backoffice.typeform.index');
+        return redirect()->route('backoffice.typeform.index');
         alert('Éxito','Tipo de Formularioes exportados','success');
     }
 }

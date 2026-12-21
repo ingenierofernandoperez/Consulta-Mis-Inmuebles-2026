@@ -81,10 +81,7 @@ class SaleController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/sales/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $sale->image = $namePhoto;
         }
         $sale->save();
@@ -136,10 +133,7 @@ class SaleController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/sales/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $sale->image = $namePhoto;
         }
         $sale->update();
@@ -160,20 +154,14 @@ class SaleController extends Controller
         return response()->json(['success' => true, 'message' => "Venta eliminada exitosamente."], 200);
     }
 
-    public function restore(Sale $sale, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.sale.restore', [
-            'sales' => Sale::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Sale::class, 'Ventas', 'backoffice.sale.index', 'backoffice.sale.make_restore');
     }
 
-    public function make_restore(Sale $sale, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-sale', $user);
-        $sale->restore();
-        alert('Éxito','Venta restaurada','success');
-        return redirect()->route('backoffice.sale.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Sale::class, 'backoffice.sale.index', 'Ventas', $id);
     }
 
     public function forcedelete(Sale $sale)
@@ -181,9 +169,9 @@ class SaleController extends Controller
         //
     }
 
-    public function print(Sale $sale)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.sale.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

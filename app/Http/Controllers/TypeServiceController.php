@@ -81,10 +81,7 @@ class TypeServiceController extends Controller
             $nameImage = $typeservice->slug.'.'.$image->getClientOriginalExtension();
             $routeImageImage = 'typeservices/images/';
             $typeServiceImage = $image->move($routeImageImage, $nameImage);
-            Image::make($typeServiceImage)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($typeServiceImage);
+            \App\Support\BackofficeCrudHelper::safeResize($typeServiceImage, 200, 200);
             $typeservice->icon = $nameImage;
         }
         $typeservice->save();
@@ -135,10 +132,7 @@ class TypeServiceController extends Controller
             $namePhoto = $typeservice->slug.'.'.$icon->getClientOriginalExtension();
             $routeImagePhoto = 'typeservices/images/';
             $userPhoto = $icon->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, 200, 200);
             $typeservice->icon = $namePhoto;
         }
         $typeservice->update();
@@ -158,20 +152,14 @@ class TypeServiceController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Servicio eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeService $typeservice, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeservice.restore', [
-            'typeservices' => TypeService::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeService::class, 'Tipos de Servicio', 'backoffice.typeservice.index', 'backoffice.typeservice.make_restore');
     }
 
-    public function make_restore(TypeService $typeservice, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeservice', $user);
-        $typeservice->restore();
-        alert('Éxito','El tipo de servicio se ha restaurado','success');
-        return redirect()->route('backoffice.typeservice.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeService::class, 'backoffice.typeservice.index', 'Tipos de Servicio', $id);
     }
 
     public function forcedelete(TypeService $typeservice)
@@ -179,9 +167,9 @@ class TypeServiceController extends Controller
         //
     }
 
-    public function print(TypeService $typeservice)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeservice.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

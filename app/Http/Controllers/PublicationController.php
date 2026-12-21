@@ -133,20 +133,14 @@ class PublicationController extends Controller
         return redirect()->route('backoffice.publication.index');
     }
 
-    public function restore(Publication $publication, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.publication.restore', [
-            'publications' => Publication::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Publication::class, 'Publicaciones', 'backoffice.publication.index', 'backoffice.publication.make_restore');
     }
 
-    public function make_restore(Publication $publication, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-publication', $user);
-        $publication->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.publication.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Publication::class, 'backoffice.publication.index', 'Publicaciones', $id);
     }
 
     public function forcedelete(Publication $publication)
@@ -154,9 +148,9 @@ class PublicationController extends Controller
         //
     }
 
-    public function print(Publication $publication)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.publication.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

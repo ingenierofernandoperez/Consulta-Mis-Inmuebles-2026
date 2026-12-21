@@ -450,8 +450,190 @@
         });
     }
 
+    // 4. Constructor estándar reusable window.cmiDataTableConfig(opts) para módulos modernos
+    window.cmiDataTableConfig = function (opts) {
+        opts = opts || {};
+        var baseButtons = [
+            { extend: 'pdfHtml5', className: 'dt-button cmi-dtb-pdf', text: 'PDF' },
+            { extend: 'excelHtml5', className: 'dt-button cmi-dtb-excel', text: 'Excel' },
+            { extend: 'csvHtml5', className: 'dt-button cmi-dtb-csv', text: 'CSV' },
+            { extend: 'print', className: 'dt-button cmi-dtb-print', text: 'Imprimir' },
+            { extend: 'copyHtml5', className: 'dt-button cmi-dtb-copy', text: 'Copiar' },
+            'colvis',
+            'pageLength'
+        ];
+        if (opts.createUrl) {
+            baseButtons.unshift({
+                text: opts.createLabel || 'Ingresar',
+                className: 'dt-button cmi-dtb-create',
+                action: function () { window.location.href = opts.createUrl; }
+            });
+        }
+        return jQuery.extend(true, {
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            dom: 'Bfrtip',
+            pageLength: opts.pageLength || 15,
+            lengthMenu: [[10, 15, 25, 50, 100, -1], ['10', '15', '25', '50', '100', 'Todos']],
+            buttons: opts.buttons || baseButtons,
+            language: { url: @json(asset('assets/backoffice/js/scripts/es_es.json')) }
+        }, opts);
+    };
+
+    // 5. Inyectar funciones adicionales unificadas (Recargar, Limpiar Filtros, Papelera) en TODOS los DataTables
+    function injectExtraToolbarActions(wrap, dtInstance) {
+        if (!wrap) return;
+        var bar = wrap.querySelector('.dt-buttons');
+        if (!bar || bar.getAttribute('data-cmi-extras') === '1') return;
+        bar.setAttribute('data-cmi-extras', '1');
+
+        // Botón Recargar (AJAX sin refrescar página)
+        var btnReload = document.createElement('button');
+        btnReload.type = 'button';
+        btnReload.className = 'dt-button cmi-dtb-reload';
+        btnReload.setAttribute('data-cmi-std', '1');
+        btnReload.title = 'Actualizar registros sin recargar la página';
+        btnReload.innerHTML = '<i class="material-icons">refresh</i><span>Recargar</span>';
+        btnReload.addEventListener('click', function () {
+            if (dtInstance && dtInstance.ajax && dtInstance.ajax.url()) {
+                dtInstance.ajax.reload(null, false);
+                if (window.Swal && Swal.fire) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Tabla actualizada', showConfirmButton: false, timer: 1400 });
+                }
+            } else {
+                window.location.reload();
+            }
+        });
+        bar.appendChild(btnReload);
+
+        // Botón Limpiar Filtros / Búsqueda
+        var btnClear = document.createElement('button');
+        btnClear.type = 'button';
+        btnClear.className = 'dt-button cmi-dtb-clear';
+        btnClear.setAttribute('data-cmi-std', '1');
+        btnClear.title = 'Limpiar búsqueda y restaurar columnas visibles';
+        btnClear.innerHTML = '<i class="material-icons">clear_all</i><span>Limpiar</span>';
+        btnClear.addEventListener('click', function () {
+            if (dtInstance) {
+                dtInstance.search('').columns().search('');
+                try { dtInstance.columns().visible(true); } catch (e) {}
+                dtInstance.draw();
+            }
+        });
+        bar.appendChild(btnClear);
+
+        // Si el módulo tiene enlace "Restaurar" en el menú Acciones (#dropdown1), añadir botón directo Papelera
+        var dd = document.getElementById('dropdown1');
+        if (dd) {
+            var links = dd.querySelectorAll('a[href]');
+            for (var i = 0; i < links.length; i++) {
+                var txt = (links[i].textContent || '').trim().toLowerCase();
+                var href = links[i].getAttribute('href') || '';
+                if (txt.indexOf('restaurar') !== -1 && href && href !== '#' && !bar.querySelector('.cmi-dtb-trash')) {
+                    var btnTrash = document.createElement('a');
+                    btnTrash.href = href;
+                    btnTrash.className = 'dt-button cmi-dtb-trash';
+                    btnTrash.setAttribute('data-cmi-std', '1');
+                    btnTrash.title = 'Ver registros eliminados y restaurar';
+                    btnTrash.innerHTML = '<i class="material-icons">restore_from_trash</i><span>Papelera</span>';
+                    bar.appendChild(btnTrash);
+                    break;
+                }
+            }
+        }
+    }
+
+    // 6. Auto-Modernización del Encabezado para los 60+ módulos legacy (sin .cmi-bo-hero)
+    function upgradeLegacyHeader() {
+        var bc = document.getElementById('breadcrumbs-wrapper');
+        if (!bc || bc.getAttribute('data-cmi-upgraded') === '1') return;
+        if (document.querySelector('.cmi-bo-hero')) return; // Ya tiene hero moderno
+
+        bc.classList.add('cmi-legacy-upgraded');
+        bc.setAttribute('data-cmi-upgraded', '1');
+
+        // Extraer accesos rápidos de Ingresar y Restaurar del dropdown #dropdown1
+        var dd = document.getElementById('dropdown1');
+        var inner = bc.querySelector('.cmi-bc-inner');
+        if (!dd || !inner) return;
+
+        var createHref = null, restoreHref = null;
+        dd.querySelectorAll('a[href]').forEach(function (a) {
+            var t = (a.textContent || '').trim().toLowerCase();
+            var h = a.getAttribute('href') || '';
+            if (!h || h === '#') return;
+            if (!createHref && (t === 'ingresar' || t.indexOf('nuevo') !== -1 || t.indexOf('crear') !== -1)) createHref = h;
+            if (!restoreHref && t.indexOf('restaurar') !== -1) restoreHref = h;
+        });
+
+        var actionsParent = dd.parentElement;
+        if (actionsParent && (createHref || restoreHref)) {
+            var wrap = document.createElement('div');
+            wrap.className = 'cmi-bc-quick-wrap';
+            if (createHref) {
+                var aC = document.createElement('a');
+                aC.href = createHref;
+                aC.className = 'cmi-bc-quick-btn';
+                aC.innerHTML = '<i class="material-icons">add_circle</i><span>Ingresar</span>';
+                wrap.appendChild(aC);
+            }
+            if (restoreHref) {
+                var aR = document.createElement('a');
+                aR.href = restoreHref;
+                aR.className = 'cmi-bc-quick-btn is-amber';
+                aR.innerHTML = '<i class="material-icons">restore_from_trash</i><span>Papelera</span>';
+                wrap.appendChild(aR);
+            }
+            actionsParent.insertBefore(wrap, actionsParent.firstChild);
+            actionsParent.style.display = 'flex';
+            actionsParent.style.alignItems = 'center';
+            actionsParent.style.gap = '8px';
+            actionsParent.style.flexWrap = 'wrap';
+        }
+    }
+
+    // 7. Compatibilidad universal SweetAlert2 v11 para módulos legacy que revisan `result.value`
+    function patchSweetAlert2Compat() {
+        if (typeof window.Swal === 'undefined' || !window.Swal.fire || window.Swal.__cmiPatched) return;
+        var origFire = window.Swal.fire.bind(window.Swal);
+        window.Swal.fire = function () {
+            var p = origFire.apply(window.Swal, arguments);
+            if (p && typeof p.then === 'function') {
+                return p.then(function (res) {
+                    if (res && typeof res === 'object' && res.isConfirmed && typeof res.value === 'undefined') {
+                        res.value = true;
+                    }
+                    return res;
+                });
+            }
+            return p;
+        };
+        window.Swal.__cmiPatched = true;
+    }
+
+    // 8. Disparador automático para rutas legacy /print (?auto_print=1) y /generate (?auto_pdf=1)
+    function checkAutoExportTrigger(wrap) {
+        if (window.__cmiAutoExportFired) return;
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('auto_pdf') === '1') {
+            var pdfBtn = (wrap || document).querySelector('.dt-buttons .cmi-dtb-pdf');
+            if (pdfBtn) {
+                window.__cmiAutoExportFired = true;
+                setTimeout(function () { pdfBtn.click(); }, 700);
+            }
+        } else if (params.get('auto_print') === '1') {
+            var prtBtn = (wrap || document).querySelector('.dt-buttons .cmi-dtb-print');
+            if (prtBtn) {
+                window.__cmiAutoExportFired = true;
+                setTimeout(function () { prtBtn.click(); }, 700);
+            }
+        }
+    }
+
     // Ejecutar parches de inmediato (antes de DOMContentLoaded)
     patchDataTablesExtensions();
+    patchSweetAlert2Compat();
 
     if (typeof jQuery !== 'undefined') {
         jQuery(document).on('preInit.dt', function () {
@@ -459,14 +641,20 @@
         });
         jQuery(document).on('init.dt draw.dt buttons-action.dt column-visibility.dt length.dt', function (e, settings) {
             var wrap = settings && settings.nTableWrapper ? settings.nTableWrapper : document;
+            var dtApi = settings ? new jQuery.fn.dataTable.Api(settings) : null;
             standardizeToolbarButtons(wrap);
+            injectExtraToolbarActions(wrap, dtApi);
             standardizeRowActions(wrap);
+            if (e.type === 'draw') checkAutoExportTrigger(wrap);
         });
         jQuery(function () {
             patchDataTablesExtensions();
+            patchSweetAlert2Compat();
+            upgradeLegacyHeader();
             standardizeToolbarButtons(document);
             standardizeRowActions(document);
             setTimeout(function () {
+                upgradeLegacyHeader();
                 standardizeToolbarButtons(document);
                 standardizeRowActions(document);
             }, 600);

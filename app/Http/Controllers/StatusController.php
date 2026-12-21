@@ -84,10 +84,7 @@ class StatusController extends Controller
             $namePhoto = $request->slug.'.'.$watermark->getClientOriginalExtension();
             $routeImagePhoto = 'images/status/watermarks/';
             $statusPhoto = $watermark->move($routeImagePhoto, $namePhoto);
-            Image::make($statusPhoto)->resize(900, 250, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($statusPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($statusPhoto, 900, 250);
             $status->watermark = $namePhoto;
             $status->save();
         }
@@ -138,10 +135,7 @@ class StatusController extends Controller
             $namePhoto = $request->slug.'.'.$watermark->getClientOriginalExtension();
             $routeImagePhoto = 'images/status/watermarks/';
             $statusPhoto = $watermark->move($routeImagePhoto, $namePhoto);
-            Image::make($statusPhoto)->resize(900, 250, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($statusPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($statusPhoto, 900, 250);
             $status->watermark = $namePhoto;
             $status->update();
         }
@@ -162,20 +156,14 @@ class StatusController extends Controller
         return response()->json(['success' => true, 'message' => "Estado eliminado exitosamente."], 200);
     }
 
-    public function restore(Status $status, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.status.restore', [
-            'status' => Status::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Status::class, 'Estados de Gestión', 'backoffice.status.index', 'backoffice.status.make_restore');
     }
 
-    public function make_restore(Status $status, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-status', $user);
-        $status->restore();
-        alert('Éxito','Categoria restaurada','success');
-        return redirect()->route('backoffice.status.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Status::class, 'backoffice.status.index', 'Estados de Gestión', $id);
     }
 
     public function forcedelete(Status $status)
@@ -183,9 +171,9 @@ class StatusController extends Controller
         //
     }
 
-    public function print(Status $status)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.status.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

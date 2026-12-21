@@ -121,10 +121,7 @@ class EntityController extends Controller
             $nameLogo = $request->id.'.'.$mainLogo->getClientOriginalExtension();
             $routeImageLogo = 'images/entities/images/logo/';
             $entityLogo = $mainLogo->move($routeImageLogo, $nameLogo);
-            Image::make($entityLogo)->resize(null, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($entityLogo);
+            \App\Support\BackofficeCrudHelper::safeResize($entityLogo, null, 300);
             $entity->logo = $nameLogo;
         }
         $entity->entity_code = $entity->country_code.'-'.$entity->state_code.'-'.$entity->city_code.'-'.$entity->id;
@@ -219,10 +216,7 @@ class EntityController extends Controller
             $nameLogo = $request->id.'.'.$mainLogo->getClientOriginalExtension();
             $routeImageLogo = 'images/entities/images/logo/';
             $entityLogo = $mainLogo->move($routeImageLogo, $nameLogo);
-            Image::make($entityLogo)->resize(null, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($entityLogo);
+            \App\Support\BackofficeCrudHelper::safeResize($entityLogo, null, 300);
             $entity->logo = $nameLogo;
         }
         $entity->entity_code = $entity->country_code.'-'.$entity->state_code.'-'.$entity->city_code.'-'.$entity->neighborhood_code.'-'.$entity->id;
@@ -245,20 +239,14 @@ class EntityController extends Controller
         return response()->json(['success' => true, 'message' => "Entidad eliminada exitosamente."], 200);
     }
 
-    public function restore(Entity $entity, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.entity.restore', [
-            'properties' => Entity::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Entity::class, 'Entidades Cercanas', 'backoffice.entity.index', 'backoffice.entity.make_restore');
     }
 
-    public function make_restore(Entity $entity, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-entity', $user);
-        $entity->restore();
-        alert('Éxito','Entidad restaurado','success');
-        return redirect()->route('backoffice.entity.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Entity::class, 'backoffice.entity.index', 'Entidades Cercanas', $id);
     }
 
     public function forcedelete(Entity $entity)
@@ -266,9 +254,9 @@ class EntityController extends Controller
         //
     }
 
-    public function print(Entity $entity)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.entity.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

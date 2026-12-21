@@ -73,9 +73,9 @@
             allowOutsideClick: false,
             reverseButtons: true
         }).then(function(result) {
-            if (result.value) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
-                    url: 'faq/' + id + '/destroy',
+                    url: '/faq/' + id + '/destroy',
                     method: 'DELETE',
                     dataType:'json',
                     success: function(resp) {
@@ -89,7 +89,7 @@
                                 allowOutsideClick: false,
                                 reverseButtons: true
                             }).then(function(result) {
-                                if (result.value) {
+                                if (result.isConfirmed || result.value) {
                                     $('#faqs').DataTable().ajax.reload();
                                 }
                             });

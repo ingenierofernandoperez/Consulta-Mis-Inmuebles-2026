@@ -134,20 +134,14 @@ class TypePeriodController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Período eliminado exitosamente."], 200);
     }
 
-    public function restore(TypePeriod $typeperiod, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeperiod.restore', [
-            'typeperiods' => TypePeriod::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypePeriod::class, 'Tipos de Período', 'backoffice.typeperiod.index', 'backoffice.typeperiod.make_restore');
     }
 
-    public function make_restore(TypePeriod $typeperiod, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeperiod', $user);
-        $typeperiod->restore();
-        alert('Éxito','El tipo de período se ha restaurado','success');
-        return redirect()->route('backoffice.typeperiod.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypePeriod::class, 'backoffice.typeperiod.index', 'Tipos de Período', $id);
     }
 
     public function forcedelete(TypePeriod $typeperiod)
@@ -155,9 +149,9 @@ class TypePeriodController extends Controller
         //
     }
 
-    public function print(TypePeriod $typeperiod)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeperiod.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

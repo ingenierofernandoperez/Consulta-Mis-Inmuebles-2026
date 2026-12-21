@@ -135,20 +135,14 @@ class StratumController extends Controller
         return response()->json(['success' => true, 'message' => "Estrato eliminado exitosamente."], 200);
     }
 
-    public function restore(Stratum $stratum, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.stratum.restore', [
-            'stratums' => Stratum::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Stratum::class, 'Estratos', 'backoffice.stratum.index', 'backoffice.stratum.make_restore');
     }
 
-    public function make_restore(Stratum $stratum, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-stratum', $user);
-        $stratum->restore();
-        alert('Éxito','Estrato restaurado','success');
-        return redirect()->route('backoffice.stratum.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Stratum::class, 'backoffice.stratum.index', 'Estratos', $id);
     }
 
     public function forcedelete(Stratum $stratum)
@@ -156,9 +150,9 @@ class StratumController extends Controller
         //
     }
 
-    public function print(Stratum $stratum)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.stratum.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

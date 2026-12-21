@@ -197,10 +197,7 @@ class LeaseController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/leases/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $lease->image = $namePhoto;
         }
         $lease->update();
@@ -221,20 +218,14 @@ class LeaseController extends Controller
         return response()->json(['success' => true, 'message' => "Arrendamiento eliminado exitosamente."], 200);
     }
 
-    public function restore(Lease $lease, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.lease.restore', [
-            'leases' => Lease::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Lease::class, 'Arrendamientos', 'backoffice.lease.index', 'backoffice.lease.make_restore');
     }
 
-    public function make_restore(Lease $lease, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-lease', $user);
-        $lease->restore();
-        alert('Éxito','Arrendamiento restaurado','success');
-        return redirect()->route('backoffice.lease.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Lease::class, 'backoffice.lease.index', 'Arrendamientos', $id);
     }
 
     public function forcedelete(Lease $lease)
@@ -242,9 +233,9 @@ class LeaseController extends Controller
         //
     }
 
-    public function print(Lease $lease)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.lease.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

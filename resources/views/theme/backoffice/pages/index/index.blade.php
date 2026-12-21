@@ -107,7 +107,7 @@
             allowOutsideClick: false,
             reverseButtons: true
         }).then(function(result) {
-            if (result.value) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: 'contact/destroy/' + id,
                     method: 'DELETE',
@@ -123,7 +123,7 @@
                                 allowOutsideClick: false,
                                 reverseButtons: true
                             }).then(function(result) {
-                                if (result.value) {
+                                if (result.isConfirmed || result.value) {
                                     $("#fila"+id).remove();
                                     window.location.reload();
                                 }

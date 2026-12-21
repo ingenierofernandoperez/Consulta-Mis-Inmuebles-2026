@@ -148,37 +148,7 @@
         float: left;
     }
 
-    .cmi-bo-wrap .dt-buttons .dt-button,
-    .cmi-bo-wrap button.dt-button,
-    .cmi-bo-wrap a.dt-button {
-        background: #ffffff !important;
-        background-image: none !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #1e293b !important;
-        border-radius: 8px !important;
-        padding: 6px 13px !important;
-        font-size: 0.82rem !important;
-        font-weight: 700 !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
-        transition: all 0.16s ease;
-    }
-
-    .cmi-bo-wrap .dt-buttons .dt-button:first-child {
-        background: #1b5e20 !important;
-        border-color: #1b5e20 !important;
-        color: #ffffff !important;
-    }
-
-    .cmi-bo-wrap .dt-buttons .dt-button:hover {
-        background: #f0fdf4 !important;
-        border-color: #1b5e20 !important;
-        color: #1b5e20 !important;
-    }
-
-    .cmi-bo-wrap .dt-buttons .dt-button:first-child:hover {
-        background: #14532d !important;
-        color: #ffffff !important;
-    }
+    /* Los estilos de color/contraste de .dt-buttons y .dt-button se gobiernan globalmente desde cmi-shell-styles.blade.php */
 
     .cmi-bo-wrap .dataTables_filter {
         margin-bottom: 14px !important;
@@ -253,34 +223,7 @@
         align-items: center;
         justify-content: center;
         gap: 5px;
-        flex-wrap: wrap;
-    }
-
-    .cmi-bo-wrap .divAcciones a,
-    .cmi-bo-wrap .divAcciones .dt-button {
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        min-width: 30px;
-        height: 30px;
-        padding: 0 7px !important;
-        border-radius: 7px !important;
-        background: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-        margin: 0 !important;
-    }
-
-    .cmi-bo-wrap .divAcciones a:hover {
-        background: #1b5e20 !important;
-        border-color: #1b5e20 !important;
-        color: #ffffff !important;
-    }
-
-    .cmi-bo-wrap .divAcciones a.botonEliminar:hover {
-        background: #dc2626 !important;
-        border-color: #dc2626 !important;
-        color: #ffffff !important;
+        flex-wrap: nowrap;
     }
 
     .cmi-bo-wrap .dataTables_info {
@@ -380,14 +323,41 @@
         color: #ffffff !important;
     }
 
-    /* Clean Show / Detail Views */
+    /* Clean Show / Detail Views (SIN sobreescribir encabezados oscuros th) */
     .cmi-bo-wrap table.striped > tbody > tr:nth-child(odd) {
         background-color: #f8fafc !important;
     }
 
-    .cmi-bo-wrap table td,
-    .cmi-bo-wrap table th {
-        color: #1e293b !important;
+    .cmi-bo-wrap table.striped td,
+    .cmi-bo-wrap table.striped th {
+        color: #1e293b;
+    }
+
+    /* Blindaje absoluto de contraste en encabezados oscuros, badges y botones */
+    .cmi-bo-wrap table.dataTable thead th,
+    .cmi-bo-wrap table.inv-edit-tbl thead th,
+    .cmi-bo-wrap .inv-edit-tbl th {
+        color: #ffffff !important;
+    }
+    .cmi-bo-wrap .inv-sec-badge,
+    .cmi-bo-wrap .inv-mini-btn,
+    .cmi-bo-wrap .inv-mini-btn *,
+    .cmi-bo-wrap .inv-space-chip.is-active,
+    .cmi-bo-wrap .inv-space-chip.is-active *,
+    .cmi-bo-wrap .inv-pill-btn.active,
+    .cmi-bo-wrap .inv-pill-btn.active *,
+    .cmi-bo-wrap .sig-pill.active,
+    .cmi-bo-wrap .sig-pill.active *,
+    .cmi-bo-wrap .ctr-pill.active,
+    .cmi-bo-wrap .ctr-pill.active *,
+    .cmi-bo-wrap .exp-step-btn.current,
+    .cmi-bo-wrap .exp-step-btn.current *,
+    .cmi-bo-wrap .inv-step-btn.current,
+    .cmi-bo-wrap .inv-step-btn.current *,
+    .cmi-bo-wrap .inv-brm-btn.sel-B,
+    .cmi-bo-wrap .inv-brm-btn.sel-R,
+    .cmi-bo-wrap .inv-brm-btn.sel-M {
+        color: #ffffff !important;
     }
 
     /* =====================================================================

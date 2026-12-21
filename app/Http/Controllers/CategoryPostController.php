@@ -79,10 +79,7 @@ class CategoryPostController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $category->image = $namePhoto;
         }
         $category->save();
@@ -134,10 +131,7 @@ class CategoryPostController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $category->image = $namePhoto;
         }
         $category->update();
@@ -158,20 +152,14 @@ class CategoryPostController extends Controller
         return redirect()->route('backoffice.categorypost.index');
     }
 
-    public function restore(CategoryPost $category, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.categorypost.restore', [
-            'categories' => CategoryPost::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\CategoryPost::class, 'Categorías de Noticias', 'backoffice.categorypost.index', 'backoffice.categorypost.make_restore');
     }
 
-    public function make_restore(CategoryPost $category, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-category', $user);
-        $category->restore();
-        alert('Éxito','Categoria restaurada','success');
-        return redirect()->route('backoffice.categorypost.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\CategoryPost::class, 'backoffice.categorypost.index', 'Categorías de Noticias', $id);
     }
 
     public function forcedelete(CategoryPost $category)
@@ -179,9 +167,9 @@ class CategoryPostController extends Controller
         //
     }
 
-    public function print(CategoryPost $category)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.categorypost.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

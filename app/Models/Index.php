@@ -116,6 +116,18 @@ class Index extends Model
     {
         return 'slug';
     }
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return $this->where($field, $value)->firstOrFail();
+        }
+        if (ctype_digit((string) $value)) {
+            $byId = $this->withTrashed()->where('id', (int) $value)->first();
+            if ($byId) return $byId;
+        }
+        return $this->where('slug', $value)->firstOrFail();
+    }
+
 
     public function verificarCaptcha(Request $request)
     {

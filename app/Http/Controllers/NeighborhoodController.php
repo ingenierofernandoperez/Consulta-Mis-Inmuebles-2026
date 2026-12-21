@@ -165,9 +165,14 @@ class NeighborhoodController extends Controller
         return response()->json(['success' => true, 'message' => "Barrio eliminado exitosamente."], 200);
     }
 
-    public function restore(Neighborhood $neighborhood)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Neighborhood::class, 'Barrios', 'backoffice.neighborhood.index', 'backoffice.neighborhood.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Neighborhood::class, 'backoffice.neighborhood.index', 'Barrios', $id);
     }
 
     public function forcedelete(Neighborhood $neighborhood)
@@ -175,14 +180,14 @@ class NeighborhoodController extends Controller
         //
     }
 
-    public function print(Neighborhood $neighborhood)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.neighborhood.index', ['auto_print' => 1]);
     }
 
-    public function generate(Neighborhood $neighborhood)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.neighborhood.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -203,7 +208,7 @@ class NeighborhoodController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new NeighborhoodExport, 'Barrios.xlsx');
-       return redirect()->route('theme.backoffice.neighborhood.index');
+       return redirect()->route('backoffice.neighborhood.index');
         alert('Éxito','Barrios exportados','success');
     }
 

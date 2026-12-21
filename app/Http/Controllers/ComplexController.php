@@ -174,9 +174,14 @@ class ComplexController extends Controller
         return response()->json(['success' => true, 'message' => "Complejo eliminado exitosamente."], 200);
     }
 
-    public function restore(Complex $complex)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Complex::class, 'Conjuntos y Complejos', 'backoffice.complex.index', 'backoffice.complex.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Complex::class, 'backoffice.complex.index', 'Conjuntos y Complejos', $id);
     }
 
     public function forcedelete(Complex $complex)
@@ -184,14 +189,14 @@ class ComplexController extends Controller
         //
     }
 
-    public function print(Complex $complex)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.complex.index', ['auto_print' => 1]);
     }
 
-    public function generate(Complex $complex)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.complex.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -212,7 +217,7 @@ class ComplexController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new ComplexExport, 'Complejos.xlsx');
-       return redirect()->route('theme.backoffice.complex.index');
+       return redirect()->route('backoffice.complex.index');
         alert('Éxito','Complejos exportados','success');
     }
 

@@ -133,20 +133,14 @@ class CommissionController extends Controller
         return redirect()->route('backoffice.commission.index');
     }
 
-    public function restore(Commission $commission, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.commission.restore', [
-            'commissions' => Commission::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Commission::class, 'Comisiones', 'backoffice.commission.index', 'backoffice.commission.make_restore');
     }
 
-    public function make_restore(Commission $commission, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-commission', $user);
-        $commission->restore();
-        alert('Éxito','Zona restaurada','success');
-        return redirect()->route('backoffice.commission.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Commission::class, 'backoffice.commission.index', 'Comisiones', $id);
     }
 
     public function forcedelete(Commission $commission)
@@ -154,9 +148,9 @@ class CommissionController extends Controller
         //
     }
 
-    public function print(Commission $commission)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.commission.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

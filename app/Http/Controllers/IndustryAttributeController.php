@@ -136,20 +136,14 @@ class IndustryAttributeController extends Controller
         return response()->json(['success' => true, 'message' => "Atributo del Sector eliminado exitosamente."], 200);
     }
 
-    public function restore(IndustryAttribute $industryattribute, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.industryattribute.restore', [
-            'attributes' => IndustryAttribute::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\IndustryAttribute::class, 'Atributos del Sector', 'backoffice.industryattribute.index', 'backoffice.industryattribute.make_restore');
     }
 
-    public function make_restore(IndustryAttribute $industryattribute, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-attribute', $user);
-        $industryattribute->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.industryattribute.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\IndustryAttribute::class, 'backoffice.industryattribute.index', 'Atributos del Sector', $id);
     }
 
     public function forcedelete(IndustryAttribute $industryattribute)
@@ -157,9 +151,9 @@ class IndustryAttributeController extends Controller
         //
     }
 
-    public function print(IndustryAttribute $industryattribute)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.industryattribute.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

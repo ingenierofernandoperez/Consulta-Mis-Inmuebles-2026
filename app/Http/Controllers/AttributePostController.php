@@ -133,20 +133,14 @@ class AttributePostController extends Controller
         return redirect()->route('backoffice.attributepost.index');
     }
 
-    public function restore(AttributePost $attributepost, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.attributepost.restore', [
-            'attributeposts' => AttributePost::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\AttributePost::class, 'Atributos de Noticias', 'backoffice.attributepost.index', 'backoffice.attributepost.make_restore');
     }
 
-    public function make_restore(AttributePost $attributepost, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-attributepost', $user);
-        $attributepost->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.attributepost.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\AttributePost::class, 'backoffice.attributepost.index', 'Atributos de Noticias', $id);
     }
 
     public function forcedelete(AttributePost $attributepost)
@@ -154,9 +148,9 @@ class AttributePostController extends Controller
         //
     }
 
-    public function print(AttributePost $attributepost)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.attributepost.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

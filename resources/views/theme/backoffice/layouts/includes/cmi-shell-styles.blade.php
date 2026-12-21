@@ -1067,14 +1067,123 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
 }
 #main .dt-buttons .dt-button.cmi-dtb-copy:hover { background: #3730a3 !important; }
 
+#main .dt-buttons .dt-button.cmi-dtb-reload {
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-reload:hover { background: #0369a1 !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-trash {
+    background: #b45309 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-trash:hover { background: #92400e !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-clear {
+    background: #475569 !important;
+    border-color: #475569 !important;
+    color: #ffffff !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-clear:hover { background: #334155 !important; }
+
+#main .dt-buttons .dt-button.cmi-dtb-create *,
+#main .dt-buttons .dt-button.cmi-dtb-pdf *,
+#main .dt-buttons .dt-button.cmi-dtb-excel *,
+#main .dt-buttons .dt-button.cmi-dtb-csv *,
+#main .dt-buttons .dt-button.cmi-dtb-import *,
+#main .dt-buttons .dt-button.cmi-dtb-print *,
+#main .dt-buttons .dt-button.cmi-dtb-copy *,
+#main .dt-buttons .dt-button.cmi-dtb-reload *,
+#main .dt-buttons .dt-button.cmi-dtb-trash *,
+#main .dt-buttons .dt-button.cmi-dtb-clear * {
+    color: #ffffff !important;
+}
+
 #main .dt-buttons .dt-button.cmi-dtb-neutral {
     background: #f8fafc !important;
     border-color: #cbd5e1 !important;
-    color: #1e293b !important;
+    color: #0f172a !important;
+}
+#main .dt-buttons .dt-button.cmi-dtb-neutral * {
+    color: #0f172a !important;
 }
 #main .dt-buttons .dt-button.cmi-dtb-neutral:hover {
     background: #e2e8f0 !important;
     color: #0f172a !important;
+}
+
+/* Auto-Hero Moderno para TODOS los módulos legacy que no tienen .cmi-bo-hero */
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-inner {
+    background: linear-gradient(135deg, #0b1c15 0%, #14532d 58%, #166534 100%) !important;
+    border: 1px solid rgba(134, 239, 172, 0.25) !important;
+    border-left: 5px solid #6eb04f !important;
+    padding: 16px 20px !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14) !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-title {
+    color: #ffffff !important;
+    font-size: 1.18rem !important;
+    border-right-color: rgba(255, 255, 255, 0.20) !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-title::before {
+    background: #86efac !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded ol.breadcrumbs li,
+#breadcrumbs-wrapper.cmi-legacy-upgraded ol.breadcrumbs li.active {
+    color: #e2e8f0 !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded ol.breadcrumbs li a {
+    color: #86efac !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-dropdown-btn {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+}
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-dropdown-btn *,
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-quick-btn,
+#breadcrumbs-wrapper.cmi-legacy-upgraded .cmi-bc-quick-btn * {
+    color: #ffffff !important;
+}
+.cmi-bc-quick-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.cmi-bc-quick-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px !important;
+    border-radius: 9px !important;
+    font-size: 12.2px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    line-height: 1.25 !important;
+    background: #22c55e !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    transition: transform 0.14s ease, filter 0.14s ease;
+}
+.cmi-bc-quick-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.cmi-bc-quick-btn.is-amber { background: #d97706 !important; }
+.cmi-bc-quick-btn i { font-size: 16px !important; line-height: 1 !important; }
+
+/* Blindaje universal de contraste para botones/headers oscuros fuera de .btn */
+#main .btn *,
+#main .btn-small *,
+#main .btn-large * {
+    color: inherit !important;
+}
+#main .inv-sec-badge,
+#main .inv-mini-btn,
+#main .inv-mini-btn *,
+#main .inv-edit-tbl thead th,
+#main .inv-edit-tbl th {
+    color: #ffffff !important;
 }
 
 /* DataTables Filter & Pagination */

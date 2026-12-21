@@ -123,7 +123,7 @@
             allowOutsideClick: false,
             reverseButtons: true
         }).then(function(result) {
-            if (result.value) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: '{{ url("survey") }}/' + id,
                     method: 'DELETE',

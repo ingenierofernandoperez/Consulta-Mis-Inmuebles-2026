@@ -92,7 +92,7 @@
             allowOutsideClick: false,
             reverseButtons: true
         }).then(function(result) {
-            if (result.value) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: 'cashreceipt/' + id,
                     method: 'DELETE',
@@ -108,7 +108,7 @@
                                 allowOutsideClick: false,
                                 reverseButtons: true
                             }).then(function(result) {
-                                if (result.value) {
+                                if (result.isConfirmed || result.value) {
                                     $("#fila"+id).remove();
                                     window.location.reload();
                                 }

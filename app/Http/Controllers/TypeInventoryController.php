@@ -81,10 +81,7 @@ class TypeInventoryController extends Controller
             $nameImage = $typeinventory->slug.'.'.$image->getClientOriginalExtension();
             $routeImageImage = 'typeinventories/images/';
             $typeServiceImage = $image->move($routeImageImage, $nameImage);
-            Image::make($typeServiceImage)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($typeServiceImage);
+            \App\Support\BackofficeCrudHelper::safeResize($typeServiceImage, 200, 200);
             $typeinventory->icon = $nameImage;
         }
         $typeinventory->save();
@@ -135,10 +132,7 @@ class TypeInventoryController extends Controller
             $namePhoto = $typeinventory->slug.'.'.$icon->getClientOriginalExtension();
             $routeImagePhoto = 'typeinventories/images/';
             $userPhoto = $icon->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, 200, 200);
             $typeinventory->icon = $namePhoto;
         }
         $typeinventory->update();
@@ -158,20 +152,14 @@ class TypeInventoryController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Inventario eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeInventory $typeinventory, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeinventory.restore', [
-            'typeinventories' => TypeInventory::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeInventory::class, 'Tipos de Inventario', 'backoffice.typeinventory.index', 'backoffice.typeinventory.make_restore');
     }
 
-    public function make_restore(TypeInventory $typeinventory, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeinventory', $user);
-        $typeinventory->restore();
-        alert('Éxito','El tipo de inventario se ha restaurado','success');
-        return redirect()->route('backoffice.typeinventory.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeInventory::class, 'backoffice.typeinventory.index', 'Tipos de Inventario', $id);
     }
 
     public function forcedelete(TypeInventory $typeinventory)
@@ -179,9 +167,9 @@ class TypeInventoryController extends Controller
         //
     }
 
-    public function print(TypeInventory $typeinventory)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeinventory.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

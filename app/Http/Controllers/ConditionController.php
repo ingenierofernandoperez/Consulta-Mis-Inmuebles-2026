@@ -135,20 +135,14 @@ class ConditionController extends Controller
         return response()->json(['success' => true, 'message' => "Condición eliminada exitosamente."], 200);
     }
 
-    public function restore(Condition $condition, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.condition.restore', [
-            'conditions' => Condition::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Condition::class, 'Condiciones de Inmuebles', 'backoffice.condition.index', 'backoffice.condition.make_restore');
     }
 
-    public function make_restore(Condition $condition, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-condition', $user);
-        $condition->restore();
-        alert('Éxito','Condición restaurada','success');
-        return redirect()->route('backoffice.condition.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Condition::class, 'backoffice.condition.index', 'Condiciones de Inmuebles', $id);
     }
 
     public function forcedelete(Condition $condition)
@@ -156,9 +150,9 @@ class ConditionController extends Controller
         //
     }
 
-    public function print(Condition $condition)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.condition.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

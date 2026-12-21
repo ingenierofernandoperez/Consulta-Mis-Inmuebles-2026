@@ -129,10 +129,7 @@ class CompanyController extends Controller
             $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
             $routeImageLong_Logo = 'images/companies/long_logo/';
             $companyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            Image::make($companyLong_Logo)->resize(1920, 1080, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($companyLong_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($companyLong_Logo, 1920, 1080);
             $company->long_logo = $nameLong_Logo;
         }
         if ($request->hasFile('short_logo'))
@@ -141,10 +138,7 @@ class CompanyController extends Controller
             $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
             $routeImageShort_Logo = 'images/companies/short_logo/';
             $companyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            Image::make($companyShort_Logo)->resize(640, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($companyShort_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($companyShort_Logo, 640, null);
             $company->short_logo = $nameShort_Logo;
         }
         if ($request->hasFile('rut'))
@@ -216,10 +210,7 @@ class CompanyController extends Controller
             $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
             $routeImageLong_Logo = 'images/companies/long_logo/';
             $companyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            Image::make($companyLong_Logo)->resize(1920, 1080, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($companyLong_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($companyLong_Logo, 1920, 1080);
             $company->long_logo = $nameLong_Logo;
         }
         if ($request->hasFile('short_logo'))
@@ -228,10 +219,7 @@ class CompanyController extends Controller
             $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
             $routeImageShort_Logo = 'images/companies/short_logo/';
             $companyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            Image::make($companyShort_Logo)->resize(640, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($companyShort_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($companyShort_Logo, 640, null);
             $company->short_logo = $nameShort_Logo;
         }
         if ($request->hasFile('rut'))

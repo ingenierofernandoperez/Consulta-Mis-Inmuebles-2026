@@ -134,20 +134,14 @@ class TypeBannerController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Banner eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeBanner $typebanner, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typebanner.restore', [
-            'typebanners' => TypeBanner::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeBanner::class, 'Tipos de Banner', 'backoffice.typebanner.index', 'backoffice.typebanner.make_restore');
     }
 
-    public function make_restore(TypeBanner $typebanner, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typebanner', $user);
-        $typebanner->restore();
-        alert('Éxito','El tipo de banner se ha restaurado','success');
-        return redirect()->route('backoffice.typebanner.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeBanner::class, 'backoffice.typebanner.index', 'Tipos de Banner', $id);
     }
 
     public function forcedelete(TypeBanner $typebanner)
@@ -155,9 +149,9 @@ class TypeBannerController extends Controller
         //
     }
 
-    public function print(TypeBanner $typebanner)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typebanner.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

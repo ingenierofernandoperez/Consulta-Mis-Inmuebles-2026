@@ -79,10 +79,7 @@ class CommentPostController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $commentpost->image = $namePhoto;
         }
         $commentpost->save();
@@ -134,10 +131,7 @@ class CommentPostController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $commentpost->image = $namePhoto;
         }
         $commentpost->update();
@@ -158,20 +152,14 @@ class CommentPostController extends Controller
         return redirect()->route('backoffice.commentpost.index');
     }
 
-    public function restore(CommentPost $commentpost, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.commentpost.restore', [
-            'comment_posts' => CommentPost::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\CommentPost::class, 'Comentarios de Noticias', 'backoffice.commentpost.index', 'backoffice.commentpost.make_restore');
     }
 
-    public function make_restore(CommentPost $commentpost, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-commentpost', $user);
-        $commentpost->restore();
-        alert('Éxito','Comentario de Entrada restaurada','success');
-        return redirect()->route('backoffice.commentpost.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\CommentPost::class, 'backoffice.commentpost.index', 'Comentarios de Noticias', $id);
     }
 
     public function forcedelete(CommentPost $commentpost)
@@ -179,9 +167,9 @@ class CommentPostController extends Controller
         //
     }
 
-    public function print(CommentPost $commentpost)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.commentpost.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

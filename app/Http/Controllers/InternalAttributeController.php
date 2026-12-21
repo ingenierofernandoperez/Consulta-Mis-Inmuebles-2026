@@ -136,20 +136,14 @@ class InternalAttributeController extends Controller
         return response()->json(['success' => true, 'message' => "Atributo Interno eliminado exitosamente."], 200);
     }
 
-    public function restore(InternalAttribute $internalattribute, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.internalattribute.restore', [
-            'attributes' => InternalAttribute::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\InternalAttribute::class, 'Atributos Internos', 'backoffice.internalattribute.index', 'backoffice.internalattribute.make_restore');
     }
 
-    public function make_restore(InternalAttribute $internalattribute, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-attribute', $user);
-        $internalattribute->restore();
-        alert('Éxito','Atributo restaurado','success');
-        return redirect()->route('backoffice.internalattribute.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\InternalAttribute::class, 'backoffice.internalattribute.index', 'Atributos Internos', $id);
     }
 
     public function forcedelete(InternalAttribute $internalattribute)
@@ -157,9 +151,9 @@ class InternalAttributeController extends Controller
         //
     }
 
-    public function print(InternalAttribute $internalattribute)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.internalattribute.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

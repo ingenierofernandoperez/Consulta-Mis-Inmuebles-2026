@@ -91,10 +91,7 @@ class BannerController extends Controller
             $nameLong_Banner = $banner->id.'.'.$mainLong_Banner->getClientOriginalExtension();
             $routeImageLong_Banner = 'images/banners/long_banner/';
             $bannerLong_Banner = $mainLong_Banner->move($routeImageLong_Banner, $nameLong_Banner);
-            Image::make($bannerLong_Banner)->resize(1660, 650, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($bannerLong_Banner);
+            \App\Support\BackofficeCrudHelper::safeResize($bannerLong_Banner, 1660, 650);
             $banner->long_banner = $nameLong_Banner;
         }
         if ($request->hasFile('short_banner'))
@@ -103,10 +100,7 @@ class BannerController extends Controller
             $nameShort_Banner = $banner->id.'.'.$mainShort_Banner->getClientOriginalExtension();
             $routeImageShort_Banner = 'images/banners/short_banner/';
             $bannerShort_Banner = $mainShort_Banner->move($routeImageShort_Banner, $nameShort_Banner);
-            Image::make($bannerShort_Banner)->resize(1000, 1000, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($bannerShort_Banner);
+            \App\Support\BackofficeCrudHelper::safeResize($bannerShort_Banner, 1000, 1000);
             $banner->short_banner = $nameShort_Banner;
         }
         if ($request->hasFile('pdf'))
@@ -190,10 +184,7 @@ class BannerController extends Controller
             $nameLong_Banner = $banner->id.'.'.$mainLong_Banner->getClientOriginalExtension();
             $routeImageLong_Banner = 'images/banners/long_banner/';
             $bannerLong_Banner = $mainLong_Banner->move($routeImageLong_Banner, $nameLong_Banner);
-            Image::make($bannerLong_Banner)->resize(2048, 848, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($bannerLong_Banner);
+            \App\Support\BackofficeCrudHelper::safeResize($bannerLong_Banner, 2048, 848);
             $banner->long_banner = $nameLong_Banner;
         }
         if ($request->hasFile('short_banner'))
@@ -202,10 +193,7 @@ class BannerController extends Controller
             $nameShort_Banner = $banner->id.'.'.$mainShort_Banner->getClientOriginalExtension();
             $routeImageShort_Banner = 'images/banners/short_banner/';
             $bannerShort_Banner = $mainShort_Banner->move($routeImageShort_Banner, $nameShort_Banner);
-            Image::make($bannerShort_Banner)->resize(500, 500, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($bannerShort_Banner);
+            \App\Support\BackofficeCrudHelper::safeResize($bannerShort_Banner, 500, 500);
             $banner->short_banner = $nameShort_Banner;
         }
         if ($request->hasFile('pdf'))
@@ -237,9 +225,14 @@ class BannerController extends Controller
         return redirect()->route('backoffice.banner.index');
     }
 
-    public function restore(Banner $banner)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Banner::class, 'Banners', 'backoffice.banner.index', 'backoffice.banner.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Banner::class, 'backoffice.banner.index', 'Banners', $id);
     }
 
     public function forcedelete(Banner $banner)
@@ -268,9 +261,9 @@ class BannerController extends Controller
         return redirect()->route('backoffice.banner.index');
     }
 
-    public function print(Banner $banner)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.banner.index', ['auto_print' => 1]);
     }
 
     public function import(Request $request, User $user)

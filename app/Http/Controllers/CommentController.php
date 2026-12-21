@@ -79,10 +79,7 @@ class CommentController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $comment->image = $namePhoto;
         }
         $comment->save();
@@ -134,10 +131,7 @@ class CommentController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $comment->image = $namePhoto;
         }
         $comment->update();
@@ -158,20 +152,14 @@ class CommentController extends Controller
         return redirect()->route('backoffice.comment.index');
     }
 
-    public function restore(Comment $comment, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.comment.restore', [
-            'categories' => Comment::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Comment::class, 'Comentarios', 'backoffice.comment.index', 'backoffice.comment.make_restore');
     }
 
-    public function make_restore(Comment $comment, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-comment', $user);
-        $comment->restore();
-        alert('Éxito','Categoria restaurada','success');
-        return redirect()->route('backoffice.comment.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Comment::class, 'backoffice.comment.index', 'Comentarios', $id);
     }
 
     public function forcedelete(Comment $comment)
@@ -179,9 +167,9 @@ class CommentController extends Controller
         //
     }
 
-    public function print(Comment $comment)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.comment.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

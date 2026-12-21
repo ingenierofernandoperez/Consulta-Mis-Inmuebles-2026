@@ -510,42 +510,14 @@ class PostController extends Controller
         return response()->json(['success' => true, 'message' => "Noticia Eliminada exitosamente."], 200);
     }
 
-    public function restore(Request $request, Post $post)
+    public function restore(Request $request)
     {
-        dd($post);
-        $this->authorize('restore', $post);
-        if($post != null)
-        {
-            $post = Post::withTrashed()
-            ->where('id', $request['id'])
-            ->orWhere('slug', $request['slug']);
-            if($post != null)
-            {
-                if($post->trashed())
-                {
-                    $post->restore();
-                    $post->active = 'Si';
-                    $post->update();
-                    return response()->json(['success' => true, 'message' => "Noticia restaurada exitosamente."], 200);
-                }
-                else
-                {
-                    $post->delete();
-                    $post->active = 'No';
-                    $post->update();
-                    return response()->json(['error' => true, 'message' => "Noticia no se restauró."], 500);
-                }
-            }
-        }
-        return redirect()->route('backoffice.post.index');
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Post::class, 'Noticias y Blog', 'backoffice.post.index', 'backoffice.post.make_restore');
     }
 
-    public function make_restore(Post $post, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-post', $user);
-        $post->restore();
-        alert('Éxito','Inmueble restaurado','success');
-        return redirect()->route('backoffice.post.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Post::class, 'backoffice.post.index', 'Noticia', $id);
     }
 
     public function forcedelete(Post $post)
@@ -553,9 +525,14 @@ class PostController extends Controller
         $this->authorize('force-delete', $post);
     }
 
-    public function print(Post $post)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.post.index', ['auto_print' => 1]);
+    }
+
+    public function generate()
+    {
+        return redirect()->route('backoffice.post.index', ['auto_pdf' => 1]);
     }
 
     public function export(Request $request, User $user, Post $post)

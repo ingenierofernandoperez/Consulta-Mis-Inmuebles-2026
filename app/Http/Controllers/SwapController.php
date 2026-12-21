@@ -81,10 +81,7 @@ class SwapController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/swaps/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $swap->image = $namePhoto;
         }
         $swap->save();
@@ -136,10 +133,7 @@ class SwapController extends Controller
             $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/swaps/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(null, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
             $swap->image = $namePhoto;
         }
         $swap->update();
@@ -160,20 +154,14 @@ class SwapController extends Controller
         return response()->json(['success' => true, 'message' => "Permuta eliminada exitosamente."], 200);
     }
 
-    public function restore(Swap $swap, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.swap.restore', [
-            'swaps' => Swap::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Swap::class, 'Permutas', 'backoffice.swap.index', 'backoffice.swap.make_restore');
     }
 
-    public function make_restore(Swap $swap, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-swap', $user);
-        $swap->restore();
-        alert('Éxito','Permuta restaurada','success');
-        return redirect()->route('backoffice.swap.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Swap::class, 'backoffice.swap.index', 'Permutas', $id);
     }
 
     public function forcedelete(Swap $swap)
@@ -181,9 +169,9 @@ class SwapController extends Controller
         //
     }
 
-    public function print(Swap $swap)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.swap.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

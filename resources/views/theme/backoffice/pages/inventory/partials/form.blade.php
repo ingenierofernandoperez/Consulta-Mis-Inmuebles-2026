@@ -11,7 +11,7 @@
     .inv-sec { background:#fff; border:1px solid #e2e8f0; border-radius:15px; padding:20px 22px; margin-bottom:18px; box-shadow:0 4px 14px rgba(15,23,42,.03); }
     .inv-sec-hdr { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid #f1f5f9; }
     .inv-sec-title { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:800; color:#0f291e; }
-    .inv-sec-badge { width:26px; height:26px; border-radius:8px; background:#14532d; color:#fff; font-size:12.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; }
+    .inv-sec-badge { width:26px; height:26px; border-radius:8px; background:#14532d !important; color:#ffffff !important; font-size:12.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; }
     .inv-grid-3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
     .inv-grid-2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
     @media (max-width: 960px) { .inv-grid-3, .inv-grid-2 { grid-template-columns:1fr; } }
@@ -43,7 +43,7 @@
     /* Tabla editora del espacio activo */
     .inv-editor-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:11px; margin-bottom:12px; }
     .inv-edit-tbl { width:100%; border-collapse:collapse; font-size:12px; }
-    .inv-edit-tbl th { background:#0f291e; color:#fff; padding:7px 6px; font-size:11px; font-weight:800; text-align:center; border:1px solid #1e3a2f; }
+    .inv-edit-tbl th { background:#0f291e !important; color:#ffffff !important; padding:7px 6px; font-size:11px; font-weight:800; text-align:center; border:1px solid #1e3a2f; }
     .inv-edit-tbl td { border:1px solid #e2e8f0; padding:4px 5px; vertical-align:middle; }
     .inv-edit-tbl input[type="text"] {
         width:100% !important; border:1px solid #e2e8f0 !important; border-radius:6px !important;
@@ -59,12 +59,13 @@
     .inv-brm-btn.sel-M { background:#dc2626; border-color:#dc2626; color:#fff; }
     .inv-mini-btn {
         border:none; border-radius:8px; padding:6px 11px; font-size:11.8px; font-weight:800; cursor:pointer;
-        display:inline-flex; align-items:center; gap:5px; color:#fff; background:#14532d;
+        display:inline-flex; align-items:center; gap:5px; color:#ffffff !important; background:#14532d !important;
     }
-    .inv-mini-btn.is-blue { background:#1d4ed8; }
-    .inv-mini-btn.is-amber { background:#b45309; }
-    .inv-mini-btn.is-slate { background:#475569; }
-    .inv-mini-btn.is-red { background:#b91c1c; padding:4px 7px; }
+    .inv-mini-btn * { color:#ffffff !important; }
+    .inv-mini-btn.is-blue { background:#1d4ed8 !important; color:#ffffff !important; }
+    .inv-mini-btn.is-amber { background:#b45309 !important; color:#ffffff !important; }
+    .inv-mini-btn.is-slate { background:#475569 !important; color:#ffffff !important; }
+    .inv-mini-btn.is-red { background:#b91c1c !important; color:#ffffff !important; padding:4px 7px; }
 </style>
 
 @if($errors->any())

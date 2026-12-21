@@ -133,20 +133,14 @@ class TypeNotificationController extends Controller
         return redirect()->route('backoffice.typenotification.index');
     }
 
-    public function restore(TypeNotification $typenotification, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typenotification.restore', [
-            'typenotifications' => TypeNotification::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeNotification::class, 'Tipos de Notificación', 'backoffice.typenotification.index', 'backoffice.typenotification.make_restore');
     }
 
-    public function make_restore(TypeNotification $typenotification, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typenotification', $user);
-        $typenotification->restore();
-        alert('Éxito','Tipo de notificación restaurada','success');
-        return redirect()->route('backoffice.typenotification.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeNotification::class, 'backoffice.typenotification.index', 'Tipos de Notificación', $id);
     }
 
     public function forcedelete(TypeNotification $typenotification)
@@ -154,9 +148,9 @@ class TypeNotificationController extends Controller
         //
     }
 
-    public function print(TypeNotification $typenotification)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typenotification.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

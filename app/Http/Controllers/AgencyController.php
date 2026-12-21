@@ -114,10 +114,7 @@ class AgencyController extends Controller
             $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
             $routeImageLong_Logo = 'images/agencies/long_logo/';
             $agencyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            Image::make($agencyLong_Logo)->resize(300, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($agencyLong_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($agencyLong_Logo, 300, null);
             $agency->long_logo = $nameLong_Logo;
         }
         if ($request->hasFile('short_logo'))
@@ -126,10 +123,7 @@ class AgencyController extends Controller
             $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
             $routeImageShort_Logo = 'images/agencies/short_logo/';
             $agencyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            Image::make($agencyShort_Logo)->resize(300, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($agencyShort_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($agencyShort_Logo, 300, null);
             $agency->short_logo = $nameShort_Logo;
         }
         if ($request->hasFile('rut'))
@@ -216,10 +210,7 @@ class AgencyController extends Controller
             $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
             $routeImageLong_Logo = 'images/agencies/long_logo/';
             $agencyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            Image::make($agencyLong_Logo)->resize(300, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($agencyLong_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($agencyLong_Logo, 300, null);
             $agency->long_logo = $nameLong_Logo;
         }
         if ($request->hasFile('short_logo'))
@@ -228,10 +219,7 @@ class AgencyController extends Controller
             $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
             $routeImageShort_Logo = 'images/agencies/short_logo/';
             $agencyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            Image::make($agencyShort_Logo)->resize(300, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($agencyShort_Logo);
+            \App\Support\BackofficeCrudHelper::safeResize($agencyShort_Logo, 300, null);
             $agency->short_logo = $nameShort_Logo;
         }
         if ($request->hasFile('rut'))
@@ -260,9 +248,14 @@ class AgencyController extends Controller
         return response()->json(['success' => true, 'message' => "Agencia eliminada exitosamente."], 200);
     }
 
-    public function restore(Agency $agency)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Agency::class, 'Agencias', 'backoffice.agency.index', 'backoffice.agency.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Agency::class, 'backoffice.agency.index', 'Agencias', $id);
     }
 
     public function forcedelete(Agency $agency)
@@ -291,9 +284,9 @@ class AgencyController extends Controller
         return redirect()->route('backoffice.agency.index');
     }
 
-    public function print(Agency $agency)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.agency.index', ['auto_print' => 1]);
     }
 
     public function import(Request $request, User $user)

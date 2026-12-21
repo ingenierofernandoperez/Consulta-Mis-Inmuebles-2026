@@ -83,7 +83,7 @@ class TypeGlossaryController extends Controller
     public function store(StoreRequest $request, TypeGlossary $typeglossary)
     {
         $typeglossary = $typeglossary->store($request);
-        return redirect()->route('theme.backoffice.typeglossary.show', $typeglossary);
+        return redirect()->route('backoffice.typeglossary.show', $typeglossary);
     }
 
     /**
@@ -124,7 +124,7 @@ class TypeGlossaryController extends Controller
     public function update(UpdateRequest $request, TypeGlossary $typeglossary)
     {
         $typeglossary->my_update($request);
-        return redirect()->route('theme.backoffice.typeglossary.show',$typeglossary);
+        return redirect()->route('backoffice.typeglossary.show',$typeglossary);
     }
 
     /**
@@ -140,9 +140,14 @@ class TypeGlossaryController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo Entidad eliminada exitosamente."], 200);
     }
 
-    public function restore(TypeGlossary $typeglossary)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeGlossary::class, 'Tipos de Glosario', 'backoffice.typeglossary.index', 'backoffice.typeglossary.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeGlossary::class, 'backoffice.typeglossary.index', 'Tipos de Glosario', $id);
     }
 
     public function forcedelete(TypeGlossary $typeglossary)
@@ -150,14 +155,14 @@ class TypeGlossaryController extends Controller
         //
     }
 
-    public function print(TypeGlossary $typeglossary)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeglossary.index', ['auto_print' => 1]);
     }
 
-    public function generate(TypeGlossary $typeglossary)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.typeglossary.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -170,7 +175,7 @@ class TypeGlossaryController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new TypeGlossaryImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.typeglossary.index');
+        return redirect()->route('backoffice.typeglossary.index');
         alert('Éxito','Tipo de Entidades importadas','success');
     }
 
@@ -178,7 +183,7 @@ class TypeGlossaryController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new TypeGlossaryExport, 'Tipo de Entidades.xlsx');
-        return redirect()->route('theme.backoffice.typeglossary.index');
+        return redirect()->route('backoffice.typeglossary.index');
         alert('Éxito','Tipo de Entidades exportadas','success');
     }
 }

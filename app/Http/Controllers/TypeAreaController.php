@@ -135,20 +135,14 @@ class TypeAreaController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Área eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeArea $typearea, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typearea.restore', [
-            'typeareas' => TypeArea::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeArea::class, 'Tipos de Área', 'backoffice.typearea.index', 'backoffice.typearea.make_restore');
     }
 
-    public function make_restore(TypeArea $typearea, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typearea', $user);
-        $typearea->restore();
-        alert('Éxito','Zona restaurada','success');
-        return redirect()->route('backoffice.typearea.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeArea::class, 'backoffice.typearea.index', 'Tipos de Área', $id);
     }
 
     public function forcedelete(TypeArea $typearea)
@@ -156,9 +150,9 @@ class TypeAreaController extends Controller
         //
     }
 
-    public function print(TypeArea $typearea)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typearea.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

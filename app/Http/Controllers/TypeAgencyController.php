@@ -134,20 +134,14 @@ class TypeAgencyController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Agencia eliminada exitosamente."], 200);
     }
 
-    public function restore(TypeAgency $typeagency, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeagency.restore', [
-            'typeagencys' => TypeAgency::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeAgency::class, 'Tipos de Agencia', 'backoffice.typeagency.index', 'backoffice.typeagency.make_restore');
     }
 
-    public function make_restore(TypeAgency $typeagency, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeagency', $user);
-        $typeagency->restore();
-        alert('Éxito','El tipo de agencia se ha restaurado','success');
-        return redirect()->route('backoffice.typeagency.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeAgency::class, 'backoffice.typeagency.index', 'Tipos de Agencia', $id);
     }
 
     public function forcedelete(TypeAgency $typeagency)
@@ -155,9 +149,9 @@ class TypeAgencyController extends Controller
         //
     }
 
-    public function print(TypeAgency $typeagency)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeagency.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

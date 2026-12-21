@@ -175,7 +175,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUrl + '/' + id + '/destroy',
                         method: 'DELETE',
@@ -209,7 +209,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUrl + '/' + id + '/restore_item',
                         method: 'PUT',

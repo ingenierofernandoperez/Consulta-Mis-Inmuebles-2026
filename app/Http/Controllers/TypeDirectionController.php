@@ -134,20 +134,14 @@ class TypeDirectionController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Dirección eliminada exitosamente."], 200);
     }
 
-    public function restore(TypeDirection $typedirection, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typedirection.restore', [
-            'typedirections' => TypeDirection::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeDirection::class, 'Tipos de Dirección', 'backoffice.typedirection.index', 'backoffice.typedirection.make_restore');
     }
 
-    public function make_restore(TypeDirection $typedirection, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typedirection', $user);
-        $typedirection->restore();
-        alert('Éxito','El tipo de agencia se ha restaurado','success');
-        return redirect()->route('backoffice.typedirection.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeDirection::class, 'backoffice.typedirection.index', 'Tipos de Dirección', $id);
     }
 
     public function forcedelete(TypeDirection $typedirection)
@@ -155,9 +149,9 @@ class TypeDirectionController extends Controller
         //
     }
 
-    public function print(TypeDirection $typedirection)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typedirection.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

@@ -135,20 +135,14 @@ class TypeAttributeController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Atributo eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeAttribute $typeattribute, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeattribute.restore', [
-            'typeattributes' => TypeAttribute::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeAttribute::class, 'Tipos de Atributo', 'backoffice.typeattribute.index', 'backoffice.typeattribute.make_restore');
     }
 
-    public function make_restore(TypeAttribute $typeattribute, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeattribute', $user);
-        $typeattribute->restore();
-        alert('Éxito','Tipo de Atributo restaurado','success');
-        return redirect()->route('backoffice.typeattribute.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeAttribute::class, 'backoffice.typeattribute.index', 'Tipos de Atributo', $id);
     }
 
     public function forcedelete(TypeAttribute $typeattribute)
@@ -156,9 +150,9 @@ class TypeAttributeController extends Controller
         //
     }
 
-    public function print(TypeAttribute $typeattribute)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeattribute.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

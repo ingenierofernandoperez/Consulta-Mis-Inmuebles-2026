@@ -135,20 +135,14 @@ class TypeComplexController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Complejo eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeComplex $typecomplex, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typecomplex.restore', [
-            'typecomplexes' => TypeComplex::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeComplex::class, 'Tipos de Complejo', 'backoffice.typecomplex.index', 'backoffice.typecomplex.make_restore');
     }
 
-    public function make_restore(TypeComplex $typecomplex, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typecomplex', $user);
-        $typecomplex->restore();
-        alert('Éxito','Tipo de Complejo','success');
-        return redirect()->route('backoffice.typecomplex.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeComplex::class, 'backoffice.typecomplex.index', 'Tipos de Complejo', $id);
     }
 
     public function forcedelete(TypeComplex $typecomplex)
@@ -156,9 +150,9 @@ class TypeComplexController extends Controller
         //
     }
 
-    public function print(TypeComplex $typecomplex)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typecomplex.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)

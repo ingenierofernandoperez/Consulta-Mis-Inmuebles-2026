@@ -91,9 +91,9 @@
             allowOutsideClick: false,
             reverseButtons: true
         }).then(function(result) {
-            if (result.value) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
-                    url: 'city/' + id + '/destroy',
+                    url: '/city/' + id + '/destroy',
                     method: 'DELETE',
                     dataType:'json',
                     success: function(resp) {
@@ -107,7 +107,7 @@
                                 allowOutsideClick: false,
                                 reverseButtons: true
                             }).then(function(result) {
-                                if (result.value) {
+                                if (result.isConfirmed || result.value) {
                                     $("#fila"+id).remove();
                                     window.location.reload();
                                 }

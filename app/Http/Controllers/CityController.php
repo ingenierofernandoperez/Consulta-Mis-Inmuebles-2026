@@ -95,21 +95,21 @@ class CityController extends Controller
      */
     public function store(StoreRequest $request, City $city)
     {
-        if ($request->hasFile('flag'))
-        {
+        $city = $city->store($request);
+        if ($request->hasFile('flag') && $request->file('flag')->isValid()) {
             $str = [' ',',','.','ñ','Ñ','ü','Ü','á','é','í','ó','ú'];
-            $rplc =['-','','','n','n','u','u','a','e','i','o','u'];
-            $state = $city->store($request);
+            $rplc = ['-','','','n','n','u','u','a','e','i','o','u'];
             $flag = $request->file('flag');
-            $routeImageFlag = 'images/cities/flags/';
-            $extensionFlag = strtolower($flag->getClientOriginalExtension());
-            $newNameFlag = strtolower($city->city_name.".".$extensionFlag);
-            $city->flag = str_replace($str, $rplc, $newNameFlag);
-            $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
-            $flag->save();
-            return redirect()->route('theme.backoffice.city.show', $city);
+            $routeImageFlag = public_path('images/cities/flags');
+            if (!\Illuminate\Support\Facades\File::isDirectory($routeImageFlag)) { \Illuminate\Support\Facades\File::makeDirectory($routeImageFlag, 0755, true); }
+            $newNameFlag = strtolower(str_replace($str, $rplc, $city->city_name . '.' . $flag->getClientOriginalExtension()));
+            $moved = $flag->move($routeImageFlag, $newNameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($moved, 200, 100);
+            $city->flag = $newNameFlag;
+            $city->save();
         }
+        alert()->success('Éxito', 'Ciudad creada correctamente.');
+        return redirect()->route('backoffice.city.show', $city);
     }
 
     /**
@@ -170,7 +170,7 @@ class CityController extends Controller
             $newNameFlag = strtolower(str_replace($str, $rplc, $city->city_name).".".$extensionFlag);
             $city->flag = $newNameFlag;
             $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($nameFlag, 200, 100);
         }
         $city->update();
         return redirect()->route('backoffice.city.show',$city);
@@ -189,9 +189,14 @@ class CityController extends Controller
         return response()->json(['success' => true, 'message' => "Ciudad eliminada exitosamente."], 200);
     }
 
-    public function restore(City $city)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\City::class, 'Ciudades', 'backoffice.city.index', 'backoffice.city.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\City::class, 'backoffice.city.index', 'Ciudades', $id);
     }
 
     public function forcedelete(City $city)
@@ -206,14 +211,14 @@ class CityController extends Controller
         */
     }
 
-    public function print(City $city)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.city.index', ['auto_print' => 1]);
     }
 
-    public function generate(City $city)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.city.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -226,7 +231,7 @@ class CityController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new CityImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.city.index');
+        return redirect()->route('backoffice.city.index');
         alert('Éxito','Ciudades importadas','success');
     }
 
@@ -234,7 +239,7 @@ class CityController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new CityExport, 'Ciudades.xlsx');
-        return redirect()->route('theme.backoffice.city.index');
+        return redirect()->route('backoffice.city.index');
         alert('Éxito','Ciudades exportadas','success');
     }
 

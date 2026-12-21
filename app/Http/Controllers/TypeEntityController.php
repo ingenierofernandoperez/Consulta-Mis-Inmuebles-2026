@@ -83,7 +83,7 @@ class TypeEntityController extends Controller
     public function store(StoreRequest $request, TypeEntity $typeentity)
     {
         $typeentity = $typeentity->store($request);
-        return redirect()->route('theme.backoffice.typeentity.show', $typeentity);
+        return redirect()->route('backoffice.typeentity.show', $typeentity);
     }
 
     /**
@@ -124,7 +124,7 @@ class TypeEntityController extends Controller
     public function update(UpdateRequest $request, TypeEntity $typeentity)
     {
         $typeentity->my_update($request);
-        return redirect()->route('theme.backoffice.typeentity.show',$typeentity);
+        return redirect()->route('backoffice.typeentity.show',$typeentity);
     }
 
     /**
@@ -140,9 +140,14 @@ class TypeEntityController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo Entidad eliminada exitosamente."], 200);
     }
 
-    public function restore(TypeEntity $typeentity)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeEntity::class, 'Tipos de Entidad', 'backoffice.typeentity.index', 'backoffice.typeentity.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeEntity::class, 'backoffice.typeentity.index', 'Tipos de Entidad', $id);
     }
 
     public function forcedelete(TypeEntity $typeentity)
@@ -150,14 +155,14 @@ class TypeEntityController extends Controller
         //
     }
 
-    public function print(TypeEntity $typeentity)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeentity.index', ['auto_print' => 1]);
     }
 
-    public function generate(TypeEntity $typeentity)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.typeentity.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -170,7 +175,7 @@ class TypeEntityController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new TypeEntityImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.typeentity.index');
+        return redirect()->route('backoffice.typeentity.index');
         alert('Éxito','Tipo de Entidades importadas','success');
     }
 
@@ -178,7 +183,7 @@ class TypeEntityController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new TypeEntityExport, 'Tipo de Entidades.xlsx');
-        return redirect()->route('theme.backoffice.typeentity.index');
+        return redirect()->route('backoffice.typeentity.index');
         alert('Éxito','Tipo de Entidades exportadas','success');
     }
 }

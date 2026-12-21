@@ -88,21 +88,21 @@ class StateController extends Controller
      */
     public function store(StoreRequest $request, State $state)
     {
-        if ($request->hasFile('flag'))
-        {
+        $state = $state->store($request);
+        if ($request->hasFile('flag') && $request->file('flag')->isValid()) {
             $str = [' ',',','.','ñ','Ñ','ü','Ü','á','é','í','ó','ú'];
-            $rplc =['-','','','n','n','u','u','a','e','i','o','u'];
-            $state = $state->store($request);
+            $rplc = ['-','','','n','n','u','u','a','e','i','o','u'];
             $flag = $request->file('flag');
-            $routeImageFlag = 'images/states/flags/';
-            $extensionFlag = strtolower($flag->getClientOriginalExtension());
-            $newNameFlag = strtolower($state->state_name.".".$extensionFlag);
-            $state->flag = str_replace($str, $rplc, $newNameFlag);
-            $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
+            $routeImageFlag = public_path('images/states/flags');
+            if (!\Illuminate\Support\Facades\File::isDirectory($routeImageFlag)) { \Illuminate\Support\Facades\File::makeDirectory($routeImageFlag, 0755, true); }
+            $newNameFlag = strtolower(str_replace($str, $rplc, $state->state_name . '.' . $flag->getClientOriginalExtension()));
+            $moved = $flag->move($routeImageFlag, $newNameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($moved, 200, 100);
+            $state->flag = $newNameFlag;
             $state->save();
-            return redirect()->route('theme.backoffice.state.show', $state);
         }
+        alert()->success('Éxito', 'Departamento creado correctamente.');
+        return redirect()->route('backoffice.state.show', $state);
     }
 
     /**
@@ -161,7 +161,7 @@ class StateController extends Controller
             $newNameFlag = strtolower(str_replace($str, $rplc, $state->state_name).".".$extensionFlag);
             $state->flag = $newNameFlag;
             $nameFlag = $flag->move($routeImageFlag, $newNameFlag);
-            Image::make($nameFlag)->resize('200','100')->save($nameFlag);
+            \App\Support\BackofficeCrudHelper::safeResize($nameFlag, 200, 100);
         }
         $state->update();
         return redirect()->route('backoffice.state.show',$state);
@@ -180,9 +180,14 @@ class StateController extends Controller
         return response()->json(['success' => true, 'message' => "Departamento eliminado exitosamente."], 200);
     }
 
-    public function restore(State $state)
+    public function restore(Request $request)
     {
-        //
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\State::class, 'Departamentos', 'backoffice.state.index', 'backoffice.state.make_restore');
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\State::class, 'backoffice.state.index', 'Departamentos', $id);
     }
 
     public function forcedelete(State $state)
@@ -197,14 +202,14 @@ class StateController extends Controller
         */
     }
 
-    public function print(State $state)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.state.index', ['auto_print' => 1]);
     }
 
-    public function generate(State $state)
+    public function generate()
     {
-        //
+        return redirect()->route('backoffice.state.index', ['auto_pdf' => 1]);
     }
 
     public function import(Request $request, User $user)
@@ -217,7 +222,7 @@ class StateController extends Controller
     {
         $this->authorize('import', $user);
         Excel::import(new StateImport, $request->file('excel'));
-        return redirect()->route('theme.backoffice.state.index');
+        return redirect()->route('backoffice.state.index');
         alert('Éxito','Departamentos importados','success');
     }
 
@@ -225,7 +230,7 @@ class StateController extends Controller
     {
         $this->authorize('export', $user);
         return Excel::download(new StateExport, 'Departamentos.xlsx');
-        return redirect()->route('theme.backoffice.state.index');
+        return redirect()->route('backoffice.state.index');
         alert('Éxito','Departamentos exportados','success');
     }
 

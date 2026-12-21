@@ -92,7 +92,7 @@
                 allowOutsideClick: false,
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         // Ajustamos la URL para que concuerde con un estándar resource.
                         // Si tu ruta es distinta, avísame.
@@ -110,7 +110,7 @@
                                     allowOutsideClick: false,
                                     reverseButtons: true
                                 }).then(function(result) {
-                                    if (result.value) {
+                                    if (result.isConfirmed || result.value) {
                                         $("#fila" + id).remove();
                                         $('#banners').DataTable().ajax
                                             .reload(); // Recarga la tabla sin refrescar la web entera

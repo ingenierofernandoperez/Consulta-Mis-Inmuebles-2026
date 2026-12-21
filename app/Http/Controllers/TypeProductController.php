@@ -81,10 +81,7 @@ class TypeProductController extends Controller
             $nameImage = $typeproduct->slug.'.'.$image->getClientOriginalExtension();
             $routeImageImage = 'typeproducts/images/';
             $typeServiceImage = $image->move($routeImageImage, $nameImage);
-            Image::make($typeServiceImage)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($typeServiceImage);
+            \App\Support\BackofficeCrudHelper::safeResize($typeServiceImage, 200, 200);
             $typeproduct->icon = $nameImage;
         }
         $typeproduct->save();
@@ -135,10 +132,7 @@ class TypeProductController extends Controller
             $namePhoto = $typeproduct->slug.'.'.$icon->getClientOriginalExtension();
             $routeImagePhoto = 'typeproducts/images/';
             $userPhoto = $icon->move($routeImagePhoto, $namePhoto);
-            Image::make($userPhoto)->resize(200, 200, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($userPhoto);
+            \App\Support\BackofficeCrudHelper::safeResize($userPhoto, 200, 200);
             $typeproduct->icon = $namePhoto;
         }
         $typeproduct->update();
@@ -158,20 +152,14 @@ class TypeProductController extends Controller
         return response()->json(['success' => true, 'message' => "Tipo de Producto eliminado exitosamente."], 200);
     }
 
-    public function restore(TypeProduct $typeproduct, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.typeproduct.restore', [
-            'typeproducts' => TypeProduct::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\TypeProduct::class, 'Tipos de Producto', 'backoffice.typeproduct.index', 'backoffice.typeproduct.make_restore');
     }
 
-    public function make_restore(TypeProduct $typeproduct, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-typeproduct', $user);
-        $typeproduct->restore();
-        alert('Éxito','El tipo de producto se ha restaurado','success');
-        return redirect()->route('backoffice.typeproduct.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\TypeProduct::class, 'backoffice.typeproduct.index', 'Tipos de Producto', $id);
     }
 
     public function forcedelete(TypeProduct $typeproduct)
@@ -179,9 +167,9 @@ class TypeProductController extends Controller
         //
     }
 
-    public function print(TypeProduct $typeproduct)
+    public function print()
     {
-        //
+        return redirect()->route('backoffice.typeproduct.index', ['auto_print' => 1]);
     }
 
     public function export(Request $request, User $user)
