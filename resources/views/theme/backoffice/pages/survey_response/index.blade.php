@@ -3,6 +3,7 @@
 @section('title', 'Respuestas de Encuesta')
 
 @section('head')
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/vendors/data-tables/css/jquery.dataTables.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/vendors/data-tables/css/select.dataTables.min.css') }}">
@@ -48,6 +49,13 @@
 @section('foot')
 <script src="{{ asset('backoffice/vendors/data-tables/js/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('backoffice/vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
 <script src="{{ asset('backoffice/vendors/data-tables/js/dataTables.select.min.js') }}"></script>
 <script>
     $(document).ready(function() {

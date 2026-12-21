@@ -395,20 +395,6 @@
             color: #475569 !important;
             font-size: 13px;
         }
-        .dataTables_wrapper .dt-button {
-            background: #f8fafc !important;
-            color: #1e293b !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 7px !important;
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            padding: 5px 12px !important;
-            margin-right: 6px !important;
-        }
-        .dataTables_wrapper .dt-button:hover {
-            background: #e2e8f0 !important;
-            color: #0f172a !important;
-        }
         .dataTables_wrapper .dataTables_filter input {
             border: 1px solid #cbd5e1 !important;
             border-radius: 8px !important;
@@ -1082,6 +1068,8 @@
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
 
     <script>
         $(document).ready(function () {

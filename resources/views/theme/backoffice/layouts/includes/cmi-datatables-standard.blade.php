@@ -482,6 +482,105 @@
         }, opts);
     };
 
+    // 4B. NORMALIZADOR MAESTRO GLOBAL: intercepta TODOS los .DataTable() / .dataTable() de la plataforma
+    // para que TODOS muestren EXACTAMENTE el mismo set completo, orden y diseño de botones!
+    function buildUnifiedButtons(rawButtons) {
+        var createBtn = null;
+        var importBtn = null;
+        var customBtns = [];
+
+        var list = Array.isArray(rawButtons) ? rawButtons : [];
+        list.forEach(function (b) {
+            if (!b) return;
+            if (typeof b === 'string') return; // colvis, pageLength, pdf, excel, csv, print, copy se construyen unificados
+            var ext = String(b.extend || '').toLowerCase();
+            var txt = String(b.text || '').replace(/<[^>]+>/g, '').trim().toLowerCase();
+
+            // Ignorar exportadores estándar (se agregan unificados y sin duplicados abajo)
+            if (
+                ext === 'pdfhtml5' || ext === 'pdf' ||
+                ext === 'excelhtml5' || ext === 'excel' ||
+                ext === 'csvhtml5' || ext === 'csv' ||
+                ext === 'copyhtml5' || ext === 'copy' ||
+                ext === 'print' || ext === 'colvis' || ext === 'pagelength' ||
+                txt === 'pdf' || txt === 'excel' || txt === 'csv' ||
+                txt === 'imprimir' || txt === 'copiar' || txt === 'exportar' ||
+                txt.indexOf('exportar excel') !== -1 || txt.indexOf('visibilidad') !== -1 ||
+                txt.indexOf('columnas') !== -1 || txt.indexOf('filas') !== -1
+            ) {
+                return;
+            }
+
+            if (!createBtn && (txt.indexOf('ingresar') !== -1 || txt.indexOf('nuevo') !== -1 || txt.indexOf('nueva') !== -1 || txt.indexOf('crear') !== -1)) {
+                createBtn = jQuery.extend(true, {}, b, {
+                    text: (b.text || 'Ingresar').replace(/<[^>]+>/g, '').trim(),
+                    className: 'dt-button cmi-dtb-create'
+                });
+                return;
+            }
+            if (!importBtn && txt.indexOf('importar') !== -1) {
+                importBtn = jQuery.extend(true, {}, b, {
+                    text: 'Importar',
+                    className: 'dt-button cmi-dtb-import'
+                });
+                return;
+            }
+            customBtns.push(b);
+        });
+
+        var extBtns = (jQuery.fn && jQuery.fn.dataTable && jQuery.fn.dataTable.ext && jQuery.fn.dataTable.ext.buttons)
+            ? jQuery.fn.dataTable.ext.buttons
+            : {};
+
+        var master = [];
+        if (createBtn) master.push(createBtn);
+        if (extBtns.pdfHtml5) master.push({ extend: 'pdfHtml5', text: 'PDF', className: 'dt-button cmi-dtb-pdf' });
+        if (extBtns.excelHtml5) master.push({ extend: 'excelHtml5', text: 'Excel', className: 'dt-button cmi-dtb-excel' });
+        if (extBtns.csvHtml5) master.push({ extend: 'csvHtml5', text: 'CSV', className: 'dt-button cmi-dtb-csv' });
+        if (extBtns.print) master.push({ extend: 'print', text: 'Imprimir', className: 'dt-button cmi-dtb-print' });
+        if (extBtns.copyHtml5) master.push({ extend: 'copyHtml5', text: 'Copiar', className: 'dt-button cmi-dtb-copy' });
+        if (importBtn) master.push(importBtn);
+        customBtns.forEach(function (cb) { master.push(cb); });
+        if (extBtns.colvis) master.push({ extend: 'colvis', text: 'Columnas', className: 'dt-button cmi-dtb-neutral' });
+        if (extBtns.pageLength) master.push({ extend: 'pageLength', className: 'dt-button cmi-dtb-neutral' });
+
+        return master;
+    }
+
+    function installGlobalDataTableUnifier() {
+        if (typeof jQuery === 'undefined' || !jQuery.fn) return;
+        ['DataTable', 'dataTable'].forEach(function (fnName) {
+            var orig = jQuery.fn[fnName];
+            if (typeof orig !== 'function' || orig.__cmiUnified) return;
+
+            var wrapped = function (opts) {
+                // Solo normalizar cuando se inicializa una tabla nueva (no en llamadas getter $(el).DataTable() sobre tabla existente)
+                var isInit = (opts && typeof opts === 'object') || (!opts && this.length && !jQuery.fn.DataTable.isDataTable(this[0]));
+                if (isInit && jQuery.fn.dataTable && jQuery.fn.dataTable.Buttons) {
+                    patchDataTablesExtensions();
+                    var cfg = jQuery.extend(true, {}, opts || {});
+                    // Forzar barra unificada 'Bfrtip' (sin selector l duplicado porque ya va en botón pageLength)
+                    cfg.dom = 'Bfrtip';
+                    if (!cfg.lengthMenu) {
+                        cfg.lengthMenu = [[10, 15, 25, 50, 100, -1], ['10', '15', '25', '50', '100', 'Todos']];
+                    }
+                    cfg.buttons = buildUnifiedButtons(cfg.buttons);
+                    return orig.call(this, cfg);
+                }
+                return orig.apply(this, arguments);
+            };
+            // Copiar propiedades estáticas de $.fn.dataTable / $.fn.DataTable (ext, Api, isDataTable, etc.)
+            for (var k in orig) {
+                if (Object.prototype.hasOwnProperty.call(orig, k)) {
+                    wrapped[k] = orig[k];
+                }
+            }
+            wrapped.prototype = orig.prototype;
+            wrapped.__cmiUnified = true;
+            jQuery.fn[fnName] = wrapped;
+        });
+    }
+
     // 5. Inyectar funciones adicionales unificadas (Recargar, Limpiar Filtros, Papelera) en TODOS los DataTables
     function injectExtraToolbarActions(wrap, dtInstance) {
         if (!wrap) return;
@@ -812,6 +911,7 @@
 
     // Ejecutar parches de inmediato (antes de DOMContentLoaded)
     patchDataTablesExtensions();
+    installGlobalDataTableUnifier();
     patchSweetAlert2Compat();
 
     if (typeof jQuery !== 'undefined') {
