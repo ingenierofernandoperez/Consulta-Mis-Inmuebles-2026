@@ -975,23 +975,7 @@ class PropertyController extends Controller
     public function generatePdf($property)
     {
         $property = $this->resolveProperty($property, true);
-        $user = auth()->user();
-        $cmi = Agency::first();
-        $index = Index::first();
-
-        $pdf = Pdf::loadView('theme.backoffice.pages.property.catalog', compact(['property', 'user', 'cmi', 'index']))
-            ->setPaper('letter', 'portrait')
-            ->setOption('margin-top', 1)
-            ->setOption('margin-right', 1)
-            ->setOption('margin-bottom', 1)
-            ->setOption('margin-left', 1);
-
-        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - ' . ucfirst('Código: ' . $property->code . '.pdf'));
-    }
-
-    public function technicalSheet($property)
-    {
-        $property = $this->resolveProperty($property, true);
+        $property->loadMissing(['status', 'category', 'condition', 'zone', 'stratum', 'country', 'state', 'city', 'neighborhood', 'neighborhoodByCode', 'complex', 'type_complex', 'type_area', 'currency', 'agent']);
         $user = auth()->user();
         $cmi = Agency::first();
         $index = Index::first();
@@ -1002,15 +986,46 @@ class PropertyController extends Controller
 
         $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
             'property', 'user', 'cmi', 'index',
-            'internal_attributes', 'external_attributes', 'industry_attributes', 'entities'
+            'internal_attributes', 'external_attributes', 'industry_attributes', 'entities',
         ]))
             ->setPaper('letter', 'portrait')
-            ->setOption('margin-top', 1)
-            ->setOption('margin-right', 1)
-            ->setOption('margin-bottom', 1)
-            ->setOption('margin-left', 1);
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'isPhpEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+                'dpi' => 96,
+            ]);
 
-        return $pdf->stream('Inmueble de Consulta Mis Inmuebles S.A.S. - ' . ucfirst('Código: ' . $property->code . '.pdf'));
+        return $pdf->stream('Ficha-Tecnica-Inmueble-Codigo-' . $property->code . '-Consulta-Mis-Inmuebles.pdf');
+    }
+
+    public function technicalSheet($property)
+    {
+        $property = $this->resolveProperty($property, true);
+        $property->loadMissing(['status', 'category', 'condition', 'zone', 'stratum', 'country', 'state', 'city', 'neighborhood', 'neighborhoodByCode', 'complex', 'type_complex', 'type_area', 'currency', 'agent']);
+        $user = auth()->user();
+        $cmi = Agency::first();
+        $index = Index::first();
+        $internal_attributes = InternalAttribute::all();
+        $external_attributes = ExternalAttribute::all();
+        $industry_attributes = IndustryAttribute::all();
+        $entities = Entity::all();
+
+        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
+            'property', 'user', 'cmi', 'index',
+            'internal_attributes', 'external_attributes', 'industry_attributes', 'entities',
+        ]))
+            ->setPaper('letter', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'isPhpEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+                'dpi' => 96,
+            ]);
+
+        return $pdf->stream('Ficha-Tecnica-Inmueble-Codigo-' . $property->code . '-Consulta-Mis-Inmuebles.pdf');
     }
 
     public function listPdfs()

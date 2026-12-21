@@ -383,32 +383,33 @@ class IndexController extends Controller
 
     public function technicalSheet(Property $property, User $user, Agency $cmi, Index $index)
 	{
-        $options = new Options();
-        $options->set('isHtml5ParserEnabled', true);
-        $options->set('isRemoteEnabled', true);
-        $options->set('defaultFont', 'ArialNarrow');
+        $property->loadMissing(['status', 'category', 'condition', 'zone', 'stratum', 'country', 'state', 'city', 'neighborhood', 'neighborhoodByCode', 'complex', 'type_complex', 'type_area', 'currency', 'agent']);
+        $cmi = Agency::first() ?? $cmi;
         $internal_attributes = InternalAttribute::all();
         $external_attributes = ExternalAttribute::all();
         $industry_attributes = IndustryAttribute::all();
         $entities = Entity::all();
-		$pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact(
-            [
-                'property',
-                'user',
-                'cmi',
-                'index',
-                'internal_attributes',
-                'external_attributes',
-                'industry_attributes',
-                'entities'
-            ]))
-		->setPaper('letter', 'portrait')
-		->setOption('margin-top', 1)
-		->setOption('margin-right', 1)
-		->setOption('margin-bottom', 1)
-		->setOption('margin-left', 1);
-		$pdf->render();
-		return $pdf->download('Inmueble de Consulta Mis Inmuebles S.A.S. - '.ucfirst('Código: '.$property->code.'.pdf'));
+
+        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
+            'property',
+            'user',
+            'cmi',
+            'index',
+            'internal_attributes',
+            'external_attributes',
+            'industry_attributes',
+            'entities',
+        ]))
+            ->setPaper('letter', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'isPhpEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+                'dpi' => 96,
+            ]);
+
+        return $pdf->download('Ficha-Tecnica-Inmueble-Codigo-' . $property->code . '-Consulta-Mis-Inmuebles.pdf');
 	}
 
     private function propertyCardRelations(): array

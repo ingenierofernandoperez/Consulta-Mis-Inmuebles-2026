@@ -205,8 +205,16 @@ class SubscriptionController extends Controller
             $entities = \App\Models\Entity::all();
             $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
                 'property', 'cmi', 'index', 'user',
-                'internal_attributes', 'external_attributes', 'industry_attributes', 'entities'
-            ]));
+                'internal_attributes', 'external_attributes', 'industry_attributes', 'entities',
+            ]))
+                ->setPaper('letter', 'portrait')
+                ->setOptions([
+                    'isHtml5ParserEnabled' => true,
+                    'isRemoteEnabled' => true,
+                    'isPhpEnabled' => true,
+                    'defaultFont' => 'DejaVu Sans',
+                    'dpi' => 96,
+                ]);
             $pdfPath = storage_path('app/public/inmueble_' . $property->id . '.pdf');
             $pdf->save($pdfPath);
 

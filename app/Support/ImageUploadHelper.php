@@ -475,4 +475,155 @@ class ImageUploadHelper
             return null;
         }
     }
+
+    /**
+     * Genera un data-URI JPEG con recorte centrado exacto (equivalente a CSS object-fit: cover)
+     * ideal para galerías y tarjetas en DomPDF: evita fotos deformadas y reduce drásticamente el peso del PDF.
+     */
+    public static function toDomPdfCoverDataUri(?string $absolutePath, int $targetW = 380, int $targetH = 280, int $quality = 76): ?string
+    {
+        if (empty($absolutePath) || !is_file($absolutePath) || !is_readable($absolutePath)) {
+            return null;
+        }
+        $size = @filesize($absolutePath);
+        if (!$size || $size < 16 || !function_exists('imagecreatetruecolor')) {
+            return self::toDomPdfDataUri($absolutePath, max($targetW, $targetH), $quality);
+        }
+
+        try {
+            $ext = strtolower((string) pathinfo($absolutePath, PATHINFO_EXTENSION));
+            $src = null;
+
+            if (self::isDngOrTiff($absolutePath, $ext)) {
+                $blob = self::extractJpegFromDng($absolutePath);
+                if ($blob && strlen($blob) >= 64) {
+                    $src = @imagecreatefromstring($blob);
+                }
+            } else {
+                $info = @getimagesize($absolutePath);
+                if (!$info || empty($info[0]) || empty($info[1]) || empty($info[2])) {
+                    return null;
+                }
+                $type = $info[2];
+                if ($type === IMAGETYPE_JPEG && function_exists('imagecreatefromjpeg')) {
+                    $src = @imagecreatefromjpeg($absolutePath);
+                } elseif ($type === IMAGETYPE_PNG && function_exists('imagecreatefrompng')) {
+                    $src = @imagecreatefrompng($absolutePath);
+                } elseif ($type === IMAGETYPE_GIF && function_exists('imagecreatefromgif')) {
+                    $src = @imagecreatefromgif($absolutePath);
+                } elseif ($type === IMAGETYPE_WEBP && function_exists('imagecreatefromwebp')) {
+                    $src = @imagecreatefromwebp($absolutePath);
+                } else {
+                    $raw = @file_get_contents($absolutePath);
+                    if ($raw !== false) {
+                        $src = @imagecreatefromstring($raw);
+                    }
+                }
+            }
+
+            if (!$src) {
+                return null;
+            }
+
+            // Corregir orientación EXIF en fotos verticales de celular
+            if (function_exists('exif_read_data') && in_array($ext, ['jpg', 'jpeg'], true)) {
+                $exif = @exif_read_data($absolutePath);
+                $orient = (int) ($exif['Orientation'] ?? 1);
+                if ($orient === 3) {
+                    $src = imagerotate($src, 180, 0);
+                } elseif ($orient === 6) {
+                    $src = imagerotate($src, -90, 0);
+                } elseif ($orient === 8) {
+                    $src = imagerotate($src, 90, 0);
+                }
+            }
+
+            $sw = imagesx($src);
+            $sh = imagesy($src);
+            if ($sw < 2 || $sh < 2) {
+                imagedestroy($src);
+                return null;
+            }
+
+            $srcRatio = $sw / $sh;
+            $dstRatio = $targetW / max(1, $targetH);
+            if ($srcRatio > $dstRatio) {
+                $cropH = $sh;
+                $cropW = (int) round($sh * $dstRatio);
+                $cropX = (int) round(($sw - $cropW) / 2);
+                $cropY = 0;
+            } else {
+                $cropW = $sw;
+                $cropH = (int) round($sw / $dstRatio);
+                $cropX = 0;
+                $cropY = (int) round(($sh - $cropH) / 2);
+            }
+
+            $dst = imagecreatetruecolor($targetW, $targetH);
+            $white = imagecolorallocate($dst, 255, 255, 255);
+            imagefill($dst, 0, 0, $white);
+            imagecopyresampled($dst, $src, 0, 0, $cropX, $cropY, $targetW, $targetH, $cropW, $cropH);
+
+            ob_start();
+            imagejpeg($dst, null, $quality);
+            $jpegBytes = ob_get_clean();
+            imagedestroy($src);
+            imagedestroy($dst);
+
+            if (!$jpegBytes || strlen($jpegBytes) < 32) {
+                return null;
+            }
+            return 'data:image/jpeg;base64,' . base64_encode($jpegBytes);
+        } catch (\Throwable $e) {
+            return self::toDomPdfDataUri($absolutePath, max($targetW, $targetH), $quality);
+        }
+    }
+
+    /**
+     * Limpia emojis de 4 bytes y símbolos no soportados por las fuentes de DomPDF (evita signos "?").
+     * También depura atributos HTML basura de Word/editores preservando estructura limpia.
+     */
+    public static function sanitizeForDomPdf(?string $content, bool $isHtml = false): string
+    {
+        $text = (string) ($content ?? '');
+        if ($text === '') {
+            return '';
+        }
+
+        // Decodificar entidades numéricas de emojis (ej. &#128205; o &#x1F4CD;)
+        $text = preg_replace_callback('/&#x([0-9a-fA-F]+);/', function ($m) {
+            $cp = hexdec($m[1]);
+            return ($cp >= 0x2600) ? '' : $m[0];
+        }, $text);
+        $text = preg_replace_callback('/&#([0-9]+);/', function ($m) {
+            $cp = (int) $m[1];
+            return ($cp >= 9728) ? '' : $m[0];
+        }, $text);
+
+        // Eliminar emojis 4-byte UTF-8, dingbats, variation selectors y ZWJ que DomPDF imprime como "?"
+        $text = preg_replace('/[\x{10000}-\x{10FFFF}\x{2600}-\x{27BF}\x{FE00}-\x{FE0F}\x{200D}\x{20E3}]/u', '', $text);
+
+        if (!$isHtml) {
+            $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $text = preg_replace('/\s{2,}/u', ' ', $text);
+            return trim($text);
+        }
+
+        // Conservar etiquetas seguras y eliminar atributos inline de Word/Quill excepto href en <a>
+        $text = strip_tags($text, '<p><br><ul><ol><li><strong><b><em><i><u><a><h3><h4><h5>');
+        $text = preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*)>/', function ($m) {
+            $tag = strtolower($m[1]);
+            $attrs = $m[2];
+            if ($tag === 'a' && preg_match('/href\s*=\s*(["\'])(https?:\/\/[^"\']+|mailto:[^"\']+)\1/i', $attrs, $hm)) {
+                return '<a href="' . htmlspecialchars($hm[2], ENT_QUOTES, 'UTF-8') . '">';
+            }
+            return '<' . $tag . '>';
+        }, $text);
+
+        // Limpiar espacios sobrantes al inicio de párrafos/items tras quitar emojis
+        $text = preg_replace('/<(p|li|strong|b)>\s*(?:&nbsp;|\s)+/i', '<$1>', $text);
+        $text = preg_replace('/<p>\s*(?:&nbsp;|\s|<br\s*\/?>)*<\/p>/i', '', $text);
+
+        return trim($text);
+    }
 }
