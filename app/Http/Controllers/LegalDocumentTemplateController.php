@@ -20,12 +20,23 @@ class LegalDocumentTemplateController extends Controller
     }
 
     /**
+     * Asegura que AMBAS tablas del módulo de Jurídica existan antes de cualquier acción.
+     */
+    protected function ensureTables(bool $syncCatalog = false): void
+    {
+        LegalDocumentTemplate::ensureSchemaReady();
+        LegalContract::ensureSchemaReady();
+        if ($syncCatalog) {
+            LegalDocumentCatalogSeeder::syncFullIndex(false);
+        }
+    }
+
+    /**
      * Panel maestro de Modelos Jurídicos Dinámicos (Índice General + Parametrización).
      */
     public function index(Request $request)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
-        LegalDocumentCatalogSeeder::syncFullIndex(false);
+        $this->ensureTables(true);
 
         if ($request->ajax()) {
             $showTrashed = $request->get('trashed') === '1';
@@ -37,7 +48,11 @@ class LegalDocumentTemplateController extends Controller
                 $query->where('part_number', (int) $request->get('part_number'));
             }
             if ($request->filled('status') && $request->get('status') !== 'all') {
-                $query->where('status', $request->get('status'));
+                if ($request->get('status') === 'ready') {
+                    $query->whereIn('status', ['parametrizado', 'publicado']);
+                } else {
+                    $query->where('status', $request->get('status'));
+                }
             }
             if ($request->filled('contracting_category') && $request->get('contracting_category') !== 'all') {
                 $query->where('contracting_category', $request->get('contracting_category'));
@@ -51,6 +66,24 @@ class LegalDocumentTemplateController extends Controller
                 ->orderBy('id');
 
             return DataTables::of($query)
+                ->filter(function ($q) use ($request) {
+                    $search = trim((string) data_get($request->all(), 'search.value', ''));
+                    if ($search !== '') {
+                        $like = '%' . $search . '%';
+                        $q->where(function ($sub) use ($like, $search) {
+                            $sub->where('code', 'like', $like)
+                                ->orWhere('title', 'like', $like)
+                                ->orWhere('part_name', 'like', $like)
+                                ->orWhere('title_section', 'like', $like)
+                                ->orWhere('sub_section', 'like', $like)
+                                ->orWhere('area_tag', 'like', $like)
+                                ->orWhere('legal_basis', 'like', $like);
+                            if (ctype_digit($search)) {
+                                $sub->orWhere('source_page', (int) $search);
+                            }
+                        });
+                    }
+                })
                 ->addIndexColumn()
                 ->addColumn('code_col', function (LegalDocumentTemplate $row) {
                     $page = $row->source_page
@@ -152,7 +185,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function create()
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
 
         $template = new LegalDocumentTemplate([
             'part_number' => 1,
@@ -175,7 +208,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function store(Request $request)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
 
         $data = $request->validate([
             'code' => 'nullable|string|max:32',
@@ -184,7 +217,7 @@ class LegalDocumentTemplateController extends Controller
             'title_section' => 'nullable|string|max:200',
             'sub_section' => 'nullable|string|max:220',
             'item_number' => 'nullable|string|max:30',
-            'source_page' => 'nullable|integer|min:1|max:9999',
+            'source_page' => 'nullable|integer|min:0|max:9999',
             'area_tag' => 'nullable|string|max:80',
             'contracting_category' => 'nullable|in:venta,arriendo,corretaje,avaluo',
             'status' => 'required|in:pendiente_modelo,parametrizado,publicado',
@@ -249,11 +282,15 @@ class LegalDocumentTemplateController extends Controller
      */
     public function show($id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables(true);
 
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
         $variables = $template->variablesArray();
-        $recentContracts = $template->contracts()->latest()->limit(8)->get();
+        try {
+            $recentContracts = $template->contracts()->latest()->limit(8)->get();
+        } catch (\Throwable $e) {
+            $recentContracts = collect();
+        }
 
         // Valores base por defecto de la agencia para probar el modelo al instante
         $defaultContext = $this->defaultAgencyContext();
@@ -273,7 +310,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function edit($id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables(true);
 
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
@@ -291,7 +328,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function update(Request $request, $id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
 
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
@@ -302,7 +339,7 @@ class LegalDocumentTemplateController extends Controller
             'title_section' => 'nullable|string|max:200',
             'sub_section' => 'nullable|string|max:220',
             'item_number' => 'nullable|string|max:30',
-            'source_page' => 'nullable|integer|min:1|max:9999',
+            'source_page' => 'nullable|integer|min:0|max:9999',
             'area_tag' => 'nullable|string|max:80',
             'contracting_category' => 'nullable|in:venta,arriendo,corretaje,avaluo',
             'status' => 'required|in:pendiente_modelo,parametrizado,publicado',
@@ -360,7 +397,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function previewCompile(Request $request, $id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
         $rawHtml = $request->filled('body_html') ? (string) $request->input('body_html') : (string) ($template->body_html ?? '');
@@ -395,7 +432,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function quickPrint(Request $request, $id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
         $values = $request->input('values', []);
@@ -432,7 +469,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function quickExportWord(Request $request, $id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
         $template = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
         $values = $request->input('values', []);
@@ -471,6 +508,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function syncIndex()
     {
+        $this->ensureTables();
         $res = LegalDocumentCatalogSeeder::syncFullIndex(true);
         return redirect()
             ->route('backoffice.juridica.documentos.index')
@@ -482,7 +520,7 @@ class LegalDocumentTemplateController extends Controller
      */
     public function duplicate($id)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
         $source = LegalDocumentTemplate::withTrashed()->findOrFail($id);
 
         $next = LegalDocumentTemplate::withTrashed()->count() + 1;
@@ -512,6 +550,7 @@ class LegalDocumentTemplateController extends Controller
 
     public function toggleActive($id)
     {
+        $this->ensureTables();
         $template = LegalDocumentTemplate::findOrFail($id);
         $template->active = $template->active === 'Si' ? 'No' : 'Si';
         $template->updated_by = auth()->id();
@@ -526,6 +565,7 @@ class LegalDocumentTemplateController extends Controller
 
     public function destroy($id)
     {
+        $this->ensureTables();
         $template = LegalDocumentTemplate::findOrFail($id);
         $template->delete();
 
@@ -537,6 +577,7 @@ class LegalDocumentTemplateController extends Controller
 
     public function restoreAjax($id)
     {
+        $this->ensureTables();
         $template = LegalDocumentTemplate::onlyTrashed()->findOrFail($id);
         $template->restore();
 

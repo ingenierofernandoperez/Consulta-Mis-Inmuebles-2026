@@ -1,31 +1,28 @@
 <?php
 
 namespace App\Http\Requests\Speciality;
+
 use App\Models\Speciality;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
-        return $this->user()->can('create',Speciality::class);
+        return $this->user() && $this->user()->can('create', Speciality::class);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
-            'name' => 'required|string|unique:specialities,name|max:255',
-            'description' => 'nullable|string',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('specialities', 'name')->whereNull('deleted_at'),
+            ],
+            'description' => 'nullable|string|max:65000',
             'active' => 'nullable|in:Si,No',
         ];
     }
@@ -33,10 +30,10 @@ class StoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'El campo de especialidad es requerida',
-            'name.unique' => 'La especialidad ya está en uso',
-            'name.max' => 'Solo se permiten 255 caracteres',
-            'description.nullable' => 'La descripción es opcional',
+            'name.required' => 'El nombre de la especialidad es obligatorio.',
+            'name.unique' => 'Ya existe una especialidad activa con este nombre.',
+            'name.max' => 'El nombre no puede superar los 255 caracteres.',
+            'description.max' => 'La descripción es demasiado extensa.',
         ];
     }
 }

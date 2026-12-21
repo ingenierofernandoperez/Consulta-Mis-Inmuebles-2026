@@ -22,14 +22,21 @@ class LegalContractController extends Controller
         $this->middleware(['auth', 'verified']);
     }
 
+    protected function ensureTables(bool $syncCatalog = false): void
+    {
+        LegalContract::ensureSchemaReady();
+        LegalDocumentTemplate::ensureSchemaReady();
+        if ($syncCatalog) {
+            LegalDocumentCatalogSeeder::syncFullIndex(false);
+        }
+    }
+
     /**
      * Panel de Contrataciones (Venta, Arriendo, Corretajes y Avalúos R.A.A.).
      */
     public function index(Request $request)
     {
-        LegalContract::ensureSchemaReady();
-        LegalDocumentTemplate::ensureSchemaReady();
-        LegalDocumentCatalogSeeder::syncFullIndex(false);
+        $this->ensureTables(true);
 
         if ($request->ajax()) {
             $showTrashed = $request->get('trashed') === '1';
@@ -46,6 +53,19 @@ class LegalContractController extends Controller
             $query->latest('id');
 
             return DataTables::of($query)
+                ->filter(function ($q) use ($request) {
+                    $search = trim((string) data_get($request->all(), 'search.value', ''));
+                    if ($search !== '') {
+                        $like = '%' . $search . '%';
+                        $q->where(function ($sub) use ($like) {
+                            $sub->where('code', 'like', $like)
+                                ->orWhere('title', 'like', $like)
+                                ->orWhere('contract_type', 'like', $like)
+                                ->orWhere('status', 'like', $like)
+                                ->orWhere('parties_json', 'like', $like);
+                        });
+                    }
+                })
                 ->addIndexColumn()
                 ->addColumn('code_col', function (LegalContract $row) {
                     $tMeta = $row->typeMeta();
@@ -195,7 +215,7 @@ class LegalContractController extends Controller
      */
     public function show($id)
     {
-        LegalContract::ensureSchemaReady();
+        $this->ensureTables();
 
         $contract = LegalContract::withTrashed()
             ->with(['template', 'property', 'agency', 'agent', 'primaryPartyUser', 'secondaryPartyUser', 'guarantorUser'])
@@ -216,8 +236,7 @@ class LegalContractController extends Controller
      */
     public function edit($id)
     {
-        LegalContract::ensureSchemaReady();
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables(true);
 
         $contract = LegalContract::withTrashed()->findOrFail($id);
 
@@ -232,7 +251,7 @@ class LegalContractController extends Controller
      */
     public function update(Request $request, $id)
     {
-        LegalContract::ensureSchemaReady();
+        $this->ensureTables();
 
         $contract = LegalContract::withTrashed()->findOrFail($id);
         $validated = $this->validateContract($request);
@@ -249,7 +268,7 @@ class LegalContractController extends Controller
      */
     public function compileAjax(Request $request)
     {
-        LegalDocumentTemplate::ensureSchemaReady();
+        $this->ensureTables();
 
         $templateId = (int) $request->input('template_id');
         $template = LegalDocumentTemplate::withTrashed()->find($templateId);
@@ -314,6 +333,7 @@ class LegalContractController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
+        $this->ensureTables();
         $request->validate([
             'status' => 'required|in:borrador,en_revision,enviado_firma,vigente,finalizado,anulado',
         ]);
@@ -342,7 +362,7 @@ class LegalContractController extends Controller
      */
     public function print($id)
     {
-        LegalContract::ensureSchemaReady();
+        $this->ensureTables();
 
         $contract = LegalContract::withTrashed()
             ->with(['template', 'property', 'agency', 'agent'])
@@ -365,7 +385,7 @@ class LegalContractController extends Controller
      */
     public function exportWord($id)
     {
-        LegalContract::ensureSchemaReady();
+        $this->ensureTables();
 
         $contract = LegalContract::withTrashed()
             ->with(['template', 'property', 'agency'])
@@ -434,6 +454,7 @@ class LegalContractController extends Controller
 
     public function destroy($id)
     {
+        $this->ensureTables();
         $contract = LegalContract::findOrFail($id);
         $contract->delete();
 
@@ -445,6 +466,7 @@ class LegalContractController extends Controller
 
     public function restoreAjax($id)
     {
+        $this->ensureTables();
         $contract = LegalContract::onlyTrashed()->findOrFail($id);
         $contract->restore();
 
@@ -602,10 +624,14 @@ class LegalContractController extends Controller
             ];
         }
 
-        $users = User::with('typedocument')
-            ->orderBy('fullname')
-            ->limit(600)
-            ->get(['id', 'name', 'last_name', 'fullname', 'type_document_id', 'document', 'phone', 'email', 'fulladdress']);
+        try {
+            $users = User::with('typedocument')
+                ->orderBy('fullname')
+                ->limit(600)
+                ->get(['id', 'name', 'last_name', 'fullname', 'type_document_id', 'document', 'phone', 'email', 'fulladdress']);
+        } catch (\Throwable $e) {
+            $users = collect();
+        }
 
         $usersPayload = [];
         foreach ($users as $u) {
@@ -613,7 +639,7 @@ class LegalContractController extends Controller
             $usersPayload[$u->id] = [
                 'id' => $u->id,
                 'name' => $full,
-                'doc_type' => optional($u->typedocument)->abbreviation ?: (optional($u->typedocument)->name ?: 'C.C.'),
+                'doc_type' => optional($u->typedocument)->prefix ?: (optional($u->typedocument)->name ?: 'C.C.'),
                 'doc_number' => (string) ($u->document ?? ''),
                 'phone' => (string) ($u->phone ?? ''),
                 'email' => (string) ($u->email ?? ''),
@@ -673,12 +699,12 @@ class LegalContractController extends Controller
             return 0.0;
         }
         // Si tiene puntos de miles estilo Colombia (ej: 250.000.000) y sin coma decimal
-        if (substr_count($clean, '.') > 1 && !str_contains($clean, ',')) {
+        if (substr_count($clean, '.') > 1 && strpos($clean, ',') === false) {
             $clean = str_replace('.', '', $clean);
-        } elseif (str_contains($clean, '.') && str_contains($clean, ',')) {
+        } elseif (strpos($clean, '.') !== false && strpos($clean, ',') !== false) {
             $clean = str_replace('.', '', $clean);
             $clean = str_replace(',', '.', $clean);
-        } elseif (str_contains($clean, ',')) {
+        } elseif (strpos($clean, ',') !== false) {
             $clean = str_replace(',', '.', $clean);
         } elseif (preg_match('/^\d+\.\d{3}$/', $clean)) {
             $clean = str_replace('.', '', $clean);

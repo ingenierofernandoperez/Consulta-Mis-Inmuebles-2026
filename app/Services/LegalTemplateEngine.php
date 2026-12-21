@@ -133,11 +133,11 @@ class LegalTemplateEngine
                 'group' => 'Personalizadas',
             ];
             $type = 'text';
-            if (str_contains($k, 'fecha')) {
+            if (strpos($k, 'fecha') !== false) {
                 $type = 'date';
-            } elseif (str_contains($k, 'valor') || str_contains($k, 'comision') || str_contains($k, 'arras') || str_contains($k, 'administracion')) {
-                $type = str_contains($k, 'letras') ? 'text' : 'currency';
-            } elseif (str_contains($k, 'email')) {
+            } elseif (strpos($k, 'valor') !== false || strpos($k, 'comision') !== false || strpos($k, 'arras') !== false || strpos($k, 'administracion') !== false) {
+                $type = strpos($k, 'letras') !== false ? 'text' : 'currency';
+            } elseif (strpos($k, 'email') !== false) {
                 $type = 'email';
             }
             $result[] = [
@@ -156,8 +156,17 @@ class LegalTemplateEngine
      */
     public static function buildContextFromContract(LegalContract $contract, ?Agency $agency = null, ?Property $property = null): array
     {
-        $agency = $agency ?: $contract->agency ?: Agency::where('active', 'Si')->orWhere('id', 1)->first();
-        $property = $property ?: $contract->property;
+        $safe = function (callable $fn, $default = '') {
+            try {
+                $val = $fn();
+                return ($val !== null && $val !== '') ? $val : $default;
+            } catch (\Throwable $e) {
+                return $default;
+            }
+        };
+
+        $agency = $agency ?: $safe(fn() => $contract->agency, null) ?: $safe(fn() => Agency::where('active', 'Si')->orWhere('id', 1)->first(), null);
+        $property = $property ?: $safe(fn() => $contract->property, null);
         $parties = $contract->partiesArray();
         $fin = $contract->financialArray();
         $custom = $contract->variablesArray();
@@ -171,41 +180,39 @@ class LegalTemplateEngine
         $arras = (float) ($fin['arras_amount'] ?? 0);
         $adminFee = (float) ($fin['admin_fee'] ?? 0);
 
-        $cityName = optional(optional($agency)->city)->city_name ?: 'Ibagué';
-        $propCity = optional(optional($property)->city)->city_name ?: $cityName;
-        $propState = optional(optional($property)->state)->state_name ?: 'Tolima';
-        $propNeighborhood = optional(optional($property)->neighborhood)->neighborhood_name
-            ?: optional(optional($property)->neighborhoodByCode)->neighborhood_name
+        $cityName = $safe(fn() => optional(optional($agency)->city)->city_name, 'Ibagué');
+        $propCity = $safe(fn() => optional(optional($property)->city)->city_name, $cityName);
+        $propState = $safe(fn() => optional(optional($property)->state)->state_name, 'Tolima');
+        $propNeighborhood = $safe(fn() => optional(optional($property)->neighborhoodByCode)->neighborhood_name, '')
+            ?: $safe(fn() => optional(optional($property)->neighborhood)->neighborhood_name, '')
             ?: ($fin['property_neighborhood'] ?? '');
 
         $now = Carbon::now();
         $ctx = [
             // Agencia
-            'agencia.nombre' => optional($agency)->name ?: 'Consulta Mis Inmuebles S.A.S.',
-            'agencia.nit' => optional($agency)->nit ?: '901.575.056-8',
-            'agencia.representante' => optional(optional($agency)->ceo)->fullname ?: 'Fernando Andrés Pérez Alarcón',
-            'agencia.direccion' => optional($agency)->address ?: 'Cra 3 # 8-39 Edificio El Escorial Of. T6, Barrio La Pola',
+            'agencia.nombre' => $safe(fn() => optional($agency)->name, 'Consulta Mis Inmuebles S.A.S.'),
+            'agencia.nit' => $safe(fn() => optional($agency)->nit, '901.575.056-8'),
+            'agencia.representante' => $safe(fn() => optional(optional($agency)->ceo)->fullname, 'Fernando Andrés Pérez Alarcón'),
+            'agencia.direccion' => $safe(fn() => optional($agency)->address, 'Cra 3 # 8-39 Edificio El Escorial Of. T6, Barrio La Pola'),
             'agencia.ciudad' => $cityName,
-            'agencia.telefono' => optional($agency)->phone ?: '+57 320 305 2255',
-            'agencia.email' => optional($agency)->email ?: 'info@consultamisinmuebles.com',
-            'agencia.banco' => optional(optional($agency)->bank)->name ?: 'Bancolombia',
-            'agencia.tipo_cuenta' => (method_exists($agency ?: new Agency(), 'type_account_bank') && optional(optional($agency)->type_account_bank)->name)
-                ? $agency->type_account_bank->name
-                : 'Cuenta de Ahorros',
-            'agencia.numero_cuenta' => optional($agency)->account_number ?: 'Consultar cuenta oficial',
+            'agencia.telefono' => $safe(fn() => optional($agency)->phone, '+57 320 305 2255'),
+            'agencia.email' => $safe(fn() => optional($agency)->email, 'info@consultamisinmuebles.com'),
+            'agencia.banco' => $safe(fn() => optional(optional($agency)->bank)->name, 'Bancolombia'),
+            'agencia.tipo_cuenta' => $safe(fn() => optional(optional($agency)->type_account_bank)->name, 'Cuenta de Ahorros'),
+            'agencia.numero_cuenta' => $safe(fn() => optional($agency)->account_number, 'Consultar cuenta oficial'),
 
             // Inmueble
-            'inmueble.codigo' => optional($property)->code ?: ($fin['property_code'] ?? ''),
-            'inmueble.titulo' => optional($property)->title ?: ($fin['property_title'] ?? ''),
-            'inmueble.categoria' => optional(optional($property)->category)->name ?: ($fin['property_category'] ?? 'Inmueble'),
-            'inmueble.direccion' => optional($property)->address ?: ($fin['property_address'] ?? ''),
+            'inmueble.codigo' => $safe(fn() => optional($property)->code, $fin['property_code'] ?? ''),
+            'inmueble.titulo' => $safe(fn() => optional($property)->title, $fin['property_title'] ?? ''),
+            'inmueble.categoria' => $safe(fn() => optional(optional($property)->category)->name, $fin['property_category'] ?? 'Inmueble'),
+            'inmueble.direccion' => ($fin['property_address'] ?? '') !== '' ? $fin['property_address'] : $safe(fn() => optional($property)->address, ''),
             'inmueble.barrio' => $propNeighborhood,
             'inmueble.ciudad' => $propCity,
             'inmueble.departamento' => $propState,
-            'inmueble.estrato' => optional(optional($property)->stratum)->name ?: ($fin['property_stratum'] ?? ''),
+            'inmueble.estrato' => $safe(fn() => optional(optional($property)->stratum)->name, $fin['property_stratum'] ?? ''),
             'inmueble.area_total' => (optional($property)->total_area ?: optional($property)->area) ? ((optional($property)->total_area ?: optional($property)->area) . ' m²') : ($fin['property_area'] ?? ''),
             'inmueble.area_construida' => optional($property)->built_area ? ($property->built_area . ' m²') : '',
-            'inmueble.matricula' => ($fin['property_matricula'] ?? '') !== '' ? $fin['property_matricula'] : (optional($property)->enrollment ?? ''),
+            'inmueble.matricula' => ($fin['property_matricula'] ?? '') !== '' ? $fin['property_matricula'] : $safe(fn() => optional($property)->enrollment, ''),
             'inmueble.ficha_catastral' => $fin['property_cadastral'] ?? '',
             'inmueble.linderos' => $fin['property_boundaries'] ?? 'Los contenidos en la escritura pública de adquisición y el certificado de tradición y libertad anexo.',
 

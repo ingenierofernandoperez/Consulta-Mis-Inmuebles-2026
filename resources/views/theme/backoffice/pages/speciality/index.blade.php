@@ -156,6 +156,25 @@
             table.ajax.reload();
         });
 
+        $('body').on('click', '.btnToggleSpeciality', function () {
+            var id = $(this).data('id');
+            $.ajax({
+                url: baseUrl + '/' + id + '/toggle-active',
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrfToken },
+                dataType: 'json',
+                success: function (resp) {
+                    if (resp.success) {
+                        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: resp.message, showConfirmButton: false, timer: 2000 });
+                        table.ajax.reload(null, false);
+                    }
+                },
+                error: function () {
+                    Swal.fire({ text: 'No se pudo cambiar el estado.', icon: 'error', confirmButtonColor: '#1b5e20' });
+                }
+            });
+        });
+
         $('body').on('click', '.botonEliminar', function (e) {
             e.preventDefault();
             var id = $(this).data('id');
@@ -171,7 +190,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUrl + '/' + id + '/destroy',
                         method: 'DELETE',
@@ -205,7 +224,7 @@
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true
             }).then(function (result) {
-                if (result.value) {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: baseUrl + '/' + id + '/restore_item',
                         method: 'PUT',

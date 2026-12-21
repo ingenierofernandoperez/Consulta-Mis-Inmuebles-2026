@@ -631,6 +631,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::resource('permission', PermissionController::class);
     Route::delete('permission/{permission}/destroy', [PermissionController::class, 'destroy'])->name('permission.destroy_ajax');
 // SPECIALITY
+    Route::post('speciality/{id}/toggle-active', [SpecialityController::class, 'toggleActive'])->name('speciality.toggle_active');
     Route::get('speciality/restore', [SpecialityController::class, 'restore'])->name('speciality.restore');
     Route::post('speciality_make_restore', [SpecialityController::class, 'make_restore'])->name('speciality.make_restore');
     Route::put('speciality/{id}/restore_item', [SpecialityController::class, 'restore_item'])->name('speciality.restore_item');

@@ -123,7 +123,7 @@
             <div class="exp-card">
                 <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">location_city</i> Inmueble y Plantilla</h6>
                 @if($contract->property)
-                    <div class="exp-kv"><span>Inmueble BD</span><span><a href="{{ route('backoffice.property.show', $contract->property->id) }}">{{ $contract->property->code }}</a></span></div>
+                    <div class="exp-kv"><span>Inmueble BD</span><span><a href="{{ route('backoffice.property.show', $contract->property) }}">{{ $contract->property->code }}</a></span></div>
                 @endif
                 <div class="exp-kv"><span>Dirección</span><span>{{ $fin['property_address'] ?? optional($contract->property)->address ?? '—' }}</span></div>
                 <div class="exp-kv"><span>Matrícula</span><span>{{ $fin['property_matricula'] ?? optional($contract->property)->enrollment ?? '—' }}</span></div>

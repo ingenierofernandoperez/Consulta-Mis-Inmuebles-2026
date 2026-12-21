@@ -1,33 +1,37 @@
 <?php
 
 namespace App\Http\Requests\Speciality;
+
 use App\Models\Speciality;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         $speciality = $this->route('speciality');
-        return $this->user()->can('update', $speciality);
+        if (!($speciality instanceof Speciality)) {
+            $speciality = Speciality::withTrashed()->find($speciality);
+        }
+        return $this->user() && $speciality && $this->user()->can('update', $speciality);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
-        $specialityId = optional($this->route('speciality'))->id;
+        $speciality = $this->route('speciality');
+        $specialityId = $speciality instanceof Speciality ? $speciality->id : $speciality;
+
         return [
-            'name' => 'required|string|unique:specialities,name,' . $specialityId . '|max:255',
-            'description' => 'nullable|string',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('specialities', 'name')
+                    ->ignore($specialityId)
+                    ->whereNull('deleted_at'),
+            ],
+            'description' => 'nullable|string|max:65000',
             'active' => 'nullable|in:Si,No',
         ];
     }
@@ -35,10 +39,10 @@ class UpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'El campo de especialidad es requerida',
-            'name.unique' => 'La especialidad ya está en uso',
-            'name.max' => 'Solo se permiten 255 caracteres',
-            'description.nullable' => 'La descripción es opcional',
+            'name.required' => 'El nombre de la especialidad es obligatorio.',
+            'name.unique' => 'Ya existe otra especialidad activa con este nombre.',
+            'name.max' => 'El nombre no puede superar los 255 caracteres.',
+            'description.max' => 'La descripción es demasiado extensa.',
         ];
     }
 }

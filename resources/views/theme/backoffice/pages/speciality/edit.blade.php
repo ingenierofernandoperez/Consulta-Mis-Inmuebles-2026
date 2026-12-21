@@ -49,8 +49,8 @@
                     </select>
                 </div>
                 <div class="cmi-field span-full">
-                    <label class="cmi-lbl" for="description">Descripción</label>
-                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="4">{{ old('description', strip_tags(html_entity_decode((string) $speciality->description))) }}</textarea>
+                    <label class="cmi-lbl" for="description">Descripción detallada <small style="color:#64748b;font-weight:500;">(sin límite de 255 caracteres — soporta textos extensos y saltos de línea)</small></label>
+                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="8">{{ old('description', trim(strip_tags(html_entity_decode((string) $speciality->description)))) }}</textarea>
                     @error('description')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
             </div>

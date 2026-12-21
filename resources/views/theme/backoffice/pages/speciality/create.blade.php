@@ -47,8 +47,8 @@
                     </select>
                 </div>
                 <div class="cmi-field span-full">
-                    <label class="cmi-lbl" for="description">Descripción</label>
-                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="4" placeholder="Describe en qué consiste esta área de especialidad...">{{ old('description') }}</textarea>
+                    <label class="cmi-lbl" for="description">Descripción detallada <small style="color:#64748b;font-weight:500;">(soporta perfiles profesionales extensos, registros R.A.A. / A.N.A. y normativas)</small></label>
+                    <textarea id="description" name="description" class="cmi-textarea browser-default" rows="7" placeholder="Describe en qué consiste esta área de especialidad, registros habilitantes y alcances profesionales...">{{ old('description') }}</textarea>
                     @error('description')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
             </div>

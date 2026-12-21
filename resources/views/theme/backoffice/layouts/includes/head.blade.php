@@ -17,9 +17,5 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/dashboard-modern.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/intro.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/sweetalert2.min.css') }}" />
-<style>
-    body {
-        overflow: auto !important;
-    }
-</style>
+@include('theme.backoffice.layouts.includes.cmi-shell-styles')
 @yield('head')

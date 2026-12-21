@@ -22,6 +22,7 @@ class SpecialityController extends Controller
     public function index(Request $request)
     {
         $this->authorize('index', Speciality::class);
+        Speciality::ensureSchemaReady();
 
         if ($request->ajax()) {
             $status = $request->input('status', 'active');
@@ -60,9 +61,10 @@ class SpecialityController extends Controller
                     if ($speciality->deleted_at) {
                         return '<span class="cmi-badge-red">Eliminado</span>';
                     }
-                    return ($speciality->active ?? 'Si') === 'Si'
-                        ? '<span class="cmi-badge-green">Activa</span>'
-                        : '<span class="cmi-badge-amber">Inactiva</span>';
+                    $isActive = ($speciality->active ?? 'Si') === 'Si';
+                    $cls = $isActive ? 'cmi-badge-green' : 'cmi-badge-amber';
+                    $lbl = $isActive ? 'Activa' : 'Inactiva';
+                    return '<button type="button" class="btnToggleSpeciality ' . $cls . '" data-id="' . $speciality->id . '" title="Clic para cambiar estado" style="border:none;cursor:pointer;">' . $lbl . '</button>';
                 })
                 ->addColumn('created_fmt', function ($speciality) {
                     return $speciality->created_at ? $speciality->created_at->format('d/m/Y') : '-';
@@ -95,11 +97,13 @@ class SpecialityController extends Controller
     public function create()
     {
         $this->authorize('create', Speciality::class);
+        Speciality::ensureSchemaReady();
         return view('theme.backoffice.pages.speciality.create');
     }
 
     public function store(StoreRequest $request, Speciality $speciality)
     {
+        Speciality::ensureSchemaReady();
         $created = $speciality->store($request);
         return redirect()->route('backoffice.speciality.show', $created);
     }
@@ -107,6 +111,7 @@ class SpecialityController extends Controller
     public function show(Speciality $speciality)
     {
         $this->authorize('view', $speciality);
+        Speciality::ensureSchemaReady();
         $speciality->load(['users' => function ($q) {
             $q->orderBy('fullname', 'ASC');
         }]);
@@ -120,6 +125,7 @@ class SpecialityController extends Controller
     public function edit(Speciality $speciality)
     {
         $this->authorize('update', $speciality);
+        Speciality::ensureSchemaReady();
         return view('theme.backoffice.pages.speciality.edit', [
             'speciality' => $speciality,
         ]);
@@ -127,8 +133,24 @@ class SpecialityController extends Controller
 
     public function update(UpdateRequest $request, Speciality $speciality)
     {
+        Speciality::ensureSchemaReady();
         $speciality->my_update($request);
         return redirect()->route('backoffice.speciality.show', $speciality);
+    }
+
+    public function toggleActive($id)
+    {
+        Speciality::ensureSchemaReady();
+        $speciality = Speciality::findOrFail($id);
+        $this->authorize('update', $speciality);
+        $speciality->active = ($speciality->active ?? 'Si') === 'Si' ? 'No' : 'Si';
+        $speciality->save();
+
+        return response()->json([
+            'success' => true,
+            'active' => $speciality->active,
+            'message' => $speciality->active === 'Si' ? 'Especialidad activada.' : 'Especialidad desactivada.',
+        ]);
     }
 
     public function destroy(Request $request, Speciality $speciality)

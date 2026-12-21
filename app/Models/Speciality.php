@@ -6,6 +6,9 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class Speciality extends Model
 {
@@ -16,6 +19,39 @@ class Speciality extends Model
     protected $primaryKey = 'id';
 
     protected $dates = ['deleted_at'];
+
+    protected static bool $schemaChecked = false;
+
+    /**
+     * Asegura de manera idempotente que `description` sea LONGTEXT (evitando error 1406 Data too long)
+     * y que la columna `active` exista en producción.
+     */
+    public static function ensureSchemaReady(): void
+    {
+        if (self::$schemaChecked) {
+            return;
+        }
+        self::$schemaChecked = true;
+
+        try {
+            if (!Schema::hasTable('specialities')) {
+                return;
+            }
+            if (!Schema::hasColumn('specialities', 'active')) {
+                Schema::table('specialities', function (Blueprint $table) {
+                    $table->string('active', 10)->default('Si')->nullable();
+                });
+            }
+            if (DB::getDriverName() === 'mysql') {
+                $col = DB::selectOne("SHOW COLUMNS FROM `specialities` WHERE Field = 'description'");
+                if ($col && isset($col->Type) && stripos((string) $col->Type, 'text') === false) {
+                    DB::statement('ALTER TABLE `specialities` MODIFY `description` LONGTEXT NULL');
+                }
+            }
+        } catch (\Throwable $e) {
+            // No interrumpir si el usuario de BD no tiene privilegios ALTER
+        }
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -39,6 +75,7 @@ class Speciality extends Model
 
     public function store($request)
     {
+        self::ensureSchemaReady();
         $created = self::create([
             'name' => trim((string) $request->name),
             'description' => $request->input('description'),
@@ -50,6 +87,7 @@ class Speciality extends Model
 
     public function my_update($request)
     {
+        self::ensureSchemaReady();
         $this->update([
             'name' => trim((string) $request->name),
             'description' => $request->input('description'),

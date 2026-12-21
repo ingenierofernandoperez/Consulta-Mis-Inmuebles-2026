@@ -224,7 +224,7 @@
                 confirmButtonText: 'Sí, eliminar',
                 cancelButtonText: 'Cancelar'
             }).then(function (r) {
-                if (r.isConfirmed) {
+                if (r.isConfirmed || r.value) {
                     $.ajax({
                         url: "{{ url('juridica/contrataciones') }}/" + id,
                         type: 'DELETE',

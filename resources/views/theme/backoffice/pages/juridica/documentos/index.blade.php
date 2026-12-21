@@ -258,7 +258,7 @@
             state.trashed = '0';
 
             if (preset === 'ready') {
-                state.status = 'publicado';
+                state.status = 'ready';
             } else if (preset === 'pending') {
                 state.status = 'pendiente_modelo';
             } else if (preset === 'core') {
@@ -310,7 +310,7 @@
                 confirmButtonText: 'Sí, eliminar',
                 cancelButtonText: 'Cancelar'
             }).then(function (r) {
-                if (r.isConfirmed) {
+                if (r.isConfirmed || r.value) {
                     $.ajax({
                         url: "{{ url('juridica/documentos') }}/" + id,
                         type: 'DELETE',

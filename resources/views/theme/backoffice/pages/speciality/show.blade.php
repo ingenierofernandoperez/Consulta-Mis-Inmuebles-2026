@@ -39,8 +39,12 @@
                     <tr><th>Actualizada</th><td>{{ $speciality->updatedData() }}</td></tr>
                 </table>
                 @if(!empty(trim(strip_tags((string) $speciality->description))))
-                    <div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:9px;border:1px solid #e2e8f0;font-size:0.86rem;color:#334155;">
-                        {!! $speciality->description !!}
+                    @php
+                        $rawDesc = (string) $speciality->description;
+                        $isPlain = strip_tags($rawDesc) === $rawDesc;
+                    @endphp
+                    <div style="margin-top:14px;padding:15px 16px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;font-size:0.9rem;line-height:1.65;color:#1e293b;">
+                        {!! $isPlain ? nl2br(e($rawDesc)) : $rawDesc !!}
                     </div>
                 @endif
             </div>
