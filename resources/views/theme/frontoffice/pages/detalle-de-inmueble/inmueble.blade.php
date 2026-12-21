@@ -684,7 +684,7 @@
     <div class="cmi-pdf-header">
         <table class="cmi-hdr-table">
             <tr>
-                <td style="width:58%;">
+                <td style="width:66%;">
                     <table style="border-collapse:collapse;">
                         <tr>
                             @if($logoUri)
@@ -699,7 +699,7 @@
                         </tr>
                     </table>
                 </td>
-                <td style="width:42%;text-align:right;">
+                <td style="width:34%;text-align:right;">
                     <span class="cmi-hdr-pill">FICHA T&Eacute;CNICA &middot; C&Oacute;D. {{ $pdfCode }}</span>
                     <div class="cmi-hdr-contact">
                         www.consultamisinmuebles.com &middot; +57 320 305 2255
