@@ -8,6 +8,9 @@
     $defaultImg = asset('properties/images/main_photo/image_default.png');
 
     $srvPhoto = function ($s) use ($defaultImg) {
+        if (method_exists($s, 'imageUrl')) {
+            return $s->imageUrl();
+        }
         if (!empty($s->image)) {
             return asset('images/services/image/' . $s->image);
         }
@@ -226,12 +229,14 @@
                         @foreach($chunk as $srv)
                             @php
                                 $photoUrl = $srvPhoto($srv);
-                                $catName = optional($srv->type_service)->name ?: 'Servicio Inmobiliario';
+                                $srvProfile = $srv->legalProfile();
+                                $catName = $srvProfile['badge'] ?: (optional($srv->type_service)->name ?: 'Servicio Inmobiliario');
                                 $periodName = optional($srv->type_period)->name ?: '';
                                 $priceTxt = $srvRawPrice($srv);
                                 $brochureLink = route('frontoffice.catalogo.servicio', $srv->slug ?: $srv->id) . '#page/1';
                                 $webLink = url('detalle-de-servicio', $srv);
-                                $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $srv->description))));
+                                $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) ($srvProfile['subtitle'] ?: $srvProfile['description'])))));
+                                $lawsCount = count($srvProfile['legal_framework'] ?? []);
                                 $waSrvMsg = 'Hola ' . $agencyName . ', vi en el Catálogo 3D el servicio "' . $srv->name . '" (' . $webLink . ') y deseo solicitar información y cotización.';
                             @endphp
                             <article class="fb-prop-card {{ $isSolo ? 'is-solo' : '' }}">
@@ -249,10 +254,10 @@
                                 <div class="fb-prop-body">
                                     <h3 class="fb-prop-title">{{ $srv->name }}</h3>
                                     <div class="fb-prop-loc">
-                                        <i class="fa fa-check-circle"></i>
-                                        <span>Respaldo profesional {{ $agencyName }}</span>
-                                        @if(!empty($srv->code))
-                                            <span>· Cód. <strong>{{ $srv->code }}</strong></span>
+                                        <i class="fa fa-gavel"></i>
+                                        <span>{{ $lawsCount }} normas vigentes en Colombia</span>
+                                        @if(!empty($srvProfile['estimated_time']))
+                                            <span>· {{ \Illuminate\Support\Str::limit($srvProfile['estimated_time'], 32) }}</span>
                                         @endif
                                     </div>
 

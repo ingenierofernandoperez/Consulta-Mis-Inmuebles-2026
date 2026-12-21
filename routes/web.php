@@ -544,12 +544,9 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('swap/generate', [SwapController::class, 'generate'])->name('swap.generate');
     Route::get('swap/print', [SwapController::class, 'print'])->name('swap.print');
 // SERVICE
-    Route::resource('service', ServiceController::class);
-    Route::get('service', [ServiceController::class, 'index'])->name('service.index');
-    Route::get('service/create', [ServiceController::class, 'create'])->name('service.create');
-    Route::get('service/{service}/edit', [ServiceController::class, 'edit'])->name('service.edit');
-    Route::get('service/{service}/show', [ServiceController::class, 'show'])->name('service.show');
-    Route::delete('service/{service}/destroy', [ServiceController::class, 'destroy'])->name('service.destroy');
+    Route::post('service/enrich-legal', [ServiceController::class, 'enrichLegal'])->name('service.enrich_legal');
+    Route::post('service/{id}/enrich-legal', [ServiceController::class, 'enrichSingle'])->name('service.enrich_single');
+    Route::post('service/{id}/toggle-active', [ServiceController::class, 'toggleActive'])->name('service.toggle_active');
     Route::delete('service/{id}/destroy_ajax', [ServiceController::class, 'destroy_ajax'])->name('service.destroy_ajax');
     Route::post('service/{id}/restore_ajax', [ServiceController::class, 'restore_ajax'])->name('service.restore_ajax');
     Route::get('service/restore', [ServiceController::class, 'restore'])->name('service.restore');
@@ -559,6 +556,9 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::post('service_make_import', [ServiceController::class, 'make_import'])->name('service.make_import');
     Route::get('service/generate', [ServiceController::class, 'generate'])->name('service.generate');
     Route::get('service/print', [ServiceController::class, 'print'])->name('service.print');
+    Route::resource('service', ServiceController::class);
+    Route::get('service/{service}/show', [ServiceController::class, 'show'])->name('service.show.legacy');
+    Route::delete('service/{service}/destroy', [ServiceController::class, 'destroy'])->name('service.destroy.legacy');
 // SOCIAL NETWORK
     Route::resource('socialnetwork', SocialNetworkController::class);
     Route::get('socialnetwork', [SocialNetworkController::class, 'index'])->name('socialnetwork.index');

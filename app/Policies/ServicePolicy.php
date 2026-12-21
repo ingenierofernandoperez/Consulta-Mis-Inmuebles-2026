@@ -10,35 +10,22 @@ class ServicePolicy
 {
     use HandlesAuthorization;
 
-    /**
-     * Determine whether the user can view any models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function viewAny(User $user, Service $service)
+    public function before(User $user, $ability)
     {
-        return $user->has_permission('viewAny-service');
+        if (method_exists($user, 'is_admin') && $user->is_admin()) {
+            return true;
+        }
     }
 
-    /**
-     * Determine whether the user can view the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Service  $service
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function view(User $user, Service $service)
+    public function viewAny(User $user, ?Service $service = null)
     {
-        return $user->has_permission('view-service');
+        return $user->has_permission('viewAny-service') || $user->has_permission('index-service');
     }
 
-    /**
-     * Determine whether the user can create models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
+    public function view(User $user, ?Service $service = null)
+    {
+        return $user->has_permission('view-service') || $user->has_permission('index-service');
+    }
 
     public function index(User $user)
     {
@@ -50,57 +37,29 @@ class ServicePolicy
         return $user->has_permission('create-service');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Service  $service
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function update(User $user, Service $service)
+    public function update(User $user, ?Service $service = null)
     {
         return $user->has_permission('update-service');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Service  $service
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function delete(User $user, Service $service)
+    public function delete(User $user, ?Service $service = null)
     {
         return $user->has_permission('delete-service');
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Service  $service
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function restore(User $user, Service $service)
+    public function restore(User $user, ?Service $service = null)
     {
-        return $user->has_permission('restore-service');
+        return $user->has_permission('restore-service') || $user->has_permission('update-service');
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Service  $service
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
-    public function forceDelete(User $user, Service $service)
+    public function forceDelete(User $user, ?Service $service = null)
     {
         return $user->has_permission('forcedelete-service');
     }
 
-    public function print(User $user, Service $service)
+    public function print(User $user, ?Service $service = null)
     {
-        return $user->has_permission('print-service');
+        return $user->has_permission('print-service') || $user->has_permission('index-service');
     }
 
     public function import(User $user)

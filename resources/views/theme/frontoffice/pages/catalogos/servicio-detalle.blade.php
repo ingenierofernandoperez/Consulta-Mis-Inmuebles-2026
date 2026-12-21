@@ -7,9 +7,8 @@
         : asset('favicon.png');
     $defaultImg = asset('properties/images/main_photo/image_default.png');
 
-    $srvImg = !empty($servicio->image)
-        ? asset('images/services/image/' . $servicio->image)
-        : $defaultImg;
+    $srvProfile = $servicio->legalProfile();
+    $srvImg = $servicio->imageUrl();
     $srvTypeName = optional($servicio->type_service)->name ?: 'Servicio Inmobiliario';
     $srvPeriodName = optional($servicio->type_period)->name ?: '';
 
@@ -21,7 +20,7 @@
         ? ('$' . number_format((float) $rawSalePrice, 0, ',', '.'))
         : null;
 
-    $rawDesc = trim((string) ($servicio->description ?? ''));
+    $rawDesc = trim((string) ($srvProfile['description'] ?: ($servicio->description ?? '')));
     if ($rawDesc !== '' && preg_match('/<(p|br|ul|ol|li|div|h[1-6])\b/i', $rawDesc)) {
         $descHtml = strip_tags($rawDesc, '<p><br><ul><ol><li><strong><b><em><i><h3><h4>');
     } elseif ($rawDesc !== '') {
@@ -30,11 +29,13 @@
         $descHtml = '<p>Servicio especializado prestado por <strong>' . e($agencyName) . '</strong> con acompañamiento integral técnico, comercial y jurídico.</p>';
     }
 
-    $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($rawDesc)))), 155)
+    $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($srvProfile['subtitle'] ?: $rawDesc)))), 155)
         ?: ($servicio->name . ' — ' . $srvTypeName . ' | ' . $agencyName);
 
-    $hasFile = !empty($servicio->file) && is_file(public_path('images/services/file/' . $servicio->file));
-    $fileUrl = $hasFile ? asset('images/services/file/' . $servicio->file) : null;
+    $fileUrl = $servicio->fileUrl();
+    $lawsList = $srvProfile['legal_framework'] ?? [];
+    $stepsList = $srvProfile['process_steps'] ?? [];
+    $deliverablesList = $srvProfile['deliverables'] ?? [];
 
     $waNumber = '573203052255';
     $waMsg = 'Hola ' . $agencyName . ', revisé el Brochure 3D del servicio "' . $servicio->name . '" (' . $brochureUrl . ') y deseo solicitar información y cotización.';
@@ -95,7 +96,7 @@
             </div>
 
             <div class="fb-cover-hero">
-                <span class="fb-cover-badge"><i class="fa fa-briefcase"></i> {{ strtoupper($srvTypeName) }}</span>
+                <span class="fb-cover-badge"><i class="fa fa-gavel"></i> {{ strtoupper($srvProfile['badge'] ?: $srvTypeName) }}</span>
                 <h1 style="font-size:21px;">{{ $servicio->name }}</h1>
                 <p class="fb-cover-lead">{{ \Illuminate\Support\Str::limit($cleanMetaDesc, 130) }}</p>
                 <div class="fb-cover-price-pill">
@@ -167,8 +168,12 @@
             @endif
 
             <div class="fb-callout fb-callout-green">
-                <div class="fb-callout-title"><i class="fa fa-shield"></i> Garantía {{ $agencyName }}</div>
-                Atención liderada por profesionales certificados, cumplimiento normativo y acompañamiento permanente de principio a fin.
+                <div class="fb-callout-title"><i class="fa fa-gavel"></i> Marco Legal Aplicable (Colombia {{ substr((string) ($srvProfile['legal_updated_at'] ?? '2026'), 0, 4) }})</div>
+                @if(!empty($lawsList))
+                    {{ implode(' · ', array_slice(array_column($lawsList, 'law'), 0, 4)) }}.
+                @else
+                    Atención liderada por profesionales certificados, cumplimiento normativo y acompañamiento permanente de principio a fin.
+                @endif
             </div>
 
             <div class="fb-p-foot">
@@ -185,30 +190,42 @@
                 <span class="fb-sec-tag">PROCESO DE ATENCIÓN</span>
                 <span class="fb-p-brand">{{ $agencyName }}</span>
             </div>
-            <h2 class="fb-p-title">Cómo Solicitar este Servicio</h2>
-            <p class="fb-p-intro">Inicia tu solicitud en minutos con respuesta directa de nuestro equipo en Ibagué.</p>
+            <h2 class="fb-p-title">Proceso y Respaldo Jurídico</h2>
+            <p class="fb-p-intro">Ejecución clara paso a paso · {{ $srvProfile['estimated_time'] ?? 'Atención oportuna en Ibagué y toda Colombia.' }}</p>
 
-            <div class="fb-step-row">
-                <span class="fb-step-num">1</span>
-                <div>
-                    <strong>Envíanos tu consulta o solicitud</strong>
-                    <span>Escríbenos por WhatsApp (+57 320 305 2255) o diligencia el formulario en la ficha web del servicio.</span>
+            @if(!empty($stepsList))
+                @foreach(array_slice($stepsList, 0, 4) as $st)
+                    <div class="fb-step-row">
+                        <span class="fb-step-num">{{ $st['step'] ?? $loop->iteration }}</span>
+                        <div>
+                            <strong>{{ $st['title'] ?? '' }}</strong>
+                            <span>{{ $st['detail'] ?? '' }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                <div class="fb-step-row">
+                    <span class="fb-step-num">1</span>
+                    <div>
+                        <strong>Envíanos tu consulta o solicitud</strong>
+                        <span>Escríbenos por WhatsApp (+57 320 305 2255) o diligencia el formulario en la ficha web del servicio.</span>
+                    </div>
                 </div>
-            </div>
-            <div class="fb-step-row">
-                <span class="fb-step-num">2</span>
-                <div>
-                    <strong>Diagnóstico y propuesta clara</strong>
-                    <span>Revisamos los detalles de tu caso, requisitos técnicos o legales y te entregamos cotización y tiempos exactos.</span>
+                <div class="fb-step-row">
+                    <span class="fb-step-num">2</span>
+                    <div>
+                        <strong>Diagnóstico y propuesta clara</strong>
+                        <span>Revisamos los detalles de tu caso, requisitos técnicos o legales y te entregamos cotización y tiempos exactos.</span>
+                    </div>
                 </div>
-            </div>
-            <div class="fb-step-row">
-                <span class="fb-step-num">3</span>
-                <div>
-                    <strong>Ejecución profesional y entrega</strong>
-                    <span>Desarrollamos el servicio con seguimiento continuo y entrega de soportes, informes o contratos formales.</span>
+                <div class="fb-step-row">
+                    <span class="fb-step-num">3</span>
+                    <div>
+                        <strong>Ejecución profesional y entrega</strong>
+                        <span>Desarrollamos el servicio con seguimiento continuo y entrega de soportes, informes o contratos formales.</span>
+                    </div>
                 </div>
-            </div>
+            @endif
 
             @if(isset($relatedServices) && $relatedServices->isNotEmpty())
                 <h3 class="fb-attr-block-title" style="margin-top:10px;">

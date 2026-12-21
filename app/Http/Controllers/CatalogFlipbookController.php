@@ -186,6 +186,7 @@ class CatalogFlipbookController extends Controller
      */
     public function servicios()
     {
+        Service::ensureSchemaReady();
         $cmi = $this->getAgency();
         $services = Service::with(['type_service', 'type_period'])
             ->where('active', 'Si')
@@ -207,6 +208,7 @@ class CatalogFlipbookController extends Controller
      */
     public function servicio($identifier)
     {
+        Service::ensureSchemaReady();
         $cmi = $this->getAgency();
 
         $servicio = Service::with(['type_service', 'type_period'])

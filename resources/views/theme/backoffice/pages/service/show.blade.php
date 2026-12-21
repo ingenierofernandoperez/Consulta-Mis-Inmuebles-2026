@@ -1,184 +1,159 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Servicios')
+@section('title', 'Detalle de Servicio: ' . $service->name)
 
 @section('head')
     @include('theme.backoffice.layouts.includes.module-modern-styles')
+    <style>
+        .srv-show-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 991px) { .srv-show-grid { grid-template-columns: 1fr; } }
+        .srv-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(15,23,42,.04); }
+        .srv-card h6 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; font-weight: 800; color: #14532d; display: flex; align-items: center; gap: 8px; }
+        .srv-law-box { background: #f8fafc; border-left: 4px solid #1b5e20; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+        .srv-law-tag { display: inline-block; background: #0f172a; color: #fde047; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 5px; }
+    </style>
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.service.index') }}" class="black-text">Servicios</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.service.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.service.edit', $service) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.service.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.service.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li class="breadcrumb-item active">{{ $service->name }}</li>
 @endsection
 
 @section('content')
+@php
+    $p = $legalProfile ?? $service->legalProfile();
+    $styleMeta = $p['image_style_meta'] ?? \App\Services\ServiceLegalCatalogService::IMAGE_STYLES['editorial-emerald'];
+@endphp
 <div class="cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
-        'icon' => 'visibility',
-        'title' => 'Detalle del Servicio',
-        'subtitle' => 'Revisión completa del servicio registrado en el catálogo administrativo.',
+        'icon' => 'verified',
+        'title' => $service->name,
+        'subtitle' => $p['subtitle'] ?: 'Ficha administrativa completa del servicio con respaldo legal y multimedia.',
         'actions' => [
+            ['label' => 'Editar Servicio', 'url' => route('backoffice.service.edit', $service), 'icon' => 'edit', 'primary' => true],
+            ['label' => 'Ver en Web', 'url' => url('detalle-de-servicio/' . $service->slug), 'icon' => 'public', 'blank' => true],
+            ['label' => 'Brochure 3D', 'url' => route('frontoffice.catalogo.servicio', $service->slug ?: $service->id) . '#page/1', 'icon' => 'auto_stories', 'blank' => true],
             ['label' => 'Volver al Listado', 'url' => route('backoffice.service.index'), 'icon' => 'arrow_back'],
         ],
     ])
-<div class="section users-view">
-    <div class="card-panel">
-        <div class="row">
-            <div class="col s12 m7">
-                <div class="display-flex media">
-                    <a href="javascript:void(0);" class="avatar">
-                        @if ($service->image != NULL)
-                            <img src="{{ url('images/services/image/'.$service->image) }}" class="z-depth-2" style="width:auto; height:100px;"/>
-                        @else
-                            <img src="{{ url('images/services/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:100px;"/>
-                        @endif
-                    </a>
-                    <div class="media-body">
-                        <h6 class="media-heading">
-                            <span class="users-view-name black-text">&nbsp;&nbsp;&nbsp;{{ $service->name }} </span>
-                            <span class="green-text">@</span>
-                            <span class="users-view-username black-text">{{ $service->code }}</span>
-                        </h6>
-                        <span class="green-text">&nbsp;&nbsp;&nbsp;Tipo&nbsp;de&nbsp;Servicio:</span>
-                        <span class="users-view-id black-text">{{ $service->type_service->name }}</span>
+
+    <div class="srv-show-grid">
+        <div>
+            {{-- Portada Editorial --}}
+            <div class="srv-card" style="padding:0;overflow:hidden;">
+                <div style="position:relative;height:300px;background:#0f172a;">
+                    <img src="{{ $service->imageUrl() }}" alt="{{ $service->name }}" style="width:100%;height:100%;object-fit:cover;display:block;">
+                    <div style="position:absolute;inset:0;background:{{ $styleMeta['overlay'] }};display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px;">
+                        <span style="align-self:flex-start;background:{{ $styleMeta['badge_bg'] }};color:{{ $styleMeta['badge_color'] }};padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;">
+                            {{ $p['badge'] }}
+                        </span>
+                        <div style="color:#fff;">
+                            <div style="font-size:21px;font-weight:900;">{{ $service->name }}</div>
+                            @if(!empty($p['image_caption']))
+                                <div style="font-size:13px;color:rgba(255,255,255,.88);margin-top:4px;">{{ $p['image_caption'] }}</div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                <div style="padding:20px 22px;color:#1e293b;line-height:1.7;">
+                    {!! $p['description'] !!}
+                </div>
+            </div>
+
+            {{-- Marco Legal --}}
+            <div class="srv-card">
+                <h6><i class="material-icons">gavel</i> Marco Legal Colombiano Vigente (Rev. {{ $p['legal_updated_at'] }})</h6>
+                @foreach($p['legal_framework'] as $law)
+                    <div class="srv-law-box">
+                        <span class="srv-law-tag">{{ $law['law'] ?? '' }}</span>
+                        <div style="font-weight:800;color:#0f172a;font-size:14px;">{{ $law['title'] ?? '' }}</div>
+                        <p style="margin:4px 0 0;color:#475569;font-size:13px;line-height:1.55;">{{ $law['summary'] ?? '' }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Entregables & Requisitos --}}
+            <div class="srv-card">
+                <h6><i class="material-icons">checklist</i> Entregables y Requisitos</h6>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;">
+                    <div>
+                        <strong style="color:#166534;font-size:13px;display:block;margin-bottom:8px;">✓ Entregables incluidos</strong>
+                        <ul style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.6;">
+                            @foreach($p['deliverables'] as $d)
+                                <li style="list-style:disc;margin-bottom:5px;">{{ $d }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div>
+                        <strong style="color:#1d4ed8;font-size:13px;display:block;margin-bottom:8px;">📋 Requisitos del cliente</strong>
+                        <ul style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.6;">
+                            @foreach($p['requirements'] as $r)
+                                <li style="list-style:disc;margin-bottom:5px;">{{ $r }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 </div>
             </div>
-            <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="{{ route('backoffice.service.edit', $service) }}" class="btn-small green">Editar</a>
-            </div>
-        </div>
-    </div>
 
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12 m3">
-                    <table class="striped">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Registrado:</td>
-                                <td>{{ $service->created_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Actualizado:</td>
-                                <td class="users-view-latest-activity black-text">{{ $service->updated_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Estado:</td>
-                                <td><span class=" users-view-status chip green lighten-5 green-text">Activo</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
+            {{-- FAQs --}}
+            @if(!empty($p['faqs']))
+                <div class="srv-card">
+                    <h6><i class="material-icons">help_outline</i> Preguntas Frecuentes ({{ count($p['faqs']) }})</h6>
+                    @foreach($p['faqs'] as $fq)
+                        <div style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:9px;background:#f8fafc;">
+                            <strong style="color:#0f172a;display:block;font-size:13.5px;">{{ $fq['q'] }}</strong>
+                            <p style="margin:4px 0 0;color:#475569;font-size:13px;line-height:1.55;">{{ $fq['a'] }}</p>
+                        </div>
+                    @endforeach
                 </div>
-            </div>
+            @endif
         </div>
-    </div>
 
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Información del Servicio</h6>
-                    <table class="striped responsive">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Servicio:</td>
-                                <td>{{ $service->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Tipo:</td>
-                                <td>{{ $service->type_service->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Período:</td>
-                                <td>{{ $service->type_period->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Seo:</td>
-                                <td>{{ $service->slug }}</td>
-                            </tr>
-                            <tr>
-                                <td>Código:</td>
-                                <td>{{ $service->code }}</td>
-                            </tr>
-                            <tr>
-                                <td>Precio:</td>
-                                <td>{{ $service->sale_price() }}</td>
-                            </tr>
-                            <tr>
-                                <td>Stock:</td>
-                                <td>{{ $service->stock }}</td>
-                            </tr>
-                            <tr>
-                                <td>Activo:</td>
-                                <td>{{ $service->active }}</td>
-                            </tr>
-                            <tr>
-                                <td>Descripción:</td>
-                                <td>{{ $service->description }}</td>
-                            </tr>
-                            <tr>
-                                <td>Archivo:</td>
-                                <td>
-                                    <iframe width="400" height="400" src="https://docs.google.com/viewer?url={{ url('archives/services/archives/file/'.$service->file.'&embedded=true') }}"  frameborder="0"></iframe><br />
-                                    @if ($service->file != NULL)
-                                    <a href="{{ url('archives/services/archives/file/'.$service->file) }}" target="_blank">Abrir archivo en otra página</a>
-                                    @else
-                                    <span>No se cargo archivo</span>
-                                    @endif</td>
-                            </tr>
-                            <tr>
-                                <td>Imagen:</td>
-                                <td>
-                                    @if ($service->image != NULL)
-                                    <img src="{{ url('images/services/image/'.$service->image) }}" class="z-depth-2" style="width:auto; height:300px;" />
-                                    @else
-                                    <img src="{{ url('images/services/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:300px;" />
-                                    @endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Código de Barras:</td>
-                                <td>
-                                    @if ($service->barcode != NULL)
-                                    <img src="{{ url('images/services/image/barcode/'.$service->barcode) }}" class="z-depth-2" style="width:auto; height:200px;" />
-                                    @else
-                                    <img src="{{ url('images/services/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:200px;" />
-                                    @endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Código Qr:</td>
-                                <td>
-                                    @if ($service->qrcode != NULL)
-                                    <img src="{{ url('images/services/image/qrcode/'.$service->qrcode) }}" class="z-depth-2" style="width:auto; height:200px;" />
-                                    @else
-                                    <img src="{{ url('images/services/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:200px;" />
-                                    @endif
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <div>
+            <div class="srv-card">
+                <h6><i class="material-icons">info</i> Ficha Técnica y Estado</h6>
+                <table class="striped" style="font-size:13px;color:#1e293b;">
+                    <tbody>
+                        <tr><td><strong>Código:</strong></td><td>{{ $service->code ?: ('cmi-' . $service->id) }}</td></tr>
+                        <tr><td><strong>Slug SEO:</strong></td><td><code>{{ $service->slug }}</code></td></tr>
+                        <tr><td><strong>Categoría:</strong></td><td>{{ optional($service->type_service)->name ?: 'General' }}</td></tr>
+                        <tr><td><strong>Período:</strong></td><td>{{ optional($service->type_period)->name ?: 'Según servicio' }}</td></tr>
+                        <tr><td><strong>Tarifa:</strong></td><td><strong style="color:#166534;">{{ $service->sale_price() }}</strong></td></tr>
+                        <tr><td><strong>Modalidad:</strong></td><td>{{ $p['price_note'] }}</td></tr>
+                        <tr><td><strong>Cobertura:</strong></td><td>{{ $p['coverage'] }}</td></tr>
+                        <tr><td><strong>Tiempo Est.:</strong></td><td>{{ $p['estimated_time'] }}</td></tr>
+                        <tr><td><strong>Público:</strong></td><td>{{ $p['target_audience'] }}</td></tr>
+                        <tr><td><strong>Estado:</strong></td><td><span class="chip {{ $service->active === 'Si' ? 'green lighten-5 green-text' : 'red lighten-5 red-text' }}">{{ $service->active === 'Si' ? 'Activo en Web' : 'Oculto' }}</span></td></tr>
+                        <tr><td><strong>Estilo Foto:</strong></td><td>{{ $styleMeta['label'] }}</td></tr>
+                    </tbody>
+                </table>
             </div>
+
+            @if(!empty($p['process_steps']))
+                <div class="srv-card">
+                    <h6><i class="material-icons">timeline</i> Etapas del Proceso</h6>
+                    @foreach($p['process_steps'] as $st)
+                        <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+                            <span style="width:24px;height:24px;border-radius:50%;background:#1b5e20;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">{{ $st['step'] ?? $loop->iteration }}</span>
+                            <div>
+                                <strong style="color:#0f172a;font-size:13px;">{{ $st['title'] ?? '' }}</strong>
+                                <div style="font-size:12.5px;color:#475569;line-height:1.45;">{{ $st['detail'] ?? '' }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if($service->fileUrl())
+                <div class="srv-card">
+                    <h6><i class="material-icons">picture_as_pdf</i> Brochure PDF Adjunto</h6>
+                    <a href="{{ $service->fileUrl() }}" target="_blank" class="btn green darken-3 white-text" style="width:100%;border-radius:10px;text-transform:none;font-weight:700;">
+                        <i class="material-icons left">download</i>Abrir / Descargar PDF
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 </div>
-
-</div>
-@endsection
-
-@section('foot')
 @endsection

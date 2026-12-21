@@ -1528,6 +1528,8 @@ class IndexController extends Controller
 
     public function show_service(Service $service, Index $index, Property $property, Agency $cmi)
     {
+        Service::ensureSchemaReady();
+        $service->loadMissing(['type_service', 'type_period']);
         try {
             $credentialsPath = storage_path('app/analytics/credentials.json');
             if (file_exists($credentialsPath)) {
@@ -1641,12 +1643,19 @@ class IndexController extends Controller
         $categoriesservices = TypeService::where('active', 'Si')
         ->orderBy('name', 'ASC')
         ->get();
+        $relatedServices = Service::with(['type_service', 'type_period'])
+        ->where('active', 'Si')
+        ->where('id', '!=', $service->id)
+        ->orderBy('name', 'ASC')
+        ->take(6)
+        ->get();
         $agente = Property::whereIn('agent_id', [$property->agent->id])
         ->where('active', 'Si')
         ->orderBy('id', 'DESC')
         ->first();
         return view('theme.frontoffice.pages.detalle-de-servicio.show', [
             'servicio' => $service,
+            'relatedServices' => $relatedServices,
             'categoriesservices' => $categoriesservices,
             'inmueble' => $property,
             'agente' => $property->agent->id,
@@ -2534,9 +2543,11 @@ class IndexController extends Controller
         $users = User::where('active', 'Si')
         ->orderBy('id', 'ASC')
         ->get();
-        $services = Service::where('active', 'Si')
+        Service::ensureSchemaReady();
+        $services = Service::with(['type_service', 'type_period'])
+        ->where('active', 'Si')
         ->orderBy('name', 'ASC')
-        ->paginate(4);
+        ->paginate(16);
         $cmi = Agency::where('active', 'Si')
         ->orWhere('id', 1)
         ->first();

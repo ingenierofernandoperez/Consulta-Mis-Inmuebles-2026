@@ -1,51 +1,82 @@
 <section id="our-services" class="cmi-band cmi-band-soft">
     <div class="cmi-fluid">
         <div class="cmi-sec-header cmi-sec-header-center">
-            <span class="cmi-eyebrow-pill"><i class="fa fa-check-circle"></i> Soluciones Integrales</span>
+            <span class="cmi-eyebrow-pill"><i class="fa fa-gavel"></i> Soluciones con Respaldo Legal en Colombia</span>
             <h2>Nuestros Servicios Inmobiliarios</h2>
-            <p class="cmi-sec-sub">Acompañamiento profesional de principio a fin con respaldo jurídico, técnico y comercial.</p>
+            <p class="cmi-sec-sub">Acompañamiento profesional de principio a fin respaldado por normatividad vigente, avalúos R.A.A. / A.N.A. y asesoría jurídica especializada.</p>
         </div>
 
+        @php
+            $homeHighlights = [
+                [
+                    'slug' => 'venta-y-compra-de-inmuebles',
+                    'title' => 'Venta y Compra de Inmuebles',
+                    'badge' => 'Código Civil & SARLAFT',
+                    'img' => 'venta-y-compra-de-inmuebles.png',
+                    'desc' => 'Estrategia comercial, valuación objetiva, promesa blindada, estudio de títulos y acompañamiento notarial y registral.',
+                    'cta' => 'Cotizar Venta',
+                    'wa' => 'Hola Consulta Mis Inmuebles, necesito asesoría para vender o comprar un inmueble.',
+                ],
+                [
+                    'slug' => 'administracion-inmobiliaria',
+                    'title' => 'Administración de Arriendos',
+                    'badge' => 'Ley 820 de 2003',
+                    'img' => 'administracion-inmobiliaria.png',
+                    'desc' => 'Estudio de inquilinos con aseguradora aliada, contratos blindados, inventario en video HD y renta puntual garantizada.',
+                    'cta' => 'Administrar Inmueble',
+                    'wa' => 'Hola Consulta Mis Inmuebles, necesito administrar mi inmueble en arriendo.',
+                ],
+                [
+                    'slug' => 'avaluos-certificados',
+                    'title' => 'Avalúos Certificados R.A.A.',
+                    'badge' => 'Ley 1673/2013 · 13 Categorías',
+                    'img' => 'avaluos-certificados.png',
+                    'desc' => 'Peritajes valuatorios inscritos en el R.A.A. / A.N.A. bajo Decreto 556/2014, IGAC 620 y NIIF con validez judicial y bancaria.',
+                    'cta' => 'Solicitar Avalúo',
+                    'wa' => 'Hola Consulta Mis Inmuebles, necesito cotizar un avalúo certificado R.A.A.',
+                ],
+                [
+                    'slug' => 'derecho-inmobiliario',
+                    'title' => 'Derecho Inmobiliario',
+                    'badge' => 'Seguridad Jurídica',
+                    'img' => 'derecho-inmobiliario.png',
+                    'desc' => 'Estudios de títulos, saneamiento de falsa tradición (Ley 1561), minutas notariales, propiedad horizontal (Ley 675) y litigio.',
+                    'cta' => 'Consulta Jurídica',
+                    'wa' => 'Hola Consulta Mis Inmuebles, necesito asesoría en derecho inmobiliario.',
+                ],
+            ];
+        @endphp
+
         <div class="cmi-services-grid">
-            <div class="cmi-service-card">
-                <div class="cmi-service-icon"><i class="fa fa-home"></i></div>
-                <h3>Venta de Inmuebles</h3>
-                <p>Destaca en el mercado con nuestra estrategia comercial integral. Te acompañamos desde la promoción digital hasta la escrituración y cierre.</p>
-                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito vender mi inmueble. Más información por favor.') }}"
-                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
-                    <i class="fa fa-whatsapp"></i> Cotizar Venta
-                </a>
-            </div>
-
-            <div class="cmi-service-card">
-                <div class="cmi-service-icon"><i class="fa fa-key"></i></div>
-                <h3>Administración de Arriendos</h3>
-                <p>Maximiza tu rentabilidad y ahorra tiempo. Nos ocupamos del estudio de arrendatarios, contratos, recaudo y mantenimiento preventivo.</p>
-                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito arrendar o administrar mi inmueble. Más información por favor.') }}"
-                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
-                    <i class="fa fa-whatsapp"></i> Administrar Inmueble
-                </a>
-            </div>
-
-            <div class="cmi-service-card">
-                <div class="cmi-service-icon"><i class="fa fa-certificate"></i></div>
-                <h3>Avalúos Certificados</h3>
-                <p>Certificados en 13 categorías de avalúos, inscritos en el A.N.A. y con registro vigente en el R.A.A. (Ley 1673 de 2013 y Decreto 556 de 2014).</p>
-                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito un avalúo certificado para mi inmueble. Más información por favor.') }}"
-                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
-                    <i class="fa fa-whatsapp"></i> Solicitar Avalúo
-                </a>
-            </div>
-
-            <div class="cmi-service-card">
-                <div class="cmi-service-icon"><i class="fa fa-briefcase"></i></div>
-                <h3>Asesorías Inmobiliarias</h3>
-                <p>Te asesoramos y acompañamos en cada etapa, desde identificar oportunidades de inversión hasta estructurar negocios seguros y rentables.</p>
-                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, necesito asesoría inmobiliaria personalizada. Más información por favor.') }}"
-                    target="_blank" rel="noopener noreferrer" class="cmi-service-wa">
-                    <i class="fa fa-whatsapp"></i> Pedir Asesoría
-                </a>
-            </div>
+            @foreach($homeHighlights as $hs)
+                @php
+                    $hsRel = 'images/services/image/' . $hs['img'];
+                    $hsUrl = asset($hsRel) . (@is_file(public_path($hsRel)) ? ('?v=' . @filemtime(public_path($hsRel))) : '');
+                @endphp
+                <div class="cmi-service-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
+                    <a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" style="display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#0f172a;">
+                        <img src="{{ $hsUrl }}" alt="{{ $hs['title'] }}" loading="lazy"
+                            style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;"
+                            onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
+                        <span style="position:absolute;top:10px;left:10px;background:rgba(15,23,42,.88);color:#fde047;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid rgba(253,224,71,.35);">
+                            <i class="fa fa-balance-scale"></i> {{ $hs['badge'] }}
+                        </span>
+                    </a>
+                    <div style="padding:18px 18px 20px;display:flex;flex-direction:column;flex:1;">
+                        <h3 style="margin-top:0;"><a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" style="color:#0f172a;text-decoration:none;">{{ $hs['title'] }}</a></h3>
+                        <p style="flex:1;">{{ $hs['desc'] }}</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                            <a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" class="cmi-service-wa" style="background:#f0fdf4;color:#14532d !important;border:1px solid #bbf7d0;flex:1;justify-content:center;">
+                                <i class="fa fa-gavel"></i> Ver Marco Legal
+                            </a>
+                            <a href="https://wa.me/573203052255?text={{ rawurlencode($hs['wa']) }}"
+                                target="_blank" rel="noopener noreferrer" class="cmi-service-wa" style="flex:1;justify-content:center;">
+                                <i class="fa fa-whatsapp"></i> {{ $hs['cta'] }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
         <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;">
@@ -54,7 +85,7 @@
                 <i class="fa fa-book"></i> Ver Catálogo 3D de Servicios (Flipbook)
             </a>
             <a href="{{ route('frontoffice.servicios.index') }}" class="cmi-sec-link">
-                Explorar todos los servicios <i class="fa fa-arrow-right"></i>
+                Explorar los 12+ servicios con marco legal <i class="fa fa-arrow-right"></i>
             </a>
         </div>
     </div>
