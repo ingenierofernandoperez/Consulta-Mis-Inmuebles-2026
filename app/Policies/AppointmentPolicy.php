@@ -16,6 +16,11 @@ class AppointmentPolicy
      * @param  \App\Models\User  $user
      * @return \Illuminate\Auth\Access\Response|bool
      */
+    public function index(User $user)
+    {
+        return $user->has_role(config('app.administrador_role')) || $user->has_permission('viewAny-appointment');
+    }
+
     public function viewAny(User $user, Appointment $appointment)
     {
         return $user->has_permission('viewAny-appointment');

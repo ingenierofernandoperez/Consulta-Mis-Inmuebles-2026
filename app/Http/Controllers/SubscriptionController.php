@@ -198,8 +198,15 @@ class SubscriptionController extends Controller
             // Generar PDF y guardarlo temporalmente
             $cmi = Agency::first();
             $index = Index::first();
-            $user = null; // No need for user if not used
-            $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact(['property','cmi','index']));
+            $user = null;
+            $internal_attributes = \App\Models\InternalAttribute::all();
+            $external_attributes = \App\Models\ExternalAttribute::all();
+            $industry_attributes = \App\Models\IndustryAttribute::all();
+            $entities = \App\Models\Entity::all();
+            $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
+                'property', 'cmi', 'index', 'user',
+                'internal_attributes', 'external_attributes', 'industry_attributes', 'entities'
+            ]));
             $pdfPath = storage_path('app/public/inmueble_' . $property->id . '.pdf');
             $pdf->save($pdfPath);
 

@@ -30,7 +30,7 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.product.store', $product) }}" enctype="multipart/form-data">
+                        <form class="row" method="post" action="{{ route('backoffice.product.store') }}" enctype="multipart/form-data">
                             {{ csrf_field() }}
 						    <fieldset class="border p-2">
                                 <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Producto ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
@@ -49,11 +49,7 @@
                                         <select id="type_product_id" name="type_product_id" class="select2 browser-default">
                                             <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
                                             @foreach($type_products as $type_product)
-                                                @if($type_product->id == $product->type_product_id)
-                                                <option value="{{ $type_product->id }}" selected>{{ $type_product->name }}</option>
-                                                @else
-                                                <option value="{{ $type_product->id }}">{{ $type_product->name }}</option>
-                                                @endif
+                                                <option value="{{ $type_product->id }}" {{ old('type_product_id') == $type_product->id ? 'selected' : '' }}>{{ $type_product->name }}</option>
                                             @endforeach
                                         </select>
                                         <label for="type_product_id">{{ __('Tipo de Producto') }}<strong class="data-forced"> *</strong></label>
@@ -120,9 +116,9 @@
 
                                     <div class="input-field col s12 m10 l2">
                                         <select id="active" name="active" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            <option value="Si" @if($product->active == 'Si') selected='selected' @endif> {{ __('Si') }}</option>
-                                            <option value="No" @if($product->active == 'No') selected='selected' @endif> {{ __('No') }}</option>
+                                            <option value="" disabled="">{{ __('Selecciona') }}</option>
+                                            <option value="Si" {{ old('active', 'Si') == 'Si' ? 'selected' : '' }}> {{ __('Si') }}</option>
+                                            <option value="No" {{ old('active') == 'No' ? 'selected' : '' }}> {{ __('No') }}</option>
                                         </select>
                                     <label for="active">{{ __('Activo') }}<strong class="data-forced"> *</strong></label>
                                     @if ($errors->has('active'))

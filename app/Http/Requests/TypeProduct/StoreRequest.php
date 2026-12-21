@@ -24,10 +24,10 @@ class StoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string|unique:type_services|max:255',
+            'name' => 'required|string|unique:type_products|max:255',
             'slug' => 'nullable|string|max:255',
             'description' => 'nullable',
-            'icon' => 'required|file|cmi_image|max:20480',
+            'icon' => 'nullable|file|cmi_image|max:20480',
             'active' => 'required',
         ];
     }

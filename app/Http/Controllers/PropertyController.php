@@ -995,8 +995,15 @@ class PropertyController extends Controller
         $user = auth()->user();
         $cmi = Agency::first();
         $index = Index::first();
+        $internal_attributes = InternalAttribute::all();
+        $external_attributes = ExternalAttribute::all();
+        $industry_attributes = IndustryAttribute::all();
+        $entities = Entity::all();
 
-        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact(['property', 'user', 'cmi', 'index']))
+        $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
+            'property', 'user', 'cmi', 'index',
+            'internal_attributes', 'external_attributes', 'industry_attributes', 'entities'
+        ]))
             ->setPaper('letter', 'portrait')
             ->setOption('margin-top', 1)
             ->setOption('margin-right', 1)

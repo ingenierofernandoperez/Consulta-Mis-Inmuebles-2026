@@ -386,4 +386,93 @@ class ImageUploadHelper
         $finalPath = self::processImageFile($movedPath, $options);
         return basename($finalPath);
     }
+
+    /**
+     * Convierte una ruta local de imagen a un data-URI 100% compatible con DomPDF (JPEG/PNG/GIF).
+     * Convierte WebP, DNG, BMP o imágenes no soportadas directamente a JPEG mediante GD y
+     * retorna null de forma segura si el archivo está vacío, dañado o no existe (evitando Error 500).
+     */
+    public static function toDomPdfDataUri(?string $absolutePath, int $maxDim = 1200, int $quality = 82): ?string
+    {
+        if (empty($absolutePath) || !is_file($absolutePath) || !is_readable($absolutePath)) {
+            return null;
+        }
+        $size = @filesize($absolutePath);
+        if (!$size || $size < 16) {
+            return null;
+        }
+
+        try {
+            $ext = strtolower((string) pathinfo($absolutePath, PATHINFO_EXTENSION));
+            // Si es DNG/TIFF RAW, extraer preview JPEG embebido
+            if (self::isDngOrTiff($absolutePath, $ext)) {
+                $blob = self::extractJpegFromDng($absolutePath);
+                if (!$blob || strlen($blob) < 64) {
+                    return null;
+                }
+                return 'data:image/jpeg;base64,' . base64_encode($blob);
+            }
+
+            $info = @getimagesize($absolutePath);
+            if (!$info || empty($info[0]) || empty($info[1]) || empty($info[2])) {
+                return null;
+            }
+            [$w, $h, $type] = $info;
+
+            // Si ya es JPEG/PNG/GIF pequeño y válido, devolver directamente sin recodificar
+            if (in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true) && $w <= $maxDim && $h <= $maxDim && $size <= 2 * 1024 * 1024) {
+                $raw = @file_get_contents($absolutePath);
+                if ($raw === false || strlen($raw) < 16) {
+                    return null;
+                }
+                $mime = ($type === IMAGETYPE_PNG) ? 'image/png' : (($type === IMAGETYPE_GIF) ? 'image/gif' : 'image/jpeg');
+                return 'data:' . $mime . ';base64,' . base64_encode($raw);
+            }
+
+            // Recodificar (WebP / AVIF / BMP / imagen muy pesada) a JPEG liviano con GD para DomPDF
+            if (!function_exists('imagecreatetruecolor')) {
+                return null;
+            }
+            $src = null;
+            if ($type === IMAGETYPE_JPEG && function_exists('imagecreatefromjpeg')) {
+                $src = @imagecreatefromjpeg($absolutePath);
+            } elseif ($type === IMAGETYPE_PNG && function_exists('imagecreatefrompng')) {
+                $src = @imagecreatefrompng($absolutePath);
+            } elseif ($type === IMAGETYPE_GIF && function_exists('imagecreatefromgif')) {
+                $src = @imagecreatefromgif($absolutePath);
+            } elseif ($type === IMAGETYPE_WEBP && function_exists('imagecreatefromwebp')) {
+                $src = @imagecreatefromwebp($absolutePath);
+            } else {
+                $raw = @file_get_contents($absolutePath);
+                if ($raw !== false) {
+                    $src = @imagecreatefromstring($raw);
+                }
+            }
+            if (!$src) {
+                return null;
+            }
+
+            $scale = min(1.0, $maxDim / max(1, max($w, $h)));
+            $nw = max(1, (int) round($w * $scale));
+            $nh = max(1, (int) round($h * $scale));
+
+            $dst = imagecreatetruecolor($nw, $nh);
+            $white = imagecolorallocate($dst, 255, 255, 255);
+            imagefill($dst, 0, 0, $white);
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+
+            ob_start();
+            imagejpeg($dst, null, $quality);
+            $jpegBytes = ob_get_clean();
+            imagedestroy($src);
+            imagedestroy($dst);
+
+            if (!$jpegBytes || strlen($jpegBytes) < 32) {
+                return null;
+            }
+            return 'data:image/jpeg;base64,' . base64_encode($jpegBytes);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
 }

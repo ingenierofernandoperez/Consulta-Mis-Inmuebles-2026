@@ -73,6 +73,28 @@ class PqrsfController extends Controller
         return view('theme.backoffice.pages.pqrsf.index', compact('stats'));
     }
 
+    public function create()
+    {
+        Pqrsf::ensureTableExists();
+        return redirect()->route('frontoffice.pqrsf.index');
+    }
+
+    public function store(Request $request)
+    {
+        Pqrsf::ensureTableExists();
+        $validated = $request->validate([
+            'type' => 'required|string|max:50',
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:150',
+            'phone' => 'nullable|string|max:40',
+            'subject' => 'required|string|max:200',
+            'message' => 'required|string|max:5000',
+        ]);
+        $pqrsf = Pqrsf::create($validated + ['status' => 'Pendiente']);
+        alert()->success('Éxito', 'PQRSF #' . $pqrsf->id . ' radicada correctamente.');
+        return redirect()->route('backoffice.pqrsf.show', $pqrsf);
+    }
+
     public function show(Pqrsf $pqrsf)
     {
         Pqrsf::ensureTableExists();

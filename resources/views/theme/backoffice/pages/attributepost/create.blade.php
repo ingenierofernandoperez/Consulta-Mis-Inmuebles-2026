@@ -1,23 +1,23 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Atributos')
+@section('title', 'Módulo: Atributos de Noticias')
 
 @section('head')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.attribute.index') }}" style="color:black;">Atributos</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.attributepost.index') }}" style="color:black;">Atributos de Noticias</a></li>
     <li class="breadcrumb-item active">Crear</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.create') }}">Crear</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.generate') }}">Pdf</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attributepost.create') }}">Crear</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attributepost.import') }}">Importar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attributepost.export') }}">Exportar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attributepost.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.restore') }}" enctype="multipart/form-data">Restaurar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.attributepost.restore') }}" enctype="multipart/form-data">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -27,10 +27,10 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.attribute.store') }}">
+                        <form class="row" method="post" action="{{ route('backoffice.attributepost.store') }}">
                             {{ csrf_field() }}
 						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Atributo ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
+                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Atributo de Noticia ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
                                 <div class="row">
                                     <div class="input-field col s12 m10 l4">
                                         <input id="name" type="text" name="name" value="{{ old('name') }}">

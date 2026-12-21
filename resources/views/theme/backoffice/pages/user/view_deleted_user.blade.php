@@ -11,7 +11,7 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.view_deleted_user') }}" style="color:black;">Usuarios Elimnados</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.user.restore') }}" style="color:black;">Usuarios Elimnados</a></li>
     <li class="breadcrumb-item active">Listar</li>
 @endsection
 

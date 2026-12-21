@@ -7,14 +7,14 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.attribute.index') }}" class="black-text">Atributos</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.typedocument.index') }}" class="black-text">Atributos</a></li>
     <li class="breadcrumb-item active">Importar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.create') }}">Crear</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.export') }}">Exportar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typedocument.create') }}">Crear</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typedocument.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typedocument.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
     <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
@@ -27,7 +27,7 @@
             <div class="row">
                 <div class="col s12">
                     <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Atributos</h6>
-                    <form class="row" method="post" action="{{ route('backoffice.attribute.make_import') }}" enctype="multipart/form-data">
+                    <form class="row" method="post" action="{{ route('backoffice.typedocument.make_import') }}" enctype="multipart/form-data">
                         {{ csrf_field() }}
                         <div class="row">
                             <div class="file-field input-field col s12 m10 l4">

@@ -38,6 +38,7 @@ class TypeProductController extends Controller
     public function index(Request $request)
     {
         $this->authorize('index', User::class);
+        TypeProduct::ensureTableExists();
         if ($request->ajax()) {
             $typeproducts = TypeProduct::all();
             return Datatables::of($typeproducts)->addIndexColumn()

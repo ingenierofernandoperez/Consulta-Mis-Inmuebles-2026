@@ -69,7 +69,7 @@ class FaqController extends Controller
     {
         $faq->store($request);
         alert()->success('Éxito','La pregunta frecuente se ha creado.');
-        return redirect()->route('faq.index');
+        return redirect()->route('backoffice.faq.index');
     }
 
     /**

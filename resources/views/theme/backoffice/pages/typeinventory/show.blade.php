@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="{{ route('backoffice.typeentity.edit', $typeentity) }}" class="btn-small green">Editar</a>
+                <a href="{{ route('backoffice.typeinventory.edit', $typeinventory) }}" class="btn-small green">Editar</a>
             </div>
         </div>
     </div>
@@ -52,11 +52,11 @@
                         <tbody class="black-text">
                             <tr>
                                 <td>Registrado:</td>
-                                <td>{{ $typeentity->created_at }}</td>
+                                <td>{{ $typeinventory->created_at }}</td>
                             </tr>
                             <tr>
                                 <td>Actualizado:</td>
-                                <td class="users-view-latest-activity black-text">{{ $typeentity->updated_at }}</td>
+                                <td class="users-view-latest-activity black-text">{{ $typeinventory->updated_at }}</td>
                             </tr>
                             <tr>
                                 <td>Estado:</td>
@@ -78,11 +78,11 @@
                         <tbody class="black-text">
                             <tr>
                                 <td>Tipo de Inventario:</td>
-                                <td>{{ $typeentity->name }}</td>
+                                <td>{{ $typeinventory->name }}</td>
                             </tr>
                             <tr>
                                 <td>Prefijo:</td>
-                                <td>{{ $typeentity->prefix }}</td>
+                                <td>{{ $typeinventory->slug }}</td>
                             </tr>
                         </tbody>
                     </table>

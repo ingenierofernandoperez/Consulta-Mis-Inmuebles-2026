@@ -24,16 +24,20 @@ class StoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|unique:publications|max:255',
+            'property_id' => 'required|integer|exists:properties,id',
+            'type_publication_id' => 'required|integer|exists:type_publications,id',
+            'websites' => 'nullable|string',
+            'on_real_state' => 'nullable|in:0,1',
+            'agents_share' => 'nullable|in:0,1',
+            'description' => 'nullable|string',
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required' => 'El rol es requerido',
-            'name.unique' => 'El nombre ya está ocupado',
-            'name.max' => 'Solo se permite máximo 255 caracteres'
+            'property_id.required' => 'Debes seleccionar un inmueble.',
+            'type_publication_id.required' => 'Debes seleccionar un tipo de publicación.',
         ];
     }
 }

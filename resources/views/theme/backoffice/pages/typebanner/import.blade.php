@@ -1,20 +1,20 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Tipo de Agencias')
+@section('title', 'Módulo: Tipos de Banner')
 
 @section('head')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeagency.index') }}" class="black-text">Tipo de Agencias</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.typebanner.index') }}" class="black-text">Tipos de Banner</a></li>
     <li class="breadcrumb-item active">Importar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.create') }}">Crear</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.export') }}">Exportar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.create') }}">Crear</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
     <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
@@ -26,8 +26,8 @@
         <div class="card-content">
             <div class="row">
                 <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Tipo de Agencias</h6>
-                    <form class="row" method="post" action="{{ route('backoffice.typeagency.make_import') }}" enctype="multipart/form-data">
+                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Tipos de Banner</h6>
+                    <form class="row" method="post" action="{{ route('backoffice.typebanner.make_import') }}" enctype="multipart/form-data">
                         {{ csrf_field() }}
                         <div class="row">
                             <div class="file-field input-field col s12 m10 l4">

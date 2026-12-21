@@ -76,7 +76,7 @@
                 "dom": 'Bfrtip',
                 "processing": true,
                 "serverSide": true,
-                "ajax": "{{ route('backoffice.attribute.index') }}",
+                "ajax": "{{ route('backoffice.suggestion.index') }}",
                 "columns": [
                     {data: 'id', name: 'id'},
                     {data: 'name', name: 'name'},
@@ -103,28 +103,28 @@
                         "text": 'Crear',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.create') }}";
+                            window.location = "{{ route('backoffice.suggestion.create') }}";
                         }
                     },
                     {
                         "text": 'Pdf',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.generate') }}";
+                            window.location = "{{ route('backoffice.suggestion.generate') }}";
                         }
                     },
                     {
                         "text": 'Exportar',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.export') }}";
+                            window.location = "{{ route('backoffice.suggestion.export') }}";
                         }
                     },
                     {
                         "text": 'Importar',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.import') }}";
+                            window.location = "{{ route('backoffice.suggestion.import') }}";
                         }
                     },
                     'colvis',

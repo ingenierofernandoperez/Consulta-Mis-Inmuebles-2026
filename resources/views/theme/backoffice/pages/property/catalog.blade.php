@@ -16,6 +16,13 @@ $stratumName = optional($property->stratum)->name ?? '-';
 $conditionName = optional($property->condition)->name ?? '-';
 $areaSymbol = optional($property->type_area)->symbol ?? 'm²';
 $photosList = $property->photoList();
+$catalogWatermarkUri = \App\Support\ImageUploadHelper::toDomPdfDataUri(public_path('templates/Formato_Legal_Vertical_Marca_Agua.jpg'), 1400, 78);
+$catalogMainUri = !empty($property->main_photo)
+    ? \App\Support\ImageUploadHelper::toDomPdfDataUri(public_path('properties/photos/'.$property->code.'/main/'.$property->main_photo), 600, 82)
+    : null;
+$catalogQrUri = !empty($property->qrcode)
+    ? \App\Support\ImageUploadHelper::toDomPdfDataUri(public_path('properties/codes/qrcodes/'.$property->qrcode), 300, 90)
+    : null;
 @endphp
 <!DOCTYPE html>
 <html>
@@ -52,7 +59,7 @@ $photosList = $property->photoList();
         }
     </style>
 </head>
-<body style="background-image:url('https://consultamisinmuebles.com/templates/Formato_Legal_Vertical_Marca_Agua.jpg');background-size:21.6cm 35.6cm; background-repeat:no-repeat;background-position:top -30px !important;background-color:#fff;">
+<body style="@if($catalogWatermarkUri) background-image:url('{{ $catalogWatermarkUri }}');background-size:21.6cm 35.6cm; background-repeat:no-repeat;background-position:top -30px !important;@endif background-color:#fff;">
     <header>
         <div class="info1" style="position:absolute; margin-top:10px; margin-left:500px;"><a href="https://consultamisinmuebles.com" target="_blank" style="color:black;">www.consultamisinmuebles.com</a></div>
         <div class="info1" style="position:absolute; margin-top:30px; margin-left:500px;"><a href="mailto:info@consultamisinmuebles.com" target="_blank" style="color:black;">info@consultamisinmuebles.com</a></div>
@@ -61,14 +68,14 @@ $photosList = $property->photoList();
     </header>
     <main>
         <div class="title1" style="position:absolute; margin-top:115px; margin-left:225px;"><strong>Información Principal del Inmueble</strong></div>
-        @if (!empty($property->main_photo) && file_exists(public_path('properties/photos/'.$property->code.'/main/'.$property->main_photo)))
-            <div style="position:absolute; margin-top:170px;"><img src="{{ public_path('properties/photos/'.$property->code.'/main/'.$property->main_photo) }}" style="width:140px !important; height:140px !important; border: 1px solid black;" /></div>
+        @if ($catalogMainUri)
+            <div style="position:absolute; margin-top:170px;"><img src="{{ $catalogMainUri }}" style="width:140px !important; height:140px !important; border: 1px solid black;" /></div>
         @endif
         <div class="info1" style="position:absolute; margin-top:170px; margin-left:150px;"><strong>Ciudad del Inmueble:</strong> {{ $cityName }}</div>
         <div class="info1" style="position:absolute; margin-top:190px; margin-left:150px;"><strong>Departamento del Inmueble:</strong> {{ $stateName }}</div>
         <div class="info1" style="position:absolute; margin-top:120px; margin-left:620px;">
-            @if (!empty($property->qrcode) && file_exists(public_path('properties/codes/qrcodes/'.$property->qrcode)))
-                <img src="{{ public_path('properties/codes/qrcodes/'.$property->qrcode) }}" style="width:60px !important; height:60px !important; text-align: center !important;" />
+            @if ($catalogQrUri)
+                <img src="{{ $catalogQrUri }}" style="width:60px !important; height:60px !important; text-align: center !important;" />
             @endif
         </div>
         @php
@@ -195,9 +202,11 @@ $photosList = $property->photoList();
             <div class="paging"></div>
             <div class="row">
                 @php
-                    $validPhotos = array_values(array_filter($photosList, function ($p) use ($property) {
-                        return file_exists(public_path('properties/photos/' . $property->code . '/others/' . $p));
-                    }));
+                    $validPhotos = [];
+                    foreach ($photosList as $p) {
+                        $uri = \App\Support\ImageUploadHelper::toDomPdfDataUri(public_path('properties/photos/' . $property->code . '/others/' . $p), 700, 78);
+                        if ($uri) $validPhotos[] = $uri;
+                    }
                 @endphp
                 @if (!empty($validPhotos))
                     <div style="position:relative; margin-top:90px; margin-left:3px;">
@@ -206,9 +215,9 @@ $photosList = $property->photoList();
                         </label>
                         <table style="width:100%; border-collapse: collapse; position:absolute; margin-top:50px; margin-left:3px;">
                             <tr>
-                            @foreach ($validPhotos as $index => $photoName)
+                            @foreach ($validPhotos as $index => $photoDataUri)
                                 <td style="padding: 5px; text-align: center;">
-                                    <img src="{{ public_path('properties/photos/'.$property->code.'/others/'.$photoName) }}" alt="{{ $property->code }}"
+                                    <img src="{{ $photoDataUri }}" alt="{{ $property->code }}"
                                         style="width:170px !important; height:150px !important; border: 1px solid black;" />
                                 </td>
                                 @if (($index + 1) % 4 == 0)

@@ -41,10 +41,13 @@ class TypeNotificationController extends Controller
             $data = TypeNotification::all();
             return Datatables::of($data)->addIndexColumn()
                 ->addColumn('action', function($row){
-                    $btn = "<a href=".route('backoffice.typenotification.show', $row)."><i class='material-icons green-text' title='Ver'>remove_red_eye</i></a>
-                        <a href=".route('backoffice.typenotification.edit', $row)."><i class='material-icons black-text' title='Editar'>edit</i></a>
-                        <a href='javascript:void(0);' onclick='enviar_formulario();'><i class='material-icons red-text sweet-5' title='Eliminar'>delete</i></a>";
-                    return $btn;
+                    $nameEsc = e($row->name ?? ('#' . $row->id));
+                    $actions = '<div class="divAcciones">';
+                    $actions .= '<a href="'.route('backoffice.typenotification.show', $row).'" class="dt-button text-black">Ver</a>';
+                    $actions .= '<a href="'.route('backoffice.typenotification.edit', $row).'" class="dt-button text-black">Editar</a>';
+                    $actions .= '<a href="javascript:void(0)" data-name="'.$nameEsc.'" data-id="'.$row->id.'" class="dt-button text-black botonEliminar">Eliminar</a>';
+                    $actions .= '</div>';
+                    return $actions;
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -126,10 +129,13 @@ class TypeNotificationController extends Controller
      * @param  \App\Models\TypeNotification  $typenotification
      * @return \Illuminate\Http\Response
      */
-    public function destroy(TypeNotification $typenotification)
+    public function destroy(Request $request, TypeNotification $typenotification)
     {
         $this->authorize('delete', $typenotification);
         $typenotification->delete();
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Tipo de notificación eliminado exitosamente.'], 200);
+        }
         return redirect()->route('backoffice.typenotification.index');
     }
 

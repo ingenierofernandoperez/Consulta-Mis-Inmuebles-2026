@@ -7,17 +7,17 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.entity.index') }}" style="color:black;">Entidades</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.comment.index') }}" style="color:black;">Entidades</a></li>
     <li class="breadcrumb-item active">Crear</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.create') }}">Crear</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.generate') }}">Pdf</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.comment.create') }}">Crear</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.comment.import') }}">Importar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.comment.export') }}">Exportar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.comment.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.restore') }}">Restaurar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.comment.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -27,7 +27,7 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.entity.store') }}">
+                        <form class="row" method="post" action="{{ route('backoffice.comment.store') }}">
                             {{ csrf_field() }}
 						    <fieldset class="border p-2">
                                 <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Entidad ') }}&nbsp;&nbsp;&nbsp;</h6></legend>

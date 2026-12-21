@@ -1,20 +1,20 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Categorías')
+@section('title', 'Módulo: Comentarios de Noticias')
 
 @section('head')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.category.index') }}" class="black-text">Categorías</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.commentpost.index') }}" class="black-text">Comentarios de Noticias</a></li>
     <li class="breadcrumb-item active">Importar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.create') }}">Crear</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.export') }}">Exportar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.commentpost.create') }}">Crear</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.commentpost.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.commentpost.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
     <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
@@ -26,8 +26,8 @@
         <div class="card-content">
             <div class="row">
                 <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Categorías</h6>
-                    <form class="row" method="post" action="{{ route('backoffice.category.make_import') }}" enctype="multipart/form-data">
+                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Comentarios de Noticias</h6>
+                    <form class="row" method="post" action="{{ route('backoffice.commentpost.make_import') }}" enctype="multipart/form-data">
                         {{ csrf_field() }}
                         <div class="row">
                             <div class="file-field input-field col s12 m10 l4">

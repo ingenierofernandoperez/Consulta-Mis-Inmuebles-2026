@@ -19,18 +19,18 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.attribute.index') }}" style="color:black;">Atributos</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.contract.index') }}" style="color:black;">Atributos</a></li>
     <li class="breadcrumb-item active">Listar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.print') }}">Imprimir</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.generate') }}">Pdf</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.create') }}">Ingresar</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.print') }}">Imprimir</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.export') }}">Exportar</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.restore') }}">Restaurar</a></li>
+    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.contract.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -76,7 +76,7 @@
                 "dom": 'Bfrtip',
                 "processing": true,
                 "serverSide": true,
-                "ajax": "{{ route('backoffice.attribute.index') }}",
+                "ajax": "{{ route('backoffice.contract.index') }}",
                 "columns": [
                     {data: 'id', name: 'id'},
                     {data: 'name', name: 'name'},
@@ -103,28 +103,28 @@
                         "text": 'Crear',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.create') }}";
+                            window.location = "{{ route('backoffice.contract.create') }}";
                         }
                     },
                     {
                         "text": 'Pdf',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.generate') }}";
+                            window.location = "{{ route('backoffice.contract.generate') }}";
                         }
                     },
                     {
                         "text": 'Exportar',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.export') }}";
+                            window.location = "{{ route('backoffice.contract.export') }}";
                         }
                     },
                     {
                         "text": 'Importar',
                         action: function ( e, dt, node, config )
                         {
-                            window.location = "{{ route('backoffice.attribute.import') }}";
+                            window.location = "{{ route('backoffice.contract.import') }}";
                         }
                     },
                     'colvis',

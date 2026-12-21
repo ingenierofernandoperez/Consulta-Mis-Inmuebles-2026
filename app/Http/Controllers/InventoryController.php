@@ -347,7 +347,23 @@ class InventoryController extends Controller
 
     public function restore()
     {
-        return redirect()->route('backoffice.inventory.index');
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(
+            Inventory::class,
+            'Inventarios de Inmuebles',
+            'backoffice.inventory.index',
+            'backoffice.inventory.make_restore'
+        );
+    }
+
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore(
+            $request,
+            Inventory::class,
+            'backoffice.inventory.index',
+            'Inventarios de Inmuebles',
+            $id
+        );
     }
 
     public function import()

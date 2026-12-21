@@ -24,13 +24,13 @@ class StoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'type_product_id ' => 'null', 'exists:type_products,id',
-            'code' => 'null|string|max:20',
+            'type_product_id' => 'nullable|exists:type_products,id',
+            'code' => 'nullable|string|max:20',
             'name' => 'required|string|max:255',
-            'slug' => 'null|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'image' => 'nullable|file|cmi_image|max:20480',
             'file' => 'nullable|mimes:pdf',
-            'description' => 'required',
+            'description' => 'nullable',
             'active' => 'required',
         ];
     }

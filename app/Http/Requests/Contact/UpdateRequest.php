@@ -23,16 +23,16 @@ class UpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'type_form_id' => 'nullable', 'exists:type_forms,id',
-            'name' => 'require|string|max:255',
-            'phone' => 'require|numeric',
-            'email' => 'require|string|max:100',
-            'subject' => 'require|string|max:255',
-            'message' => 'require|string',
-            'address_ip' => 'require|string',
-            'redirect' => 'require|string|max:100',
+            'type_form_id' => 'nullable|exists:type_forms,id',
+            'name' => 'required|string|max:255',
+            'phone' => 'required|numeric',
+            'email' => 'required|string|max:100',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
+            'address_ip' => 'nullable|string',
+            'redirect' => 'nullable|string|max:100',
             'accepted' => 'required|accepted',
-            'active' => 'require',
+            'active' => 'nullable',
         ];
     }
 

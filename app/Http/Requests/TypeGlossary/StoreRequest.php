@@ -25,7 +25,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:type_glossaries|max:255',
-            'slug' => 'required|max:255',
+            'slug' => 'nullable|max:255',
             'active' => 'required',
         ];
     }

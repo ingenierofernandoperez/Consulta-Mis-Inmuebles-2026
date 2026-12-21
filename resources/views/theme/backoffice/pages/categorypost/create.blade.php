@@ -1,23 +1,23 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Categorías')
+@section('title', 'Módulo: Categorías de Noticias')
 
 @section('head')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.category.index') }}" style="color:black;">Categorías</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.categorypost.index') }}" style="color:black;">Categorías de Noticias</a></li>
     <li class="breadcrumb-item active">Crear</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.create') }}">Crear</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.generate') }}">Pdf</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.categorypost.create') }}">Crear</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.categorypost.import') }}">Importar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.categorypost.export') }}">Exportar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.categorypost.generate') }}">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.category.restore') }}" enctype="multipart/form-data">Restaurar</a></li>
+    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.categorypost.restore') }}" enctype="multipart/form-data">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -27,10 +27,10 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.category.store') }}" enctype="multipart/form-data">
+                        <form class="row" method="post" action="{{ route('backoffice.categorypost.store') }}" enctype="multipart/form-data">
                             {{ csrf_field() }}
 						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Categoría ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
+                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Categoría de Noticias ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
                                 <div class="row">
                                     <div class="input-field col s12 m10 l4">
                                         <input id="name" type="text" name="name" value="{{ old('name') }}">

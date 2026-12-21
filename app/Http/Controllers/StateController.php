@@ -240,6 +240,15 @@ class StateController extends Controller
       return $country_id;
     }
 
+    public function getSates(Request $request)
+    {
+        $query = State::query()->orderBy('state_name', 'asc');
+        if ($request->filled('country_code')) {
+            $query->where('country_code', $request->input('country_code'));
+        }
+        return response()->json($query->get());
+    }
+
     public function states_document($country_document_id)
     {
       $country_document_id = State::where('country_code', $country_document_id)->orderBy("state_name")->get();

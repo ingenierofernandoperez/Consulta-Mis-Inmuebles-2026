@@ -42,10 +42,13 @@ class CategoryPostController extends Controller
             $categoryposts = CategoryPost::all();
             return Datatables::of($categoryposts)->addIndexColumn()
                 ->addColumn('action', function($categorypost){
-                    $btn = "<a href=".route('backoffice.categorypost.show', $categorypost)."><i class='material-icons green-text' title='Ver'>remove_red_eye</i></a>
-                        <a href=".route('backoffice.categorypost.edit', $categorypost)."><i class='material-icons black-text' title='Editar'>edit</i></a>
-                        <a href='javascript:void(0);' onclick='enviar_formulario();'><i class='material-icons red-text sweet-5' title='Eliminar'>delete</i></a>";
-                    return $btn;
+                    $nameEsc = e($categorypost->name);
+                    $actions = '<div class="divAcciones">';
+                    $actions .= '<a href="'.route('backoffice.categorypost.show', $categorypost).'" class="dt-button text-black">Ver</a>';
+                    $actions .= '<a href="'.route('backoffice.categorypost.edit', $categorypost).'" class="dt-button text-black">Editar</a>';
+                    $actions .= '<a href="javascript:void(0)" data-name="'.$nameEsc.'" data-id="'.$categorypost->id.'" class="dt-button text-black botonEliminar">Eliminar</a>';
+                    $actions .= '</div>';
+                    return $actions;
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -70,48 +73,48 @@ class CategoryPostController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(StoreRequest $request, CategoryPost $category)
+    public function store(StoreRequest $request, CategoryPost $categorypost)
     {
-        $category = $category->store($request);
+        $categorypost = $categorypost->store($request);
         if ($request->hasFile('image'))
         {
             $image = $request->file('image');
-            $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
+            $namePhoto = ($categorypost->slug ?: \Illuminate\Support\Str::slug($categorypost->name)).'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
             \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
-            $category->image = $namePhoto;
+            $categorypost->image = $namePhoto;
         }
-        $category->save();
-        alert()->success('Éxito','La categoría se ha creado.');
-        return redirect()->route('backoffice.categorypost.show', $category);
+        $categorypost->save();
+        alert()->success('Éxito','La categoría de noticias se ha creado.');
+        return redirect()->route('backoffice.categorypost.show', $categorypost);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\CategoryPost  $category
+     * @param  \App\Models\CategoryPost  $categorypost
      * @return \Illuminate\Http\Response
      */
-    public function show(CategoryPost $category)
+    public function show(CategoryPost $categorypost)
     {
-        $this->authorize('view',$category);
+        $this->authorize('view',$categorypost);
         return view('theme.backoffice.pages.categorypost.show', [
-            'category' => $category,
+            'categorypost' => $categorypost,
         ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\CategoryPost  $category
+     * @param  \App\Models\CategoryPost  $categorypost
      * @return \Illuminate\Http\Response
      */
-    public function edit(CategoryPost $category)
+    public function edit(CategoryPost $categorypost)
     {
-        $this->authorize('update', $category);
+        $this->authorize('update', $categorypost);
         return view('theme.backoffice.pages.categorypost.edit', [
-            'category' => $category,
+            'categorypost' => $categorypost,
         ]);
     }
 
@@ -119,36 +122,39 @@ class CategoryPostController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\CategoryPost  $category
+     * @param  \App\Models\CategoryPost  $categorypost
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateRequest $request, CategoryPost $category)
+    public function update(UpdateRequest $request, CategoryPost $categorypost)
     {
-        $category->my_update($request);
+        $categorypost->my_update($request);
         if ($request->hasFile('image'))
         {
             $image = $request->file('image');
-            $namePhoto = $request->slug.'.'.$image->getClientOriginalExtension();
+            $namePhoto = ($categorypost->slug ?: \Illuminate\Support\Str::slug($categorypost->name)).'.'.$image->getClientOriginalExtension();
             $routeImagePhoto = 'images/categories/images/';
             $userPhoto = $image->move($routeImagePhoto, $namePhoto);
             \App\Support\BackofficeCrudHelper::safeResize($userPhoto, null, 200);
-            $category->image = $namePhoto;
+            $categorypost->image = $namePhoto;
         }
-        $category->update();
-        alert()->success('Éxito','La categoría se ha actualizado.');
-        return redirect()->route('backoffice.categorypost.show', $category);
+        $categorypost->update();
+        alert()->success('Éxito','La categoría de noticias se ha actualizado.');
+        return redirect()->route('backoffice.categorypost.show', $categorypost);
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\CategoryPost  $category
+     * @param  \App\Models\CategoryPost  $categorypost
      * @return \Illuminate\Http\Response
      */
-    public function destroy(CategoryPost $category)
+    public function destroy(Request $request, CategoryPost $categorypost)
     {
-        $this->authorize('delete', $category);
-        $category->delete();
+        $this->authorize('delete', $categorypost);
+        $categorypost->delete();
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Categoría de noticias eliminada exitosamente.'], 200);
+        }
         return redirect()->route('backoffice.categorypost.index');
     }
 

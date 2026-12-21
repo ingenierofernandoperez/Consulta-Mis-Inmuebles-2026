@@ -33,9 +33,40 @@ class Publication extends Model
 
     // RELACIONES
 
+    public function property()
+    {
+        return $this->belongsTo(Property::class, 'property_id', 'id');
+    }
+
+    public function type_publication()
+    {
+        return $this->belongsTo(TypePublication::class, 'type_publication_id', 'id');
+    }
+
     public function properties()
     {
     	return $this->belongsToMany(Property::class)->withTimestamps();
+    }
+
+    public static function ensureTableExists(): void
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('publications')) {
+                \Illuminate\Support\Facades\Schema::create('publications', function (\Illuminate\Database\Schema\Blueprint $table) {
+                    $table->id();
+                    $table->unsignedBigInteger('property_id')->index();
+                    $table->unsignedBigInteger('type_publication_id')->index();
+                    $table->text('websites')->nullable();
+                    $table->tinyInteger('on_real_state')->default(1);
+                    $table->tinyInteger('agents_share')->default(1);
+                    $table->text('description')->nullable();
+                    $table->timestamps();
+                    $table->softDeletes();
+                });
+            }
+        } catch (\Throwable $e) {
+            // Silencioso si no hay permisos DDL
+        }
     }
 
     // ALMACENAMIENTO

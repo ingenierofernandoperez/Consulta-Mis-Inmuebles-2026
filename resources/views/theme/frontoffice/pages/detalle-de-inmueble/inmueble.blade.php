@@ -1,15 +1,25 @@
 @php
-    header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
-    header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
-    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=31536000');
-    header('Cache-Control: post-check=0, pre-check=0', false);
-    header('Pragma: no-cache');
+    $internal_attributes = $internal_attributes ?? \App\Models\InternalAttribute::all();
+    $external_attributes = $external_attributes ?? \App\Models\ExternalAttribute::all();
+    $industry_attributes = $industry_attributes ?? \App\Models\IndustryAttribute::all();
+    $entities = $entities ?? \App\Models\Entity::all();
+    $pdfWatermarkUri = \App\Support\ImageUploadHelper::toDomPdfDataUri(public_path('templates/Formato_Legal_Vertical_Marca_Agua.jpg'), 1400, 78);
+    $pdfAgentName = optional($property->agent)->fullname ?? 'Consulta Mis Inmuebles';
+    $pdfCityName = optional($property->city)->city_name ?? '-';
+    $pdfStateName = optional($property->state)->state_name ?? '-';
+    $pdfCountryName = optional($property->country)->country_name ?? 'Colombia';
+    $pdfCategoryName = optional($property->category)->name ?? '-';
+    $pdfStatusName = optional($property->status)->name ?? '-';
+    $pdfZoneName = optional($property->zone)->name ?? '-';
+    $pdfStratumName = optional($property->stratum)->name ?? '-';
+    $pdfConditionName = optional($property->condition)->name ?? '-';
+    $pdfAreaSym = optional($property->type_area)->symbol ?? 'm²';
 @endphp
 <!DOCTYPE html>
 <html>
 
 <head>
-    <title>Inmueble de {{ ucfirst($property->agent->fullname) }}</title>
+    <title>Inmueble de {{ ucfirst($pdfAgentName) }}</title>
     <style>
         html {
             font-family: "Arial", "sans-serif" !important;
@@ -72,7 +82,7 @@
 </head>
 
 <body
-    style="background-image:url('{{ public_path('templates/Formato_Legal_Vertical_Marca_Agua.jpg') }}');background-size:21.6cm 35.6cm; background-repeat:no-repeat;background-position:top -30px !important;background-color:#fff;">
+    style="@if($pdfWatermarkUri) background-image:url('{{ $pdfWatermarkUri }}');background-size:21.6cm 35.6cm; background-repeat:no-repeat;background-position:top -30px !important;@endif background-color:#fff;">
     <header>
         <div class="info1" style="position:absolute; margin-top:10px; margin-left:500px;"><a
                 href="https://consultamisinmuebles.com" target="_blank" rel="follow"
@@ -90,16 +100,13 @@
                 Prinicipal del Inmueble</strong></div>
 
         @php
-            $mainPhotoPath = public_path('properties/photos/' . $property->code . '/main/' . $property->main_photo);
-            $mainPhotoBase64 = '';
-            if (file_exists($mainPhotoPath) && !is_dir($mainPhotoPath)) {
-                $type = pathinfo($mainPhotoPath, PATHINFO_EXTENSION);
-                $data = file_get_contents($mainPhotoPath);
-                $mainPhotoBase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
-            }
+            $mainPhotoPath = !empty($property->main_photo)
+                ? public_path('properties/photos/' . $property->code . '/main/' . $property->main_photo)
+                : null;
+            $mainPhotoBase64 = \App\Support\ImageUploadHelper::toDomPdfDataUri($mainPhotoPath, 600, 82) ?? '';
         @endphp
 
-        @if ($property->main_photo != null && $mainPhotoBase64 != '')
+        @if ($mainPhotoBase64 != '')
             <div style="position:absolute; margin-top:170px;">
                 <img src="{{ $mainPhotoBase64 }}"
                     style="width:140px !important; height:140px !important; border: 1px solid black;" />
@@ -107,9 +114,9 @@
         @endif
 
         <div class="info1" style="position:absolute; margin-top:170px; margin-left:150px;"><strong>Ciudad del
-                Inmueble:</strong> {{ $property->city->city_name }}</div>
+                Inmueble:</strong> {{ $pdfCityName }}</div>
         <div class="info1" style="position:absolute; margin-top:190px; margin-left:150px;"><strong>Departamento del
-                Inmueble:</strong> {{ $property->state->state_name }}</div>
+                Inmueble:</strong> {{ $pdfStateName }}</div>
 
         <div class="info1" style="position:absolute; margin-top:120px; margin-left:620px;">
             @php
@@ -151,11 +158,11 @@
             @endif
         </div>
         <div class="info1" style="position:absolute; margin-top:210px; margin-left:150px;"><strong>País del
-                Inmueble:</strong> {{ $property->country->country_name }}</div>
+                Inmueble:</strong> {{ $pdfCountryName }}</div>
         <div class="info1" style="position:absolute; margin-top:230px; margin-left:150px;"><strong>Código del
                 Inmueble:</strong> {{ $property->code }}</div>
         <div class="info1" style="position:absolute; margin-top:250px; margin-left:150px;"><strong>Agente del
-                Inmueble:</strong> {{ $property->agent->fullname }}</div>
+                Inmueble:</strong> {{ $pdfAgentName }}</div>
         <div class="info1" style="position:absolute; margin-top:270px; margin-left:150px;"><strong>Fecha de la
                 Publicación:</strong> {{ ucfirst($property->createdData()) }}</div>
         <div class="info1" style="position:absolute; margin-top:290px; margin-left:150px;"><strong>Título de la
@@ -192,17 +199,17 @@
                             <tbody>
                                 <tr>
                                     <td>{{ $property->code }}</td>
-                                    <td>{{ $property->category->name }}</td>
-                                    <td>{{ $property->status->name }}</td>
+                                    <td>{{ $pdfCategoryName }}</td>
+                                    <td>{{ $pdfStatusName }}</td>
                                     <td>{{ $property->bedrooms }}</td>
                                     <td>{{ $property->bathrooms }}</td>
                                     <td>{{ $property->garages }}</td>
                                     <td>{{ $property->floors }}</td>
-                                    <td>{{ number_format($property->area, 0, ',', '.') . ' ' . $property->type_area->symbol }}
+                                    <td>{{ number_format((float) $property->area, 0, ',', '.') . ' ' . $pdfAreaSym }}
                                     </td>
-                                    <td>{{ number_format($property->built_area, 0, ',', '.') . ' ' . $property->type_area->symbol }}
+                                    <td>{{ number_format((float) $property->built_area, 0, ',', '.') . ' ' . $pdfAreaSym }}
                                     </td>
-                                    <td>{{ number_format($property->total_area, 0, ',', '.') . ' ' . $property->type_area->symbol }}
+                                    <td>{{ number_format((float) $property->total_area, 0, ',', '.') . ' ' . $pdfAreaSym }}
                                     </td>
                                 </tr>
                             </tbody>
@@ -224,9 +231,9 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>{{ $property->zone->name }}</td>
-                                    <td>{{ $property->stratum->name }}</td>
-                                    <td>{{ $property->condition->name }}</td>
+                                    <td>{{ $pdfZoneName }}</td>
+                                    <td>{{ $pdfStratumName }}</td>
+                                    <td>{{ $pdfConditionName }}</td>
                                     @php $rawAntiquityFrontPdf = $property->getAttributes()['antiquity'] ?? null; @endphp
                                     <td>{{ !empty($rawAntiquityFrontPdf) ? ('Año ' . $rawAntiquityFrontPdf) : '-' }}</td>
                                     <td>{{ $property->antiquity() }}</td>
@@ -250,7 +257,7 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>{{ $property->city->city_name . ', ' . $property->state->state_name . ' - ' . $property->country->country_name }}
+                                    <td>{{ $pdfCityName . ', ' . $pdfStateName . ' - ' . $pdfCountryName }}
                                     </td>
                                     <td><a href="{{ $property->map_link }}" target="_blank" rel="follow">Google
                                             Map</a></td>
@@ -415,19 +422,11 @@
                             <tr>
                                 @foreach ($rawPhotos as $photoName)
                                     @php
-                                        // Limpieza: quitamos ? y ?? y convertimos a -
-                                        $cleanName = str_replace(['?', '??'], '-', $photoName);
+                                        $cleanName = str_replace(['?', '??'], '-', (string) $photoName);
                                         $fullPath = public_path(
                                             'properties/photos/' . $property->code . '/others/' . $cleanName,
                                         );
-                                        $photoBase64 = '';
-
-                                        // Convertir a base64 para evitar errores en el PDF
-                                        if (file_exists($fullPath) && !is_dir($fullPath)) {
-                                            $type = pathinfo($fullPath, PATHINFO_EXTENSION);
-                                            $data = file_get_contents($fullPath);
-                                            $photoBase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
-                                        }
+                                        $photoBase64 = \App\Support\ImageUploadHelper::toDomPdfDataUri($fullPath, 700, 78) ?? '';
                                     @endphp
 
                                     @if ($photoBase64 != '')

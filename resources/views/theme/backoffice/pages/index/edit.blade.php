@@ -8,15 +8,15 @@
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.attribute.index') }}" style="color:black;">Atributos</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.index.index') }}" style="color:black;">Atributos</a></li>
     <li class="breadcrumb-item active">Editar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.create') }}">Crear</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.show', $attribute) }}">Mostrar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.attribute.export') }}">Exportar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.create') }}">Crear</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.show', $attribute) }}">Mostrar</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.index.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
     <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
@@ -38,7 +38,7 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.attribute.update', $attribute) }}">
+                        <form class="row" method="post" action="{{ route('backoffice.index.update', $attribute) }}">
                             {{ csrf_field() }}
                             {{ method_field('PUT') }}
 						    <fieldset class="border p-2">
@@ -79,7 +79,7 @@
         </div>
 	</div>
 </div>
-<form method="post" action="{{ route('backoffice.attribute.destroy', $attribute) }}" name="delete_form">
+<form method="post" action="{{ route('backoffice.index.destroy', $attribute) }}" name="delete_form">
 	{{ csrf_field() }}
 	{{ method_field('DELETE') }}
 </form>

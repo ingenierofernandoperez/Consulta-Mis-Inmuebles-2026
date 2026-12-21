@@ -23,6 +23,24 @@ class Form extends Model
         'active',
     ];
 
+    public static function ensureTableExists(): void
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('forms')) {
+                \Illuminate\Support\Facades\Schema::create('forms', function (\Illuminate\Database\Schema\Blueprint $table) {
+                    $table->id();
+                    $table->string('name');
+                    $table->string('symbol', 60)->nullable();
+                    $table->string('active', 10)->default('Si');
+                    $table->timestamps();
+                    $table->softDeletes();
+                });
+            }
+        } catch (\Throwable $e) {
+            // Silencioso si no hay permisos DDL
+        }
+    }
+
     public function setNameAttribute($valor)
     {
         $this->attributes['name'] = strtolower($valor);

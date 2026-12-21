@@ -31,6 +31,26 @@ class TypeProduct extends Model
       'deleted_at'
     ];
 
+    public static function ensureTableExists(): void
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('type_products')) {
+                \Illuminate\Support\Facades\Schema::create('type_products', function (\Illuminate\Database\Schema\Blueprint $table) {
+                    $table->id();
+                    $table->string('name');
+                    $table->string('slug')->nullable();
+                    $table->text('description')->nullable();
+                    $table->string('icon')->nullable();
+                    $table->string('active', 10)->default('Si');
+                    $table->timestamps();
+                    $table->softDeletes();
+                });
+            }
+        } catch (\Throwable $e) {
+            // Silencioso
+        }
+    }
+
     public function setNameAttribute($valor)
     {
         $this->attributes['name'] = ucfirst($valor);

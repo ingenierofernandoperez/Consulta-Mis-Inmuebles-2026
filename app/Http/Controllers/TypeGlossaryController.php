@@ -44,6 +44,7 @@ class TypeGlossaryController extends Controller
     public function index(Request $request, TypeGlossary $typeglossary)
     {
         $this->authorize('index', User::class);
+        TypeGlossary::ensureTableExists();
         if ($request->ajax()) {
             $typeglossaries = TypeGlossary::all();
             return Datatables::of($typeglossaries)->addIndexColumn()
@@ -137,7 +138,7 @@ class TypeGlossaryController extends Controller
     {
         $this->authorize('delete', $typeglossary);
         $typeglossary->delete();
-        return response()->json(['success' => true, 'message' => "Tipo Entidad eliminada exitosamente."], 200);
+        return response()->json(['success' => true, 'message' => "Tipo de Glosario eliminado exitosamente."], 200);
     }
 
     public function restore(Request $request)

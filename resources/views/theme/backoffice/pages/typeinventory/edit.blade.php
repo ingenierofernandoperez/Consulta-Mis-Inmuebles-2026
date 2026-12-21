@@ -13,7 +13,7 @@
 
 @section('dropdowns')
     <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeinventory.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeinventory.show', $typeentity) }}">Mostrar</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeinventory.show', $typeinventory) }}">Mostrar</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeinventory.import') }}">Importar</a></li>
     <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeinventory.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>

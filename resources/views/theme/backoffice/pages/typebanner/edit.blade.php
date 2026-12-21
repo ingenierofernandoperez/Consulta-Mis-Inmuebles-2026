@@ -1,21 +1,21 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Tipo de Agencias')
+@section('title', 'Módulo: Tipos de Banner')
 
 @section('head')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeagency.index') }}" style="color:black;">Tipo de Agencias</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.typebanner.index') }}" style="color:black;">Tipos de Banner</a></li>
     <li class="breadcrumb-item active">Editar</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.create') }}">Crear</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.show', $typeagency) }}">Mostrar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeagency.export') }}">Exportar</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.create') }}">Crear</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.show', $typebanner) }}">Mostrar</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.import') }}">Importar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typebanner.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
     <li class="divider" tabindex="-1"></li>
     <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
@@ -28,15 +28,15 @@
 			<div class="col s12 m12 l12">
 				<div class="card">
 					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.typeagency.update', $typeagency) }}">
+                        <form class="row" method="post" action="{{ route('backoffice.typebanner.update', $typebanner) }}">
                             {{ csrf_field() }}
                             {{ method_field('PUT') }}
 						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Tipo de Agencia ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
+                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Tipo de Banner ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
                                 <div class="row">
                                     <div class="input-field col s12 m10 l4">
-                                        <input id="name" type="text" name="name" value="{{ $typeagency->name }}">
-                                        <label for="name">{{ __('Tipo de Agencia *') }}</label>
+                                        <input id="name" type="text" name="name" value="{{ $typebanner->name }}">
+                                        <label for="name">{{ __('Tipo de Banner *') }}</label>
                                         @if ($errors->has('name'))
                                             <span class="invalid-feedback" typeagency="alert">
                                                 <strong style="color:red;">{{ $errors->first('name') }}</strong>

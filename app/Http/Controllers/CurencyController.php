@@ -133,20 +133,14 @@ class CurrencyController extends Controller
         return redirect()->route('backoffice.currency.index');
     }
 
-    public function restore(Currency $currency, User $user)
+    public function restore(Request $request)
     {
-        $this->authorize('restore', $user);
-        return view('backoffice.currency.restore', [
-            'currencys' => Currency::onlyTrashed()->get(),
-        ]);
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Currency::class, 'Monedas', 'backoffice.currency.index', 'backoffice.currency.make_restore');
     }
 
-    public function make_restore(Currency $currency, User $user)
+    public function make_restore(Request $request, $id = null)
     {
-        $this->authorize('make-restore-currency', $user);
-        $currency->restore();
-        alert('Éxito','Zona restaurada','success');
-        return redirect()->route('backoffice.currency.index');
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Currency::class, 'backoffice.currency.index', 'Monedas', $id);
     }
 
     public function forcedelete(Currency $currency)

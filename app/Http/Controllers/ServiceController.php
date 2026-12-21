@@ -309,6 +309,17 @@ class ServiceController extends Controller
         return view('theme.backoffice.pages.service.restore', compact('services'));
     }
 
+    public function make_restore(Request $request, $id = null)
+    {
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore(
+            $request,
+            Service::class,
+            'backoffice.service.index',
+            'Servicios',
+            $id
+        );
+    }
+
     public function restore_ajax($id)
     {
         $service = Service::withTrashed()->find($id);

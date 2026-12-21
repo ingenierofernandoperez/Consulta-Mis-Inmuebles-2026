@@ -1,25 +1,17 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Etiqueta de Entradas')
+@section('title', 'Módulo: Etiquetas de Noticias')
 
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
-    <style>
-        .dt-head-center {
-            text-align: center;
-        }
-        thead, th {
-            text-align: center;
-        }
-
-    </style>
+    <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/css/custom/custom.css') }}">
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.tagpost.index') }}" style="color:black;">Etiqueta de Entradas</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.tagpost.index') }}" style="color:black;">Etiquetas de Noticias</a></li>
     <li class="breadcrumb-item active">Listar</li>
 @endsection
 
@@ -39,21 +31,17 @@
         <div class="card">
             <div class="card-content">
                 <div class="responsive-table">
-                    <table id="tagpost" class="display black-text" role="grid" aria-describedby="tagpost_info" style="width:100%">
+                    <table id="tagpost" class="display black-text" role="grid" style="width:100%">
                         <thead>
                             <tr class="green-text">
-                                <th>Id</th>
-                                <th>Etiqueta de Entrada</th>
-                                <th>Símbolo</th>
-                                <th>Prefijo</th>
-                                <th>Creado</th>
-                                <th>Editado</th>
-                                <th>Eliminado</th>
-                                <th>Acción</th>
+                                <th class="centraTh">Id</th>
+                                <th class="centraTh">Etiqueta</th>
+                                <th class="centraTh">Prefijo</th>
+                                <th class="centraTh">Activo</th>
+                                <th class="centraTh">Acción</th>
                             </tr>
                         </thead>
-                        <tbody>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
             </div>
@@ -63,171 +51,77 @@
 @endsection
 
 @section('foot')
-    <script type="text/javascript" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+    <script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
     <script type="text/javascript">
-        $(function () {
-            var table = $('#tagpost').DataTable({
-                "dom": 'Bfrtip',
-                "processing": true,
-                "serverSide": true,
-                "ajax": "{{ route('backoffice.tagpost.index') }}",
-                "columns": [
-                    {data: 'id', name: 'id'},
-                    {data: 'name', name: 'name'},
-                    {data: 'symbol', name: 'symbol'},
-                    {data: 'slug', name: 'slug'},
-                    {data: 'created_at', name: 'created_at'},
-                    {data: 'updated_at', name: 'updated_at'},
-                    {data: 'deleted_at', name: 'deleted_at'},
-                    {data: 'action', name: 'action', orderable: true, searchable: true},
-                ],
-                "responsive": true,
-                "stateSave": false,
-                "altEditor": true,
-                "ordering": true,
-                "paging": true,
-                "targets": [0, 1, 2, 3, 4, 5, 6, 7],
-                "searching": true,
-                "info": true,
-                "autoWidth": false,
-                "pageLength": 10,
-                "select": false,
-                "details": true,
-                "buttons": [
-                    {
-                        "text": 'Crear',
-                        action: function ( e, dt, node, config )
-                        {
-                            window.location = "{{ route('backoffice.tagpost.create') }}";
-                        }
-                    },
-                    {
-                        "text": 'Pdf',
-                        action: function ( e, dt, node, config )
-                        {
-                            window.location = "{{ route('backoffice.tagpost.generate') }}";
-                        }
-                    },
-                    {
-                        "text": 'Exportar',
-                        action: function ( e, dt, node, config )
-                        {
-                            window.location = "{{ route('backoffice.tagpost.export') }}";
-                        }
-                    },
-                    {
-                        "text": 'Importar',
-                        action: function ( e, dt, node, config )
-                        {
-                            window.location = "{{ route('backoffice.tagpost.import') }}";
-                        }
-                    },
-                    'colvis',
-                ],
-                "language": {
-                    "url": "{{ asset('assets/backoffice/js/scripts/es_es.json') }}"
-                },
-                "order": [
-                    [1, 'asc']
-                ],
-                "columnDefs": [
-                    {
-                        "targets": [ 0 ],
-                        "className": "dt-center",
-                        "width": "1%",
-                        "visible": false,
-                        "searchable": true
-                    },
-                    {
-                        "targets": [ 1 ],
-                        "className": "dt-left",
-                        "width": "5%",
-                        "visible": true,
-                        "searchable": true
-                    },
-                    {
-                        "targets": [ 2 ],
-                        "className": "dt-center",
-                        "width": "10%",
-                        "visible": true,
-                        "searchable": true
-                    },
-                    {
-                        "targets": [ 3 ],
-                        "className": "dt-left",
-                        "width": "3%",
-                        "visible": false,
-                        "searchable": true
-                    },
-                    {
-                        "targets": [ 4 ],
-                        "className": "dt-left",
-                        "width": "5%",
-                        "visible": false,
-                        "searchable": true
-                    },
-                    {
-                        "targets": [ 5 ],
-                        "className": "dt-center",
-                        "width": "5%",
-                        "visible": false,
-                        "searchable": false
-                    },
-                    {
-                        "targets": [ 6 ],
-                        "className": "dt-center",
-                        "width": "5%",
-                        "visible": false,
-                        "searchable": false
-                    },
-                    {
-                        "targets": [ 7 ],
-                        "className": "dt-center",
-                        "width": "5%",
-                        "visible": true,
-                        "searchable": false
-                    }
-                ]
-            });
+    $(function () {
+        var table = $('#tagpost').DataTable({
+            dom: 'Bfrtip',
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('backoffice.tagpost.index') }}",
+            columns: [
+                {data: 'id', name: 'id'},
+                {data: 'name', name: 'name'},
+                {data: 'slug', name: 'slug'},
+                {data: 'active', name: 'active'},
+                {data: 'action', name: 'action', orderable: false, searchable: false}
+            ],
+            responsive: true,
+            order: [[0, 'desc']],
+            pageLength: 10,
+            buttons: [
+                { text: 'Ingresar', action: function () { window.location = "{{ route('backoffice.tagpost.create') }}"; } },
+                { extend: 'pdfHtml5', text: 'Pdf', orientation: 'landscape', pageSize: 'LETTER', exportOptions: { columns: [0,1,2,3] } },
+                { extend: 'excelHtml5', text: 'Excel', exportOptions: { columns: [0,1,2,3] } },
+                { extend: 'csvHtml5', text: 'Csv', exportOptions: { columns: [0,1,2,3] } },
+                { extend: 'print', text: 'Imprimir', exportOptions: { columns: [0,1,2,3] } },
+                { extend: 'copyHtml5', text: 'Copiar', exportOptions: { columns: [0,1,2,3] } },
+                { text: 'Importar', action: function () { window.location = "{{ route('backoffice.tagpost.import') }}"; } },
+                { extend: 'colvis', text: 'Columnas' },
+                { extend: 'pageLength', text: 'Mostrar 10 filas' },
+                { text: 'Restaurar', action: function () { window.location = "{{ route('backoffice.tagpost.restore') }}"; } }
+            ]
         });
-        function enviar_formulario()
-        {
-            swal({
-                title: "Deseas eliminar este tipo de comisión?",
-                text: "Solo los administradores pueden deshacer esta acción.",
-                type: "warning",
-                icon: "warning",
-                buttons: [
-                    'No, cancelar!',
-                    'Si, eliminar tipo de comisión!'
-                ],
-                dangerMode: true,
+
+        $('body').on('click', '.botonEliminar', function (e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var name = $(this).data('name') || ('#' + id);
+            Swal.fire({
+                text: '¿Está seguro de eliminar la etiqueta "' + name + '"?',
+                icon: 'warning',
                 showCancelButton: true,
-                showConfirmButton: true,
-                showLoaderOnConfirm: true,
-                cancelButtonColor: '#6EB04F',
-                confirmButtonColor: 'red',
-                cancelButtonClass: "btn-white",
-                confirmButtonClass: "btn-danger",
-                cancelButtonText: "No, cancelar!",
-                confirmButtonText: "Si, eliminar tipo de comisión!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }).then(function(isConfirm) {
-                if (isConfirm) {
-                    document.delete_form.submit();
-                    swal("Eliminado!", "el tipo de comisión se ha eliminado!", "success");
-                } else {
-                    swal("Cancelado", "el tipo de comisión no se eliminó", "error");
+                confirmButtonColor: '#15803d',
+                cancelButtonColor: '#dc2626',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then(function (result) {
+                if (result.isConfirmed || result.value) {
+                    $.ajax({
+                        url: '/tagpost/' + id + '/destroy',
+                        method: 'DELETE',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        dataType: 'json',
+                        success: function (resp) {
+                            Swal.fire({ text: resp.message || 'Etiqueta eliminada exitosamente.', icon: 'success', confirmButtonColor: '#15803d' });
+                            table.ajax.reload(null, false);
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ text: (xhr.responseJSON && xhr.responseJSON.message) || 'No fue posible eliminar el registro.', icon: 'error' });
+                        }
+                    });
                 }
             });
-        }
+        });
+    });
     </script>
 @endsection
