@@ -2,9 +2,11 @@
 
 @section('title', 'Calculadora de Canon de Arriendo, Prorrateo por Días e Indemnización Ley 820 | Consulta Mis Inmuebles')
 @section('meta_description', 'Herramienta 3 en 1 para arrendadores e inquilinos en Colombia: calcula el canon sugerido y tope legal (Art. 18 Ley 820), prorrateo exacto por días habitados e indemnización por terminación anticipada (Arts. 22 y 24).')
+@section('meta_keywords', 'calcular canon de arrendamiento Colombia, tope 1 por ciento Ley 820, arriendo proporcional por días, indemnización terminación contrato arrendamiento 3 meses Colombia, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-canon.jpg')
+@section('meta_image_alt', 'Calculadora de Canon Legal de Arriendo, Prorrateo e Indemnización Ley 820 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="calcular canon de arrendamiento colombia, tope 1 porciento ley 820, arriendo proporcional por dias, indemnizacion terminacion contrato arrendamiento 3 meses colombia" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

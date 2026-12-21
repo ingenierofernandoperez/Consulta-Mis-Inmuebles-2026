@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Atención al Cliente y PQRSF | ' . config('app.name'))
+@section('title', 'Atención al Cliente y Sistema PQRSF | ' . config('app.name'))
 @section('meta_description', 'Radica peticiones, quejas, reclamos, sugerencias o felicitaciones (PQRSF) ante Consulta Mis Inmuebles S.A.S. Atención rápida, trazable y transparente en Ibagué y el Tolima.')
+@section('meta_keywords', 'PQRSF inmobiliaria Ibagué, atención al cliente Consulta Mis Inmuebles, radicar petición queja reclamo inmobiliaria, servicio al cliente Tolima')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-pqrsf.jpg')
+@section('meta_image_alt', 'Atención al Cliente y Sistema PQRSF — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

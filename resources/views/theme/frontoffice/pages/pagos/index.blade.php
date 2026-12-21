@@ -2,6 +2,10 @@
 
 @section('title', 'Pagos en Línea — PSE, Wompi, ePayco, PayU, Nequi y Transferencia | ' . config('app.name'))
 @section('meta_description', 'Paga tu canon de arrendamiento, avalúo certificado R.A.A., administración o servicios inmobiliarios en línea en Colombia con PSE, tarjetas, Wompi, ePayco, PayU, Nequi, Daviplata o transferencia bancaria.')
+@section('meta_keywords', 'pagos en línea inmobiliaria, pagar arriendo PSE Ibagué, pagar avalúo Colombia, Wompi ePayco PayU Nequi Bancolombia, portal pagos Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-pagos.jpg')
+@section('meta_image_alt', 'Pagos en Línea Seguros PSE, Tarjetas y Nequi — Consulta Mis Inmuebles S.A.S.')
+@section('disable_adsense', '1')
 
 @section('body_class', 'cmi-fullwidth-page')
 

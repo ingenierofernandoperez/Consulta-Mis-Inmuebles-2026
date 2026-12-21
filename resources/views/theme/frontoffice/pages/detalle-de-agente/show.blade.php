@@ -3,9 +3,13 @@
     $agentFullname = optional($agentObj)->fullname ?: trim((optional($agentObj)->name ?? '') . ' ' . (optional($agentObj)->last_name ?? '')) ?: 'Agente Inmobiliario';
     $agentSlug = optional($agentObj)->slug ?: (optional($agentObj)->id ?? '');
     $agentPhoto = optional($agentObj)->photo ?? '';
-    $agentPhotoUrl = !empty($agentPhoto)
-        ? asset('images/users/photos/' . $agentPhoto)
+    $agentPhotoRel = !empty($agentPhoto) ? ('images/users/photos/' . $agentPhoto) : null;
+    $agentPhotoUrl = $agentPhotoRel
+        ? asset($agentPhotoRel)
         : asset('properties/images/main_photo/image_default.png');
+    $agentOgUrl = ($agentPhotoRel && is_file(public_path($agentPhotoRel)))
+        ? preg_replace('/^http:\/\//i', 'https://', url($agentPhotoRel))
+        : 'https://consultamisinmuebles.com/images/seo/og-agentes.jpg';
     $agentPhone = optional($agentObj)->phone ?? '';
     $agentPhoneTwo = optional($agentObj)->phone_two ?: ($agentPhone ?: '3157274378');
     $agentEmail = optional($agentObj)->email_two ?: (optional($agentObj)->email ?? 'contacto@consultamisinmuebles.com');
@@ -42,19 +46,27 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ $metaDesc }}"/>
-    <meta name="keywords" content="Agente Inmobiliario, {{ $agentFullname }}, Inmuebles en Venta, Inmuebles en Arriendo, {{ config('app.name') }}"/>
+    <meta name="keywords" content="Agente Inmobiliario, {{ $agentFullname }}, asesor propiedad raíz Ibagué, inmuebles en venta Tolima, inmuebles en arriendo Ibagué, {{ config('app.name') }}"/>
     <meta name="subject" content="{{ $agentFullname . ' - ' . config('app.name') }}"/>
     <meta name="site_title" content="{{ $agentFullname . ' - ' . config('app.name') }}"/>
-    <meta property="og:image" content="{{ $agentPhotoUrl }}"/>
+    <meta property="og:image" content="{{ $agentOgUrl }}"/>
+    <meta property="og:image:secure_url" content="{{ $agentOgUrl }}"/>
+    <meta property="og:image:alt" content="Agente Inmobiliario {{ $agentFullname }} — Consulta Mis Inmuebles"/>
     <meta property="fb:app_id" content="131647651863800"/>
-    <meta property="og:locale" content="es_ES"/>
+    <meta property="og:locale" content="es_CO"/>
     <meta property="og:type" content="profile"/>
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
     <meta property="og:title" content="Agente Inmobiliario {{ $agentFullname . ' - ' . config('app.name') }}"/>
     <meta property="og:description" content="{{ $metaDesc }}"/>
-    <meta property="og:url" content="{{ $agentUrl }}"/>
-    <meta property="og:image:width" content="512"/>
-    <meta property="og:image:height" content="512"/>
+    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', $agentUrl) }}"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:site" content="@InmueblesCMI"/>
+    <meta name="twitter:title" content="Agente Inmobiliario {{ $agentFullname . ' - ' . config('app.name') }}"/>
+    <meta name="twitter:description" content="{{ $metaDesc }}"/>
+    <meta name="twitter:image" content="{{ $agentOgUrl }}"/>
+    <meta name="twitter:image:alt" content="Agente Inmobiliario {{ $agentFullname }}"/>
     <meta property="article:author" content="{{ $agentFullname }}"/>
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
     @if(optional($agentObj)->created_at)
@@ -476,6 +488,9 @@
                                 </div>
                             </div>
                         @endif
+
+                        {{-- Banner AdSense horizontal no intrusivo --}}
+                        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '0 0 22px'])
 
                         {{-- INMUEBLES DISPONIBLES DE ESTE AGENTE --}}
                         <div class="cmi-card" id="agent-properties">

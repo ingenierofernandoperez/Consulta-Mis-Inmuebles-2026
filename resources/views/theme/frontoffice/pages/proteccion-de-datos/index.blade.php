@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Política de Protección de Datos Personales | ' . config('app.name'))
-@section('meta_description', 'Política de tratamiento y protección de datos personales (Ley 1581 de 2012) de Consulta Mis Inmuebles S.A.S.')
+@section('title', 'Política de Protección de Datos Personales (Ley 1581) | ' . config('app.name'))
+@section('meta_description', 'Política de tratamiento y protección de datos personales y Habeas Data (Ley 1581 de 2012 y Decreto 1377 de 2013) de Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'protección de datos personales Ley 1581, Habeas Data Colombia, política tratamiento datos Consulta Mis Inmuebles, privacidad inmobiliaria')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-legal.jpg')
+@section('meta_image_alt', 'Política de Protección de Datos Personales — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

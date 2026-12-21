@@ -31,12 +31,67 @@
     $agentBarcode = optional($agent)->barcode ?? '';
     $agencyId = optional($cmi ?? null)->id ?? 1;
 
+    // Ubicación resumida legible
+    $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
+    $locationSummary = implode(', ', $locationParts);
+
+    // Modo de operación del inmueble (Arriendo / Venta / Vendo y Arriendo)
+    $opMode = method_exists($inmueble, 'operationMode') ? $inmueble->operationMode() : 'other';
+    $isDualOp = method_exists($inmueble, 'isDualOperation') && $inmueble->isDualOperation();
+    $isRentalOp = method_exists($inmueble, 'isRentalOperation') ? $inmueble->isRentalOperation() : ((int) ($inmueble->status_id ?? 0) === 1);
+    $isSaleOp = method_exists($inmueble, 'isSaleOperation') ? $inmueble->isSaleOperation() : ((int) ($inmueble->status_id ?? 0) === 2);
+
+    // Precios numéricos y visibilidad coherente por servicio
+    $hasSalePrice = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0;
+    $hasSalePriceOld = is_numeric($inmueble->sale_price_old) && (float) $inmueble->sale_price_old > 0;
+    $hasRentalPrice = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0;
+    $hasRentalPriceOld = is_numeric($inmueble->rental_price_old) && (float) $inmueble->rental_price_old > 0;
+    $hasAdminPrice = is_numeric($inmueble->administration_price) && (float) $inmueble->administration_price > 0;
+    $hasSwapPrice = is_numeric($inmueble->swap_price) && (float) $inmueble->swap_price > 0;
+
+    $showSalePriceBox = $hasSalePrice && ($isSaleOp || $opMode === 'other' || $opMode === 'swap' || !$hasRentalPrice);
+    $showRentalPriceBox = $hasRentalPrice && ($isRentalOp || $opMode === 'other' || !$hasSalePrice);
+    $showSwapPriceBox = $hasSwapPrice && ($isSaleOp || $opMode === 'swap' || $opMode === 'other');
+
+    if ($isDualOp && $showSalePriceBox && $showRentalPriceBox) {
+        $primaryPriceDisplay = 'Venta: ' . $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso
+            . ' | Arriendo: ' . $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
+    } elseif ($showRentalPriceBox) {
+        $primaryPriceDisplay = $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
+    } elseif ($showSalePriceBox) {
+        $primaryPriceDisplay = $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso;
+    } else {
+        $primaryPriceDisplay = 'Consultar precio';
+    }
+
     $defaultPhoto = asset('properties/images/main_photo/image_default.png');
-    $mainPhotoUrl = !empty($inmueble->main_photo)
-        ? url('properties/photos/' . $inmueble->code . '/main/' . $inmueble->main_photo)
+    $seoFallbackOg = 'https://consultamisinmuebles.com/images/seo/' . ($isRentalOp && !$isSaleOp ? 'og-arriendos.jpg' : ($isSaleOp && !$isRentalOp ? 'og-ventas.jpg' : 'og-inmuebles.jpg'));
+    $mainPhotoRel = !empty($inmueble->main_photo) ? ('properties/photos/' . $inmueble->code . '/main/' . $inmueble->main_photo) : null;
+    $mainPhotoUrl = $mainPhotoRel
+        ? preg_replace('/^http:\/\//i', 'https://', url($mainPhotoRel))
         : $defaultPhoto;
-    $propertyUrl = url('detalle-de-inmueble', $inmueble);
-    $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $inmueble->description)))), 300);
+    $ogPhotoUrl = ($mainPhotoRel && is_file(public_path($mainPhotoRel)))
+        ? preg_replace('/^http:\/\//i', 'https://', url($mainPhotoRel))
+        : $seoFallbackOg;
+    $propertyUrl = preg_replace('/^http:\/\//i', 'https://', url('detalle-de-inmueble', $inmueble));
+    $cleanMetaDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $inmueble->description)))), 160);
+    if (mb_strlen($cleanMetaDesc) < 40) {
+        $cleanMetaDesc = \Illuminate\Support\Str::limit(trim("{$statusName} {$categoryName} en {$locationSummary}. {$primaryPriceDisplay}. Código {$inmueble->code} — Consulta Mis Inmuebles S.A.S."), 160);
+    }
+    $seoPropKeywords = implode(', ', array_filter([
+        trim($statusName . ' ' . $categoryName),
+        $categoryName ? ($categoryName . ' en ' . ($cityName ?: 'Ibagué')) : null,
+        $neighborhoodName ? ($neighborhoodName . ' ' . $cityName) : null,
+        $cityName ? ('inmuebles en ' . $cityName) : null,
+        $stateName ?: 'Tolima',
+        $stratumName ? ('estrato ' . $stratumName) : null,
+        'código ' . $inmueble->code,
+        $isSaleOp ? 'crédito hipotecario 2026' : null,
+        $isSaleOp ? 'gastos notariales Colombia' : null,
+        $isRentalOp ? 'arriendo seguro Ley 820' : null,
+        'inmobiliaria Ibagué',
+        'Consulta Mis Inmuebles',
+    ]));
 
     // Galería de fotos limpia (filtrando archivos válidos)
     $galleryPhotos = method_exists($inmueble, 'photoList') ? $inmueble->photoList() : [];
@@ -78,39 +133,6 @@
         ? ('properties/videos/' . $inmueble->code . '/main/' . basename($mainVideoFile))
         : null;
     $hasMainVideo = $mainVideoRel !== null && is_file(public_path($mainVideoRel));
-
-    // Ubicación resumida legible
-    $locationParts = array_filter([$neighborhoodName, $cityName, $stateName, $countryName]);
-    $locationSummary = implode(', ', $locationParts);
-
-    // Modo de operación del inmueble (Arriendo / Venta / Vendo y Arriendo)
-    $opMode = method_exists($inmueble, 'operationMode') ? $inmueble->operationMode() : 'other';
-    $isDualOp = method_exists($inmueble, 'isDualOperation') && $inmueble->isDualOperation();
-    $isRentalOp = method_exists($inmueble, 'isRentalOperation') ? $inmueble->isRentalOperation() : ((int) ($inmueble->status_id ?? 0) === 1);
-    $isSaleOp = method_exists($inmueble, 'isSaleOperation') ? $inmueble->isSaleOperation() : ((int) ($inmueble->status_id ?? 0) === 2);
-
-    // Precios numéricos y visibilidad coherente por servicio
-    $hasSalePrice = is_numeric($inmueble->sale_price) && (float) $inmueble->sale_price > 0;
-    $hasSalePriceOld = is_numeric($inmueble->sale_price_old) && (float) $inmueble->sale_price_old > 0;
-    $hasRentalPrice = is_numeric($inmueble->rental_price) && (float) $inmueble->rental_price > 0;
-    $hasRentalPriceOld = is_numeric($inmueble->rental_price_old) && (float) $inmueble->rental_price_old > 0;
-    $hasAdminPrice = is_numeric($inmueble->administration_price) && (float) $inmueble->administration_price > 0;
-    $hasSwapPrice = is_numeric($inmueble->swap_price) && (float) $inmueble->swap_price > 0;
-
-    $showSalePriceBox = $hasSalePrice && ($isSaleOp || $opMode === 'other' || $opMode === 'swap' || !$hasRentalPrice);
-    $showRentalPriceBox = $hasRentalPrice && ($isRentalOp || $opMode === 'other' || !$hasSalePrice);
-    $showSwapPriceBox = $hasSwapPrice && ($isSaleOp || $opMode === 'swap' || $opMode === 'other');
-
-    if ($isDualOp && $showSalePriceBox && $showRentalPriceBox) {
-        $primaryPriceDisplay = 'Venta: ' . $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso
-            . ' | Arriendo: ' . $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
-    } elseif ($showRentalPriceBox) {
-        $primaryPriceDisplay = $currencySymbol . $inmueble->money_rental_price() . ' ' . $currencyIso . ' / mes';
-    } elseif ($showSalePriceBox) {
-        $primaryPriceDisplay = $currencySymbol . $inmueble->money_sale_price() . ' ' . $currencyIso;
-    } else {
-        $primaryPriceDisplay = 'Consultar precio';
-    }
 
     // Opciones comerciales y de convivencia (públicas y coherentes con el estado de gestión)
     $allCommercialMeta = \App\Models\Property::commercialOptionsMeta();
@@ -258,8 +280,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ $cleanMetaDesc }}" />
-    <meta name="keywords"
-        content="{{ trim($statusName . ' ' . $categoryName . ' en ' . $cityName . ' ' . $stateName . ' ' . $countryName) }}" />
+    <meta name="keywords" content="{{ $seoPropKeywords }}" />
     <meta name="subject" content="{{ $inmueble->title }}" />
     <meta name="site_title" content="{{ $inmueble->title . ' - ' . config('app.name') }}" />
     <meta name="author" content="Consulta Mis Inmuebles S.A.S." />
@@ -290,15 +311,16 @@
     @endif
     <meta name="DC.title" content="Geo Tag Validator" />
     <meta property="fb:app_id" content="131647651863800" />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content="es_CO" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{ config('app.name') }}" />
     <meta property="og:title" content="{{ $inmueble->title }}" />
     <meta property="og:description" content="{{ $cleanMetaDesc }}" />
     <meta property="og:url" content="{{ $propertyUrl }}" />
-    <meta property="og:image" content="{{ $mainPhotoUrl }}" />
-    <meta property="og:image:width" content="400" />
-    <meta property="og:image:height" content="200" />
+    <meta property="og:image" content="{{ $ogPhotoUrl }}" />
+    <meta property="og:image:alt" content="{{ $inmueble->title }} — Cód. {{ $inmueble->code }} | Consulta Mis Inmuebles" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="article:author" content="{{ $agentFullname }}" />
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles" />
@@ -313,7 +335,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ $inmueble->title }}" />
     <meta name="twitter:description" content="{{ $cleanMetaDesc }}" />
-    <meta name="twitter:image" content="{{ $mainPhotoUrl }}" />
+    <meta name="twitter:image" content="{{ $ogPhotoUrl }}" />
+    <meta name="twitter:image:alt" content="{{ $inmueble->title }} — Cód. {{ $inmueble->code }}" />
     <meta name="twitter:creator" content="@InmueblesCMI" />
     <meta name="twitter:site" content="@InmueblesCMI" />
     <meta name="twitter:label1" content="Publicado por" />
@@ -1853,13 +1876,8 @@
                                 </div>
                             </div>
 
-                            {{-- BLOQUE ADSENSE PRESERVADO (altura reservada para evitar CLS) --}}
-                            <div style="margin-bottom:20px;text-align:center;min-height:120px;">
-                                <ins class="adsbygoogle" style="display:block;min-height:100px;" data-ad-format="fluid"
-                                    data-ad-layout-key="-gw-3+1f-3d+2z" data-ad-client="ca-pub-2525109382075091"
-                                    data-ad-slot="3384940803"></ins>
-                                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-                            </div>
+                            {{-- BLOQUE ADSENSE NO INTRUSIVO (altura reservada sin CLS) --}}
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'in-article', 'margin' => '0 0 22px'])
 
                             {{-- 7. DESCRIPCIÓN, AUDIO, REQUISITOS E INVENTARIO --}}
                             @if($hasDescription || $hasMainAudio || $hasRequirements || $hasInventory)
@@ -2118,54 +2136,11 @@
                                 </div>
                             @endif
 
-                            {{-- 13. SIMULADORES FINANCIEROS --}}
-                            <div class="cmi-card" id="credit-simulators">
-                                <h2 class="cmi-card-title">
-                                    <span class="cmi-title-left"><i class="fa fa-calculator"></i> Herramientas y Simuladores Financieros</span>
-                                </h2>
-                                <div class="cmi-sim-grid">
-                                    <div class="cmi-sim-card">
-                                        <div>
-                                            <div class="cmi-sim-head">
-                                                <span class="cmi-sim-icon"><i class="fa fa-home"></i></span>
-                                                <h4>Simulador de Crédito Hipotecario</h4>
-                                            </div>
-                                            <p style="margin-top:8px;">Calcula el valor aproximado de tus cuotas mensuales y planifica la compra de tu inmueble.</p>
-                                        </div>
-                                        <a href="{{ route('frontoffice.simulador-hipotecario') }}" class="cmi-sim-btn">Simular Crédito</a>
-                                    </div>
-                                    <div class="cmi-sim-card">
-                                        <div>
-                                            <div class="cmi-sim-head">
-                                                <span class="cmi-sim-icon"><i class="fa fa-key"></i></span>
-                                                <h4>Simulador de Leasing Habitacional</h4>
-                                            </div>
-                                            <p style="margin-top:8px;">Estima tu canon mensual con opción de compra y evalúa esta alternativa de financiación.</p>
-                                        </div>
-                                        <a href="{{ route('frontoffice.simulador-leasing') }}" class="cmi-sim-btn">Simular Leasing</a>
-                                    </div>
-                                    <div class="cmi-sim-card">
-                                        <div>
-                                            <div class="cmi-sim-head">
-                                                <span class="cmi-sim-icon"><i class="fa fa-exchange"></i></span>
-                                                <h4>Simulador de Compra de Cartera</h4>
-                                            </div>
-                                            <p style="margin-top:8px;">Compara tasas y descubre cuánto puedes ahorrar trasladando tu crédito hipotecario actual.</p>
-                                        </div>
-                                        <a href="{{ route('frontoffice.simulador-cartera') }}" class="cmi-sim-btn">Simular Cartera</a>
-                                    </div>
-                                    <div class="cmi-sim-card">
-                                        <div>
-                                            <div class="cmi-sim-head">
-                                                <span class="cmi-sim-icon"><i class="fa fa-balance-scale"></i></span>
-                                                <h4>Simulador de Gastos Notariales</h4>
-                                            </div>
-                                            <p style="margin-top:8px;">Conoce los costos legales de escrituración y registro al comprar o vender un inmueble.</p>
-                                        </div>
-                                        <a href="{{ route('frontoffice.simulador-gastos') }}" class="cmi-sim-btn">Calcular Gastos</a>
-                                    </div>
-                                </div>
-                            </div>
+                            {{-- 13. SIMULADORES FINANCIEROS DINÁMICOS CON GRÁFICAS INTERACTIVAS (2026) --}}
+                            @include('theme.frontoffice.pages.detalle-de-inmueble.partials.property-simulators')
+
+                            {{-- BLOQUE ADSENSE COMPLEMENTARIO LIMPIO --}}
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '0 0 22px'])
 
                             {{-- 14. AGENTE INMOBILIARIO Y FORMULARIO ABAJO (ANCHO COMPLETO) --}}
                             <div class="cmi-card" id="contact-agent">

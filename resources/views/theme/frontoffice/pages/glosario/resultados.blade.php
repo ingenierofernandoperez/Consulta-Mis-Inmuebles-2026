@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Glosario')
+@section('title', 'Resultados del Glosario Inmobiliario | ' . config('app.name'))
+@section('meta_description', 'Resultados de búsqueda en el glosario inmobiliario, jurídico y de avalúos de Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'glosario inmobiliario, términos bienes raíces Colombia, diccionario avalúos, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-glosario.jpg')
+@section('meta_robots', 'noindex, follow')
 
 @section('head')
 @endsection

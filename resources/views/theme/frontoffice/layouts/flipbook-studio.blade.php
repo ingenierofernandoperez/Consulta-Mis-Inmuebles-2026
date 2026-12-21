@@ -6,7 +6,9 @@
     $fbTitle = trim($__env->yieldContent('fb_title')) ?: ('Catálogo Interactivo 3D | ' . $agencyName);
     $fbSubtitle = trim($__env->yieldContent('fb_subtitle')) ?: ($agencyName . ' · Revista Interactiva 3D');
     $fbMetaDesc = trim($__env->yieldContent('fb_meta_desc')) ?: ('Catálogo interactivo 3D de ' . $agencyName);
-    $fbOgImage = trim($__env->yieldContent('fb_og_image')) ?: $agencyLogo;
+    $fbKeywords = trim($__env->yieldContent('fb_keywords')) ?: 'catálogo inmobiliario 3D, revista interactiva flipbook, inmuebles en arriendo Ibagué, inmuebles en venta Tolima, servicios inmobiliarios Colombia, Consulta Mis Inmuebles';
+    $fbOgImageRaw = trim($__env->yieldContent('fb_og_image')) ?: 'https://consultamisinmuebles.com/images/seo/og-catalogos-3d.jpg';
+    $fbOgImage = preg_replace('/^http:\/\//i', 'https://', $fbOgImageRaw);
     $fbShareUrl = trim($__env->yieldContent('fb_share_url')) ?: url()->current();
     $fbShareText = trim($__env->yieldContent('fb_share_text')) ?: ('Te comparto esta revista interactiva 3D de ' . $agencyName . ': ');
     $fbPrimaryActionUrl = trim($__env->yieldContent('fb_primary_url')) ?: url('/');
@@ -21,6 +23,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
     <title>{{ $fbTitle }}</title>
     <meta name="description" content="{{ $fbMetaDesc }}">
+    <meta name="keywords" content="{{ $fbKeywords }}">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="google-adsense-account" content="ca-pub-2525109382075091">
     <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', $fbShareUrl) }}">
     <meta property="og:locale" content="es_CO">
     <meta property="og:type" content="website">
@@ -29,10 +34,16 @@
     <meta property="og:description" content="{{ $fbMetaDesc }}">
     <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', $fbShareUrl) }}">
     <meta property="og:image" content="{{ $fbOgImage }}">
+    <meta property="og:image:secure_url" content="{{ $fbOgImage }}">
+    <meta property="og:image:alt" content="{{ $fbTitle }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@InmueblesCMI">
     <meta name="twitter:title" content="{{ $fbTitle }}">
     <meta name="twitter:description" content="{{ $fbMetaDesc }}">
     <meta name="twitter:image" content="{{ $fbOgImage }}">
+    <meta name="twitter:image:alt" content="{{ $fbTitle }}">
     <meta name="theme-color" content="#1b5e20">
     <link rel="shortcut icon" href="{{ asset('favicon.png') }}" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com">

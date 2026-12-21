@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Comprobante y Estado de Pago | ' . config('app.name'))
+@section('meta_description', 'Comprobante y confirmación de transacción de pago en línea — Consulta Mis Inmuebles S.A.S.')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-pagos.jpg')
+@section('meta_robots', 'noindex, nofollow')
+@section('disable_adsense', '1')
 @section('body_class', 'cmi-fullwidth-page')
 
 @section('head')

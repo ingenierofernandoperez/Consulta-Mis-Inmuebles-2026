@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Inmuebles')
+@section('title', 'Enseres Nuevos en Venta para Hogar y Oficina | ' . config('app.name'))
+@section('meta_description', 'Compra enseres nuevos, mobiliario y equipamiento para tu vivienda u oficina en Ibagué y el Tolima a través de Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'enseres nuevos Ibagué, muebles nuevos Tolima, equipamiento hogar Colombia, venta de enseres Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-enseres.jpg')
+@section('meta_image_alt', 'Enseres Nuevos en Venta — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

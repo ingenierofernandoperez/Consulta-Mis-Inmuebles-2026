@@ -171,6 +171,9 @@
                                 {{ $items->links() }}
                             </div>
                         @endif
+
+                        {{-- Banner AdSense horizontal no intrusivo al pie del listado --}}
+                        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                     @else
                         <div class="cmi-empty-state">
                             <i class="fa fa-home"></i>
@@ -320,6 +323,9 @@
                             </div>
                         </div>
                     @endif
+
+                    {{-- Espacio publicitario lateral armonizado --}}
+                    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'sidebar', 'margin' => '0 0 20px'])
 
                     {{-- Facebook FanPage conservada --}}
                     <div class="cmi-side-card">

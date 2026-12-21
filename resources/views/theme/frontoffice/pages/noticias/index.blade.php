@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Noticias y Blog del Sector Inmobiliario | ' . config('app.name'))
-@section('meta_description', 'Actualidad, guías, consejos legales y noticias del mercado inmobiliario en Ibagué, Tolima y Colombia. Aprende sobre arriendos, compraventa, hipotecas y avalúos.')
+@section('title', 'Noticias, Normativa y Blog Inmobiliario 2026 | ' . config('app.name'))
+@section('meta_description', 'Actualidad, guías legales 2026 y noticias del sector inmobiliario en Ibagué, Tolima y Colombia: IPC arriendos, tasas hipotecarias, subsidios de vivienda, avalúos y propiedad horizontal.')
+@section('meta_keywords', 'noticias inmobiliarias Colombia 2026, blog inmobiliario Ibagué, IPC arriendos 2026, subsidios vivienda Colombia, propiedad horizontal Ley 675, mercado inmobiliario Tolima, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-noticias.jpg')
+@section('meta_image_alt', 'Noticias y Blog del Sector Inmobiliario — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -111,6 +114,9 @@
                         <div class="cmi-mod-pagination">
                             {!! $posts->links('pagination::bootstrap-4') !!}
                         </div>
+
+                        {{-- Banner AdSense horizontal no intrusivo al pie de noticias --}}
+                        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                     @else
                         <div class="cmi-empty-state">
                             <i class="fa fa-newspaper-o"></i>

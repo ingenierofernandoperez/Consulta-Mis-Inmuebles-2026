@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Preguntas Frecuentes Inmobiliarias (FAQ) | ' . config('app.name'))
-@section('meta_description', 'Resuelve tus dudas sobre arriendos, requisitos, compra y venta de inmuebles, avalúos certificados y administración de propiedades en Consulta Mis Inmuebles S.A.S.')
+@section('title', 'Preguntas Frecuentes Inmobiliarias (FAQ) 2026 | ' . config('app.name'))
+@section('meta_description', 'Resuelve tus dudas sobre arriendos (Ley 820), requisitos y pólizas, compra y venta de inmuebles, avalúos certificados R.A.A. y administración de propiedades en Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'preguntas frecuentes inmobiliaria, FAQ arriendos Colombia, requisitos para arrendar vivienda, cómo vender casa en Ibagué, cuánto cuesta un avalúo RAA, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-faq.jpg')
+@section('meta_image_alt', 'Preguntas Frecuentes Inmobiliarias — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -195,6 +198,9 @@
                             {!! $faqs->links('pagination::bootstrap-4') !!}
                         </div>
                     @endif
+
+                    {{-- Banner AdSense horizontal no intrusivo al pie de preguntas frecuentes --}}
+                    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                 </div>
 
                 @include('theme.frontoffice.layouts.includes.module-sidebar', [

@@ -2,9 +2,11 @@
 
 @section('title', 'Calculadora de Rentabilidad Inmobiliaria (ROI, Cap Rate) y Comprar vs Arrendar 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Evalúa si un inmueble es buena inversión en Colombia 2026: calcula Rentabilidad Bruta, Cap Rate real, flujo de caja, años de retorno y compara financieramente Comprar vs Arrendar.')
+@section('meta_keywords', 'calculadora rentabilidad inmobiliaria Colombia 2026, Cap Rate vivienda, ROI inversión finca raíz, comprar o arrendar calculadora Colombia, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-rentabilidad.jpg')
+@section('meta_image_alt', 'Calculadora de Rentabilidad Inmobiliaria (ROI / Cap Rate) y Comprar vs Arrendar 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="calculadora rentabilidad inmobiliaria colombia 2026, cap rate vivienda, roi inversion finca raiz, comprar o arrendar calculadora colombia" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

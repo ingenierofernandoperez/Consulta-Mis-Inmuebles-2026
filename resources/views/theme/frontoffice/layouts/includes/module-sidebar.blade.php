@@ -105,6 +105,10 @@
         </div>
     @endif
 
+    @if(trim($__env->yieldContent('disable_adsense')) !== '1')
+        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'sidebar', 'margin' => '0 0 20px'])
+    @endif
+
     <div class="cmi-side-box">
         <h3><i class="fa fa-facebook-official"></i> Síguenos en Facebook</h3>
         <div class="fb-page" data-href="https://www.facebook.com/consultamisinmuebles/" data-tabs="timeline"

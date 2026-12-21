@@ -6,9 +6,13 @@
         : asset('images/users/photos/photo_default.jpg');
     $postCat = optional($noticia->category_post)->name ?: 'Noticias';
     $postMetaDesc = \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode(trim(($noticia->subtitle ?? '') . ' ' . ($noticia->extract ?? ''))))), 160);
-    $postMainImg = !empty($noticia->image)
-        ? asset('posts/images/' . $noticia->id . '/main/' . $noticia->image)
-        : url('properties/images/main_photo/image_default.png');
+    $postMainRel = !empty($noticia->image) ? ('posts/images/' . $noticia->id . '/main/' . $noticia->image) : null;
+    $postMainImg = $postMainRel
+        ? preg_replace('/^http:\/\//i', 'https://', url($postMainRel))
+        : 'https://consultamisinmuebles.com/images/seo/og-noticias.jpg';
+    $postOgImg = ($postMainRel && is_file(public_path($postMainRel)))
+        ? preg_replace('/^http:\/\//i', 'https://', url($postMainRel))
+        : 'https://consultamisinmuebles.com/images/seo/og-noticias.jpg';
     $otherGallery = glob(public_path('posts/images/' . $noticia->id . '/others/*')) ?: [];
 @endphp
 <!DOCTYPE html>
@@ -18,25 +22,31 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ $postMetaDesc }}"/>
-    <meta name="keywords" content="{{ $postCat }}"/>
+    <meta name="keywords" content="{{ $postCat }}, {{ $noticia->title }}, noticias inmobiliarias Colombia 2026, Ibagué, Tolima, Consulta Mis Inmuebles"/>
     <meta name="author" content="{{ $postAuthor }}"/>
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-    <meta name="language" content="es"/>
+    <meta name="language" content="es-CO"/>
     <meta property="fb:app_id" content="131647651863800"/>
-    <meta property="og:locale" content="es_ES"/>
+    <meta property="og:locale" content="es_CO"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
     <meta property="og:title" content="{{ $noticia->title }}"/>
     <meta property="og:description" content="{{ $postMetaDesc }}"/>
-    <meta property="og:url" content="{{ url('detalle-de-noticia', $noticia) }}"/>
-    <meta property="og:image" content="{{ $postMainImg }}"/>
+    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-noticia', $noticia)) }}"/>
+    <meta property="og:image" content="{{ $postOgImg }}"/>
+    <meta property="og:image:secure_url" content="{{ $postOgImg }}"/>
+    <meta property="og:image:alt" content="{{ $noticia->title }} — {{ $postCat }}"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
     <meta property="article:author" content="{{ $postAuthor }}"/>
     <meta property="article:published_time" content="{{ $noticia->created_at }}"/>
     <meta name="theme-color" content="#1b5e20"/>
     <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:site" content="@InmueblesCMI"/>
     <meta name="twitter:title" content="{{ $noticia->title }}"/>
     <meta name="twitter:description" content="{{ $postMetaDesc }}"/>
-    <meta name="twitter:image" content="{{ $postMainImg }}"/>
+    <meta name="twitter:image" content="{{ $postOgImg }}"/>
+    <meta name="twitter:image:alt" content="{{ $noticia->title }}"/>
     <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-noticia', $noticia)) }}"/>
     <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -191,6 +201,9 @@
                                     </div>
                                 </section>
                             @endif
+
+                            {{-- Banner AdSense editorial limpio entre artículo y autor --}}
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'in-article', 'margin' => '0 0 22px'])
 
                             {{-- Autor --}}
                             <section class="cmi-surface">

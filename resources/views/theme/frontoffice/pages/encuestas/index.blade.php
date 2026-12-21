@@ -2,6 +2,9 @@
 
 @section('title', 'Encuestas Inmobiliarias, Avalúos y Propiedad Horizontal | ' . config('app.name'))
 @section('meta_description', 'Participa en más de 100 encuestas especializadas sobre gestión inmobiliaria, inmuebles en arriendo y venta, avalúos certificados R.A.A. / A.N.A. y Propiedad Horizontal (Ley 675).')
+@section('meta_keywords', 'encuestas inmobiliarias Colombia, estudios mercado inmobiliario Ibagué, encuestas propiedad horizontal Ley 675, encuestas avalúos certificados, participación ciudadana inmobiliaria, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-encuestas.jpg')
+@section('meta_image_alt', 'Encuestas y Estudios del Mercado Inmobiliario — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -247,6 +250,9 @@
                                 {!! $surveys->links('pagination::bootstrap-4') !!}
                             </div>
                         @endif
+
+                        {{-- Banner AdSense horizontal no intrusivo al pie de encuestas --}}
+                        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                     @else
                         <div class="cmi-empty-state">
                             <i class="fa fa-search"></i>

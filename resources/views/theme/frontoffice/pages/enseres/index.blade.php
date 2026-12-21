@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Enseres')
+@section('title', 'Catálogo de Enseres Nuevos, Usados y en Permuta | ' . config('app.name'))
+@section('meta_description', 'Encuentra enseres, muebles, electrodomésticos y artículos para el hogar u oficina en Ibagué y el Tolima. Opciones nuevas, usadas y en permuta con Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'enseres Ibagué, muebles usados Ibagué, electrodomésticos Tolima, enseres en permuta Colombia, clasificados hogar Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-enseres.jpg')
+@section('meta_image_alt', 'Catálogo de Enseres Nuevos, Usados y en Permuta — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

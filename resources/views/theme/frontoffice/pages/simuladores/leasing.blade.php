@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Leasing Habitacional Colombia 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula el canon mensual y opción de compra de tu leasing habitacional en Colombia 2026 (Decreto 2555 de 2010) y compáralo en vivo contra crédito hipotecario.')
+@section('meta_keywords', 'simulador leasing habitacional Colombia 2026, canon leasing vivienda, opción de compra leasing, leasing vs crédito hipotecario Colombia, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-leasing.jpg')
+@section('meta_image_alt', 'Simulador de Leasing Habitacional Colombia 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="simulador leasing habitacional colombia 2026, canon leasing vivienda, opcion de compra leasing, leasing vs credito hipotecario colombia" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

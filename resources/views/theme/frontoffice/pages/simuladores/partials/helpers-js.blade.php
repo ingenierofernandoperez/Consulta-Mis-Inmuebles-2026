@@ -1,3 +1,6 @@
+<div style="max-width:1240px;margin:0 auto 28px;padding:0 16px;">
+    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '0 auto', 'maxWidth' => '1240px'])
+</div>
 <script>
 window.CMI_LAW = @json(config('colombia_real_estate'));
 

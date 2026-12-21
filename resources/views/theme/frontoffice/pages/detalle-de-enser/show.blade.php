@@ -1,20 +1,26 @@
+@php
+    $prodType = optional($producto->type_product)->name ?: 'Enser';
+    $prodPlainDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $producto->description)))), 160);
+    if (mb_strlen($prodPlainDesc) < 20) {
+        $prodPlainDesc = trim($producto->name . ' — ' . $prodType . ' disponible en Consulta Mis Inmuebles S.A.S., Ibagué y el Tolima.');
+    }
+    $prodRelImg = !empty($producto->image) ? ('images/products/image/' . $producto->image) : null;
+    $prodOgImg = ($prodRelImg && is_file(public_path($prodRelImg)))
+        ? preg_replace('/^http:\/\//i', 'https://', url($prodRelImg))
+        : 'https://consultamisinmuebles.com/images/seo/og-enseres.jpg';
+    $prodCanonical = preg_replace('/^http:\/\//i', 'https://', url('detalle-de-enser', $producto));
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <title>{{ $producto->name.' | '.config('app.name') }}</title>
+    <title>{{ $producto->name . ' | ' . $prodType . ' — ' . config('app.name') }}</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ $producto->name.' '.$producto->description }}"/>
-    <meta name="keywords" content="{{ $producto->type_product->name }}"/>
+    <meta name="description" content="{{ $prodPlainDesc }}"/>
+    <meta name="keywords" content="{{ $producto->name }}, {{ $prodType }}, enseres Ibagué, muebles Tolima, Consulta Mis Inmuebles"/>
     <meta name="subject" content="{{ $producto->name }}"/>
-    <meta name="site_title" content="{{ $producto->name.' - '.config('app.name') }}"/>
-    <meta name="author" content="{{-- $cmi->ceo->fullname --}}"/>
-    <meta name="creator" content="{{-- $cmi->ceo->fullname --}} www.consultamisinmuebles.com"/>
-    <meta name="designer" content="{{-- $cmi->ceo->fullname --}} www.consultamisinmuebles.com"/>
-    <meta name="copyright" content="{{-- $cmi->ceo->fullname --}}"/>
-    <meta name="distribution" content="global"/>
-    <meta name="resource-type" content="document"/>
-    <meta name="audience" content="all"/>
+    <meta name="site_title" content="{{ $producto->name . ' - ' . config('app.name') }}"/>
+    <meta name="author" content="Consulta Mis Inmuebles S.A.S."/>
     <meta name="robots" content="all, index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -22,49 +28,31 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
     <link rel="dns-prefetch" href="//pagead2.googlesyndication.com"/>
     <link rel="dns-prefetch" href="//www.googletagmanager.com"/>
-    <meta name="google-signin-scope" content="profile email"/>
-    <meta name="revisit-after" content="2 days"/>
-    <meta name="rating" content="General"/>
-    <meta name="language" content="es"/>
-    <meta name="apple-mobile-web-app-capable" content="yes"/>
-    <meta name="google" content="translate"/>
-    <meta name="classification" content="Business"/>
-    <meta name="geo.placename" content="{{ $cmi->city->city_name }}"/>
-    <meta name="ICBM" content="{{ $cmi->latitude.', '.$cmi->longitude }}"/>
-    <meta name="geo.position" content="{{ $cmi->latitude.';'.$cmi->longitude }}"/>
-    <meta name="DC.title" content="Geo Tag Validator"/>
+    <meta name="language" content="es-CO"/>
+    <meta name="geo.placename" content="{{ optional(optional($cmi)->city)->city_name ?: 'Ibagué' }}"/>
     <meta property="fb:app_id" content="131647651863800"/>
-    <meta property="og:locale" content="es_ES"/>
-    <meta property="og:type" content="website"/>
+    <meta property="og:locale" content="es_CO"/>
+    <meta property="og:type" content="product"/>
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
-    <meta property="og:title" content="{{ $producto->name }}"/>
-    <meta property="og:description" content="{{ $producto->name.' '.$producto->description }}"/>
-    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-enser', $producto)) }}"/>
-    <meta property="og:image" content="{{ url('images/products/image/'.$producto->image) }}"/>
-    <meta property="og:image:width" content="400"/>
-	<meta property="og:image:height" content="200"/>
+    <meta property="og:title" content="{{ $producto->name }} | {{ config('app.name') }}"/>
+    <meta property="og:description" content="{{ $prodPlainDesc }}"/>
+    <meta property="og:url" content="{{ $prodCanonical }}"/>
+    <meta property="og:image" content="{{ $prodOgImg }}"/>
+    <meta property="og:image:secure_url" content="{{ $prodOgImg }}"/>
+    <meta property="og:image:alt" content="{{ $producto->name }} — {{ $prodType }}"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
     <meta property="og:image:type" content="image/jpeg"/>
-    <meta property="article:author" content="{{-- $cmi->ceo->fullname --}}"/>
-    <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles"/>
-    <meta property="article:published_time" content="{{ $producto->created_at }}"/>
-    <meta property="article:modified_time" content="{{ $producto->updated_at }}"/>
-    <meta name="theme-color" content="#6EB04F"/>
-    <meta name="brand_video_player_color" content="#6EB04F"/>
-    <meta name="googlebot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
-	<meta name="bingbot" content="index, follow, all, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+    <meta name="theme-color" content="#1b5e20"/>
     <meta name="facebook-domain-verification" content="5ql2f8jzq9a1ejxbi2zirqghnfgyaa"/>
-    <meta name="meta-category" content="{{ $producto->type_product->name }}"/>
     <meta name="twitter:card" content="summary_large_image"/>
-	<meta name="twitter:title" content="{{ $producto->name }}"/>
-	<meta name="twitter:description" content="{{ $producto->name.' '.$producto->description }}"/>
-	<meta name="twitter:image" content="{{ url('images/products/image/'.$producto->image) }}" />
-	<meta name="twitter:creator" content="@InmueblesCMI"/>
-	<meta name="twitter:site" content="@InmueblesCMI"/>
-    <meta name="twitter:label1" content="Publicado por"/>
-	<meta name="twitter:data1" content="{{-- $cmi->ceo->fullname --}}"/>
-	<meta name="twitter:label2" content="{{ $producto->name }}"/>
-	<meta name="twitter:data2" content="3 minutos"/>
-    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-enser', $producto)) }}"/>
+    <meta name="twitter:title" content="{{ $producto->name }}"/>
+    <meta name="twitter:description" content="{{ $prodPlainDesc }}"/>
+    <meta name="twitter:image" content="{{ $prodOgImg }}"/>
+    <meta name="twitter:image:alt" content="{{ $producto->name }}"/>
+    <meta name="twitter:creator" content="@InmueblesCMI"/>
+    <meta name="twitter:site" content="@InmueblesCMI"/>
+    <link rel="canonical" href="{{ $prodCanonical }}"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091"
      crossorigin="anonymous"></script>
@@ -115,6 +103,7 @@
                             </figure>
                             <h2 class="black-text">{{ $producto->type_product->name }}</h2>
                             <p class="black-texto">{!! $producto->description !!}</p>
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'in-article', 'margin' => '20px auto'])
                             <section>
                                 <h2 class="green-text">Comentar Enser</h2>
                                     <div class="fb-comments" data-href="{{ url('detalle-de-enser', $producto) }}" target="_self" rel="follow" data-width="100%" data-numposts="5"></div>

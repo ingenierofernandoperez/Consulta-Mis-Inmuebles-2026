@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Capacidad de Compra y Endeudamiento Vivienda 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Descubre qué valor de casa o apartamento puedes comprar en Colombia 2026 según tus ingresos familiares, deudas, ahorros, cesantías y subsidios bajo la Ley 546 de 1999.')
+@section('meta_keywords', 'capacidad de endeudamiento vivienda Colombia 2026, cuánto me presta el banco vivienda, presupuesto comprar casa Ibagué, Ley 546 cuota ingreso 30 40, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-capacidad.jpg')
+@section('meta_image_alt', 'Simulador de Capacidad de Compra y Endeudamiento Vivienda 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="capacidad de endeudamiento vivienda colombia 2026, cuanto me presta el banco vivienda, presupuesto comprar casa ibague, ley 546 cuota ingreso 30 40" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

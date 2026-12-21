@@ -2,9 +2,11 @@
 
 @section('title', 'Calculadora de Ganancia Ocasional y Utilidad Neta al Vender Inmueble Colombia 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula el impuesto de ganancia ocasional (15% Ley 2277 de 2022), la exención de 5.000 UVT en vivienda de habitación (Art. 311-1 E.T.), retención 1%, gastos notariales y tu utilidad neta real al vender.')
+@section('meta_keywords', 'calculadora ganancia ocasional venta inmueble Colombia 2026, impuesto venta casa Colombia 15 por ciento, exención 5000 UVT vivienda Art 311-1, utilidad neta vender propiedad, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-ganancia.jpg')
+@section('meta_image_alt', 'Calculadora de Ganancia Ocasional y Utilidad Neta al Vender Colombia 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="calculadora ganancia ocasional venta inmueble colombia 2026, impuesto venta casa colombia 15 porciento, exencion 5000 uvt vivienda art 311-1, utilidad neta vender propiedad" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

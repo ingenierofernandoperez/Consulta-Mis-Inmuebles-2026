@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Inmuebles')
+@section('title', 'Enseres Usados en Excelente Estado | ' . config('app.name'))
+@section('meta_description', 'Descubre enseres usados, muebles y electrodomésticos en excelente estado disponibles en Ibagué y el Tolima con Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'enseres usados Ibagué, muebles segunda mano Tolima, electrodomésticos usados Colombia, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-enseres.jpg')
+@section('meta_image_alt', 'Enseres Usados en Excelente Estado — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

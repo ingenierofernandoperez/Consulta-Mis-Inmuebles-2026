@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Compra de Cartera Hipotecaria Colombia 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula cuánto ahorras cambiando de banco tu crédito hipotecario o leasing en Colombia 2026: reducción de cuota, recorte de plazo en meses y punto de equilibrio frente a costos de traslado.')
+@section('meta_keywords', 'simulador compra de cartera hipotecaria 2026, cesión hipoteca Colombia, bajar cuota hipoteca, mejorar tasa crédito vivienda, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-cartera.jpg')
+@section('meta_image_alt', 'Simulador de Compra de Cartera Hipotecaria Colombia 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="simulador compra de cartera hipotecaria 2026, cesion hipoteca colombia, bajar cuota hipoteca, mejorar tasa credito vivienda" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

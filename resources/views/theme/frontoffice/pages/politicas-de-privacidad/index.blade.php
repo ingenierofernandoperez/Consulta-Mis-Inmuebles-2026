@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Políticas de Privacidad | ' . config('app.name'))
-@section('meta_description', 'Conoce las políticas de privacidad y manejo de información personal de Consulta Mis Inmuebles S.A.S. en cumplimiento con la normatividad colombiana.')
+@section('meta_description', 'Conoce las políticas de privacidad y manejo de información personal de Consulta Mis Inmuebles S.A.S. en cumplimiento con la normatividad colombiana vigente.')
+@section('meta_keywords', 'políticas de privacidad Consulta Mis Inmuebles, privacidad portal inmobiliario Colombia, seguridad datos usuarios Ibagué')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-legal.jpg')
+@section('meta_image_alt', 'Políticas de Privacidad — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

@@ -2,9 +2,11 @@
 
 @section('title', 'Calculadora de Incremento de Arriendo Colombia 2026 (IPC 5,10% · Ley 820) | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula el aumento legal máximo del arriendo en Colombia para 2026 (IPC DANE 5,10% según Art. 20 Ley 820 de 2003), verifica el tope del 1% comercial y genera la carta de notificación al arrendatario.')
+@section('meta_keywords', 'calculadora incremento arriendo 2026 Colombia, cuánto sube el arriendo 2026 IPC 5.10, Ley 820 de 2003 artículo 20, reajuste canon arrendamiento vivienda y comercial, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-arriendo.jpg')
+@section('meta_image_alt', 'Calculadora de Incremento de Arriendo Colombia 2026 IPC 5,10% — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="calculadora incremento arriendo 2026 colombia, cuanto sube el arriendo 2026 ipc 5.10, ley 820 de 2003 articulo 20, reajuste canon arrendamiento vivienda y comercial" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

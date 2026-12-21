@@ -2,6 +2,9 @@
 
 @section('title', $survey->name . ' | Encuesta — ' . config('app.name'))
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode((string) $survey->description))), 155) ?: ('Participa en la encuesta: ' . $survey->name))
+@section('meta_keywords', $survey->name . ', encuesta inmobiliaria Colombia, estudios de propiedad raíz, avalúos, propiedad horizontal, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-encuestas.jpg')
+@section('meta_image_alt', $survey->name . ' — Encuesta Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 

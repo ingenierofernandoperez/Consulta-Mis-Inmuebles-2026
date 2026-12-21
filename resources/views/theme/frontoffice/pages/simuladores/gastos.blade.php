@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Gastos Notariales, Registro, Retención y Timbre Colombia 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula los gastos de escrituración en Colombia 2026: derechos notariales SNR con descuento VIS, impuesto de registro Tolima y nacional, ORIP, retención en la fuente e impuesto de timbre Ley 2277 (UVT 2026).')
+@section('meta_keywords', 'simulador gastos notariales Colombia 2026, gastos escrituración Ibagué Tolima, impuesto timbre inmuebles 20000 UVT 2026, retención en la fuente venta inmueble, derechos registro ORIP, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-gastos.jpg')
+@section('meta_image_alt', 'Calculadora de Gastos Notariales y Escrituración Colombia 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="simulador gastos notariales colombia 2026, gastos escrituracion ibague tolima, impuesto timbre inmuebles 20000 uvt 2026, retencion en la fuente venta inmueble, derechos registro orip" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

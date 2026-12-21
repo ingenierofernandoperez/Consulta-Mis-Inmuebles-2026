@@ -2,7 +2,12 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    <title>{{ config('app.name', 'Inmobiliaria en Ibagué: Arriendos, Ventas y Avalúos | Consulta Mis Inmuebles') }}</title>
+    @section('title', config('app.name', 'Inmobiliaria en Ibagué: Arriendos, Ventas y Avalúos | Consulta Mis Inmuebles'))
+    @section('meta_description', '¿Buscas o tienes un inmueble en Ibagué y el Tolima? Somos tu agencia inmobiliaria experta en arriendos seguros, ventas rápidas, 10 simuladores Colombia 2026 y avalúos certificados R.A.A. / A.N.A.')
+    @section('meta_keywords', 'inmobiliaria Ibagué, inmuebles en arriendo Ibagué, inmuebles en venta Ibagué, casas y apartamentos en Tolima, avalúos certificados RAA Colombia, administración inmobiliaria, simulador crédito hipotecario 2026, simulador gastos notariales, Ley 820 arriendos, Consulta Mis Inmuebles')
+    @section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-home.jpg')
+    @section('meta_image_alt', 'Consulta Mis Inmuebles S.A.S. — Arriendos Seguros, Ventas y Avalúos Certificados en Ibagué y el Tolima')
+    <title>@yield('title')</title>
     @include('theme.frontoffice.layouts.includes.meta')
     @include('theme.frontoffice.layouts.includes.head')
     @include('theme.frontoffice.layouts.includes.property-card-styles')
@@ -1910,6 +1915,13 @@
                 </div>
             </section>
 
+            {{-- BANNER ADSENSE INTERMEDIO LIMPIO (entre Simuladores y Servicios) --}}
+            <div class="cmi-adsense-band" style="background:#f8fafc;padding:18px 0;">
+                <div class="cmi-fluid">
+                    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '0 auto', 'maxWidth' => '1280px'])
+                </div>
+            </div>
+
             {{-- 6. NUESTROS SERVICIOS FULL-ANCHO --}}
             @include('theme.frontoffice.layouts.includes.our-services')
 
@@ -1917,15 +1929,9 @@
             @include('theme.frontoffice.layouts.includes.testimonials')
 
             {{-- 8. ANUNCIOS & GOOGLE ADSENSE --}}
-            @include('theme.frontoffice.layouts.includes.advertisements')
             <div class="cmi-adsense-band">
-                <div class="cmi-fluid" style="min-height:120px;">
-                    <ins class="adsbygoogle" style="display:block;min-height:100px;" data-ad-format="fluid"
-                        data-ad-layout-key="-86+eo+0+2-1" data-ad-client="ca-pub-2525109382075091"
-                        data-ad-slot="6681435050"></ins>
-                    <script>
-                        (adsbygoogle = window.adsbygoogle || []).push({});
-                    </script>
+                <div class="cmi-fluid">
+                    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'in-feed', 'margin' => '0 auto', 'maxWidth' => '1280px'])
                 </div>
             </div>
         </div>

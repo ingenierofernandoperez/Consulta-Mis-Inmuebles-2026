@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Glosario Inmobiliario y Términos de Bienes Raíces | ' . config('app.name'))
-@section('meta_description', 'Consulta definiciones claras de términos inmobiliarios, jurídicos y financieros: avalúo, hipoteca, plusvalía, arrendamiento, matrícula inmobiliaria, canon y más.')
+@section('title', 'Glosario Inmobiliario, Jurídico y de Avalúos Colombia | ' . config('app.name'))
+@section('meta_description', 'Consulta definiciones claras de términos inmobiliarios, jurídicos y financieros en Colombia: avalúo R.A.A., hipoteca, plusvalía, canon de arriendo, matrícula inmobiliaria, propiedad horizontal y más.')
+@section('meta_keywords', 'glosario inmobiliario Colombia, diccionario bienes raíces, qué es matrícula inmobiliaria, qué es avalúo comercial, términos hipoteca UVR VIS, Ley 820, propiedad horizontal, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-glosario.jpg')
+@section('meta_image_alt', 'Glosario Inmobiliario y de Avalúos — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -241,6 +244,9 @@
                             {!! $glossaries->links('pagination::bootstrap-4') !!}
                         </div>
                     @endif
+
+                    {{-- Banner AdSense horizontal no intrusivo al pie del glosario --}}
+                    @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                 </div>
 
                 @include('theme.frontoffice.layouts.includes.module-sidebar', [

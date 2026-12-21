@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Nosotros - Agencia Inmobiliaria en Ibagué | ' . config('app.name'))
-@section('meta_description', 'Conoce a Consulta Mis Inmuebles S.A.S., agencia inmobiliaria en Ibagué con experiencia en arriendos, ventas, administración de propiedades y avalúos certificados R.A.A. / A.N.A.')
+@section('meta_description', 'Conoce a Consulta Mis Inmuebles S.A.S. (NIT 901.575.056-8), agencia inmobiliaria en Ibagué experta en arriendos seguros, ventas, administración de propiedades y avalúos certificados R.A.A. / A.N.A.')
+@section('meta_keywords', 'Consulta Mis Inmuebles SAS, inmobiliaria Ibagué Tolima, Fernando Pérez avaluador, peritos avaluadores RAA ANA, quiénes somos inmobiliaria Colombia, historia misión visión inmobiliaria')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-nosotros.jpg')
+@section('meta_image_alt', 'Consulta Mis Inmuebles S.A.S. — Quiénes Somos')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -464,6 +467,9 @@
                     @endforeach
                 </div>
             </div>
+
+            {{-- Banner AdSense horizontal no intrusivo al pie de Nosotros --}}
+            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 0'])
         </div>
     </section>
 </div>

@@ -1,6 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Inmuebles')
+@section('title', 'Enseres en Permuta e Intercambio | ' . config('app.name'))
+@section('meta_description', 'Explora enseres, muebles y artículos disponibles para permuta o intercambio comercial en Ibagué y el Tolima a través de Consulta Mis Inmuebles S.A.S.')
+@section('meta_keywords', 'enseres en permuta Ibagué, intercambio muebles Tolima, permutas hogar Colombia, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-enseres.jpg')
+@section('meta_image_alt', 'Enseres en Permuta e Intercambio — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection

@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Crédito Hipotecario Colombia 2026 (VIS y No VIS) | Consulta Mis Inmuebles')
 @section('meta_description', 'Calcula la cuota mensual de tu crédito hipotecario en Colombia 2026 según la Ley 546 de 1999: vivienda VIS y No VIS, subsidio Caja de Compensación, seguros, ingresos requeridos y tabla de amortización.')
+@section('meta_keywords', 'simulador crédito hipotecario Colombia 2026, crédito vivienda VIS No VIS, Ley 546 de 1999, cuota hipoteca pesos UVR, subsidio vivienda 2026, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-hipotecario.jpg')
+@section('meta_image_alt', 'Simulador de Crédito Hipotecario Colombia 2026 VIS y No VIS — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="simulador credito hipotecario colombia 2026, credito vivienda VIS No VIS, ley 546 de 1999, cuota hipoteca pesos uvr, subsidio vivienda 2026" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

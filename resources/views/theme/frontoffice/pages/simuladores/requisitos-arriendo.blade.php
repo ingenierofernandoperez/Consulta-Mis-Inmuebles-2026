@@ -2,9 +2,11 @@
 
 @section('title', 'Simulador de Requisitos para Arrendar y Póliza de Arrendamiento 2026 | Consulta Mis Inmuebles')
 @section('meta_description', 'Verifica al instante si cumples los requisitos de aseguradora para arrendar un inmueble en Colombia 2026: ingresos mínimos (2x canon), tipo de codeudor, costo de póliza y checklist de documentos.')
+@section('meta_keywords', 'requisitos para arrendar inmueble Colombia 2026, póliza de arrendamiento precio, cuánto debo ganar para arrendar, codeudor finca raíz arriendo Ibagué, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-simulador-requisitos.jpg')
+@section('meta_image_alt', 'Simulador de Requisitos y Póliza de Arrendamiento 2026 — Consulta Mis Inmuebles')
 
 @section('meta')
-<meta name="keywords" content="requisitos para arrendar inmueble colombia 2026, poliza de arrendamiento precio, cuanto debo ganar para arrendar, codeudor finca raiz arriendo ibague" />
 @include('theme.frontoffice.pages.simuladores.partials.styles')
 @endsection
 

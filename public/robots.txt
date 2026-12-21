@@ -1,20 +1,68 @@
+# ==============================================================================
+# robots.txt — Consulta Mis Inmuebles S.A.S. (Actualizado 2026)
+# ==============================================================================
+
+# Rastreadores de anuncios de Google AdSense y Google Ads (acceso completo a páginas públicas)
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+# Rastreadores de buscadores principales (Google, Bing, DuckDuckGo, etc.)
 User-agent: *
 Allow: /
+Allow: /images/seo/
+Allow: /inmuebles
+Allow: /inmuebles-en-arriendo
+Allow: /inmuebles-en-venta
+Allow: /detalle-de-inmueble/
+Allow: /servicios
+Allow: /detalle-de-servicio/
+Allow: /noticias
+Allow: /detalle-de-noticia/
+Allow: /simulador-
+Allow: /catalogo/
+Allow: /manual/
+
+# Bloquear panel administrativo, backoffice, APIs internas y flujos privados
 Disallow: /administracion
-Disallow: /depurar
-Disallow: /iniciar-sesion
-Disallow: /registro
-Disallow: /contrasena/
-Disallow: /email/
+Disallow: /admin/
 Disallow: /property/
 Disallow: /user/
-Disallow: /notification/
-Disallow: /agency/
+Disallow: /role/
+Disallow: /permission/
 Disallow: /service/
 Disallow: /post/
+Disallow: /agency/
+Disallow: /juridica/
+Disallow: /inventory/
+Disallow: /pqrsf
+Disallow: /bank/
+Disallow: /survey/
+Disallow: /popup_banner/
+Disallow: /popup-banner/
+Disallow: /publication/
+Disallow: /dashboard-notifications
+Disallow: /notification/
+Disallow: /client/
+Disallow: /contact/
 Disallow: /payment/
-Disallow: /paymentgateway/
-Disallow: /cashreceipt/
-Disallow: /consulta-de-inmuebles?*
+Disallow: /pagos/checkout/
+Disallow: /pagos/respuesta/
+Disallow: /firmar/
+Disallow: /unsubscribe/
+Disallow: /login
+Disallow: /iniciar-sesion
+Disallow: /register
+Disallow: /registrarme
+Disallow: /password/
+Disallow: /depurar
+Disallow: /vendor/
+Disallow: /storage/logs/
 
+# Mapa del sitio oficial
 Sitemap: https://consultamisinmuebles.com/sitemap.xml

@@ -1,6 +1,8 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title')
+@section('title', 'Mantenimiento Temporal | ' . config('app.name'))
+@section('meta_robots', 'noindex, nofollow')
+@section('disable_adsense', '1')
 
 @section('head')
 @endsection

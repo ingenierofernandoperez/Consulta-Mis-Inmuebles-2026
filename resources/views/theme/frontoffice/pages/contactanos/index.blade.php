@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Contáctanos - Atención Inmobiliaria en Ibagué | ' . config('app.name'))
-@section('meta_description', 'Comunícate con Consulta Mis Inmuebles S.A.S. en Ibagué. Solicita asesoría para arrendar, vender, comprar o avaluar tu inmueble por WhatsApp, teléfono o formulario.')
+@section('title', 'Contáctanos - Asesoría Inmobiliaria y Avalúos en Ibagué | ' . config('app.name'))
+@section('meta_description', 'Comunícate con Consulta Mis Inmuebles S.A.S. en Ibagué (Edificio El Escorial Of. T6, La Pola). Solicita asesoría para arrendar, vender, comprar o avaluar tu inmueble por WhatsApp +57 320 305 2255.')
+@section('meta_keywords', 'contacto inmobiliaria Ibagué, teléfono Consulta Mis Inmuebles, WhatsApp inmobiliaria Tolima, cotizar avalúo Ibagué, consignar inmueble en arriendo o venta, agendar cita inmobiliaria')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-contactanos.jpg')
+@section('meta_image_alt', 'Contáctanos — Consulta Mis Inmuebles S.A.S. Ibagué')
 
 @section('body_class', 'cmi-fullwidth-page')
 

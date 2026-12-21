@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Servicios Inmobiliarios, Avalúos R.A.A. y Asesoría Legal | ' . config('app.name'))
+@section('title', 'Servicios Inmobiliarios, Avalúos R.A.A. y Asesoría Legal 2026 | ' . config('app.name'))
 @section('meta_description', 'Portafolio integral de servicios inmobiliarios en Ibagué, el Tolima y Colombia con respaldo legal vigente: administración de arriendos (Ley 820/2003), propiedad horizontal (Ley 675/2001), avalúos certificados R.A.A. (Ley 1673/2013), derecho inmobiliario y compraventa.')
+@section('meta_keywords', 'servicios inmobiliarios Ibagué, avalúos certificados RAA Colombia, administración de arriendos Ley 820, propiedad horizontal Ley 675, derecho inmobiliario Tolima, corretaje inmobiliario, pólizas de arrendamiento, Consulta Mis Inmuebles')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-servicios.jpg')
+@section('meta_image_alt', 'Servicios Inmobiliarios Certificados y Asesoría Legal — Consulta Mis Inmuebles S.A.S.')
 
 @section('body_class', 'cmi-fullwidth-page')
 
@@ -258,6 +261,9 @@
                         <div class="cmi-mod-pagination">
                             {!! $services->links('pagination::bootstrap-4') !!}
                         </div>
+
+                        {{-- Banner AdSense horizontal no intrusivo al pie de servicios --}}
+                        @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'horizontal', 'margin' => '24px auto 4px'])
                     @else
                         <div class="cmi-empty-state">
                             <i class="fa fa-briefcase"></i>

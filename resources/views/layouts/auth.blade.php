@@ -33,7 +33,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <title>@yield('title', config('app.name', 'Consulta Mis Inmuebles S.A.S.') . ' | Acceso y Comunidad')</title>
-    <meta name="description" content="@yield('meta_description', 'Ingresa, regístrate o suscríbete en Consulta Mis Inmuebles S.A.S. Descubre inmuebles en arriendo y venta, avalúos certificados y asesoría inmobiliaria en Ibagué, el Tolima y Colombia.')">
+    @section('meta_robots', 'noindex, nofollow')
+    @section('disable_adsense', '1')
+    @section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-home.jpg')
     @include('theme.frontoffice.layouts.includes.meta')
     @include('theme.frontoffice.layouts.includes.head')
     @include('auth.partials.auth-styles')

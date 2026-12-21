@@ -6,6 +6,9 @@
     $ceoFullname = optional(optional($cmi)->ceo)->fullname ?: config('app.name');
     $srvAuthorFirst = explode(' ', trim($ceoFullname))[0] ?: 'Equipo';
     $srvImg = $servicio->imageUrl();
+    $srvOgImg = !empty($srvImg)
+        ? preg_replace('/^http:\/\//i', 'https://', $srvImg)
+        : 'https://consultamisinmuebles.com/images/seo/og-servicios.jpg';
     $srvFileUrl = $servicio->fileUrl();
     $laws = $p['legal_framework'] ?? [];
     $deliverables = $p['deliverables'] ?? [];
@@ -27,18 +30,24 @@
     <meta name="language" content="es"/>
     <meta name="geo.placename" content="{{ optional(optional($cmi)->city)->city_name ?: 'Ibagué' }}"/>
     <meta property="fb:app_id" content="131647651863800"/>
-    <meta property="og:locale" content="es_ES"/>
+    <meta property="og:locale" content="es_CO"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="{{ config('app.name') }}"/>
     <meta property="og:title" content="{{ $servicio->name }} — {{ config('app.name') }}"/>
     <meta property="og:description" content="{{ $srvPlainDesc }}"/>
-    <meta property="og:url" content="{{ url('detalle-de-servicio', $servicio) }}"/>
-    <meta property="og:image" content="{{ $srvImg }}"/>
+    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-servicio', $servicio)) }}"/>
+    <meta property="og:image" content="{{ $srvOgImg }}"/>
+    <meta property="og:image:secure_url" content="{{ $srvOgImg }}"/>
+    <meta property="og:image:alt" content="{{ $servicio->name }} — {{ $srvTypeName }} | Consulta Mis Inmuebles"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
     <meta name="theme-color" content="#1b5e20"/>
     <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:site" content="@InmueblesCMI"/>
     <meta name="twitter:title" content="{{ $servicio->name }}"/>
     <meta name="twitter:description" content="{{ $srvPlainDesc }}"/>
-    <meta name="twitter:image" content="{{ $srvImg }}"/>
+    <meta name="twitter:image" content="{{ $srvOgImg }}"/>
+    <meta name="twitter:image:alt" content="{{ $servicio->name }}"/>
     <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', url('detalle-de-servicio', $servicio)) }}"/>
     <meta name="google-adsense-account" content="ca-pub-2525109382075091"/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -486,6 +495,9 @@
                                 </form>
                             </section>
 
+                            {{-- Banner AdSense no intrusivo antes de comentarios --}}
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'in-article', 'margin' => '0 0 22px'])
+
                             {{-- Comentarios Facebook --}}
                             <section class="cmi-surface">
                                 <div class="cmi-surface-head">
@@ -552,6 +564,9 @@
                                     </div>
                                 </div>
                             @endif
+
+                            {{-- Espacio publicitario lateral armonizado --}}
+                            @include('theme.frontoffice.layouts.includes.adsense-slot', ['variant' => 'sidebar', 'margin' => '0 0 20px'])
 
                             @if(isset($categoriesservices) && count($categoriesservices) > 0)
                                 <div class="cmi-side-box">

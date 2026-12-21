@@ -1,7 +1,10 @@
 @extends('theme.frontoffice.layouts.template')
 
-@section('title', 'Términos y Condiciones | ' . config('app.name'))
-@section('meta_description', 'Consulta los términos y condiciones de uso del portal inmobiliario y servicios digitales de Consulta Mis Inmuebles S.A.S.')
+@section('title', 'Términos y Condiciones de Uso | ' . config('app.name'))
+@section('meta_description', 'Consulta los términos y condiciones de uso del portal inmobiliario, simuladores y servicios digitales de Consulta Mis Inmuebles S.A.S. en Colombia.')
+@section('meta_keywords', 'términos y condiciones Consulta Mis Inmuebles, condiciones de uso portal inmobiliario Colombia, aviso legal inmobiliaria Ibagué')
+@section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-legal.jpg')
+@section('meta_image_alt', 'Términos y Condiciones de Uso — Consulta Mis Inmuebles S.A.S.')
 
 @section('head')
 @endsection
