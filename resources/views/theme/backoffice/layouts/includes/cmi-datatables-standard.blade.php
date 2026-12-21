@@ -593,23 +593,201 @@
         }
     }
 
-    // 7. Compatibilidad universal SweetAlert2 v11 para módulos legacy que revisan `result.value`
+    // 7. Compatibilidad universal SweetAlert2 v11 para módulos legacy que revisan `result.value` o llaman `swal(...)`
     function patchSweetAlert2Compat() {
-        if (typeof window.Swal === 'undefined' || !window.Swal.fire || window.Swal.__cmiPatched) return;
-        var origFire = window.Swal.fire.bind(window.Swal);
-        window.Swal.fire = function () {
-            var p = origFire.apply(window.Swal, arguments);
-            if (p && typeof p.then === 'function') {
-                return p.then(function (res) {
-                    if (res && typeof res === 'object' && res.isConfirmed && typeof res.value === 'undefined') {
-                        res.value = true;
+        if (typeof window.Swal === 'undefined' || !window.Swal.fire) return;
+        if (!window.Swal.__cmiPatched) {
+            var origFire = window.Swal.fire.bind(window.Swal);
+            window.Swal.fire = function () {
+                var p = origFire.apply(window.Swal, arguments);
+                if (p && typeof p.then === 'function') {
+                    return p.then(function (res) {
+                        if (res && typeof res === 'object' && res.isConfirmed && typeof res.value === 'undefined') {
+                            res.value = true;
+                        }
+                        return res;
+                    });
+                }
+                return p;
+            };
+            window.Swal.__cmiPatched = true;
+        }
+        // Bridge global window.swal (SweetAlert v1 -> SweetAlert2 v11)
+        if (typeof window.swal === 'undefined') {
+            window.swal = function (arg1, arg2, arg3) {
+                if (typeof arg1 === 'object' && arg1 !== null) {
+                    var cfg = Object.assign({}, arg1);
+                    if (cfg.type && !cfg.icon) {
+                        cfg.icon = cfg.type;
+                        delete cfg.type;
                     }
-                    return res;
+                    delete cfg.closeOnConfirm;
+                    delete cfg.showLoaderOnConfirm;
+                    if (!cfg.confirmButtonColor) cfg.confirmButtonColor = '#15803d';
+                    if (!cfg.cancelButtonColor) cfg.cancelButtonColor = '#64748b';
+                    return window.Swal.fire(cfg);
+                }
+                return window.Swal.fire({
+                    title: arg1 || '',
+                    text: arg2 || '',
+                    icon: arg3 || 'info',
+                    confirmButtonColor: '#15803d'
+                });
+            };
+        }
+    }
+
+    // 7B. Modernizador automático de TODAS las vistas SHOW legacy (.section.users-view y fichas de detalle)
+    function upgradeLegacyShowViews() {
+        var uv = document.querySelector('#main .section.users-view');
+        if (!uv || uv.getAttribute('data-cmi-show-upgraded') === '1') return;
+        uv.setAttribute('data-cmi-show-upgraded', '1');
+
+        // 1. Limpiar encabezado legacy (&nbsp;, "@" de demo) y dar pill al ID
+        var mediaBody = uv.querySelector('.card-panel .media-body');
+        if (mediaBody) {
+            var heading = mediaBody.querySelector('.media-heading');
+            if (heading) {
+                heading.querySelectorAll('span').forEach(function (sp) {
+                    var t = (sp.textContent || '').replace(/\u00a0/g, ' ').trim();
+                    if (t === '@') {
+                        sp.style.display = 'none';
+                    } else {
+                        sp.textContent = t;
+                    }
                 });
             }
-            return p;
-        };
-        window.Swal.__cmiPatched = true;
+            var idSpan = mediaBody.querySelector('.users-view-id');
+            if (idSpan && idSpan.previousElementSibling) {
+                var lbl = (idSpan.previousElementSibling.textContent || '').replace(/\u00a0/g, ' ').trim();
+                var val = (idSpan.textContent || '').replace(/\u00a0/g, ' ').trim();
+                var pill = document.createElement('span');
+                pill.className = 'cmi-show-id-pill';
+                pill.innerHTML = '<i class="material-icons" style="font-size:14px;">fingerprint</i><span>' + lbl + ' ' + val + '</span>';
+                idSpan.previousElementSibling.remove();
+                idSpan.replaceWith(pill);
+            }
+        }
+
+        // 2. Fallback limpio si la imagen default no existe
+        uv.querySelectorAll('img').forEach(function (img) {
+            img.addEventListener('error', function () {
+                if (this.getAttribute('data-cmi-fb') === '1') return;
+                this.setAttribute('data-cmi-fb', '1');
+                this.src = CMI_META.logoUrl;
+                this.style.objectFit = 'contain';
+                this.style.padding = '8px';
+            });
+            if (img.complete && img.naturalWidth === 0) {
+                img.setAttribute('data-cmi-fb', '1');
+                img.src = CMI_META.logoUrl;
+                img.style.objectFit = 'contain';
+                img.style.padding = '8px';
+            }
+        });
+
+        // 3. Reemplazar botones rotos (app-email.html) y agregar Volver + Imprimir Ficha
+        var qBtns = uv.querySelector('.quick-action-btns');
+        var listUrl = null;
+        var bcLinks = document.querySelectorAll('#breadcrumbs-wrapper ol.breadcrumbs li a[href]');
+        if (bcLinks.length >= 2) {
+            listUrl = bcLinks[bcLinks.length - 1].getAttribute('href');
+        }
+        if (qBtns) {
+            qBtns.querySelectorAll('a[href*="app-email.html"]').forEach(function (dead) { dead.remove(); });
+            if (!qBtns.querySelector('.cmi-show-print-btn')) {
+                var btnPrt = document.createElement('button');
+                btnPrt.type = 'button';
+                btnPrt.className = 'btn-small blue-grey darken-3 white-text cmi-show-print-btn';
+                btnPrt.innerHTML = '<i class="material-icons">print</i><span>Imprimir Ficha</span>';
+                btnPrt.addEventListener('click', function () { window.print(); });
+                qBtns.insertBefore(btnPrt, qBtns.firstChild);
+            }
+            if (listUrl && !qBtns.querySelector('.cmi-show-back-btn')) {
+                var btnBack = document.createElement('a');
+                btnBack.href = listUrl;
+                btnBack.className = 'btn-small blue-grey lighten-1 white-text cmi-show-back-btn';
+                btnBack.innerHTML = '<i class="material-icons">arrow_back</i><span>Volver</span>';
+                qBtns.insertBefore(btnBack, qBtns.firstChild);
+            }
+            // Añadir íconos a Editar / Eliminar si no los tienen
+            qBtns.querySelectorAll('a').forEach(function (a) {
+                if (a.querySelector('i.material-icons')) return;
+                var txt = (a.textContent || '').trim().toLowerCase();
+                if (txt === 'editar') {
+                    a.classList.add('green', 'darken-3', 'white-text');
+                    a.innerHTML = '<i class="material-icons">edit</i><span>Editar</span>';
+                } else if (txt === 'eliminar') {
+                    a.classList.add('red', 'darken-2', 'white-text');
+                    a.innerHTML = '<i class="material-icons">delete</i><span>Eliminar</span>';
+                }
+            });
+        }
+
+        // 4. Agrupar tarjetas de auditoría + información en el Grid Ejecutivo de 2 columnas
+        var directCards = Array.from(uv.children).filter(function (el) {
+            return el.classList && el.classList.contains('card');
+        });
+        if (directCards.length >= 2) {
+            var metaCard = directCards[0];
+            var infoCard = directCards[1];
+
+            // Agregar encabezado elegante a la tarjeta de auditoría si no tiene h6
+            var metaContent = metaCard.querySelector('.card-content');
+            if (metaContent && !metaContent.querySelector('h6')) {
+                var hMeta = document.createElement('h6');
+                hMeta.className = 'cmi-show-section-hdr';
+                hMeta.innerHTML = '<i class="material-icons">history</i><span>Auditoría y Estado</span>';
+                metaContent.insertBefore(hMeta, metaContent.firstChild);
+            }
+
+            // Modernizar encabezado de la tarjeta de información
+            var infoHdr = infoCard.querySelector('h6');
+            if (infoHdr) {
+                infoHdr.classList.add('cmi-show-section-hdr');
+                var ic = infoHdr.querySelector('i.material-icons');
+                if (ic && (ic.textContent || '').trim() === 'error_outline') {
+                    ic.textContent = 'info';
+                }
+            }
+
+            var grid = document.createElement('div');
+            grid.className = 'cmi-show-dossier-grid';
+            uv.insertBefore(grid, metaCard);
+            grid.appendChild(metaCard);
+            grid.appendChild(infoCard);
+        }
+
+        // 5. Interceptar formularios DELETE legacy en vistas show para que respondan con Toast y redirijan (en vez de mostrar JSON crudo)
+        document.querySelectorAll('form[method="post"], form[method="POST"]').forEach(function (frm) {
+            var methodInp = frm.querySelector('input[name="_method"][value="DELETE"]');
+            if (!methodInp || frm.getAttribute('data-cmi-del-hooked') === '1') return;
+            frm.setAttribute('data-cmi-del-hooked', '1');
+            var origSubmit = frm.submit.bind(frm);
+            frm.submit = function () {
+                var actionUrl = frm.getAttribute('action');
+                var token = (frm.querySelector('input[name="_token"]') || {}).value || $('meta[name="csrf-token"]').attr('content');
+                if (!actionUrl || typeof jQuery === 'undefined') {
+                    return origSubmit();
+                }
+                jQuery.ajax({
+                    url: actionUrl,
+                    type: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                    success: function (resp) {
+                        var msg = (resp && resp.message) ? resp.message : 'Registro eliminado correctamente.';
+                        Swal.fire({ icon: 'success', title: 'Eliminado', text: msg, confirmButtonColor: '#15803d', timer: 1800, showConfirmButton: false })
+                            .then(function () {
+                                window.location.href = listUrl || document.referrer || '/administracion';
+                            });
+                    },
+                    error: function (xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'No fue posible eliminar el registro.';
+                        Swal.fire({ icon: 'error', title: 'Error', text: msg, confirmButtonColor: '#b91c1c' });
+                    }
+                });
+            };
+        });
     }
 
     // 8. Disparador automático para rutas legacy /print (?auto_print=1) y /generate (?auto_pdf=1)
@@ -651,10 +829,12 @@
             patchDataTablesExtensions();
             patchSweetAlert2Compat();
             upgradeLegacyHeader();
+            upgradeLegacyShowViews();
             standardizeToolbarButtons(document);
             standardizeRowActions(document);
             setTimeout(function () {
                 upgradeLegacyHeader();
+                upgradeLegacyShowViews();
                 standardizeToolbarButtons(document);
                 standardizeRowActions(document);
             }, 600);

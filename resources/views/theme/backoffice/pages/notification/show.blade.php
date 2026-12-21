@@ -162,7 +162,7 @@
     $pMeta = $notification->priorityMeta();
 @endphp
 
-<div class="section">
+<div class="section cmi-show-card">
     <!-- Tarjeta principal de la notificación -->
     <div class="card ns-card">
         <div class="ns-banner" style="background: linear-gradient(135deg, {{ $tMeta['color'] }}, #1e293b);">

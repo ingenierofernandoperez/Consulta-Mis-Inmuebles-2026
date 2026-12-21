@@ -245,7 +245,7 @@
     $areaSymbol = optional($property->type_area)->symbol ?? 'm²';
 @endphp
 
-<div class="section">
+<div class="section cmi-show-card">
     {{-- HERO --}}
     <div class="pshow-hero">
         <img src="{{ $mainPhotoUrl }}" onerror="this.onerror=null;this.src='{{ $defaultImg }}';" class="pshow-thumb" alt="{{ $property->title }}" />

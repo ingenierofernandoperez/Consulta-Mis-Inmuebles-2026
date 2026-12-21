@@ -16,9 +16,9 @@
     <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.management.edit', $management) }}">Editar</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.management.import') }}">Importar</a></li>
     <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.management.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.management.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -46,7 +46,6 @@
                 </div>
             </div>
             <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="app-email.html" class="btn-small btn-light-green"><i class="material-icons">mail_outline</i></a>
                 <a href="{{ route('backoffice.management.edit', $management) }}" class="btn-small green">Editar</a>
             </div>
         </div>

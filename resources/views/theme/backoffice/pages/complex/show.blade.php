@@ -16,9 +16,9 @@
     <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.complex.edit', $complex) }}">Editar</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.complex.import') }}">Importar</a></li>
     <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.complex.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.complex.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
@@ -155,24 +155,20 @@
     <script type="text/javascript">
         function enviar_formulario()
         {
-            swal({
+            Swal.fire({
                 title: "Deseas eliminar este barrio?",
                 text: "Esta acción no se puede deshacer",
-                type: "warning",
+                icon: "warning",
                 showCancelButton: true,
                 closeOnConfirm: false,
                 showLoaderOnConfirm: true,
                 confirmButtonText: "Si, continuar",
                 cancelButtonText: "No, cancelar",
             }).then((result) => {
-                if(result.value) {
+                if (result.isConfirmed || result.value) {
                     document.delete_form.submit();
                 }else{
-                    swal(
-                        'Operación cancelada',
-                        'Registro no eliminado',
-                        'error'
-                    )
+                    Swal.fire({ title: 'Operación cancelada', text: 'Registro no eliminado', icon: 'error', confirmButtonColor: '#15803d' })
                 }
             });
         }

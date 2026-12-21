@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <div class="section">
+    <div class="section cmi-show-card">
         <div class="card">
             <div class="card-content">
                 <h5 class="card-title">Datos del Banner: {{ $banner->name }}</h5>

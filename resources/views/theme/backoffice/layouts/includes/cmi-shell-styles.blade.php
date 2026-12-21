@@ -1186,6 +1186,273 @@ footer.page-footer.cmi-footer a { color: #15803d !important; font-weight: 700; }
     color: #ffffff !important;
 }
 
+/* ============================================================================
+   5B. MODERNIZACIÓN EJECUTIVA UNIVERSAL DE TODAS LAS VISTAS SHOW (EXPEDIENTES)
+   ============================================================================ */
+#breadcrumbs-wrapper.cmi-legacy-upgraded ol.breadcrumbs li a.black-text,
+#breadcrumbs-wrapper.cmi-legacy-upgraded ol.breadcrumbs li a[style*="black"] {
+    color: #86efac !important;
+}
+
+#main .section.users-view {
+    padding-top: 6px !important;
+}
+
+/* Tarjeta superior de resumen del registro */
+#main .section.users-view > .card-panel {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 5px solid #15803d !important;
+    border-radius: 16px !important;
+    padding: 18px 22px !important;
+    margin: 0 0 18px 0 !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+#main .section.users-view > .card-panel .row {
+    margin-bottom: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+#main .section.users-view > .card-panel .row > .col {
+    float: none !important;
+    padding: 0 !important;
+}
+
+#main .section.users-view > .card-panel .col.m7 {
+    flex: 1 1 320px;
+    width: auto !important;
+}
+
+#main .section.users-view > .card-panel .col.m5 {
+    flex: 0 0 auto;
+    width: auto !important;
+}
+
+#main .section.users-view .media {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+}
+
+#main .section.users-view .media .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #ecfdf5;
+    border: 2px solid #bbf7d0;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.12);
+}
+
+#main .section.users-view .media .avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+#main .section.users-view .media-body {
+    min-width: 0;
+}
+
+#main .section.users-view .media-heading {
+    margin: 0 0 6px 0 !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.25 !important;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#main .section.users-view .users-view-name {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+#main .section.users-view .users-view-username {
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+}
+
+#main .section.users-view .cmi-show-id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534 !important;
+    font-size: 11.8px;
+    font-weight: 800;
+}
+
+#main .section.users-view .quick-action-btns {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-top: 0 !important;
+}
+
+/* Grid ejecutivo 2 columnas para fichas Show (elimina el 75% vacío de .col.m3) */
+.cmi-show-dossier-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .cmi-show-dossier-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cmi-show-dossier-grid > .card {
+    margin: 0 !important;
+    border-radius: 15px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+    overflow: hidden;
+}
+
+.cmi-show-dossier-grid > .card .card-content {
+    padding: 20px 22px !important;
+}
+
+.cmi-show-dossier-grid > .card .row {
+    margin-bottom: 0 !important;
+}
+
+.cmi-show-dossier-grid > .card .col.m3,
+.cmi-show-dossier-grid > .card .col.s12 {
+    width: 100% !important;
+    float: none !important;
+    padding: 0 !important;
+}
+
+.cmi-show-section-hdr {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    margin: 0 0 14px 0 !important;
+    padding-bottom: 11px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    font-size: 0.98rem !important;
+    font-weight: 800 !important;
+    color: #0f291e !important;
+}
+
+.cmi-show-section-hdr i.material-icons {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #ecfdf5;
+    color: #15803d !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px !important;
+    flex-shrink: 0;
+}
+
+/* Tablas de ficha ejecutiva (limpias, alto contraste y sin bordes duros) */
+#main .section.users-view table.striped,
+#main .cmi-show-card table.striped {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+#main .section.users-view table.striped tbody tr,
+#main .cmi-show-card table.striped tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+#main .section.users-view table.striped tbody tr:nth-child(odd),
+#main .cmi-show-card table.striped tbody tr:nth-child(odd) {
+    background-color: #f8fafc !important;
+}
+
+#main .section.users-view table.striped tbody tr:nth-child(even),
+#main .cmi-show-card table.striped tbody tr:nth-child(even) {
+    background-color: #ffffff !important;
+}
+
+#main .section.users-view table.striped tbody td,
+#main .cmi-show-card table.striped tbody td {
+    padding: 11px 14px !important;
+    font-size: 13.2px !important;
+    color: #0f172a !important;
+    vertical-align: middle !important;
+    word-break: break-word;
+}
+
+#main .section.users-view table.striped tbody td:first-child,
+#main .cmi-show-card table.striped tbody td:first-child {
+    width: 34%;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    background: rgba(241, 245, 249, 0.55);
+}
+
+#main .section.users-view table.striped tbody td img,
+#main .cmi-show-card table.striped tbody td img {
+    border-radius: 10px !important;
+    border: 1px solid #e2e8f0;
+    padding: 3px;
+    background: #fff;
+    max-width: 180px;
+    height: auto !important;
+    max-height: 110px;
+    object-fit: contain;
+}
+
+#main .section.users-view iframe {
+    max-width: 100% !important;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1 !important;
+}
+
+#main .section.users-view .users-view-status.chip {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border: 1px solid #86efac !important;
+    font-weight: 800 !important;
+    font-size: 11.8px !important;
+    height: 26px !important;
+    line-height: 24px !important;
+    padding: 0 11px !important;
+    margin: 0 !important;
+}
+
+@media print {
+    #header, .sidenav-main, #right-sidebar-nav, footer,
+    #breadcrumbs-wrapper, .quick-action-btns, .cmi-bc-quick-wrap {
+        display: none !important;
+    }
+    #main { padding-left: 0 !important; }
+    .cmi-show-dossier-grid { grid-template-columns: 1fr !important; }
+}
+
 /* DataTables Filter & Pagination */
 #main .dataTables_filter {
     margin-bottom: 14px !important;

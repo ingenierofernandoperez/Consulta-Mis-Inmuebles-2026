@@ -16,9 +16,9 @@
     <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.product.edit', $product) }}">Editar</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.product.import') }}">Importar</a></li>
     <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.product.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
+    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.product.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
