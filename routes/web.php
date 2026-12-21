@@ -268,6 +268,12 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('simulador-leasing-habitacional', [IndexController::class, 'simulador_leasing'])->name('simulador-leasing');
     Route::get('simulador-compra-cartera', [IndexController::class, 'simulador_cartera'])->name('simulador-cartera');
     Route::get('simulador-gastos-notariales', [IndexController::class, 'simulador_gastos'])->name('simulador-gastos');
+    Route::get('simulador-capacidad-compra', [IndexController::class, 'simulador_capacidad'])->name('simulador-capacidad');
+    Route::get('simulador-ganancia-ocasional', [IndexController::class, 'simulador_ganancia'])->name('simulador-ganancia');
+    Route::get('simulador-incremento-arriendo', [IndexController::class, 'simulador_incremento_arriendo'])->name('simulador-incremento-arriendo');
+    Route::get('simulador-canon-arriendo', [IndexController::class, 'simulador_canon_arriendo'])->name('simulador-canon-arriendo');
+    Route::get('simulador-requisitos-arriendo', [IndexController::class, 'simulador_requisitos_arriendo'])->name('simulador-requisitos-arriendo');
+    Route::get('simulador-rentabilidad-inmobiliaria', [IndexController::class, 'simulador_rentabilidad'])->name('simulador-rentabilidad');
     Route::get('enseres', [IndexController::class, 'products'])->name('enseres.index');
     Route::get('enseres-nuevos', [IndexController::class, 'index_news_products'])->name('index.enseres-nuevos');
     Route::get('enseres-usados', [IndexController::class, 'index_olds_products'])->name('index.enseres-usados');

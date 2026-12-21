@@ -238,10 +238,16 @@
             'enseres' => 'Enseres',
             'enseres-nuevos' => 'Enseres Nuevos',
             'enseres-usados' => 'Enseres Usados',
-            'simulador-credito-hipotecario' => 'Simulador de Crédito Hipotecario',
-            'simulador-leasing-habitacional' => 'Simulador de Leasing Habitacional',
+            'simulador-credito-hipotecario' => 'Simulador de Crédito Hipotecario 2026',
+            'simulador-leasing-habitacional' => 'Simulador de Leasing Habitacional 2026',
             'simulador-compra-cartera' => 'Simulador de Compra de Cartera',
-            'simulador-gastos-notariales' => 'Simulador de Gastos Notariales',
+            'simulador-gastos-notariales' => 'Simulador de Gastos Notariales y Timbre 2026',
+            'simulador-capacidad-compra' => 'Simulador de Capacidad de Compra Vivienda 2026',
+            'simulador-ganancia-ocasional' => 'Calculadora de Ganancia Ocasional y Venta Neta',
+            'simulador-incremento-arriendo' => 'Calculadora de Incremento de Arriendo 2026 (Ley 820)',
+            'simulador-canon-arriendo' => 'Calculadora de Canon, Prorrateo e Indemnización',
+            'simulador-requisitos-arriendo' => 'Simulador de Requisitos y Póliza de Arriendo',
+            'simulador-rentabilidad-inmobiliaria' => 'Calculadora de Rentabilidad (ROI) y Comprar vs Arrendar',
             'proteccion-de-datos' => 'Protección de Datos',
             'politicas-de-privacidad' => 'Políticas de Privacidad',
             'terminos-y-condiciones' => 'Términos y Condiciones',
@@ -413,6 +419,26 @@
                     if (tcGas) partsGas.push('Comprador ~$' + tcGas);
                     if (tvGas) partsGas.push('Vendedor ~$' + tvGas);
                     if (partsGas.length) return '*Simulación:* ' + partsGas.join(' | ');
+                }
+                if (isVisible('resultado_capacidad')) {
+                    var pCap = readVisibleText('cap_presupuesto_total');
+                    var cCap = readVisibleText('cap_credito_max');
+                    if (pCap) return '*Simulación:* Presupuesto ' + pCap + (cCap ? ' | Crédito ' + cCap : '');
+                }
+                if (isVisible('resultado_ganancia')) {
+                    var vGan = formatCop(readInputVal('gan_precio_venta'));
+                    var lGan = readVisibleText('gan_liquido_final');
+                    if (lGan) return '*Simulación:* Venta ' + vGan + ' | Neto vendedor ' + lGan;
+                }
+                if (isVisible('resultado_incremento')) {
+                    var cInc = formatCop(readInputVal('inc_canon'));
+                    var nInc = readVisibleText('inc_nuevo_canon');
+                    if (nInc) return '*Simulación:* Canon ' + cInc + ' → Nuevo canon ' + nInc;
+                }
+                if (isVisible('resultado_requisitos')) {
+                    var rMin = readVisibleText('req_min_ingresos');
+                    var rMax = readVisibleText('req_canon_max');
+                    if (rMin) return '*Simulación:* Ingreso mín. ' + rMin + ' | Canon máx. ' + rMax;
                 }
             }
 

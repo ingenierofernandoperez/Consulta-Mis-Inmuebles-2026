@@ -989,10 +989,10 @@
         .cmi-sim-hub-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 18px;
+            gap: 16px;
         }
 
-        @media (max-width: 1320px) {
+        @media (max-width: 1360px) {
             .cmi-sim-hub-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
@@ -1008,6 +1008,235 @@
             .cmi-sim-hub-grid {
                 grid-template-columns: 1fr;
             }
+        }
+
+        /* 2026 Indicators Bar & Quick Calculator Widget on Home */
+        .cmi-home-law-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, #0b1f14 0%, #14532d 100%);
+            border-radius: 13px;
+            color: #ffffff;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cmi-home-law-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cmi-home-law-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cmi-home-law-chip strong {
+            color: #86efac;
+            font-weight: 800;
+        }
+
+        .cmi-quick-calc {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 15px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .cmi-quick-calc-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .cmi-quick-calc-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cmi-quick-calc-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .cmi-quick-tab {
+            border: none;
+            background: transparent;
+            color: #334155 !important;
+            font-size: 12.5px;
+            font-weight: 800;
+            padding: 7px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .cmi-quick-tab.active {
+            background: #1b5e20 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(27, 94, 32, 0.25);
+        }
+
+        .cmi-quick-body {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr auto;
+            gap: 14px;
+            align-items: center;
+        }
+
+        @media (max-width: 960px) {
+            .cmi-quick-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-quick-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .cmi-quick-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cmi-quick-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        .cmi-quick-field input,
+        .cmi-quick-field select {
+            width: 100%;
+            height: 40px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .cmi-quick-result {
+            background: #ffffff;
+            border: 1.5px solid #86efac;
+            border-radius: 11px;
+            padding: 10px 14px;
+        }
+
+        .cmi-quick-result span {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #166534;
+        }
+
+        .cmi-quick-result strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .cmi-quick-result small {
+            display: block;
+            font-size: 11.5px;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .cmi-sim-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .cmi-sim-filter-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155 !important;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 8px 15px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cmi-sim-filter-btn:hover {
+            border-color: #1b5e20;
+            color: #1b5e20 !important;
+            background: #f0fdf4;
+        }
+
+        .cmi-sim-filter-btn.active {
+            background: #1b5e20 !important;
+            border-color: #1b5e20 !important;
+            color: #ffffff !important;
+        }
+
+        .cmi-sim-law-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #14532d;
+            background: #dcfce7;
+            padding: 3px 8px;
+            border-radius: 999px;
+            width: fit-content;
+            letter-spacing: 0.02em;
+        }
+
+        .cmi-sim-law-tag.is-sale {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .cmi-sim-law-tag.is-rent {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .cmi-sim-hub-card.is-hidden-sim {
+            display: none !important;
         }
 
         .cmi-sim-hub-card {
@@ -1334,7 +1563,7 @@
                                     <i class="fa fa-map-marker"></i> Ver Mapa Interactivo
                                 </a>
                                 <a href="#tipos-de-credito" class="cmi-shortcut-link">
-                                    <i class="fa fa-calculator"></i> Simuladores de Crédito
+                                    <i class="fa fa-calculator"></i> 10 Simuladores Colombia 2026
                                 </a>
                             </div>
                         </div>
@@ -1433,7 +1662,8 @@
             {{-- 4. MAPA INTERACTIVO FULL-ANCHO --}}
             @include('theme.frontoffice.layouts.includes.properties-map')
 
-            {{-- 5. SIMULADORES DE CRÉDITO FULL-ANCHO --}}
+            {{-- 5. CENTRO DE SIMULADORES Y CALCULADORAS INMOBILIARIAS (COLOMBIA 2026) --}}
+            @php $__lawHome = config('colombia_real_estate'); @endphp
             <section id="tipos-de-credito" class="cmi-band cmi-band-white">
                 <div class="cmi-fluid">
                     <div class="cmi-sec-header">
@@ -1441,63 +1671,241 @@
                             <div class="cmi-sec-badge"><i class="fa fa-calculator"></i></div>
                             <div>
                                 <div class="cmi-sec-heading-row">
-                                    <h2>Conoce sobre los diferentes tipos de crédito</h2>
+                                    <h2>Simuladores y Calculadoras Inmobiliarias (Colombia {{ $__lawHome['year'] }})</h2>
                                 </div>
-                                <p class="cmi-sec-sub">Calcula cuotas estimadas, financiación y costos notariales antes de comprar tu vivienda.</p>
+                                <p class="cmi-sec-sub">10 herramientas actualizadas con la normatividad colombiana vigente para comprar, vender, arrendar e invertir con cifras claras.</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="cmi-disclaimer">
-                        <i class="fa fa-info-circle"></i>
-                        <p>El resultado de la simulación mostrará las posibles opciones de crédito de nuestros aliados bancarios. Valor referencial. Sujeto a las políticas de crédito y riesgo de la entidad financiera. No incluyen costos adicionales.</p>
+                    {{-- Indicadores Legales Vigentes 2026 --}}
+                    <div class="cmi-home-law-strip">
+                        <span style="font-size:12.5px;font-weight:800;color:#fef08a;display:inline-flex;align-items:center;gap:7px;">
+                            <i class="fa fa-balance-scale"></i> Parámetros Legales Vigentes {{ $__lawHome['year'] }}:
+                        </span>
+                        <div class="cmi-home-law-chips">
+                            <span class="cmi-home-law-chip">SMMLV: <strong>${{ number_format($__lawHome['smmlv'], 0, ',', '.') }}</strong></span>
+                            <span class="cmi-home-law-chip">UVT DIAN: <strong>${{ number_format($__lawHome['uvt'], 0, ',', '.') }}</strong></span>
+                            <span class="cmi-home-law-chip">IPC Arriendos (Ley 820): <strong>{{ number_format($__lawHome['ipc_arriendo'], 2, ',', '.') }}%</strong></span>
+                            <span class="cmi-home-law-chip">Tope VIS (135 SMMLV): <strong>${{ number_format($__lawHome['smmlv'] * $__lawHome['vis_smmlv'], 0, ',', '.') }}</strong></span>
+                            <span class="cmi-home-law-chip">Timbre (≥20.000 UVT): <strong>${{ number_format($__lawHome['uvt'] * $__lawHome['timbre_tramo1_uvt'], 0, ',', '.') }}</strong></span>
+                        </div>
+                    </div>
+
+                    {{-- Calculadora Rápida en Vivo sin salir del Inicio --}}
+                    <div class="cmi-quick-calc" id="cmi-home-quick-calc">
+                        <div class="cmi-quick-calc-head">
+                            <span class="cmi-quick-calc-title">
+                                <i class="fa fa-bolt" style="color:#1b5e20;"></i> Calculadora Exprés en Vivo (2026)
+                            </span>
+                            <div class="cmi-quick-calc-tabs" role="tablist">
+                                <button type="button" class="cmi-quick-tab active" data-qtab="hip"><i class="fa fa-home"></i> Cuota Hipotecaria</button>
+                                <button type="button" class="cmi-quick-tab" data-qtab="arr"><i class="fa fa-percent"></i> Aumento Arriendo 5,10%</button>
+                                <button type="button" class="cmi-quick-tab" data-qtab="gas"><i class="fa fa-file-text-o"></i> Escrituración y Timbre</button>
+                            </div>
+                        </div>
+
+                        <div id="qpane_hip" class="cmi-quick-body">
+                            <div class="cmi-quick-inputs">
+                                <div class="cmi-quick-field">
+                                    <label for="qh_valor">Valor Inmueble (COP)</label>
+                                    <input type="number" id="qh_valor" value="280000000" step="10000000">
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qh_tasa">Tasa (% E.A.)</label>
+                                    <input type="number" id="qh_tasa" value="11.5" step="0.1">
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qh_plazo">Plazo (Años)</label>
+                                    <input type="number" id="qh_plazo" value="15" min="5" max="30">
+                                </div>
+                            </div>
+                            <div class="cmi-quick-result">
+                                <span id="qh_lbl">Cuota Mensual Aprox. (70% No VIS)</span>
+                                <strong id="qh_out">$0</strong>
+                                <small id="qh_sub">Ingreso mínimo sugerido: $0/mes</small>
+                            </div>
+                            <a href="{{ route('frontoffice.simulador-hipotecario') }}" class="cmi-sim-hub-btn" style="background:#1b5e20;color:#ffffff !important;height:44px;padding:0 18px;">
+                                Simulador Completo <i class="fa fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div id="qpane_arr" class="cmi-quick-body" style="display:none;">
+                            <div class="cmi-quick-inputs">
+                                <div class="cmi-quick-field">
+                                    <label for="qa_canon">Canon Actual (COP)</label>
+                                    <input type="number" id="qa_canon" value="1500000" step="50000">
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qa_tipo">Tipo Contrato</label>
+                                    <select id="qa_tipo">
+                                        <option value="5.10">Vivienda (Tope Ley 820: 5,10%)</option>
+                                        <option value="7.10">Comercial (Ej: IPC + 2% = 7,10%)</option>
+                                    </select>
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qa_admon">Admón. Actual (Opcional)</label>
+                                    <input type="number" id="qa_admon" value="0" step="20000">
+                                </div>
+                            </div>
+                            <div class="cmi-quick-result">
+                                <span>Nuevo Canon Mensual 2026</span>
+                                <strong id="qa_out">$0</strong>
+                                <small id="qa_sub">Aumento mensual: +$0</small>
+                            </div>
+                            <a href="{{ route('frontoffice.simulador-incremento-arriendo') }}" class="cmi-sim-hub-btn" style="background:#1b5e20;color:#ffffff !important;height:44px;padding:0 18px;">
+                                Generar Carta Legal <i class="fa fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div id="qpane_gas" class="cmi-quick-body" style="display:none;">
+                            <div class="cmi-quick-inputs">
+                                <div class="cmi-quick-field">
+                                    <label for="qg_valor">Valor Escritura (COP)</label>
+                                    <input type="number" id="qg_valor" value="300000000" step="10000000">
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qg_vis">Tipo Vivienda</label>
+                                    <select id="qg_vis">
+                                        <option value="novis">No VIS / Comercial</option>
+                                        <option value="vis">VIS (50% dto. Notaría)</option>
+                                    </select>
+                                </div>
+                                <div class="cmi-quick-field">
+                                    <label for="qg_depto">Imp. Registro</label>
+                                    <select id="qg_depto">
+                                        <option value="1.0">Tolima / Nal. (1,0%)</option>
+                                        <option value="0.5">Mínimo Ley 223 (0,5%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="cmi-quick-result">
+                                <span>Comprador / Vendedor (SNR 2026)</span>
+                                <strong id="qg_out">$0</strong>
+                                <small id="qg_sub">Incluye Notaría, Registro ORIP y Retención 1%</small>
+                            </div>
+                            <a href="{{ route('frontoffice.simulador-gastos') }}" class="cmi-sim-hub-btn" style="background:#1b5e20;color:#ffffff !important;height:44px;padding:0 18px;">
+                                Liquidación Detallada <i class="fa fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Filtros por propósito (Comprar, Vender, Arrendar e Invertir) --}}
+                    <div class="cmi-sim-filter-bar" role="tablist" aria-label="Filtrar calculadoras por categoría">
+                        <button type="button" class="cmi-sim-filter-btn active" data-sim-filter="all"><i class="fa fa-th-large"></i> Todas las Herramientas (10)</button>
+                        <button type="button" class="cmi-sim-filter-btn" data-sim-filter="comprar"><i class="fa fa-home"></i> Comprar y Financiar (4)</button>
+                        <button type="button" class="cmi-sim-filter-btn" data-sim-filter="vender"><i class="fa fa-gavel"></i> Vender y Escriturar (2)</button>
+                        <button type="button" class="cmi-sim-filter-btn" data-sim-filter="arrendar"><i class="fa fa-key"></i> Arrendar e Invertir (4)</button>
                     </div>
 
                     <div class="cmi-sim-hub-grid">
-                        <div class="cmi-sim-hub-card">
+                        {{-- COMPRAR Y FINANCIAR (4) --}}
+                        <div class="cmi-sim-hub-card" data-sim-cat="comprar">
+                            <span class="cmi-sim-law-tag">Ley 546/1999 · VIS / No VIS</span>
                             <div class="cmi-sim-hub-icon"><i class="fa fa-home"></i></div>
-                            <h4>Crédito hipotecario</h4>
-                            <p>Financiación a mediano o largo plazo para la compra de vivienda; puedes financiar hasta el 70% del valor del inmueble quedando éste como garantía.</p>
+                            <h4>Crédito Hipotecario 2026</h4>
+                            <p>Simula cuota en Pesos o UVR, financiación VIS (80%) y No VIS (70%), subsidios de Caja, seguros, abono extra y tabla anual.</p>
                             <a href="{{ route('frontoffice.simulador-hipotecario') }}" class="cmi-sim-hub-btn">
-                                Simula tu crédito <i class="fa fa-angle-right"></i>
+                                Simular crédito <i class="fa fa-angle-right"></i>
                             </a>
                         </div>
 
-                        <div class="cmi-sim-hub-card">
+                        <div class="cmi-sim-hub-card" data-sim-cat="comprar">
+                            <span class="cmi-sim-law-tag">Decreto 2555/2010</span>
                             <div class="cmi-sim-hub-icon"><i class="fa fa-building"></i></div>
-                            <h4>Leasing habitacional</h4>
-                            <p>Financiación de vivienda a mediano o largo plazo mediante contrato de arrendamiento con opción de compra hasta por el 80% del valor del inmueble.</p>
+                            <h4>Leasing Habitacional</h4>
+                            <p>Calcula canon mensual hasta 80%–90%, opción de compra (0%–30%) y compáralo en vivo contra crédito hipotecario.</p>
                             <a href="{{ route('frontoffice.simulador-leasing') }}" class="cmi-sim-hub-btn">
-                                Simula tu crédito <i class="fa fa-angle-right"></i>
+                                Simular leasing <i class="fa fa-angle-right"></i>
                             </a>
                         </div>
 
-                        <div class="cmi-sim-hub-card">
+                        <div class="cmi-sim-hub-card" data-sim-cat="comprar">
+                            <span class="cmi-sim-law-tag">Prepago sin multa</span>
                             <div class="cmi-sim-hub-icon"><i class="fa fa-exchange"></i></div>
-                            <h4>Compra de cartera hipotecaria</h4>
-                            <p>Reduce tu cuota mensual y mejora tus tasas de interés en pocos pasos. Simula tu compra de cartera y descubre cuánto puedes ahorrar.</p>
+                            <h4>Compra de Cartera Hipotecaria</h4>
+                            <p>Calcula tu ahorro bajando cuota o recortando plazo en meses y conoce el punto de equilibrio frente a costos de traslado.</p>
                             <a href="{{ route('frontoffice.simulador-cartera') }}" class="cmi-sim-hub-btn">
-                                Simula tu cartera <i class="fa fa-angle-right"></i>
+                                Simular ahorro <i class="fa fa-angle-right"></i>
                             </a>
                         </div>
 
-                        <div class="cmi-sim-hub-card">
+                        <div class="cmi-sim-hub-card" data-sim-cat="comprar">
+                            <span class="cmi-sim-law-tag">Decreto 145/2000 · 30%/40%</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-pie-chart"></i></div>
+                            <h4>Capacidad de Compra Vivienda</h4>
+                            <p>Descubre el precio exacto de inmueble que puedes comprar combinando tus ingresos familiares, deudas, ahorros y subsidios.</p>
+                            <a href="{{ route('frontoffice.simulador-capacidad') }}" class="cmi-sim-hub-btn">
+                                Calcular presupuesto <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        {{-- VENDER Y ESCRITURAR (2) --}}
+                        <div class="cmi-sim-hub-card" data-sim-cat="vender">
+                            <span class="cmi-sim-law-tag is-sale">SNR 2026 · Ley 2277 · Tolima</span>
                             <div class="cmi-sim-hub-icon"><i class="fa fa-file-text-o"></i></div>
-                            <h4>Simulador de gastos notariales</h4>
-                            <p>Calcula de manera transparente los costos legales, notariales y de registro al comprar un inmueble y planifica tu inversión sin sorpresas.</p>
+                            <h4>Gastos Notariales, Registro y Timbre</h4>
+                            <p>Liquida comprador y vendedor: Notaría (50% dto. VIS), hipoteca, Registro ORIP, Beneficencia, Retención e Impuesto de Timbre.</p>
                             <a href="{{ route('frontoffice.simulador-gastos') }}" class="cmi-sim-hub-btn">
-                                Simula tus gastos <i class="fa fa-angle-right"></i>
+                                Liquidar escritura <i class="fa fa-angle-right"></i>
                             </a>
                         </div>
 
-                        <div class="cmi-sim-hub-card">
-                            <div class="cmi-sim-hub-icon"><i class="fa fa-money"></i></div>
-                            <h4>Libre inversión</h4>
-                            <p>Préstamo de dinero a corto plazo con cuotas fijas en pesos para financiar remodelaciones, dotación o proyectos para tu inmueble.</p>
-                            <a href="javascript:void(0)" class="cmi-sim-hub-btn disabled">
-                                Próximamente <i class="fa fa-clock-o"></i>
+                        <div class="cmi-sim-hub-card" data-sim-cat="vender">
+                            <span class="cmi-sim-law-tag is-sale">Ley 2277 · Art. 311-1 E.T.</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-line-chart"></i></div>
+                            <h4>Ganancia Ocasional y Venta Neta</h4>
+                            <p>Calcula el impuesto del 15%, la exención de 5.000 UVT en vivienda (AFC), corretaje y el dinero libre real que recibes al vender.</p>
+                            <a href="{{ route('frontoffice.simulador-ganancia') }}" class="cmi-sim-hub-btn">
+                                Calcular venta neta <i class="fa fa-angle-right"></i>
                             </a>
                         </div>
+
+                        {{-- ARRENDAR E INVERTIR (4) --}}
+                        <div class="cmi-sim-hub-card" data-sim-cat="arrendar">
+                            <span class="cmi-sim-law-tag is-rent">Ley 820 Art. 20 · IPC 5,10%</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-percent"></i></div>
+                            <h4>Incremento de Arriendo 2026</h4>
+                            <p>Calcula el aumento legal máximo del 5,10% (vivienda) o reajuste comercial, fecha de aplicación y copia la carta de aviso oficial.</p>
+                            <a href="{{ route('frontoffice.simulador-incremento-arriendo') }}" class="cmi-sim-hub-btn">
+                                Calcular aumento <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card" data-sim-cat="arrendar">
+                            <span class="cmi-sim-law-tag is-rent">Ley 820 Arts. 18, 22 y 24</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-key"></i></div>
+                            <h4>Canon Ideal, Prorrateo y Ley 820</h4>
+                            <p>3 herramientas en 1: canon sugerido y tope legal del 1%, liquidación proporcional por días e indemnización por terminación anticipada.</p>
+                            <a href="{{ route('frontoffice.simulador-canon-arriendo') }}" class="cmi-sim-hub-btn">
+                                Abrir calculadora 3 en 1 <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card" data-sim-cat="arrendar">
+                            <span class="cmi-sim-law-tag is-rent">Aseguradoras Colombia 2026</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-check-square-o"></i></div>
+                            <h4>Requisitos y Póliza de Arriendo</h4>
+                            <p>Evalúa ingresos mínimos (2× canon + admón.), qué codeudor exige la aseguradora, valor del estudio y checklist de documentos.</p>
+                            <a href="{{ route('frontoffice.simulador-requisitos-arriendo') }}" class="cmi-sim-hub-btn">
+                                Evaluar requisitos <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="cmi-sim-hub-card" data-sim-cat="arrendar">
+                            <span class="cmi-sim-law-tag is-rent">ROI · Cap Rate · Plusvalía</span>
+                            <div class="cmi-sim-hub-icon"><i class="fa fa-bar-chart"></i></div>
+                            <h4>Rentabilidad y Comprar vs Arrendar</h4>
+                            <p>Calcula Cap Rate neto, flujo de caja anual y compara financieramente a 5–20 años si conviene comprar vivienda o arrendar.</p>
+                            <a href="{{ route('frontoffice.simulador-rentabilidad') }}" class="cmi-sim-hub-btn">
+                                Analizar inversión <i class="fa fa-angle-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="cmi-disclaimer" style="margin-top:20px;margin-bottom:0;">
+                        <i class="fa fa-info-circle"></i>
+                        <p>Valores referenciales basados en indicadores oficiales Colombia {{ $__lawHome['year'] }} (SMMLV, UVT DIAN, IPC DANE, SNR, Ley 546/1999, Ley 820/2003 y Ley 2277/2022). Sujetos a verificación final según políticas bancarias, notaría o contrato específico.</p>
                     </div>
                 </div>
             </section>
@@ -1713,6 +2121,100 @@
                     setTimeout(restoreNativeSelects, 50);
                     initSearchTabs();
                     document.querySelectorAll('[data-cmi-section]').forEach(initPropertySection);
+
+                    // --- Centro de Simuladores 2026 (Filtros + Calculadora Exprés) ---
+                    var LAW = @json(config('colombia_real_estate'));
+                    function fmtCop(v) { return '$' + Math.round(Number(v) || 0).toLocaleString('es-CO'); }
+
+                    // Filtros de tarjetas
+                    document.querySelectorAll('[data-sim-filter]').forEach(function(btn) {
+                        btn.addEventListener('click', function() {
+                            var cat = this.getAttribute('data-sim-filter');
+                            document.querySelectorAll('[data-sim-filter]').forEach(function(b) { b.classList.remove('active'); });
+                            this.classList.add('active');
+                            document.querySelectorAll('[data-sim-cat]').forEach(function(card) {
+                                var match = (cat === 'all' || card.getAttribute('data-sim-cat') === cat);
+                                card.classList.toggle('is-hidden-sim', !match);
+                            });
+                        });
+                    });
+
+                    // Tabs calculadora exprés
+                    document.querySelectorAll('[data-qtab]').forEach(function(btn) {
+                        btn.addEventListener('click', function() {
+                            var k = this.getAttribute('data-qtab');
+                            document.querySelectorAll('[data-qtab]').forEach(function(b) { b.classList.remove('active'); });
+                            this.classList.add('active');
+                            ['hip', 'arr', 'gas'].forEach(function(p) {
+                                var pane = document.getElementById('qpane_' + p);
+                                if (pane) pane.style.display = (p === k) ? 'grid' : 'none';
+                            });
+                        });
+                    });
+
+                    function runQuickHip() {
+                        var v = parseFloat((document.getElementById('qh_valor') || {}).value) || 0;
+                        var ea = parseFloat((document.getElementById('qh_tasa') || {}).value) || 11.5;
+                        var yrs = Math.max(5, Math.min(30, parseInt((document.getElementById('qh_plazo') || {}).value || '15', 10)));
+                        var isVIS = v <= (LAW.smmlv * LAW.vis_smmlv);
+                        var ltv = isVIS ? 0.80 : 0.70;
+                        var cred = v * ltv;
+                        var r = Math.pow(1 + ea / 100, 1 / 12) - 1;
+                        var n = yrs * 12;
+                        var f = Math.pow(1 + r, n);
+                        var cuotaBase = r > 0 ? cred * (r * f) / (f - 1) : cred / n;
+                        var seg = cred * 0.00045 + v * 0.80 * 0.0002;
+                        var tot = cuotaBase + seg;
+                        var ingMin = tot / (isVIS ? 0.40 : 0.30);
+                        var lEl = document.getElementById('qh_lbl');
+                        if (lEl) lEl.textContent = 'Cuota Mensual Aprox. (' + (isVIS ? '80% VIS' : '70% No VIS') + ' + seguros)';
+                        var oEl = document.getElementById('qh_out');
+                        if (oEl) oEl.textContent = fmtCop(tot) + '/mes';
+                        var sEl = document.getElementById('qh_sub');
+                        if (sEl) sEl.textContent = 'Crédito: ' + fmtCop(cred) + ' · Ingreso sugerido: ' + fmtCop(ingMin);
+                    }
+
+                    function runQuickArr() {
+                        var c = parseFloat((document.getElementById('qa_canon') || {}).value) || 0;
+                        var pct = parseFloat((document.getElementById('qa_tipo') || {}).value) || LAW.ipc_arriendo;
+                        var adm = parseFloat((document.getElementById('qa_admon') || {}).value) || 0;
+                        var aum = c * (pct / 100);
+                        var nuevo = c + aum;
+                        var oEl = document.getElementById('qa_out');
+                        if (oEl) oEl.textContent = fmtCop(nuevo) + '/mes';
+                        var sEl = document.getElementById('qa_sub');
+                        if (sEl) sEl.textContent = 'Aumento +' + fmtCop(aum) + ' (' + pct.toFixed(2).replace('.', ',') + '%)' + (adm > 0 ? ' · Total c/admón: ' + fmtCop(nuevo + adm) : '');
+                    }
+
+                    function runQuickGas() {
+                        var v = parseFloat((document.getElementById('qg_valor') || {}).value) || 0;
+                        var isVis = (document.getElementById('qg_vis') || {}).value === 'vis';
+                        var imp = parseFloat((document.getElementById('qg_depto') || {}).value) || 1.0;
+                        var notTot = (v * LAW.notaria_derechos_con_iva * (isVis ? 0.5 : 1)) + LAW.notaria_copias_base;
+                        var orip = v * (isVis ? 0.0045 : LAW.orip_registro_rate) + 35000;
+                        var impReg = v * (imp / 100);
+                        var ret = v * 0.01;
+                        var u1 = LAW.timbre_tramo1_uvt * LAW.uvt;
+                        var u2 = LAW.timbre_tramo2_uvt * LAW.uvt;
+                        var tim = v > u2 ? (LAW.timbre_base_tramo2_uvt * LAW.uvt + (v - u2) * 0.03) : (v > u1 ? (v - u1) * 0.015 : 0);
+                        var comp = (notTot / 2) + impReg + orip + (tim / 2);
+                        var vend = (notTot / 2) + ret + (tim / 2);
+                        var oEl = document.getElementById('qg_out');
+                        if (oEl) oEl.textContent = 'Comp: ' + fmtCop(comp);
+                        var sEl = document.getElementById('qg_sub');
+                        if (sEl) sEl.textContent = 'Vendedor: ' + fmtCop(vend) + (tim > 0 ? ' · Incluye Timbre: ' + fmtCop(tim) : ' · Exento de Timbre (<20.000 UVT)');
+                    }
+
+                    ['qh_valor', 'qh_tasa', 'qh_plazo'].forEach(function(id) {
+                        var el = document.getElementById(id); if (el) el.addEventListener('input', runQuickHip);
+                    });
+                    ['qa_canon', 'qa_tipo', 'qa_admon'].forEach(function(id) {
+                        var el = document.getElementById(id); if (el) { el.addEventListener('input', runQuickArr); el.addEventListener('change', runQuickArr); }
+                    });
+                    ['qg_valor', 'qg_vis', 'qg_depto'].forEach(function(id) {
+                        var el = document.getElementById(id); if (el) { el.addEventListener('input', runQuickGas); el.addEventListener('change', runQuickGas); }
+                    });
+                    runQuickHip(); runQuickArr(); runQuickGas();
                 });
 
                 window.addEventListener('resize', syncHeroTopOffset);

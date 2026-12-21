@@ -3104,36 +3104,64 @@ class IndexController extends Controller
         ]);
     }
 
+    private function simulatorViewData(): array
+    {
+        return [
+            'cmi' => Agency::where('active', 'Si')->orWhere('id', '=', 1)->first(),
+            'services' => Service::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'recentPosts' => Post::where('active', 'Si')->orderBy('created_at', 'DESC')->take(3)->get(),
+            'law' => config('colombia_real_estate'),
+        ];
+    }
+
     public function simulador_hipotecario()
     {
-        $cmi = Agency::where('active', 'Si')->orWhere('id', '=', 1)->first();
-        $services = Service::where('active', 'Si')->orderBy('name', 'ASC')->get();
-        $recentPosts = Post::where('active', 'Si')->orderBy('created_at', 'DESC')->get()->take(3);
-        return view('theme.frontoffice.pages.simuladores.hipotecario', ['cmi' => $cmi, 'services' => $services, 'recentPosts' => $recentPosts]);
+        return view('theme.frontoffice.pages.simuladores.hipotecario', $this->simulatorViewData());
     }
 
     public function simulador_leasing()
     {
-        $cmi = Agency::where('active', 'Si')->orWhere('id', '=', 1)->first();
-        $services = Service::where('active', 'Si')->orderBy('name', 'ASC')->get();
-        $recentPosts = Post::where('active', 'Si')->orderBy('created_at', 'DESC')->get()->take(3);
-        return view('theme.frontoffice.pages.simuladores.leasing', ['cmi' => $cmi, 'services' => $services, 'recentPosts' => $recentPosts]);
+        return view('theme.frontoffice.pages.simuladores.leasing', $this->simulatorViewData());
     }
 
     public function simulador_cartera()
     {
-        $cmi = Agency::where('active', 'Si')->orWhere('id', '=', 1)->first();
-        $services = Service::where('active', 'Si')->orderBy('name', 'ASC')->get();
-        $recentPosts = Post::where('active', 'Si')->orderBy('created_at', 'DESC')->get()->take(3);
-        return view('theme.frontoffice.pages.simuladores.cartera', ['cmi' => $cmi, 'services' => $services, 'recentPosts' => $recentPosts]);
+        return view('theme.frontoffice.pages.simuladores.cartera', $this->simulatorViewData());
     }
 
     public function simulador_gastos()
     {
-        $cmi = Agency::where('active', 'Si')->orWhere('id', '=', 1)->first();
-        $services = Service::where('active', 'Si')->orderBy('name', 'ASC')->get();
-        $recentPosts = Post::where('active', 'Si')->orderBy('created_at', 'DESC')->get()->take(3);
-        return view('theme.frontoffice.pages.simuladores.gastos', ['cmi' => $cmi, 'services' => $services, 'recentPosts' => $recentPosts]);
+        return view('theme.frontoffice.pages.simuladores.gastos', $this->simulatorViewData());
+    }
+
+    public function simulador_capacidad()
+    {
+        return view('theme.frontoffice.pages.simuladores.capacidad', $this->simulatorViewData());
+    }
+
+    public function simulador_ganancia()
+    {
+        return view('theme.frontoffice.pages.simuladores.ganancia', $this->simulatorViewData());
+    }
+
+    public function simulador_incremento_arriendo()
+    {
+        return view('theme.frontoffice.pages.simuladores.incremento-arriendo', $this->simulatorViewData());
+    }
+
+    public function simulador_canon_arriendo()
+    {
+        return view('theme.frontoffice.pages.simuladores.canon-arriendo', $this->simulatorViewData());
+    }
+
+    public function simulador_requisitos_arriendo()
+    {
+        return view('theme.frontoffice.pages.simuladores.requisitos-arriendo', $this->simulatorViewData());
+    }
+
+    public function simulador_rentabilidad()
+    {
+        return view('theme.frontoffice.pages.simuladores.rentabilidad', $this->simulatorViewData());
     }
     public function show_survey($slug)
     {
