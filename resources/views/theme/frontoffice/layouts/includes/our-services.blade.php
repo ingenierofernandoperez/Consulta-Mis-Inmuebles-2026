@@ -52,6 +52,9 @@
                 @php
                     $hsRel = 'images/services/image/' . $hs['img'];
                     $hsUrl = asset($hsRel) . (@is_file(public_path($hsRel)) ? ('?v=' . @filemtime(public_path($hsRel))) : '');
+                    $hsIsAppraisal = \App\Support\AppraisalContact::isAppraisalService($hs['slug'] . ' ' . $hs['title']);
+                    $hsWaPhone = $hsIsAppraisal ? \App\Support\AppraisalContact::WHATSAPP_E164 : '573203052255';
+                    $hsWaMsg = $hsIsAppraisal ? 'Hola Avaluador Fernando Pérez, necesito cotizar un avalúo certificado R.A.A.' : $hs['wa'];
                 @endphp
                 <div class="cmi-service-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
                     <a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" style="display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#0f172a;">
@@ -65,11 +68,17 @@
                     <div style="padding:18px 18px 20px;display:flex;flex-direction:column;flex:1;">
                         <h3 style="margin-top:0;"><a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" style="color:#0f172a;text-decoration:none;">{{ $hs['title'] }}</a></h3>
                         <p style="flex:1;">{{ $hs['desc'] }}</p>
+                        @if($hsIsAppraisal)
+                            <div style="margin:0 0 10px;padding:7px 9px;border-radius:8px;background:#faf5ff;border:1px solid #d8b4fe;font-size:11.2px;color:#4c1d95;line-height:1.45;">
+                                <a href="https://www.avaluadorfernandoperez.com" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:800;">www.avaluadorfernandoperez.com</a><br>
+                                <a href="mailto:avaluadorfernandoperez@gmail.com" style="color:#581c87;font-weight:700;">avaluadorfernandoperez@gmail.com</a>
+                            </div>
+                        @endif
                         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                             <a href="{{ url('detalle-de-servicio/' . $hs['slug']) }}" class="cmi-service-wa" style="background:#f0fdf4;color:#14532d !important;border:1px solid #bbf7d0;flex:1;justify-content:center;">
                                 <i class="fa fa-gavel"></i> Ver Marco Legal
                             </a>
-                            <a href="https://wa.me/573203052255?text={{ rawurlencode($hs['wa']) }}"
+                            <a href="https://wa.me/{{ $hsWaPhone }}?text={{ rawurlencode($hsWaMsg) }}"
                                 target="_blank" rel="noopener noreferrer" class="cmi-service-wa" style="flex:1;justify-content:center;">
                                 <i class="fa fa-whatsapp"></i> {{ $hs['cta'] }}
                             </a>

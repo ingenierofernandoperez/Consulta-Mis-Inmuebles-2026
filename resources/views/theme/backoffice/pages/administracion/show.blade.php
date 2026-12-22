@@ -510,15 +510,18 @@
             </p>
         </div>
         <div class="cmi-hero-actions">
+            <a href="{{ route('backoffice.agenda.index') }}" class="cmi-hero-btn cmi-hero-btn-primary">
+                <i class="material-icons">event</i> Agenda / Calendario
+            </a>
             @if($isManager)
-                <a href="{{ route('backoffice.notification.create') }}" class="cmi-hero-btn cmi-hero-btn-primary">
+                <a href="{{ route('backoffice.notification.create') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
                     <i class="material-icons">add_alert</i> Nueva Notificación
                 </a>
                 <a href="{{ route('backoffice.notification.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
                     <i class="material-icons">notifications</i> Notificaciones
                 </a>
             @else
-                <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-hero-btn cmi-hero-btn-primary">
+                <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
                     <i class="material-icons">inbox</i> Mis Notificaciones
                 </a>
             @endif
@@ -533,6 +536,9 @@
 
     <!-- CENTRO DE NOTIFICACIONES EN EL DASHBOARD (PARA TODOS LOS ROLES) -->
     @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+
+    <!-- AGENDA DE VISITAS Y CITAS PRÓXIMAS EN EL DASHBOARD -->
+    @include('theme.backoffice.pages.administracion.partials.appointments-widget')
 
     @if($isAdmin)
         <!-- 1. RESUMEN INMOBILIARIO Y OPERATIVO -->

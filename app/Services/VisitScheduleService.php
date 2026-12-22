@@ -2,13 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\AgendaAppointment;
 use App\Models\Index;
 use App\Models\Property;
+use App\Models\Service;
+use App\Support\AppraisalContact;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class VisitScheduleService
 {
-    /** Duración estándar de cada visita a un inmueble (en minutos). */
+    /** Duración estándar de cada visita o cita (en minutos). */
     public const VISIT_DURATION_MINUTES = 60;
 
     /** Horario comercial sugerido para proponer franjas disponibles. */
@@ -16,15 +20,37 @@ class VisitScheduleService
     private const BUSINESS_END_HOUR = 17; // Última cita inicia a las 5:00 PM (termina 6:00 PM)
 
     /**
-     * Evalúa si una fecha y hora están disponibles para visitar un inmueble:
-     * - Si se cruza (traslape de 60 min) con una visita agendada en OTRO inmueble => CONFLICTO (bloqueado).
+     * Evalúa disponibilidad para visitar un inmueble concreto:
+     * - Si se cruza con una visita de OTRO inmueble o con una cita en oficina / otro lugar => CONFLICTO (bloqueado).
      * - Si coincide con una visita agendada en el MISMO inmueble => PERMITIDO a la misma hora (visita compartida).
-     * - Devuelve además franjas libres sugeridas y horarios existentes del mismo inmueble en esa fecha.
      */
-    public static function checkAvailability(Property $property, string $date, string $time): array
-    {
+    public static function checkAvailability(
+        Property $property,
+        string $date,
+        string $time,
+        int $durationMinutes = self::VISIT_DURATION_MINUTES,
+        ?int $ignoreAppointmentId = null,
+        ?int $ignoreIndexId = null
+    ): array {
+        return self::checkGeneralAvailability($property, $date, $time, $durationMinutes, $ignoreAppointmentId, $ignoreIndexId);
+    }
+
+    /**
+     * Evalúa disponibilidad tanto para visitas a inmuebles como para citas en oficina,
+     * inspecciones de avalúos, reuniones virtuales u otro lugar.
+     * Consulta unificada: tabla `appointments` + tabla `indexes` (sin duplicar) + feed ICS opcional.
+     */
+    public static function checkGeneralAvailability(
+        ?Property $property,
+        string $date,
+        string $time,
+        int $durationMinutes = self::VISIT_DURATION_MINUTES,
+        ?int $ignoreAppointmentId = null,
+        ?int $ignoreIndexId = null
+    ): array {
         $date = trim($date);
         $timeNorm = self::normalizeTime($time);
+        $duration = max(15, min(240, $durationMinutes ?: self::VISIT_DURATION_MINUTES));
 
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $timeNorm === null) {
             return [
@@ -58,7 +84,7 @@ class VisitScheduleService
             return [
                 'available' => false,
                 'status' => 'past_date',
-                'message' => 'No es posible agendar visitas en fechas pasadas. Elige una fecha vigente.',
+                'message' => 'No es posible agendar citas en fechas pasadas. Elige una fecha vigente.',
                 'date' => $date,
                 'time' => $timeNorm,
                 'same_property_slots' => [],
@@ -67,66 +93,155 @@ class VisitScheduleService
             ];
         }
 
-        $reqEnd = $reqStart->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
-
-        // Consultar todas las citas activas agendadas para ese día en la base de datos
-        $visits = Index::query()
-            ->select('id', 'property_id', 'agent_id', 'date', 'time', 'active')
-            ->where(function ($q) use ($date) {
-                $q->where('date', $date)->orWhere('date', 'like', $date . '%');
-            })
-            ->whereNotNull('property_id')
-            ->whereNotNull('time')
-            ->where('time', '!=', '')
-            ->where(function ($q) {
-                $q->whereNull('active')->orWhere('active', '!=', 'No');
-            })
-            ->get();
+        $reqEnd = $reqStart->copy()->addMinutes($duration);
 
         $samePropertyTimes = [];
         $busyOtherIntervals = [];
         $conflictWindow = null;
+        $conflictKind = 'otro inmueble';
         $exactSamePropertyMatch = false;
         $overlapSamePropertyHour = null;
+        $coveredIndexIds = [];
 
-        foreach ($visits as $visit) {
-            $vTime = self::normalizeTime((string) $visit->time);
-            if ($vTime === null) {
-                continue;
-            }
-            try {
-                $vStart = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $vTime);
-            } catch (\Throwable $e) {
-                continue;
-            }
-            $vEnd = $vStart->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
-            $overlaps = $reqStart->lt($vEnd) && $vStart->lt($reqEnd);
+        // 1. Consultar citas activas en el calendario oficial (`cmi_appointments`)
+        try {
+            AgendaAppointment::ensureSchemaReady();
+            if (Schema::hasTable('cmi_appointments')) {
+                $apps = AgendaAppointment::query()
+                    ->select('id', 'property_id', 'appointment_type', 'location_type', 'appointment_date', 'start_time', 'end_time', 'duration_minutes', 'status', 'index_id', 'active')
+                    ->whereDate('appointment_date', $date)
+                    ->whereNotIn('status', ['cancelada'])
+                    ->where(function ($q) {
+                        $q->whereNull('active')->orWhere('active', '!=', 'No');
+                    })
+                    ->when($ignoreAppointmentId, function ($q) use ($ignoreAppointmentId) {
+                        $q->where('id', '!=', $ignoreAppointmentId);
+                    })
+                    ->get();
 
-            if ((int) $visit->property_id === (int) $property->id) {
-                $samePropertyTimes[$vTime] = true;
-                if ($vTime === $timeNorm) {
-                    $exactSamePropertyMatch = true;
-                } elseif ($overlaps && $overlapSamePropertyHour === null) {
-                    $overlapSamePropertyHour = $vTime;
-                }
-            } else {
-                $busyOtherIntervals[] = [
-                    'start_dt' => $vStart,
-                    'end_dt' => $vEnd,
-                    'start' => $vStart->format('H:i'),
-                    'end' => $vEnd->format('H:i'),
-                    'label' => self::format12h($vStart) . ' – ' . self::format12h($vEnd),
-                ];
-                if ($overlaps && $conflictWindow === null) {
-                    $conflictWindow = self::format12h($vStart) . ' – ' . self::format12h($vEnd);
+                foreach ($apps as $app) {
+                    if ($app->index_id) {
+                        $coveredIndexIds[(int) $app->index_id] = true;
+                    }
+                    $vTime = self::normalizeTime((string) $app->start_time);
+                    if ($vTime === null) {
+                        continue;
+                    }
+                    try {
+                        $vStart = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $vTime);
+                    } catch (\Throwable $e) {
+                        continue;
+                    }
+                    $vDur = max(15, (int) ($app->duration_minutes ?: self::VISIT_DURATION_MINUTES));
+                    $vEnd = $vStart->copy()->addMinutes($vDur);
+                    if (!empty($app->end_time)) {
+                        $eNorm = self::normalizeTime((string) $app->end_time);
+                        if ($eNorm) {
+                            $parsedEnd = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $eNorm);
+                            if ($parsedEnd->gt($vStart)) {
+                                $vEnd = $parsedEnd;
+                            }
+                        }
+                    }
+
+                    $overlaps = $reqStart->lt($vEnd) && $vStart->lt($reqEnd);
+                    $isSameProperty = $property && $app->property_id && ((int) $app->property_id === (int) $property->id);
+
+                    if ($isSameProperty) {
+                        $samePropertyTimes[$vTime] = true;
+                        if ($vTime === $timeNorm) {
+                            $exactSamePropertyMatch = true;
+                        } elseif ($overlaps && $overlapSamePropertyHour === null) {
+                            $overlapSamePropertyHour = $vTime;
+                        }
+                    } else {
+                        $kindLabel = $app->property_id
+                            ? 'otro inmueble'
+                            : (($app->location_type === 'oficina') ? 'cita en oficina' : 'otra cita agendada');
+                        $busyOtherIntervals[] = [
+                            'start_dt' => $vStart,
+                            'end_dt' => $vEnd,
+                            'start' => $vStart->format('H:i'),
+                            'end' => $vEnd->format('H:i'),
+                            'label' => self::format12h($vStart) . ' – ' . self::format12h($vEnd),
+                            'kind' => $kindLabel,
+                        ];
+                        if ($overlaps && $conflictWindow === null) {
+                            $conflictWindow = self::format12h($vStart) . ' – ' . self::format12h($vEnd);
+                            $conflictKind = $kindLabel;
+                        }
+                    }
                 }
             }
+        } catch (\Throwable $e) {
+            // continuar con `indexes`
         }
 
-        // Consultar eventos externos si el administrador configuró un feed ICS de Google Calendar en .env
-        $externalBusy = self::fetchExternalIcsIntervals($date, (string) ($property->code ?? ''));
+        // 2. Consultar citas registradas en `indexes` (solo las no reflejadas aún en `appointments`)
+        try {
+            $visits = Index::query()
+                ->select('id', 'property_id', 'service_id', 'agent_id', 'date', 'time', 'active')
+                ->where(function ($q) use ($date) {
+                    $q->where('date', $date)->orWhere('date', 'like', $date . '%');
+                })
+                ->whereNotNull('time')
+                ->where('time', '!=', '')
+                ->where(function ($q) {
+                    $q->whereNull('active')->orWhere('active', '!=', 'No');
+                })
+                ->when($ignoreIndexId, function ($q) use ($ignoreIndexId) {
+                    $q->where('id', '!=', $ignoreIndexId);
+                })
+                ->get();
+
+            foreach ($visits as $visit) {
+                if (isset($coveredIndexIds[(int) $visit->id])) {
+                    continue;
+                }
+                $vTime = self::normalizeTime((string) $visit->time);
+                if ($vTime === null) {
+                    continue;
+                }
+                try {
+                    $vStart = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $vTime);
+                } catch (\Throwable $e) {
+                    continue;
+                }
+                $vEnd = $vStart->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
+                $overlaps = $reqStart->lt($vEnd) && $vStart->lt($reqEnd);
+                $isSameProperty = $property && $visit->property_id && ((int) $visit->property_id === (int) $property->id);
+
+                if ($isSameProperty) {
+                    $samePropertyTimes[$vTime] = true;
+                    if ($vTime === $timeNorm) {
+                        $exactSamePropertyMatch = true;
+                    } elseif ($overlaps && $overlapSamePropertyHour === null) {
+                        $overlapSamePropertyHour = $vTime;
+                    }
+                } else {
+                    $kindLabel = $visit->property_id ? 'otro inmueble' : 'otra cita agendada';
+                    $busyOtherIntervals[] = [
+                        'start_dt' => $vStart,
+                        'end_dt' => $vEnd,
+                        'start' => $vStart->format('H:i'),
+                        'end' => $vEnd->format('H:i'),
+                        'label' => self::format12h($vStart) . ' – ' . self::format12h($vEnd),
+                        'kind' => $kindLabel,
+                    ];
+                    if ($overlaps && $conflictWindow === null) {
+                        $conflictWindow = self::format12h($vStart) . ' – ' . self::format12h($vEnd);
+                        $conflictKind = $kindLabel;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // no-op
+        }
+
+        // 3. Eventos externos de Google Calendar ICS (opcional en .env)
+        $externalBusy = self::fetchExternalIcsIntervals($date, (string) ($property ? ($property->code ?? '') : ''));
         foreach ($externalBusy as $ext) {
-            if ($ext['same_property']) {
+            if ($property && $ext['same_property']) {
                 $samePropertyTimes[$ext['start']] = true;
                 if ($ext['start'] === $timeNorm) {
                     $exactSamePropertyMatch = true;
@@ -135,6 +250,7 @@ class VisitScheduleService
                 $busyOtherIntervals[] = $ext;
                 if ($reqStart->lt($ext['end_dt']) && $ext['start_dt']->lt($reqEnd) && $conflictWindow === null) {
                     $conflictWindow = $ext['label'];
+                    $conflictKind = 'evento en Google Calendar';
                 }
             }
         }
@@ -142,12 +258,12 @@ class VisitScheduleService
         $samePropertyList = array_keys($samePropertyTimes);
         sort($samePropertyList);
 
-        // Construir horarios sugeridos libres (08:00 a 17:00) que NO se crucen con ningún otro inmueble
+        // Construir horarios sugeridos libres (08:00 a 17:00) que NO se crucen con ningún otro compromiso
         $suggestedSlots = [];
         for ($h = self::BUSINESS_START_HOUR; $h <= self::BUSINESS_END_HOUR; $h++) {
             $slotTime = sprintf('%02d:00', $h);
             $sStart = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $slotTime);
-            $sEnd = $sStart->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
+            $sEnd = $sStart->copy()->addMinutes($duration);
 
             $clashesOther = false;
             foreach ($busyOtherIntervals as $b) {
@@ -165,11 +281,10 @@ class VisitScheduleService
             }
         }
 
-        // Incluir también cualquier hora exacta (ej. 10:30) ya agendada en el MISMO inmueble si no choca con otro
         foreach ($samePropertyList as $spTime) {
             if (!preg_match('/:00$/', $spTime)) {
                 $sStart = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $spTime);
-                $sEnd = $sStart->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
+                $sEnd = $sStart->copy()->addMinutes($duration);
                 $clashesOther = false;
                 foreach ($busyOtherIntervals as $b) {
                     if ($sStart->lt($b['end_dt']) && $b['start_dt']->lt($sEnd)) {
@@ -192,15 +307,20 @@ class VisitScheduleService
             'start' => $b['start'],
             'end' => $b['end'],
             'label' => $b['label'],
+            'kind' => $b['kind'] ?? 'agenda ocupada',
         ], $busyOtherIntervals);
 
-        // Regla 1: Conflicto estricto con OTRO inmueble -> NO permitir agendar ni abrir Google Calendar
+        // Regla 1: Conflicto estricto con OTRO inmueble / cita en oficina / otro lugar -> BLOQUEADO
         if ($conflictWindow !== null) {
+            $msg = $property
+                ? ('Este horario se cruza con ' . $conflictKind . ' ya programada (' . $conflictWindow . '). Por favor selecciona una franja libre.')
+                : ('Este horario ya está ocupado en nuestra agenda (' . $conflictWindow . ' · ' . $conflictKind . '). Por favor selecciona una franja libre.');
             return [
                 'available' => false,
                 'status' => 'conflict_other_property',
-                'message' => 'Este horario se cruza con otra visita ya programada en otro inmueble (' . $conflictWindow . '). Por favor selecciona una franja libre.',
+                'message' => $msg,
                 'conflict_window' => $conflictWindow,
+                'conflict_kind' => $conflictKind,
                 'date' => $date,
                 'time' => $timeNorm,
                 'same_property_slots' => array_map(fn($t) => [
@@ -213,7 +333,7 @@ class VisitScheduleService
         }
 
         // Regla 2: Mismo inmueble a la misma hora -> PERMITIDO (visita compartida)
-        if ($exactSamePropertyMatch) {
+        if ($property && $exactSamePropertyMatch) {
             return [
                 'available' => true,
                 'status' => 'shared_same_property',
@@ -229,8 +349,8 @@ class VisitScheduleService
             ];
         }
 
-        // Regla 3: Mismo inmueble con hora cercana (ej. 10:30 cuando ya hay 10:00) -> PERMITIDO sugiriendo unificar a la misma hora
-        if ($overlapSamePropertyHour !== null) {
+        // Regla 3: Mismo inmueble con hora cercana -> PERMITIDO sugiriendo unificar
+        if ($property && $overlapSamePropertyHour !== null) {
             $spLabel = self::format12h(Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $overlapSamePropertyHour));
             return [
                 'available' => true,
@@ -249,11 +369,11 @@ class VisitScheduleService
             ];
         }
 
-        // Regla 4: Horario completamente disponible sin cruces
+        // Regla 4: Completamente disponible
         return [
             'available' => true,
             'status' => 'available',
-            'message' => '¡Horario disponible! Sin cruces con otras visitas para el ' . $reqStart->format('d/m/Y') . ' a las ' . self::format12h($reqStart) . '.',
+            'message' => '¡Horario disponible! Sin cruces en agenda para el ' . $reqStart->format('d/m/Y') . ' a las ' . self::format12h($reqStart) . '.',
             'date' => $date,
             'time' => $timeNorm,
             'same_property_slots' => array_map(fn($t) => [
@@ -266,7 +386,7 @@ class VisitScheduleService
     }
 
     /**
-     * Construye el enlace oficial de Google Calendar para una visita confirmada.
+     * Construye el enlace oficial de Google Calendar para una visita a inmueble.
      */
     public static function buildGoogleCalendarUrl(Property $property, string $date, string $time): ?string
     {
@@ -302,6 +422,50 @@ class VisitScheduleService
         return 'https://calendar.google.com/calendar/render?' . http_build_query($params);
     }
 
+    /**
+     * Construye el enlace de Google Calendar para citas en oficina, servicios, avalúos u otro lugar.
+     */
+    public static function buildGeneralGoogleCalendarUrl(
+        string $title,
+        string $date,
+        string $time,
+        string $location = '',
+        ?Service $service = null,
+        int $durationMinutes = self::VISIT_DURATION_MINUTES
+    ): ?string {
+        $timeNorm = self::normalizeTime($time);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $timeNorm === null) {
+            return null;
+        }
+        try {
+            $start = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $timeNorm);
+            $end = $start->copy()->addMinutes(max(15, $durationMinutes));
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        $ch = AppraisalContact::resolveChannels($service ?: $title);
+        $loc = trim($location) !== '' ? trim($location) : AgendaAppointment::defaultOfficeAddress();
+        $detailsLines = [
+            $ch['brand'],
+            $service ? ('Servicio: ' . $service->name) : 'Asesoría Inmobiliaria y Jurídica',
+            'WhatsApp: ' . $ch['whatsapp_display'],
+            'Correo: ' . $ch['email'],
+            'Web: ' . $ch['website_url'],
+        ];
+
+        $params = [
+            'action' => 'TEMPLATE',
+            'text' => $title,
+            'dates' => $start->format('Ymd\THis') . '/' . $end->format('Ymd\THis'),
+            'ctz' => 'America/Bogota',
+            'details' => implode("\n", $detailsLines),
+            'location' => $loc,
+        ];
+
+        return 'https://calendar.google.com/calendar/render?' . http_build_query($params);
+    }
+
     public static function normalizeTime(?string $time): ?string
     {
         $t = trim((string) ($time ?? ''));
@@ -327,9 +491,6 @@ class VisitScheduleService
         return $dt->format('g:i A');
     }
 
-    /**
-     * Opcional: si se configura GOOGLE_CALENDAR_ICS_URL en .env, lee eventos del día desde el feed ICS de Google Calendar.
-     */
     private static function fetchExternalIcsIntervals(string $date, string $propertyCode): array
     {
         $icsUrl = trim((string) env('GOOGLE_CALENDAR_ICS_URL', ''));
@@ -387,7 +548,6 @@ class VisitScheduleService
                     $eDt = $sDt->copy()->addMinutes(self::VISIT_DURATION_MINUTES);
                 }
 
-                // Normalizar sin tz para comparar consistentemente con Carbon local
                 $sLocal = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $sDt->format('H:i'));
                 $eLocal = Carbon::createFromFormat('Y-m-d H:i', $date . ' ' . $eDt->format('H:i'));
                 if ($eLocal->lte($sLocal)) {
@@ -405,6 +565,7 @@ class VisitScheduleService
                     'start' => $sLocal->format('H:i'),
                     'end' => $eLocal->format('H:i'),
                     'label' => self::format12h($sLocal) . ' – ' . self::format12h($eLocal),
+                    'kind' => 'evento en Google Calendar',
                     'same_property' => $sameProp,
                 ];
             }

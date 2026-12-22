@@ -62,6 +62,12 @@
                     <span class="menu-title">Dashboard y Analítica</span>
                 </a>
             </li>
+            <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}">
+                <a class="waves-effect waves-green {{ $__r('backoffice.agenda.*') ? 'active' : '' }}" href="{{ route('backoffice.agenda.index') }}">
+                    <i class="material-icons">event</i>
+                    <span class="menu-title">Agenda de Visitas y Citas</span>
+                </a>
+            </li>
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}">
                 <a class="waves-effect waves-green {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}" href="{{ route('backoffice.notification.inbox') }}">
                     <i class="material-icons">inbox</i>
@@ -403,6 +409,7 @@
         @elseif($__isSecretario)
             <li class="cmi-nav-header is-first">Inicio</li>
             <li class="bold {{ $__r('backoffice.administracion.*') ? 'active' : '' }}"><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
+            <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agenda.index') }}"><i class="material-icons">event</i><span>Agenda de Visitas y Citas</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">inbox</i><span>Mis Notificaciones</span></a></li>
             <li class="cmi-nav-header">Portafolio Inmobiliario</li>
             <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Inmuebles</span></a></li>
@@ -419,6 +426,7 @@
         @elseif($__isAgente)
             <li class="cmi-nav-header is-first">Mi Gestión Comercial</li>
             <li class="bold {{ $__r('backoffice.administracion.*') ? 'active' : '' }}"><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons">dashboard</i><span>Panel Principal</span></a></li>
+            <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agenda.index') }}"><i class="material-icons">event</i><span>Agenda de Visitas y Citas</span></a></li>
             <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Mis Inmuebles</span></a></li>
             <li class="bold {{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Propietarios y Clientes</span></a></li>
             <li class="cmi-nav-header">Jurídica y Contratos</li>

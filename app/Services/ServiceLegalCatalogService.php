@@ -339,6 +339,7 @@ class ServiceLegalCatalogService
                     . '<li><strong>Validez ante jueces y notarías:</strong> Informes estructurados cumpliendo estrictamente el <strong>Art. 226 del Código General del Proceso</strong> (declaración de idoneidad, soportes, anexos fotográficos y memorias de cálculo).</li>'
                     . '<li><strong>Metodologías oficiales certificadas:</strong> Aplicación rigurosa de la Resolución IGAC 620 de 2008 (Comparación de Mercado, Costo de Reposición, Capitalización de Rentas y Técnica Residual) y Normas NIIF (NIC 16, NIC 40, NIIF 13) / IVS.</li>'
                     . '<li><strong>Finalidades múltiples:</strong> Compraventa, sucesiones, divorcios, procesos judiciales/remates (Art. 444 CGP), garantías hipotecarias, seguros, revisión de avalúo catastral y estados financieros NIIF.</li>'
+                    . '<li><strong>Atención directa de Avalúos Certificados:</strong> WhatsApp <a href="https://wa.me/573108677862" target="_blank" rel="noopener noreferrer">+57 310 867 7862</a> · Correo <a href="mailto:avaluadorfernandoperez@gmail.com">avaluadorfernandoperez@gmail.com</a> · Portal oficial <a href="https://www.avaluadorfernandoperez.com" target="_blank" rel="noopener noreferrer">www.avaluadorfernandoperez.com</a>.</li>'
                     . '</ul>',
                 'legal_framework' => [
                     [

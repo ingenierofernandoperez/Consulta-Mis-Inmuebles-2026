@@ -36,20 +36,30 @@ class MensajeParaAgencia extends Mailable
         $typeFormName = optional($index->type_form)->name ?: 'Solicitud de Servicio';
         $agencyEmail = optional($index->agency)->email ?: 'consultamisinmuebles@gmail.com';
         $serviceName = optional($index->service)->name ?: 'Servicio Inmobiliario';
+        $isAppraisal = \App\Support\AppraisalContact::isAppraisalService($index->service)
+            || \App\Support\AppraisalContact::isAppraisalService($index->subject);
+
+        $ccList = ['consultamisinmuebles@gmail.com'];
+        if ($isAppraisal) {
+            $ccList[] = \App\Support\AppraisalContact::EMAIL;
+        }
 
         $mail = $this->from(config('mail.from.address') ?: env('MAIL_FROM_ADDRESS'))
-            ->to($agencyEmail, $typeFormName)
-            ->cc('consultamisinmuebles@gmail.com')
+            ->to($isAppraisal ? \App\Support\AppraisalContact::EMAIL : $agencyEmail, $typeFormName)
+            ->cc(array_values(array_unique($ccList)))
             ->bcc('administrativa@consultamisinmuebles.com')
             ->view('mails.mensaje_para_agencia')
-            ->subject('Mensaje de ' . $senderName)
+            ->subject(($isAppraisal ? '[Avalúos R.A.A.] ' : '') . 'Mensaje de ' . $senderName)
             ->with([
                 'type_form' => $typeFormName,
                 'name' => $senderName,
                 'phone' => $index->phone,
                 'email' => $index->email,
                 'subject' => $index->subject,
+                'date' => $index->date,
+                'time' => $index->time,
                 'service' => $serviceName,
+                'isAppraisal' => $isAppraisal,
                 'message' => $index->message,
                 'redirect' => $index->email,
                 'address_ip' => $index->address_ip,

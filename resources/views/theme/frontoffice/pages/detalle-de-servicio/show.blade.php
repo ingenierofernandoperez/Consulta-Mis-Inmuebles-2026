@@ -15,6 +15,14 @@
     $requirements = $p['requirements'] ?? [];
     $steps = $p['process_steps'] ?? [];
     $faqs = $p['faqs'] ?? [];
+    $srvChannels = \App\Support\AppraisalContact::resolveChannels($servicio);
+    $isAppraisalSrv = !empty($srvChannels['is_appraisal']);
+    $srvWaHref = 'https://wa.me/' . $srvChannels['whatsapp_e164'] . '?text=' . rawurlencode(
+        ($isAppraisalSrv
+            ? 'Hola Avaluador Fernando Pérez, deseo asesoría y cotización sobre el servicio: '
+            : 'Hola Consulta Mis Inmuebles, deseo asesoría y cotización sobre el servicio: ')
+        . $servicio->name . ' (' . url('detalle-de-servicio', $servicio) . ')'
+    );
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -73,9 +81,10 @@
                 ],
                 'provider' => [
                     '@type' => 'RealEstateAgent',
-                    'name' => 'Consulta Mis Inmuebles S.A.S.',
-                    'url' => 'https://consultamisinmuebles.com/',
-                    'telephone' => '+573203052255',
+                    'name' => $srvChannels['brand'],
+                    'url' => $srvChannels['website_url'],
+                    'telephone' => '+' . $srvChannels['whatsapp_e164'],
+                    'email' => $srvChannels['email'],
                 ],
             ],
             [
@@ -275,9 +284,14 @@
                             </a>
                             <a href="#solicitar-servicio" class="cmi-hero-chip"><i class="fa fa-paper-plane"></i> {{ $p['cta_text'] ?: 'Solicitar Servicio' }}</a>
                             <a href="javascript:void(0)" onclick="display()" class="cmi-hero-chip"><i class="fa fa-print"></i> Imprimir</a>
-                            <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, deseo asesoría y cotización sobre el servicio: ' . $servicio->name . ' (' . url('detalle-de-servicio', $servicio) . ')') }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
-                                <i class="fa fa-whatsapp"></i> Cotizar por WhatsApp
+                            <a href="{{ $srvWaHref }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip cmi-hero-chip-wa">
+                                <i class="fa fa-whatsapp"></i> {{ $isAppraisalSrv ? 'WhatsApp Avalúos (+57 310 867 7862)' : 'Cotizar por WhatsApp' }}
                             </a>
+                            @if($isAppraisalSrv)
+                                <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer" class="cmi-hero-chip">
+                                    <i class="fa fa-globe"></i> www.avaluadorfernandoperez.com
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -350,6 +364,41 @@
                                 <div class="cmi-richtext">
                                     {!! $p['description'] !!}
                                 </div>
+                                @if($isAppraisalSrv)
+                                    <div style="margin-top:18px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,#0f172a 0%,#3b0764 55%,#14532d 100%);color:#ffffff;border:1px solid #d8b4fe;box-shadow:0 10px 26px rgba(15,23,42,.16);">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                                            <div>
+                                                <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(253,224,71,.18);border:1px solid rgba(253,224,71,.45);color:#fde047;font-size:11px;font-weight:800;margin-bottom:5px;">
+                                                    <i class="fa fa-certificate"></i> CANAL OFICIAL DE AVALÚOS CERTIFICADOS R.A.A.
+                                                </span>
+                                                <h3 style="margin:0 !important;padding:0 !important;border:none !important;color:#ffffff !important;font-size:18px !important;font-weight:900 !important;">
+                                                    Avaluador Fernando Pérez · Perito Certificado R.A.A.
+                                                </h3>
+                                            </div>
+                                            <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer"
+                                                style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;background:#fde047;color:#0f172a !important;font-size:12.5px;font-weight:800;text-decoration:none;">
+                                                <i class="fa fa-globe"></i> Visitar www.avaluadorfernandoperez.com
+                                            </a>
+                                        </div>
+                                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                                            <a href="{{ $srvWaHref }}" target="_blank" rel="noopener noreferrer"
+                                                style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;background:rgba(37,211,102,.18);border:1px solid rgba(74,222,128,.45);color:#ffffff !important;text-decoration:none;">
+                                                <i class="fa fa-whatsapp" style="font-size:22px;color:#4ade80;"></i>
+                                                <div><small style="display:block;color:#bbf7d0;font-size:10.5px;font-weight:700;">WHATSAPP DIRECTO AVALÚOS</small><strong style="font-size:14px;">+57 310 867 7862</strong></div>
+                                            </a>
+                                            <a href="mailto:{{ \App\Support\AppraisalContact::EMAIL }}"
+                                                style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#ffffff !important;text-decoration:none;">
+                                                <i class="fa fa-envelope-o" style="font-size:19px;color:#fde047;"></i>
+                                                <div style="min-width:0;"><small style="display:block;color:#e2e8f0;font-size:10.5px;font-weight:700;">CORREO OFICIAL AVALÚOS</small><strong style="font-size:12.5px;word-break:break-all;">avaluadorfernandoperez@gmail.com</strong></div>
+                                            </a>
+                                            <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer"
+                                                style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#ffffff !important;text-decoration:none;">
+                                                <i class="fa fa-external-link" style="font-size:18px;color:#93c5fd;"></i>
+                                                <div style="min-width:0;"><small style="display:block;color:#e2e8f0;font-size:10.5px;font-weight:700;">SITIO WEB ESPECIALIZADO</small><strong style="font-size:12.5px;word-break:break-all;">www.avaluadorfernandoperez.com</strong></div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
                                 @if(!empty($p['target_audience']))
                                     <div style="margin-top:16px;padding:12px 15px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;font-size:13.2px;color:#14532d;">
                                         <strong><i class="fa fa-users"></i> Ideal para:</strong> {{ $p['target_audience'] }}
@@ -470,6 +519,16 @@
                                         <label for="message">Cuéntanos tu caso o necesidad <em style="color:#dc2626;">*</em></label>
                                         <textarea class="form-control" id="message" rows="5" name="message" placeholder="Describe tu inmueble, ciudad y lo que necesitas respecto a {{ $servicio->name }}..." required>{{ old('message') }}</textarea>
                                     </div>
+
+                                    @include('theme.frontoffice.layouts.includes.appointment-scheduler-fields', [
+                                        'formId' => 'form-contact-service',
+                                        'submitBtnId' => 'submitButton',
+                                        'fixedServiceId' => $servicio->id,
+                                        'defaultLocation' => $isAppraisalSrv ? 'otro_lugar' : 'oficina',
+                                        'sectionTitle' => $isAppraisalSrv ? 'Agendar Inspección de Avalúo o Cita (Opcional)' : 'Agendar Cita para este Servicio (Opcional)',
+                                        'sectionSubtitle' => 'En nuestra oficina, en el inmueble/otro lugar o virtual — sin cruces en agenda y con Google Calendar.',
+                                    ])
+
                                     <div class="form-group form-check">
                                         <label class="form-check-label" for="accepted" style="font-weight:normal;cursor:pointer;">
                                             <input type="checkbox" class="form-check-input" id="accepted" name="accepted" required>
@@ -512,11 +571,17 @@
                                 <div style="width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">
                                     <i class="fa fa-whatsapp"></i>
                                 </div>
-                                <h4>Atención Especializada</h4>
-                                <p>¿Prefieres cotizar ahora mismo <strong>{{ $servicio->name }}</strong> con nuestro equipo?</p>
-                                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, deseo asesoría sobre: ' . $servicio->name . ' (' . url('detalle-de-servicio', $servicio) . ')') }}" target="_blank" rel="noopener noreferrer">
-                                    <i class="fa fa-whatsapp"></i> +57 320 305 2255
+                                <h4>{{ $isAppraisalSrv ? 'Avaluador Fernando Pérez R.A.A.' : 'Atención Especializada' }}</h4>
+                                <p>¿Prefieres cotizar ahora mismo <strong>{{ $servicio->name }}</strong> {{ $isAppraisalSrv ? 'directamente con nuestro Perito Avaluador' : 'con nuestro equipo' }}?</p>
+                                <a href="{{ $srvWaHref }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa fa-whatsapp"></i> {{ $srvChannels['whatsapp_display'] }}
                                 </a>
+                                @if($isAppraisalSrv)
+                                    <div style="margin-top:10px;font-size:12px;color:#e2e8f0;line-height:1.55;">
+                                        <div><i class="fa fa-envelope-o" style="color:#fde047;"></i> <a href="mailto:{{ \App\Support\AppraisalContact::EMAIL }}" style="background:none;padding:0;color:#fef08a !important;font-weight:700;">{{ \App\Support\AppraisalContact::EMAIL }}</a></div>
+                                        <div><i class="fa fa-globe" style="color:#86efac;"></i> <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer" style="background:none;padding:0;color:#bbf7d0 !important;font-weight:700;">{{ \App\Support\AppraisalContact::WEBSITE_DISPLAY }}</a></div>
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="cmi-side-box">
@@ -602,8 +667,14 @@
     function onSubmit(token) {
         var form = document.getElementById("form-contact-service");
         if (!form) return;
+        if (typeof window.cmiPubScheduleCanSubmit === 'function' && !window.cmiPubScheduleCanSubmit()) {
+            return;
+        }
         if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
             return;
+        }
+        if (typeof window.cmiPubScheduleOpenGcal === 'function') {
+            window.cmiPubScheduleOpenGcal();
         }
         if (token) {
             var input = form.querySelector('input[name="g-recaptcha-response"]');

@@ -2,6 +2,7 @@
     $__quickSearchItems = [
         // 1. Inicio
         ['title' => 'Dashboard y Analítica', 'cat' => '1 · Inicio', 'icon' => 'dashboard', 'url' => route('backoffice.administracion.show')],
+        ['title' => 'Agenda y Calendario de Visitas / Citas', 'cat' => '1 · Inicio', 'icon' => 'event', 'url' => route('backoffice.agenda.index')],
         ['title' => 'Mis Notificaciones Recibidas', 'cat' => '1 · Inicio', 'icon' => 'inbox', 'url' => route('backoffice.notification.inbox')],
         // 2. Portafolio Inmobiliario
         ['title' => 'Inmuebles (Propiedades)', 'cat' => '2 · Portafolio', 'icon' => 'location_city', 'url' => route('backoffice.property.index')],
@@ -78,6 +79,9 @@
                 </div>
 
                 <div class="cmi-top-quick-actions hide-on-med-and-down">
+                    <a href="{{ route('backoffice.agenda.index') }}" class="cmi-top-pill-btn" title="Calendario de Visitas y Citas">
+                        <i class="material-icons">event</i><span>Agenda</span>
+                    </a>
                     <a href="{{ route('backoffice.property.create') }}" class="cmi-top-pill-btn is-accent" title="Registrar nuevo inmueble">
                         <i class="material-icons">add_circle</i><span>Inmueble</span>
                     </a>

@@ -149,6 +149,17 @@
                                 </div>
                             </div>
 
+                            <div style="margin:14px 0 16px;padding:12px 13px;border-radius:11px;background:linear-gradient(135deg,#faf5ff,#fefce8);border:1px solid #d8b4fe;">
+                                <div style="font-size:11.5px;font-weight:800;color:#581c87;text-transform:uppercase;margin-bottom:6px;">
+                                    <i class="fa fa-certificate"></i> Avalúos Certificados R.A.A.
+                                </div>
+                                <div style="font-size:12.5px;line-height:1.65;color:#1e293b;">
+                                    <div><i class="fa fa-whatsapp" style="color:#16a34a;"></i> <a href="{{ \App\Support\AppraisalContact::whatsappUrl() }}" target="_blank" rel="noopener noreferrer" style="color:#15803d !important;font-weight:800;text-decoration:none;">+57 310 867 7862</a></div>
+                                    <div><i class="fa fa-envelope-o" style="color:#7e22ce;"></i> <a href="mailto:{{ \App\Support\AppraisalContact::EMAIL }}" style="color:#581c87 !important;font-weight:700;text-decoration:none;word-break:break-all;">avaluadorfernandoperez@gmail.com</a></div>
+                                    <div><i class="fa fa-globe" style="color:#1d4ed8;"></i> <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8 !important;font-weight:800;text-decoration:none;">www.avaluadorfernandoperez.com</a></div>
+                                </div>
+                            </div>
+
                             <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Redes Sociales</div>
                             <div class="cmi-social-row">
                                 <a href="https://facebook.com/consultamisinmuebles" target="_blank" rel="noopener noreferrer" class="cmi-social-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
@@ -215,7 +226,9 @@
                                         <select id="service_id" name="service_id" class="form-control cmi-native-select" required>
                                             <option value="" disabled selected>Seleccionar asunto / servicio</option>
                                             @foreach ($services ?? [] as $service)
-                                                <option value="{{ $service->id }}" {{ (string) old('service_id') === (string) $service->id ? 'selected' : '' }}>
+                                                <option value="{{ $service->id }}"
+                                                    data-appraisal="{{ \App\Support\AppraisalContact::isAppraisalService($service) ? '1' : '0' }}"
+                                                    {{ (string) old('service_id') === (string) $service->id ? 'selected' : '' }}>
                                                     {{ $service->id . ' - ' . $service->name }}
                                                 </option>
                                             @endforeach
@@ -224,26 +237,21 @@
                                 </div>
                             </div>
 
-                            <div class="cmi-form-divider">
-                                <i class="fa fa-calendar-check-o"></i> Agendar visita a la inmobiliaria <span style="font-weight:600;color:#475569;">(Opcional)</span>
+                            <div id="cmiContactAppraisalBanner" style="display:none;margin:0 0 14px;padding:12px 15px;border-radius:11px;background:linear-gradient(135deg,#faf5ff,#fefce8);border:1px solid #d8b4fe;color:#4c1d95;font-size:13px;line-height:1.55;">
+                                <strong><i class="fa fa-certificate"></i> Servicio de Avalúos Certificados R.A.A. — Atención Directa con el Avaluador Fernando Pérez:</strong><br>
+                                WhatsApp: <a href="{{ \App\Support\AppraisalContact::whatsappUrl('Hola Avaluador Fernando Pérez, solicito cotización de un Avalúo Certificado desde Contáctanos.') }}" target="_blank" rel="noopener noreferrer" style="color:#15803d;font-weight:800;">+57 310 867 7862</a> ·
+                                Correo: <a href="mailto:avaluadorfernandoperez@gmail.com" style="color:#581c87;font-weight:800;">avaluadorfernandoperez@gmail.com</a> ·
+                                Web: <a href="https://www.avaluadorfernandoperez.com" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:800;">www.avaluadorfernandoperez.com</a>
                             </div>
 
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="date">Fecha</label>
-                                        <input type="date" class="form-control datepicker" id="date"
-                                            name="date" min="{{ date('Y-m-d') }}" value="{{ old('date') }}" autocomplete="off">
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="time">Hora</label>
-                                        <input type="time" class="form-control timepicker" id="time"
-                                            name="time" value="{{ old('time') }}" autocomplete="off">
-                                    </div>
-                                </div>
-                            </div>
+                            @include('theme.frontoffice.layouts.includes.appointment-scheduler-fields', [
+                                'formId' => 'form-contact',
+                                'submitBtnId' => 'submitButton',
+                                'serviceSelectId' => 'service_id',
+                                'defaultLocation' => 'oficina',
+                                'sectionTitle' => 'Agendar Cita (Oficina, Inmueble / Otro Lugar o Virtual)',
+                                'sectionSubtitle' => 'Opcional — validamos en vivo que no se cruce con otra visita o cita y guardamos en Google Calendar.',
+                            ])
 
                             <div class="form-group">
                                 <label for="message">Tu Mensaje <em style="color:#dc2626;">*</em></label>
@@ -310,6 +318,18 @@
 
             document.addEventListener("DOMContentLoaded", function() {
                 setTimeout(restoreSelects, 60);
+                var svcSel = document.getElementById('service_id');
+                var appBan = document.getElementById('cmiContactAppraisalBanner');
+                function toggleAppraisalBanner() {
+                    if (!svcSel || !appBan) return;
+                    var opt = svcSel.options[svcSel.selectedIndex];
+                    var isApp = !!(opt && opt.getAttribute('data-appraisal') === '1');
+                    appBan.style.display = isApp ? 'block' : 'none';
+                }
+                if (svcSel) {
+                    svcSel.addEventListener('change', toggleAppraisalBanner);
+                    toggleAppraisalBanner();
+                }
                 setTimeout(function() {
                     if (typeof sliderCaptcha === 'undefined') return;
                     try {

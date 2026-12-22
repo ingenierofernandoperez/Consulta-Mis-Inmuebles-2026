@@ -237,7 +237,9 @@
                                 $webLink = url('detalle-de-servicio', $srv);
                                 $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) ($srvProfile['subtitle'] ?: $srvProfile['description'])))));
                                 $lawsCount = count($srvProfile['legal_framework'] ?? []);
-                                $waSrvMsg = 'Hola ' . $agencyName . ', vi en el Catálogo 3D el servicio "' . $srv->name . '" (' . $webLink . ') y deseo solicitar información y cotización.';
+                                $srvCh = \App\Support\AppraisalContact::resolveChannels($srv);
+                                $srvWaNum = $srvCh['whatsapp_e164'];
+                                $waSrvMsg = 'Hola ' . ($srvCh['is_appraisal'] ? 'Avaluador Fernando Pérez' : $agencyName) . ', vi en el Catálogo 3D el servicio "' . $srv->name . '" (' . $webLink . ') y deseo solicitar información y cotización.';
                             @endphp
                             <article class="fb-prop-card {{ $isSolo ? 'is-solo' : '' }}">
                                 <div class="fb-prop-media">
@@ -267,6 +269,12 @@
                                         <p class="fb-prop-excerpt">Servicio especializado con acompañamiento técnico, jurídico y comercial adaptado a tus necesidades inmobiliarias.</p>
                                     @endif
 
+                                    @if($srvCh['is_appraisal'])
+                                        <div style="font-size:9.5px;color:#581c87;font-weight:700;margin-bottom:5px;">
+                                            WhatsApp +57 310 867 7862 · avaluadorfernandoperez@gmail.com · www.avaluadorfernandoperez.com
+                                        </div>
+                                    @endif
+
                                     <div class="fb-prop-btns">
                                         <a href="{{ $brochureLink }}" class="fb-mini-btn primary" data-no-flip>
                                             <i class="fa fa-book"></i> Brochure 3D
@@ -274,8 +282,8 @@
                                         <a href="{{ $webLink }}" target="_blank" rel="noopener noreferrer" class="fb-mini-btn outline" data-no-flip>
                                             <i class="fa fa-external-link"></i> Ver Detalle
                                         </a>
-                                        <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode($waSrvMsg) }}" target="_blank" rel="noopener noreferrer" class="fb-mini-btn wa" data-no-flip>
-                                            <i class="fa fa-whatsapp"></i> Cotizar
+                                        <a href="https://wa.me/{{ $srvWaNum }}?text={{ rawurlencode($waSrvMsg) }}" target="_blank" rel="noopener noreferrer" class="fb-mini-btn wa" data-no-flip>
+                                            <i class="fa fa-whatsapp"></i> {{ $srvCh['is_appraisal'] ? '310 867 7862' : 'Cotizar' }}
                                         </a>
                                     </div>
                                 </div>

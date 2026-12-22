@@ -2821,6 +2821,52 @@ class IndexController extends Controller
         return response()->json($result);
     }
 
+    /**
+     * Endpoint JSON público para comprobar disponibilidad en citas de oficina, servicios, avalúos u otro lugar.
+     */
+    public function checkGeneralAvailability(Request $request)
+    {
+        $date = (string) $request->query('date', '');
+        $time = (string) $request->query('time', '');
+        $propertyId = (int) $request->query('property_id', 0);
+        $serviceId = (int) $request->query('service_id', 0);
+        $locationType = (string) $request->query('location_type', 'oficina');
+        $locationAddress = trim((string) $request->query('location_address', ''));
+        $customTitle = trim((string) $request->query('title', ''));
+
+        $property = $propertyId > 0 ? Property::find($propertyId) : null;
+        $service = $serviceId > 0 ? Service::find($serviceId) : null;
+
+        $result = \App\Services\VisitScheduleService::checkGeneralAvailability($property, $date, $time);
+        if (!empty($result['available'])) {
+            if ($property) {
+                $result['calendar_url'] = \App\Services\VisitScheduleService::buildGoogleCalendarUrl(
+                    $property,
+                    (string) $result['date'],
+                    (string) $result['time']
+                );
+            } else {
+                $loc = $locationAddress;
+                if ($loc === '') {
+                    $loc = ($locationType === 'virtual')
+                        ? 'Reunión Virtual (Google Meet / Videollamada)'
+                        : \App\Models\AgendaAppointment::defaultOfficeAddress();
+                }
+                $evTitle = $customTitle !== ''
+                    ? $customTitle
+                    : ($service ? ('Cita: ' . $service->name) : 'Cita en Consulta Mis Inmuebles S.A.S.');
+                $result['calendar_url'] = \App\Services\VisitScheduleService::buildGeneralGoogleCalendarUrl(
+                    $evTitle,
+                    (string) $result['date'],
+                    (string) $result['time'],
+                    $loc,
+                    $service
+                );
+            }
+        }
+        return response()->json($result);
+    }
+
     public function store_agent(Request $request, Index $index, Property $inmueble)
     {
         $shield = \App\Services\FormSpamShield::inspect($request, 'agent', [
@@ -2876,6 +2922,46 @@ class IndexController extends Controller
         Mail::to($recipient)->queue(new MensajeParaAgente($index));
         $index->save();
 
+        // Registrar también en el Calendario Backend (`appointments`) y disparar notificación interna
+        try {
+            $propObjSync = $targetProperty ?: $index->property;
+            if ($index->date && $index->time) {
+                \App\Models\AgendaAppointment::ensureSchemaReady();
+                $normStart = \App\Services\VisitScheduleService::normalizeTime((string) $index->time) ?: '10:00';
+                $endTime = \Carbon\Carbon::createFromFormat('H:i', $normStart)->addMinutes(60)->format('H:i');
+                $apTitle = $propObjSync
+                    ? ('Visita Cód. ' . $propObjSync->code . ' — ' . ucwords(strtolower((string) $index->name)))
+                    : ('Visita Inmueble — ' . ucwords(strtolower((string) $index->name)));
+                $appointment = \App\Models\AgendaAppointment::create([
+                    'code' => \App\Models\AgendaAppointment::generateCode(),
+                    'title' => \Illuminate\Support\Str::limit($apTitle, 210),
+                    'appointment_type' => 'visita_inmueble',
+                    'location_type' => 'inmueble',
+                    'location_address' => $propObjSync ? ($propObjSync->address ?: null) : null,
+                    'appointment_date' => substr((string) $index->date, 0, 10),
+                    'start_time' => $normStart,
+                    'end_time' => $endTime,
+                    'duration_minutes' => 60,
+                    'status' => 'pendiente',
+                    'priority' => 'alta',
+                    'property_id' => $propObjSync ? $propObjSync->id : null,
+                    'agent_id' => $index->agent_id ?: ($propObjSync ? $propObjSync->agent_id : 1),
+                    'client_name' => ucwords(strtolower((string) $index->name)),
+                    'client_phone' => (string) $index->phone,
+                    'client_email' => (string) $index->email,
+                    'source' => 'inmueble',
+                    'index_id' => $index->id,
+                    'notes' => (string) $index->message,
+                    'created_by' => auth()->id() ?: 1,
+                    'active' => 'Si',
+                ]);
+                $appointment->load(['property', 'agent']);
+                $appointment->dispatchInternalNotification('created', auth()->id() ?: 1);
+            }
+        } catch (\Throwable $e) {
+            // No interrumpir flujo público si falla notificación/agenda secundaria
+        }
+
         $propObj = $targetProperty ?: $index->property;
         $propTitle = e(optional($propObj)->title ?? '');
         $propAddress = e(optional($propObj)->address ?? '');
@@ -2925,12 +3011,113 @@ class IndexController extends Controller
             return redirect()->back()->withInput();
         }
 
+        $service = Service::find((int) $request->input('service_id'));
+        $isAppraisal = \App\Support\AppraisalContact::isAppraisalService($service)
+            || \App\Support\AppraisalContact::isAppraisalService($request->input('subject'));
+
+        $reqDate = trim((string) $request->input('date', ''));
+        $reqTime = trim((string) $request->input('time', ''));
+        $locType = in_array($request->input('location_type'), ['oficina', 'otro_lugar', 'virtual', 'inmueble'], true)
+            ? (string) $request->input('location_type')
+            : ($isAppraisal ? 'otro_lugar' : 'oficina');
+        $locAddress = trim((string) $request->input('location_address', ''));
+        if ($locAddress === '') {
+            $locAddress = ($locType === 'virtual')
+                ? 'Reunión Virtual (Google Meet / Videollamada)'
+                : \App\Models\AgendaAppointment::defaultOfficeAddress();
+        }
+
+        // Comprobar cruce de agenda si el visitante eligió fecha y hora para cita
+        if ($reqDate !== '' && $reqTime !== '') {
+            $scheduleCheck = \App\Services\VisitScheduleService::checkGeneralAvailability(null, $reqDate, $reqTime);
+            if (empty($scheduleCheck['available'])) {
+                $sugLabels = array_map(fn($s) => $s['label'], array_slice($scheduleCheck['suggested_slots'] ?? [], 0, 5));
+                $warnHtml = '<div style="text-align:left;font-size:14px;"><p style="margin-bottom:8px;">' . e($scheduleCheck['message']) . '</p>';
+                if (!empty($sugLabels)) {
+                    $warnHtml .= '<p style="margin:0;"><strong>Horarios disponibles para ese día:</strong> ' . e(implode(', ', $sugLabels)) . '.</p>';
+                }
+                $warnHtml .= '</div>';
+                alert()->html('Horario no disponible', $warnHtml, 'warning')->autoClose(18000);
+                return redirect()->back()->withInput();
+            }
+        }
+
         $request->merge(['address_ip' => $request->ip()]);
 
         $index = $index->store($request);
-        Mail::to('consultamisinmuebles@gmail.com')->queue(new MensajeParaAgencia($index));
+        $mailTo = $isAppraisal ? \App\Support\AppraisalContact::EMAIL : 'consultamisinmuebles@gmail.com';
+        Mail::to($mailTo)->queue(new MensajeParaAgencia($index));
         $index->save();
-        alert()->success('Éxito','Hola '.ucwords(strtolower($index->name)).'!, tu mensaje se ha enviado con éxito. Gracias por escribirnos!');
+
+        // Sincronizar cita con el Calendario Backend + Notificación interna
+        $gcalLink = null;
+        if ($reqDate !== '' && $reqTime !== '') {
+            try {
+                \App\Models\AgendaAppointment::ensureSchemaReady();
+                $normStart = \App\Services\VisitScheduleService::normalizeTime($reqTime) ?: '10:00';
+                $endTime = \Carbon\Carbon::createFromFormat('H:i', $normStart)->addMinutes(60)->format('H:i');
+                $appType = $isAppraisal
+                    ? 'avaluo_inspeccion'
+                    : ($locType === 'virtual' ? 'cita_virtual' : ($locType === 'otro_lugar' ? 'cita_otro_lugar' : 'cita_oficina'));
+                $apTitle = ($service ? $service->name : 'Servicio Inmobiliario') . ' — ' . ucwords(strtolower((string) $index->name));
+
+                $appointment = \App\Models\AgendaAppointment::create([
+                    'code' => \App\Models\AgendaAppointment::generateCode(),
+                    'title' => \Illuminate\Support\Str::limit($apTitle, 210),
+                    'appointment_type' => $appType,
+                    'location_type' => $locType,
+                    'location_address' => $locAddress,
+                    'appointment_date' => substr($reqDate, 0, 10),
+                    'start_time' => $normStart,
+                    'end_time' => $endTime,
+                    'duration_minutes' => 60,
+                    'status' => 'pendiente',
+                    'priority' => $isAppraisal ? 'alta' : 'normal',
+                    'service_id' => $service ? $service->id : null,
+                    'agent_id' => 1,
+                    'client_name' => ucwords(strtolower((string) $index->name)),
+                    'client_phone' => (string) $index->phone,
+                    'client_email' => (string) $index->email,
+                    'source' => 'servicio',
+                    'index_id' => $index->id,
+                    'notes' => (string) $index->message,
+                    'created_by' => auth()->id() ?: 1,
+                    'active' => 'Si',
+                ]);
+                $appointment->load(['service', 'agent']);
+                $appointment->dispatchInternalNotification('created', auth()->id() ?: 1);
+                $gcalLink = $appointment->googleCalendarUrl();
+            } catch (\Throwable $e) {
+                $gcalLink = \App\Services\VisitScheduleService::buildGeneralGoogleCalendarUrl(
+                    'Cita: ' . ($service ? $service->name : 'Servicio'),
+                    $reqDate,
+                    $reqTime,
+                    $locAddress,
+                    $service
+                );
+            }
+        }
+
+        $html = '<div style="text-align:left;font-size:14px;">'
+            . '<p>Hola <strong>' . e(ucwords(strtolower($index->name))) . '</strong>, recibimos tu solicitud para <strong>' . e($service ? $service->name : 'nuestro servicio') . '</strong>.</p>';
+        if ($reqDate !== '' && $reqTime !== '') {
+            $html .= '<p><strong>Cita agendada:</strong> ' . e($reqDate) . ' a las ' . e($reqTime) . '<br><strong>Lugar:</strong> ' . e($locAddress) . '</p>';
+        }
+        if ($gcalLink) {
+            $html .= '<p><a href="' . e($gcalLink) . '" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;background:#1b5e20;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:700;">📅 Abrir / Confirmar en Google Calendar</a></p>';
+        }
+        if ($isAppraisal) {
+            $waApp = \App\Support\AppraisalContact::whatsappUrl('Hola Avaluador Fernando Pérez, acabo de solicitar un Avalúo Certificado desde el portal web.');
+            $html .= '<div style="margin-top:10px;padding:10px 12px;background:#faf5ff;border:1px solid #d8b4fe;border-radius:8px;font-size:13px;">'
+                . '<strong>Atención Directa Avalúos Certificados R.A.A.:</strong><br>'
+                . 'WhatsApp: <a href="' . e($waApp) . '" target="_blank" style="color:#15803d;font-weight:800;">' . \App\Support\AppraisalContact::WHATSAPP_DISPLAY . '</a> · '
+                . 'Correo: <strong>' . \App\Support\AppraisalContact::EMAIL . '</strong><br>'
+                . 'Web: <a href="' . \App\Support\AppraisalContact::WEBSITE_URL . '" target="_blank" style="color:#1d4ed8;font-weight:800;">' . \App\Support\AppraisalContact::WEBSITE_DISPLAY . '</a>'
+                . '</div>';
+        }
+        $html .= '</div>';
+
+        alert()->html('¡Solicitud Enviada con Éxito!', $html, 'success')->autoClose(45000);
         return redirect()->back();
     }
 
@@ -3024,14 +3211,115 @@ class IndexController extends Controller
             return redirect()->back()->withInput();
         }
 
+        $service = Service::find((int) $request->input('service_id'));
+        $isAppraisal = \App\Support\AppraisalContact::isAppraisalService($service)
+            || \App\Support\AppraisalContact::isAppraisalService($request->input('subject'));
+
+        $reqDate = trim((string) $request->input('date', ''));
+        $reqTime = trim((string) $request->input('time', ''));
+        $locType = in_array($request->input('location_type'), ['oficina', 'otro_lugar', 'virtual'], true)
+            ? (string) $request->input('location_type')
+            : 'oficina';
+        $locAddress = trim((string) $request->input('location_address', ''));
+        if ($locAddress === '') {
+            $locAddress = ($locType === 'virtual')
+                ? 'Reunión Virtual (Google Meet / Videollamada)'
+                : \App\Models\AgendaAppointment::defaultOfficeAddress();
+        }
+
+        // Comprobar disponibilidad de agenda si el visitante eligió fecha y hora
+        if ($reqDate !== '' && $reqTime !== '') {
+            $scheduleCheck = \App\Services\VisitScheduleService::checkGeneralAvailability(null, $reqDate, $reqTime);
+            if (empty($scheduleCheck['available'])) {
+                $sugLabels = array_map(fn($s) => $s['label'], array_slice($scheduleCheck['suggested_slots'] ?? [], 0, 5));
+                $warnHtml = '<div style="text-align:left;font-size:14px;"><p style="margin-bottom:8px;">' . e($scheduleCheck['message']) . '</p>';
+                if (!empty($sugLabels)) {
+                    $warnHtml .= '<p style="margin:0;"><strong>Horarios disponibles para ese día:</strong> ' . e(implode(', ', $sugLabels)) . '.</p>';
+                }
+                $warnHtml .= '</div>';
+                alert()->html('Horario no disponible', $warnHtml, 'warning')->autoClose(18000);
+                return redirect()->back()->withInput();
+            }
+        }
+
         // Nunca confiar en IP enviada por el navegador
         $request->merge(['address_ip' => $request->ip()]);
 
         $index = $index->store($request);
-        // IMPORTANTE: Enviar SOLO a la agencia (nunca al email ingresado por el visitante para evitar relay/phishing)
-        Mail::to('consultamisinmuebles@gmail.com')->queue(new MensajeDeContacto($index));
+        // IMPORTANTE: Enviar SOLO a la agencia (o al correo oficial del avaluador si es Avalúo Certificado)
+        $mailTo = $isAppraisal ? \App\Support\AppraisalContact::EMAIL : 'consultamisinmuebles@gmail.com';
+        Mail::to($mailTo)->queue(new MensajeDeContacto($index));
         $index->save();
-        alert()->success('Éxito','Hola '.ucwords(strtolower($index->name)).'!, tu mensaje se ha enviado con éxito. Gracias por escribirnos!');
+
+        // Sincronizar cita con el Calendario Backend + Notificación interna
+        $gcalLink = null;
+        if ($reqDate !== '' && $reqTime !== '') {
+            try {
+                \App\Models\AgendaAppointment::ensureSchemaReady();
+                $normStart = \App\Services\VisitScheduleService::normalizeTime($reqTime) ?: '10:00';
+                $endTime = \Carbon\Carbon::createFromFormat('H:i', $normStart)->addMinutes(60)->format('H:i');
+                $appType = $isAppraisal
+                    ? 'avaluo_inspeccion'
+                    : ($locType === 'virtual' ? 'cita_virtual' : ($locType === 'otro_lugar' ? 'cita_otro_lugar' : 'cita_oficina'));
+                $apTitle = ($service ? ($service->name . ' — ') : 'Cita Contacto — ') . ucwords(strtolower((string) $index->name));
+
+                $appointment = \App\Models\AgendaAppointment::create([
+                    'code' => \App\Models\AgendaAppointment::generateCode(),
+                    'title' => \Illuminate\Support\Str::limit($apTitle, 210),
+                    'appointment_type' => $appType,
+                    'location_type' => $locType,
+                    'location_address' => $locAddress,
+                    'appointment_date' => substr($reqDate, 0, 10),
+                    'start_time' => $normStart,
+                    'end_time' => $endTime,
+                    'duration_minutes' => 60,
+                    'status' => 'pendiente',
+                    'priority' => $isAppraisal ? 'alta' : 'normal',
+                    'service_id' => $service ? $service->id : null,
+                    'agent_id' => 1,
+                    'client_name' => ucwords(strtolower((string) $index->name)),
+                    'client_phone' => (string) $index->phone,
+                    'client_email' => (string) $index->email,
+                    'source' => 'contactanos',
+                    'index_id' => $index->id,
+                    'notes' => (string) $index->message,
+                    'created_by' => auth()->id() ?: 1,
+                    'active' => 'Si',
+                ]);
+                $appointment->load(['service', 'agent']);
+                $appointment->dispatchInternalNotification('created', auth()->id() ?: 1);
+                $gcalLink = $appointment->googleCalendarUrl();
+            } catch (\Throwable $e) {
+                $gcalLink = \App\Services\VisitScheduleService::buildGeneralGoogleCalendarUrl(
+                    'Cita: ' . ($service ? $service->name : 'Consulta Mis Inmuebles'),
+                    $reqDate,
+                    $reqTime,
+                    $locAddress,
+                    $service
+                );
+            }
+        }
+
+        $html = '<div style="text-align:left;font-size:14px;">'
+            . '<p>Hola <strong>' . e(ucwords(strtolower($index->name))) . '</strong>, tu mensaje se ha enviado con éxito. ¡Gracias por escribirnos!</p>';
+        if ($reqDate !== '' && $reqTime !== '') {
+            $html .= '<p><strong>Cita agendada:</strong> ' . e($reqDate) . ' a las ' . e($reqTime) . '<br><strong>Lugar:</strong> ' . e($locAddress) . '</p>';
+        }
+        if ($gcalLink) {
+            $html .= '<p><a href="' . e($gcalLink) . '" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;background:#1b5e20;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:700;">📅 Abrir / Confirmar en Google Calendar</a></p>';
+        }
+        if ($isAppraisal) {
+            $waApp = \App\Support\AppraisalContact::whatsappUrl('Hola Avaluador Fernando Pérez, acabo de enviar una solicitud de Avalúo Certificado desde Contáctanos.');
+            $html .= '<div style="margin-top:10px;padding:10px 12px;background:#faf5ff;border:1px solid #d8b4fe;border-radius:8px;font-size:13px;">'
+                . '<strong>Canal Directo Avalúos Certificados R.A.A.:</strong><br>'
+                . 'WhatsApp: <a href="' . e($waApp) . '" target="_blank" style="color:#15803d;font-weight:800;">' . \App\Support\AppraisalContact::WHATSAPP_DISPLAY . '</a> · '
+                . 'Correo: <strong>' . \App\Support\AppraisalContact::EMAIL . '</strong><br>'
+                . 'Web: <a href="' . \App\Support\AppraisalContact::WEBSITE_URL . '" target="_blank" style="color:#1d4ed8;font-weight:800;">' . \App\Support\AppraisalContact::WEBSITE_DISPLAY . '</a>'
+                . '</div>';
+        }
+        $html .= '</div>';
+
+        alert()->html('¡Mensaje Enviado con Éxito!', $html, 'success')->autoClose(45000);
         return redirect()->back();
     }
     public function pqrsf()

@@ -13,8 +13,15 @@
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Nombres:</span> <span style="color:black !important;">{{ ucwords(strtolower($index->name)) }}</span><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Celular:</span> <span style="color:black !important;">{{ $index->phone }}</span><br /></li>
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Email:</span> <span style="color:black !important;"><a href="mailto:{{ $index->email }}" target="_blank">{{ $index->email }}</a></span><br /></li>
-        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Servicio:</span> <span style="color:black !important;">{{ $index->service->name }}</span><br /><br /></li>
+        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Servicio:</span> <span style="color:black !important;">{{ optional($index->service)->name ?? 'Servicio Inmobiliario' }}</span><br /><br /></li>
+        @if(!empty($index->date) || !empty($index->time))
+        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Fecha Cita:</span> <span style="color:black !important;">{{ $index->date }}</span><br /></li>
+        <li><span style="color:#6EB04F !important; font-weight:bold !important;">Hora Cita:</span> <span style="color:black !important;">{{ $index->time }}</span><br /><br /></li>
+        @endif
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Mensaje:</span> <span style="color:black !important;">{{ $index->message }}</span><br /><br /></li>
+        @if(!empty($isAppraisal))
+        <li><span style="color:#7e22ce !important; font-weight:bold !important;">Canal Oficial Avalúos Certificados R.A.A.:</span> <span style="color:black !important;">WhatsApp +57 310 867 7862 · avaluadorfernandoperez@gmail.com · <a href="https://www.avaluadorfernandoperez.com" target="_blank">www.avaluadorfernandoperez.com</a></span><br /><br /></li>
+        @endif
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Ip:</span> <span style="color:black !important;"><a href="https://{{ $index->address_ip }}" target="_blank" rel="nofollow">{{ $index->address_ip }}</a></span><br /><br /></li>
     </ul>
 <div>&nbsp;</div>

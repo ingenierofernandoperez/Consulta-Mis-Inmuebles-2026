@@ -37,8 +37,11 @@
     $stepsList = $srvProfile['process_steps'] ?? [];
     $deliverablesList = $srvProfile['deliverables'] ?? [];
 
-    $waNumber = '573203052255';
-    $waMsg = 'Hola ' . $agencyName . ', revisé el Brochure 3D del servicio "' . $servicio->name . '" (' . $brochureUrl . ') y deseo solicitar información y cotización.';
+    $fbChannels = \App\Support\AppraisalContact::resolveChannels($servicio);
+    $fbIsAppraisal = !empty($fbChannels['is_appraisal']);
+    $waNumber = $fbChannels['whatsapp_e164'];
+    $waDisplay = $fbChannels['whatsapp_display'];
+    $waMsg = 'Hola ' . ($fbIsAppraisal ? 'Avaluador Fernando Pérez' : $agencyName) . ', revisé el Brochure 3D del servicio "' . $servicio->name . '" (' . $brochureUrl . ') y deseo solicitar información y cotización.';
     $totalPages = 4; // Portada (1) + Alcance y Detalle (2) + Proceso y Otros Servicios (3) + Contraportada (4) => Siempre PAR
 @endphp
 
@@ -275,8 +278,13 @@
 
             <div class="fb-back-actions">
                 <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode($waMsg) }}" target="_blank" rel="noopener noreferrer" class="fb-back-btn wa" data-no-flip>
-                    <i class="fa fa-whatsapp"></i> Cotizar por WhatsApp (+57 320 305 2255)
+                    <i class="fa fa-whatsapp"></i> Cotizar por WhatsApp ({{ $waDisplay }})
                 </a>
+                @if($fbIsAppraisal)
+                    <a href="{{ \App\Support\AppraisalContact::WEBSITE_URL }}" target="_blank" rel="noopener noreferrer" class="fb-back-btn outline" data-no-flip>
+                        <i class="fa fa-globe"></i> Visitar {{ \App\Support\AppraisalContact::WEBSITE_DISPLAY }}
+                    </a>
+                @endif
                 <a href="{{ $webDetailUrl }}#solicitar-servicio" class="fb-back-btn primary" data-no-flip>
                     <i class="fa fa-paper-plane"></i> Solicitar Servicio en Web
                 </a>
@@ -290,9 +298,9 @@
             </button>
 
             <div class="fb-back-meta">
-                <strong>{{ $agencyName }}</strong> · NIT: 901575056-8<br>
+                <strong>{{ $fbIsAppraisal ? \App\Support\AppraisalContact::BRAND_NAME : $agencyName }}</strong> · NIT: 901575056-8<br>
                 Cra 3 # 8-39 Edificio El Escorial Of. T6, Barrio La Pola · Ibagué, Tolima<br>
-                info@consultamisinmuebles.com · www.consultamisinmuebles.com
+                {{ $fbChannels['email'] }} · {{ $fbChannels['website_display'] }}
             </div>
         </div>
     </div>

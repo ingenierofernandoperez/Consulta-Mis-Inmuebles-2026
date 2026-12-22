@@ -110,7 +110,13 @@
         }
     } elseif ((request()->routeIs('frontoffice.detalle-de-servicio.show') || request()->is('*detalle-de-servicio/*')) && $__waService) {
         $__waContextType = 'servicio';
-        $__waGreeting = "Hola {$__waBrand}, solicito información sobre este servicio:";
+        $__waIsAppraisal = \App\Support\AppraisalContact::isAppraisalService($__waService);
+        if ($__waIsAppraisal) {
+            $__waPhone = \App\Support\AppraisalContact::WHATSAPP_E164;
+            $__waGreeting = 'Hola Avaluador Fernando Pérez, solicito asesoría y cotización de Avalúos Certificados R.A.A.:';
+        } else {
+            $__waGreeting = "Hola {$__waBrand}, solicito información sobre este servicio:";
+        }
         $__waSvcLine = $__waCleanText($__waService->name, 80);
         $__waSvcType = $__waCleanText(optional($__waService->type_service)->name, 40);
         if ($__waSvcType !== '' && strcasecmp($__waSvcType, $__waSvcLine) !== 0) {
@@ -122,6 +128,9 @@
         }
         if ($__waSvcLine !== '') {
             $__waDetails[] = '*Servicio:* ' . $__waSvcLine;
+        }
+        if ($__waIsAppraisal) {
+            $__waDetails[] = '*Web Avalúos:* ' . \App\Support\AppraisalContact::WEBSITE_DISPLAY;
         }
     } elseif ((request()->routeIs('frontoffice.detalle-de-enser.show') || request()->is('*detalle-de-enser/*')) && $__waProduct) {
         $__waContextType = 'enser';

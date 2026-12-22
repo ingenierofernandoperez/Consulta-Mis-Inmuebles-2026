@@ -32,6 +32,7 @@ use App\Http\Controllers\DigitalSignatureController;
 use App\Http\Controllers\EntityController;
 use App\Http\Controllers\FormatController;
 use App\Http\Controllers\GenderController;
+use App\Http\Controllers\AgendaAppointmentController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IndexController;
@@ -211,6 +212,9 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('detalle-de-inmueble/{property}', [IndexController::class, 'show_property'])->name('detalle-de-inmueble.show');
     Route::get('detalle-de-inmueble/{property}/disponibilidad', [IndexController::class, 'checkVisitAvailability'])
         ->name('detalle-de-inmueble.availability')
+        ->middleware('throttle:60,1');
+    Route::get('agenda/disponibilidad', [IndexController::class, 'checkGeneralAvailability'])
+        ->name('agenda.availability')
         ->middleware('throttle:60,1');
     Route::get('detalle-de-inmueble/{property}/inmueble', [IndexController::class, 'technicalSheet'])->name('detalle-de-inmueble.inmueble');
     Route::post('detalle-de-inmueble/{property}', [IndexController::class, 'store_agent'])
@@ -1385,6 +1389,19 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('message/{message}/show', [MessageController::class, 'show'])->name('message.show');
     Route::delete('message/{message}/destroy', [MessageController::class, 'destroy'])->name('message.destroy');
 // NOTIFICATION
+    // AGENDA / CALENDARIO DE VISITAS Y CITAS (OFICINA, INMUEBLES, AVALÚOS, OTRO LUGAR)
+    Route::get('agenda', [AgendaAppointmentController::class, 'index'])->name('agenda.index');
+    Route::get('agenda/events', [AgendaAppointmentController::class, 'events'])->name('agenda.events');
+    Route::get('agenda/check-availability', [AgendaAppointmentController::class, 'checkAvailability'])->name('agenda.availability');
+    Route::get('agenda/restore', [AgendaAppointmentController::class, 'restore'])->name('agenda.restore');
+    Route::post('agenda_make_restore/{id?}', [AgendaAppointmentController::class, 'make_restore'])->name('agenda.make_restore');
+    Route::delete('agenda/{id}/force-delete', [AgendaAppointmentController::class, 'force_delete'])->where('id', '[0-9]+')->name('agenda.force_delete');
+    Route::post('agenda', [AgendaAppointmentController::class, 'store'])->name('agenda.store');
+    Route::get('agenda/{id}', [AgendaAppointmentController::class, 'show'])->where('id', '[0-9]+')->name('agenda.show');
+    Route::put('agenda/{id}', [AgendaAppointmentController::class, 'update'])->where('id', '[0-9]+')->name('agenda.update');
+    Route::post('agenda/{id}/status', [AgendaAppointmentController::class, 'updateStatus'])->where('id', '[0-9]+')->name('agenda.status');
+    Route::delete('agenda/{id}', [AgendaAppointmentController::class, 'destroy'])->where('id', '[0-9]+')->name('agenda.destroy');
+
     Route::get('notification/inbox', [NotificationController::class, 'inbox'])->name('notification.inbox');
     Route::post('notification/run-migration', [NotificationController::class, 'runMigration'])->name('notification.run_migration');
     Route::get('notification/restore', [NotificationController::class, 'restore'])->name('notification.restore');

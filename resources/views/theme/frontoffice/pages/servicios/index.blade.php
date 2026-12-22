@@ -232,6 +232,23 @@
                                             <span><i class="fa fa-clock-o"></i> {{ \Illuminate\Support\Str::limit($p['estimated_time'], 34) }}</span>
                                         </div>
 
+                                        @php
+                                            $cardChannels = \App\Support\AppraisalContact::resolveChannels($service);
+                                            $cardIsAppraisal = !empty($cardChannels['is_appraisal']);
+                                            $cardWaHref = 'https://wa.me/' . $cardChannels['whatsapp_e164'] . '?text=' . rawurlencode(
+                                                ($cardIsAppraisal ? 'Hola Avaluador Fernando Pérez, me interesa el servicio: ' : 'Hola Consulta Mis Inmuebles, me interesa el servicio: ')
+                                                . $service->name . ' (' . url('detalle-de-servicio/' . $service->slug) . ')'
+                                            );
+                                        @endphp
+                                        @if($cardIsAppraisal)
+                                            <div style="margin-bottom:12px;padding:8px 10px;border-radius:9px;background:#faf5ff;border:1px solid #d8b4fe;font-size:11.5px;color:#4c1d95;line-height:1.5;">
+                                                <strong><i class="fa fa-certificate"></i> Contacto Directo Avalúos:</strong>
+                                                <a href="{{ $cardWaHref }}" target="_blank" rel="noopener noreferrer" style="color:#15803d;font-weight:800;">+57 310 867 7862</a> ·
+                                                <a href="mailto:avaluadorfernandoperez@gmail.com" style="color:#581c87;font-weight:700;">avaluadorfernandoperez@gmail.com</a> ·
+                                                <a href="https://www.avaluadorfernandoperez.com" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:800;">www.avaluadorfernandoperez.com</a>
+                                            </div>
+                                        @endif
+
                                         <div class="cmi-ed-actions">
                                             <a href="{{ url('detalle-de-servicio/' . $service->slug) }}" class="cmi-btn-emerald">
                                                 Ver marco legal y detalle <i class="fa fa-arrow-right"></i>
@@ -241,9 +258,9 @@
                                                     style="background:#fefce8;border-color:#fde047;color:#854d0e !important;">
                                                     <i class="fa fa-book"></i> 3D
                                                 </a>
-                                                <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles, me interesa el servicio: ' . $service->name . ' (' . url('detalle-de-servicio/' . $service->slug) . ')') }}"
+                                                <a href="{{ $cardWaHref }}"
                                                     target="_blank" rel="noopener noreferrer" class="cmi-btn-wa-soft">
-                                                    <i class="fa fa-whatsapp"></i> Cotizar
+                                                    <i class="fa fa-whatsapp"></i> {{ $cardIsAppraisal ? '310 867 7862' : 'Cotizar' }}
                                                 </a>
                                             </div>
                                         </div>

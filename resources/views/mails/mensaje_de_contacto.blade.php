@@ -20,6 +20,9 @@
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Hora:</span> <span style="color:black !important;">{{ $index->time }}</span><br /><br /></li>
         @endif
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Tipo:</span> <span style="color:black !important;">{{ $index->subject }}</span><br /></li>
+        @if(!empty($isAppraisal))
+        <li><span style="color:#7e22ce !important; font-weight:bold !important;">Canal Oficial Avalúos Certificados R.A.A.:</span> <span style="color:black !important;">WhatsApp +57 310 867 7862 · avaluadorfernandoperez@gmail.com · <a href="https://www.avaluadorfernandoperez.com" target="_blank">www.avaluadorfernandoperez.com</a></span><br /><br /></li>
+        @endif
         <li><span style="color:#6EB04F !important; font-weight:bold !important;">Ip:</span> <span style="color:black !important;">{{ $index->address_ip }}</span><br /><br /></li>
     </ul>
     <div>&nbsp;</div>
