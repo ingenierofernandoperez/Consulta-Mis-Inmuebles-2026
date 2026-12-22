@@ -148,19 +148,26 @@ class GoogleReviewsService
             ];
         }
 
-        // Intento 1: Google Places API (New v1)
+        // Sincronización exclusivamente por Google Places API (New v1) — la API Legacy fue descontinuada por Google
         $fetched = self::fetchViaPlacesNewV1($placeId, $apiKey);
 
-        // Intento 2 (fallback): Google Places API (Legacy Details)
-        if (!$fetched['ok']) {
-            $legacy = self::fetchViaPlacesLegacy($placeId, $apiKey);
-            if ($legacy['ok']) {
-                $fetched = $legacy;
-            } else {
-                $errMsg = $legacy['message'] ?: $fetched['message'];
-                self::saveConfig(['last_sync_status' => 'Error: ' . $errMsg]);
-                return ['ok' => false, 'message' => $errMsg];
+        // Si el Place ID devolvió NOT_FOUND o inválido, intentar localizar el negocio automáticamente vía Text Search (New v1)
+        if (!$fetched['ok'] && in_array($fetched['error_code'] ?? '', ['NOT_FOUND', 'PLACE_ID_INVALID'], true)) {
+            $bySearch = self::fetchViaPlacesSearchTextNewV1($cfg['business_name'] . ' Ibagué Tolima Colombia', $apiKey);
+            if ($bySearch['ok']) {
+                $fetched = $bySearch;
+                if (!empty($bySearch['place_id'])) {
+                    $placeId = $bySearch['place_id'];
+                }
             }
+        }
+
+        if (!$fetched['ok']) {
+            $errMsg = $fetched['message'] ?: 'Error desconocido consultando Google Places API (New v1).';
+            self::saveConfig([
+                'last_sync_status' => 'Error: ' . $errMsg,
+            ]);
+            return ['ok' => false, 'message' => $errMsg];
         }
 
         $stats = self::upsertNormalizedReviews($fetched['reviews'], $cfg);
@@ -519,15 +526,23 @@ class GoogleReviewsService
     private static function fetchViaPlacesNewV1(string $placeId, string $apiKey): array
     {
         $url = 'https://places.googleapis.com/v1/places/' . rawurlencode($placeId) . '?languageCode=es';
+        $siteOrigin = rtrim((string) config('app.url', 'https://consultamisinmuebles.com'), '/');
+        if ($siteOrigin === '' || stripos($siteOrigin, 'localhost') !== false || stripos($siteOrigin, '127.0.0.1') !== false) {
+            $siteOrigin = 'https://consultamisinmuebles.com';
+        }
+
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 15,
+            CURLOPT_TIMEOUT => 20,
             CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_REFERER => $siteOrigin . '/',
             CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
                 'X-Goog-Api-Key: ' . $apiKey,
-                'X-Goog-FieldMask: displayName,rating,userRatingCount,googleMapsUri,reviews',
+                'X-Goog-FieldMask: id,displayName,rating,userRatingCount,googleMapsUri,reviews',
                 'Accept: application/json',
+                'Origin: ' . $siteOrigin,
             ],
         ]);
         $body = (string) curl_exec($ch);
@@ -536,16 +551,70 @@ class GoogleReviewsService
         curl_close($ch);
 
         if ($code !== 200 || $body === '') {
-            $decoded = json_decode($body, true);
-            $apiErr = $decoded['error']['message'] ?? ($err ?: "HTTP {$code}");
-            return ['ok' => false, 'message' => 'Places API v1: ' . $apiErr];
+            return self::formatPlacesV1Error($code, $body, $err);
         }
 
         $data = json_decode($body, true);
         if (!is_array($data)) {
-            return ['ok' => false, 'message' => 'Respuesta JSON inválida desde Places API v1.'];
+            return ['ok' => false, 'error_code' => 'INVALID_JSON', 'message' => 'Respuesta JSON inválida desde Google Places API (New v1).'];
         }
 
+        return self::parsePlacesV1PlaceObject($data, 'Places API (New v1)');
+    }
+
+    /**
+     * Búsqueda automática de negocio y reseñas usando Google Places API (New v1) Text Search
+     * como respaldo cuando el Place ID guardado necesite actualizarse.
+     */
+    private static function fetchViaPlacesSearchTextNewV1(string $textQuery, string $apiKey): array
+    {
+        $siteOrigin = rtrim((string) config('app.url', 'https://consultamisinmuebles.com'), '/');
+        if ($siteOrigin === '' || stripos($siteOrigin, 'localhost') !== false || stripos($siteOrigin, '127.0.0.1') !== false) {
+            $siteOrigin = 'https://consultamisinmuebles.com';
+        }
+
+        $payload = json_encode([
+            'textQuery' => trim($textQuery),
+            'languageCode' => 'es',
+            'maxResultCount' => 1,
+        ], JSON_UNESCAPED_UNICODE);
+
+        $ch = curl_init('https://places.googleapis.com/v1/places:searchText');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_REFERER => $siteOrigin . '/',
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'X-Goog-Api-Key: ' . $apiKey,
+                'X-Goog-FieldMask: places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.reviews',
+                'Accept: application/json',
+                'Origin: ' . $siteOrigin,
+            ],
+        ]);
+        $body = (string) curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($code !== 200 || $body === '') {
+            return self::formatPlacesV1Error($code, $body, $err);
+        }
+
+        $data = json_decode($body, true);
+        $place = is_array($data['places'][0] ?? null) ? $data['places'][0] : null;
+        if (!$place) {
+            return ['ok' => false, 'error_code' => 'NOT_FOUND', 'message' => 'No se encontró el perfil del negocio en Google Places API (New v1).'];
+        }
+
+        return self::parsePlacesV1PlaceObject($place, 'Places API (New v1 · Search)');
+    }
+
+    private static function parsePlacesV1PlaceObject(array $data, string $apiVersion): array
+    {
         $reviews = [];
         foreach (($data['reviews'] ?? []) as $rev) {
             $author = trim((string) ($rev['authorAttribution']['displayName'] ?? 'Cliente Google'));
@@ -574,7 +643,8 @@ class GoogleReviewsService
 
         return [
             'ok' => true,
-            'api_version' => 'Places API New v1',
+            'api_version' => $apiVersion,
+            'place_id' => $data['id'] ?? null,
             'business_name' => $data['displayName']['text'] ?? null,
             'rating' => isset($data['rating']) ? (float) $data['rating'] : null,
             'total_reviews' => isset($data['userRatingCount']) ? (int) $data['userRatingCount'] : null,
@@ -583,68 +653,74 @@ class GoogleReviewsService
         ];
     }
 
-    private static function fetchViaPlacesLegacy(string $placeId, string $apiKey): array
+    private static function formatPlacesV1Error(int $httpCode, string $body, string $curlErr): array
     {
-        $url = 'https://maps.googleapis.com/maps/api/place/details/json?' . http_build_query([
-            'place_id' => $placeId,
-            'fields' => 'name,rating,user_ratings_total,reviews,url',
-            'language' => 'es',
-            'reviews_sort' => 'newest',
-            'key' => $apiKey,
-        ]);
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 15,
-            CURLOPT_SSL_VERIFYPEER => false,
-        ]);
-        $body = (string) curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
+        $decoded = json_decode($body, true);
+        $rawMsg = trim((string) ($decoded['error']['message'] ?? ($curlErr ?: "HTTP {$httpCode}")));
+        $status = strtoupper((string) ($decoded['error']['status'] ?? ''));
+        $reason = '';
 
-        if ($code !== 200 || $body === '') {
-            return ['ok' => false, 'message' => 'Places API Legacy: ' . ($err ?: "HTTP {$code}")];
-        }
-
-        $data = json_decode($body, true);
-        if (!is_array($data) || ($data['status'] ?? '') !== 'OK') {
-            $status = $data['status'] ?? 'UNKNOWN';
-            $msg = $data['error_message'] ?? $status;
-            return ['ok' => false, 'message' => 'Google Places API (' . $status . '): ' . $msg];
-        }
-
-        $res = $data['result'] ?? [];
-        $reviews = [];
-        foreach (($res['reviews'] ?? []) as $rev) {
-            $author = trim((string) ($rev['author_name'] ?? 'Cliente Google'));
-            $comment = trim((string) ($rev['text'] ?? ''));
-            if ($comment === '') {
-                $comment = 'Calificación verificada en Google (' . (int) ($rev['rating'] ?? 5) . '/5 estrellas).';
+        foreach (($decoded['error']['details'] ?? []) as $det) {
+            if (!empty($det['reason'])) {
+                $reason = strtoupper((string) $det['reason']);
+                break;
             }
-            $reviewedAt = !empty($rev['time']) && is_numeric($rev['time'])
-                ? Carbon::createFromTimestamp((int) $rev['time'])
-                : null;
-            $reviews[] = [
-                'google_review_id' => self::makeStableReviewId((string) (($rev['author_url'] ?? '') . '|' . ($rev['time'] ?? '')), $author, $comment),
-                'author_name' => $author,
-                'author_photo' => $rev['profile_photo_url'] ?? null,
-                'author_url' => $rev['author_url'] ?? null,
-                'rating' => max(1, min(5, (int) ($rev['rating'] ?? 5))),
-                'comment' => $comment,
-                'relative_time_description' => $rev['relative_time_description'] ?? null,
-                'reviewed_at' => $reviewedAt,
+        }
+
+        if ($reason === 'SERVICE_DISABLED' || stripos($rawMsg, 'has not been used in project') !== false || stripos($rawMsg, 'is disabled') !== false) {
+            return [
+                'ok' => false,
+                'error_code' => 'SERVICE_DISABLED',
+                'message' => 'Places API (New) aún no está habilitada en tu proyecto de Google Cloud. Habilítala en https://console.cloud.google.com/apis/library/places.googleapis.com, espera 1 minuto y vuelve a pulsar "Extraer de Google Reviews". Detalle Google: ' . $rawMsg,
+            ];
+        }
+        if ($reason === 'API_KEY_INVALID' || stripos($rawMsg, 'API key not valid') !== false) {
+            return [
+                'ok' => false,
+                'error_code' => 'API_KEY_INVALID',
+                'message' => 'La Google Places API Key no es válida. Verifica en Google Cloud -> Credenciales que hayas copiado la Clave de API completa (empieza por AIzaSy...) sin espacios.',
+            ];
+        }
+        if ($reason === 'API_KEY_HTTP_REFERRER_BLOCKED' || stripos($rawMsg, 'referer') !== false) {
+            return [
+                'ok' => false,
+                'error_code' => 'HTTP_REFERRER_BLOCKED',
+                'message' => 'Tu API Key tiene restricción de sitios web (HTTP Referer) que bloquea llamadas del servidor. En Google Cloud -> Credenciales -> edita tu API Key -> Restricciones de aplicación: selecciona "Ninguna" (y en Restricciones de API marca solo "Places API (New)"). Detalle: ' . $rawMsg,
+            ];
+        }
+        if ($reason === 'API_KEY_IP_ADDRESS_BLOCKED') {
+            return [
+                'ok' => false,
+                'error_code' => 'IP_BLOCKED',
+                'message' => 'Tu API Key tiene restricción por dirección IP y bloquea la IP del servidor. En Google Cloud -> Credenciales -> Restricciones de aplicación selecciona "Ninguna" o agrega la IP del servidor.',
+            ];
+        }
+        if ($reason === 'API_KEY_SERVICE_BLOCKED' || stripos($rawMsg, 'not authorized to use this service') !== false) {
+            return [
+                'ok' => false,
+                'error_code' => 'SERVICE_BLOCKED',
+                'message' => 'Tu API Key tiene "Restricciones de API" y no incluye "Places API (New)". Edita la clave en Google Cloud -> Credenciales y añade "Places API (New)" en Restricciones de API.',
+            ];
+        }
+        if ($reason === 'BILLING_DISABLED' || stripos($rawMsg, 'billing') !== false) {
+            return [
+                'ok' => false,
+                'error_code' => 'BILLING_DISABLED',
+                'message' => 'Google Cloud solicita vincular una cuenta de facturación al proyecto para activar Places API (New) (incluye crédito mensual gratuito de Google Maps Platform). Detalle: ' . $rawMsg,
+            ];
+        }
+        if ($status === 'NOT_FOUND' || ($status === 'INVALID_ARGUMENT' && stripos($rawMsg, 'place') !== false)) {
+            return [
+                'ok' => false,
+                'error_code' => $status === 'NOT_FOUND' ? 'NOT_FOUND' : 'PLACE_ID_INVALID',
+                'message' => 'Google Places API (New v1): Place ID no encontrado (' . $rawMsg . ').',
             ];
         }
 
         return [
-            'ok' => true,
-            'api_version' => 'Places API Legacy',
-            'business_name' => $res['name'] ?? null,
-            'rating' => isset($res['rating']) ? (float) $res['rating'] : null,
-            'total_reviews' => isset($res['user_ratings_total']) ? (int) $res['user_ratings_total'] : null,
-            'google_maps_uri' => $res['url'] ?? null,
-            'reviews' => $reviews,
+            'ok' => false,
+            'error_code' => $reason ?: ($status ?: 'HTTP_' . $httpCode),
+            'message' => 'Google Places API (New v1) [HTTP ' . $httpCode . ']: ' . $rawMsg,
         ];
     }
 

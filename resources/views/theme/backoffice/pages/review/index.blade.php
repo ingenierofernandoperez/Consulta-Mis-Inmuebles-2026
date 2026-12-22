@@ -338,9 +338,18 @@
                 </div>
                 <div style="font-size:12.5px;color:#475569;">
                     @if(!empty($googleCfg['last_sync_status']))
-                        Estado: <strong>{{ $googleCfg['last_sync_status'] }}</strong>
+                        @php $isSyncErr = stripos((string) $googleCfg['last_sync_status'], 'Error:') === 0; @endphp
+                        @if($isSyncErr)
+                            <div style="margin-top:6px;padding:8px 12px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.2px;line-height:1.45;">
+                                <strong>Estado:</strong> {{ $googleCfg['last_sync_status'] }}
+                            </div>
+                        @else
+                            <div style="margin-top:4px;color:#15803d;font-weight:700;">
+                                Estado: {{ $googleCfg['last_sync_status'] }}
+                            </div>
+                        @endif
                     @else
-                        Conecta tu <strong>Google Places API Key</strong> (<code>AIza...</code>) para extraer reseñas automáticamente o importa un JSON de reseñas.
+                        Conecta tu <strong>Google Places API Key</strong> (<code>AIza...</code>) para extraer reseñas automáticamente vía <strong>Places API (New v1)</strong> o importa un JSON de reseñas.
                     @endif
                 </div>
             </div>
