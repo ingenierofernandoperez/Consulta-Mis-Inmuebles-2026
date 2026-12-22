@@ -209,6 +209,9 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::resource('/', IndexController::class);
     Route::get('consulta-de-inmuebles', [IndexController::class, 'search'])->name('consulta-de-inmuebles.search');
     Route::get('detalle-de-inmueble/{property}', [IndexController::class, 'show_property'])->name('detalle-de-inmueble.show');
+    Route::get('detalle-de-inmueble/{property}/disponibilidad', [IndexController::class, 'checkVisitAvailability'])
+        ->name('detalle-de-inmueble.availability')
+        ->middleware('throttle:60,1');
     Route::get('detalle-de-inmueble/{property}/inmueble', [IndexController::class, 'technicalSheet'])->name('detalle-de-inmueble.inmueble');
     Route::post('detalle-de-inmueble/{property}', [IndexController::class, 'store_agent'])
         ->name('detalle-de-inmueble.store_agent')

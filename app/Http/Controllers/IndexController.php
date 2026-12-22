@@ -2801,6 +2801,26 @@ class IndexController extends Controller
         ]);
     }
 
+    /**
+     * Endpoint JSON en tiempo real para comprobar cruces de agenda de visitas:
+     * - Bloquea cruces (60 min) con visitas a OTROS inmuebles.
+     * - Permite agendar a la misma hora si corresponde al MISMO inmueble.
+     */
+    public function checkVisitAvailability(Request $request, Property $property)
+    {
+        $date = (string) $request->query('date', '');
+        $time = (string) $request->query('time', '');
+        $result = \App\Services\VisitScheduleService::checkAvailability($property, $date, $time);
+        if (!empty($result['available'])) {
+            $result['calendar_url'] = \App\Services\VisitScheduleService::buildGoogleCalendarUrl(
+                $property,
+                (string) $result['date'],
+                (string) $result['time']
+            );
+        }
+        return response()->json($result);
+    }
+
     public function store_agent(Request $request, Index $index, Property $inmueble)
     {
         $shield = \App\Services\FormSpamShield::inspect($request, 'agent', [
@@ -2817,6 +2837,35 @@ class IndexController extends Controller
             return redirect()->back()->withInput();
         }
 
+        // Validación estricta de disponibilidad de agenda en servidor (evita cruces con otros inmuebles; permite misma hora en el mismo inmueble)
+        $targetProperty = ($inmueble && $inmueble->exists)
+            ? $inmueble
+            : Property::find((int) $request->input('property_id'));
+        if (!$targetProperty && $request->route('property')) {
+            $routeProp = $request->route('property');
+            $targetProperty = $routeProp instanceof Property
+                ? $routeProp
+                : Property::where('slug', $routeProp)->orWhere('id', (int) $routeProp)->first();
+        }
+        $reqDate = trim((string) $request->input('date', ''));
+        $reqTime = trim((string) $request->input('time', ''));
+        $scheduleCheck = null;
+
+        if ($targetProperty && $reqDate !== '' && $reqTime !== '') {
+            $scheduleCheck = \App\Services\VisitScheduleService::checkAvailability($targetProperty, $reqDate, $reqTime);
+            if (empty($scheduleCheck['available'])) {
+                $sugLabels = array_map(fn($s) => $s['label'], array_slice($scheduleCheck['suggested_slots'] ?? [], 0, 5));
+                $warnHtml = '<div style="text-align:left;font-size:14px;">'
+                    . '<p style="margin-bottom:8px;">' . e($scheduleCheck['message']) . '</p>';
+                if (!empty($sugLabels)) {
+                    $warnHtml .= '<p style="margin:0;"><strong>Horarios disponibles para ese día:</strong> ' . e(implode(', ', $sugLabels)) . '.</p>';
+                }
+                $warnHtml .= '</div>';
+                alert()->html('Horario no disponible', $warnHtml, 'warning')->autoClose(18000);
+                return redirect()->back()->withInput();
+            }
+        }
+
         $request->merge(['address_ip' => $request->ip()]);
 
         $index = $index->store($request);
@@ -2827,11 +2876,16 @@ class IndexController extends Controller
         Mail::to($recipient)->queue(new MensajeParaAgente($index));
         $index->save();
 
-        $propTitle = e(optional($index->property)->title ?? '');
-        $propAddress = e(optional($index->property)->address ?? '');
-        $propNb = optional($index->property && method_exists($index->property, 'resolvedNeighborhood')
-            ? $index->property->resolvedNeighborhood()
-            : optional($index->property)->neighborhood)->neighborhood_name ?? '';
+        $propObj = $targetProperty ?: $index->property;
+        $propTitle = e(optional($propObj)->title ?? '');
+        $propAddress = e(optional($propObj)->address ?? '');
+        $propNb = optional($propObj && method_exists($propObj, 'resolvedNeighborhood')
+            ? $propObj->resolvedNeighborhood()
+            : optional($propObj)->neighborhood)->neighborhood_name ?? '';
+        $gcalLink = ($propObj && $index->date && $index->time)
+            ? \App\Services\VisitScheduleService::buildGoogleCalendarUrl($propObj, (string) $index->date, (string) $index->time)
+            : null;
+
         $html = '<div style="text-align:left; font-size:14px; margin-top:15px;">
             <p><strong>Nombres:</strong> '.e(ucwords(strtolower($index->name))).'</p>
             <p><strong>Celular:</strong> '.e($index->phone).'</p>
@@ -2842,6 +2896,12 @@ class IndexController extends Controller
         if ($index->date && $index->time) {
             $html .= '<p><strong>Fecha:</strong> '.e($index->date).'</p>
                       <p><strong>Hora:</strong> '.e($index->time).'</p>';
+            if (($scheduleCheck['status'] ?? '') === 'shared_same_property') {
+                $html .= '<p style="color:#15803d;font-weight:700;">✓ Agendado en visita compartida a la misma hora para este inmueble.</p>';
+            }
+        }
+        if ($gcalLink) {
+            $html .= '<p style="margin-top:12px;"><a href="' . e($gcalLink) . '" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;background:#1b5e20;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:700;">📅 Abrir / Confirmar en Google Calendar</a></p>';
         }
         $html .= '<hr><p style="color:#d9534f; font-size:0.95em;"><strong>Nota importante:</strong><br>Cita sin confirmar 30 min o 1 hora antes no se atiende. Y esta cita debe ser agendada con 24 horas de anticipación.</p></div>';
 

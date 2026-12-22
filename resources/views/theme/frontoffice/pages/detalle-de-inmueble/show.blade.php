@@ -1062,6 +1062,119 @@
             cursor: pointer;
         }
         .cmi-submit-unified:hover { background: #0f3f21 !important; color: #ffffff !important; }
+        .cmi-submit-unified.is-blocked,
+        .cmi-submit-unified:disabled {
+            background: #64748b !important;
+            border-color: #475569 !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
+            cursor: not-allowed !important;
+            opacity: 0.82;
+        }
+        .cmi-avail-box {
+            margin-top: 10px;
+            padding: 10px 13px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 12.5px;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+        .cmi-avail-box > i { margin-top: 2px; font-size: 15px; flex-shrink: 0; }
+        .cmi-avail-box.is-loading { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+        .cmi-avail-box.is-ok { background: #ecfdf5; border-color: #86efac; color: #14532d; }
+        .cmi-avail-box.is-shared { background: #f0fdf4; border-color: #22c55e; color: #14532d; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.14); }
+        .cmi-avail-box.is-suggest { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+        .cmi-avail-box.is-conflict { background: #fef2f2; border-color: #fca5a5; color: #991b1b; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12); }
+        .cmi-unify-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 7px;
+            padding: 5px 11px;
+            border-radius: 7px;
+            border: 1px solid #14532d;
+            background: #1b5e20;
+            color: #ffffff !important;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cmi-unify-btn:hover { background: #14532d; }
+        .cmi-slots-wrap {
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px dashed #d1e7d6;
+        }
+        .cmi-slots-head {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cmi-slots-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cmi-slot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .cmi-slot-chip:hover { border-color: #1b5e20; background: #ecfdf5; color: #14532d; }
+        .cmi-slot-chip.is-same-prop {
+            background: #ecfdf5;
+            border-color: #16a34a;
+            color: #14532d;
+            font-weight: 800;
+        }
+        .cmi-slot-chip.is-selected {
+            background: #1b5e20 !important;
+            border-color: #14532d !important;
+            color: #ffffff !important;
+        }
+        .cmi-busy-badges {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .cmi-busy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cmi-cal-toggle-box.is-disabled {
+            opacity: 0.55;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
 
         /* ==================== SECCIÓN REDES SOCIALES 3 COLUMNAS (FB + IG + TIKTOK) ==================== */
         .cmi-social-grid {
@@ -1846,10 +1959,15 @@
                                             <input type="time" class="form-control" id="main_time" name="time" value="{{ old('time', '10:00') }}" required>
                                         </div>
                                     </div>
+                                    <div id="cmiVisitAvailabilityBox" class="cmi-avail-box is-loading" role="status" aria-live="polite">
+                                        <i class="fa fa-spinner fa-spin"></i>
+                                        <span>Verificando disponibilidad en agenda para evitar cruces con otros inmuebles...</span>
+                                    </div>
+                                    <div id="cmiVisitSlotsWrap" class="cmi-slots-wrap" style="display:none;"></div>
                                 </div>
 
                                 {{-- Opción integrada de Google Calendar en una sola acción --}}
-                                <label class="cmi-cal-toggle-box" for="main_add_gcal">
+                                <label class="cmi-cal-toggle-box" id="cmiCalToggleLabel" for="main_add_gcal">
                                     <input type="checkbox" id="main_add_gcal" checked>
                                     <span style="font-size:12.5px;color:#1e3a8a;line-height:1.45;">
                                         <strong><i class="fa fa-google"></i> Guardar también el recordatorio en mi Google Calendar al enviar</strong><br>
@@ -2019,8 +2137,25 @@
 
     <script type="text/javascript" charset="utf8">
         var cmiCalendarOpenedForSubmit = false;
+        var cmiAvailabilityUrl = @json(route('frontoffice.detalle-de-inmueble.availability', $inmueble));
+        var cmiVisitState = {
+            checked: false,
+            loading: false,
+            available: true,
+            status: 'pending',
+            message: '',
+            calendarUrl: null,
+            reqId: 0
+        };
+
+        function cmiEscapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
 
         function buildGoogleCalendarUrl(form) {
+            if (cmiVisitState.calendarUrl) return cmiVisitState.calendarUrl;
             if (!form) return null;
             var dateInput = (form.querySelector('input[type="date"]') || {}).value || '';
             var timeInput = (form.querySelector('input[type="time"]') || {}).value || '';
@@ -2037,12 +2172,208 @@
             var details = encodeURIComponent(@json("Inmueble Código: {$inmueble->code}\nAgente: {$agentFullname}\nWhatsApp: +57 320 305 2255\nEnlace: {$propertyUrl}"));
             var location = encodeURIComponent(@json(trim($locationSummary ?: ($cityName . ($stateName ? ', ' . $stateName : '')))));
 
-            return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + startStr + "/" + endStr + "&details=" + details + "&location=" + location;
+            return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + startStr + "/" + endStr + "&ctz=America%2FBogota&details=" + details + "&location=" + location;
+        }
+
+        function cmiUpdateSubmitUi() {
+            var btn = document.getElementById('submitButton');
+            var calLabel = document.getElementById('cmiCalToggleLabel');
+            if (!btn) return;
+
+            if (cmiVisitState.loading) {
+                btn.disabled = true;
+                btn.classList.add('is-blocked');
+                btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Verificando disponibilidad en agenda...';
+                if (calLabel) calLabel.classList.add('is-disabled');
+                return;
+            }
+
+            if (!cmiVisitState.available) {
+                btn.disabled = true;
+                btn.classList.add('is-blocked');
+                var labelText = (cmiVisitState.status === 'conflict_other_property')
+                    ? 'Horario ocupado por otro inmueble — elige otra hora'
+                    : 'Selecciona una fecha y hora disponibles';
+                btn.innerHTML = '<i class="fa fa-ban"></i> ' + labelText;
+                if (calLabel) calLabel.classList.add('is-disabled');
+                return;
+            }
+
+            btn.disabled = false;
+            btn.classList.remove('is-blocked');
+            if (calLabel) calLabel.classList.remove('is-disabled');
+            if (cmiVisitState.status === 'shared_same_property') {
+                btn.innerHTML = '<i class="fa fa-calendar-check-o"></i> Enviar y Agendar a la Misma Hora (Mismo Inmueble)';
+            } else {
+                btn.innerHTML = '<i class="fa fa-paper-plane"></i> Enviar Mensaje y Agendar Visita';
+            }
+        }
+
+        function cmiRenderAvailability(data, selectedTime) {
+            var box = document.getElementById('cmiVisitAvailabilityBox');
+            var slotsWrap = document.getElementById('cmiVisitSlotsWrap');
+            if (!box || !slotsWrap) return;
+
+            box.classList.remove('is-loading', 'is-ok', 'is-shared', 'is-suggest', 'is-conflict');
+
+            var iconClass = 'fa-check-circle';
+            var stateClass = 'is-ok';
+            var extraHtml = '';
+
+            if (!data.available) {
+                stateClass = 'is-conflict';
+                iconClass = 'fa-exclamation-triangle';
+                if (Array.isArray(data.busy_other_slots) && data.busy_other_slots.length > 0) {
+                    extraHtml += '<div class="cmi-busy-badges">';
+                    data.busy_other_slots.forEach(function (b) {
+                        extraHtml += '<span class="cmi-busy-badge"><i class="fa fa-lock"></i> Ocupado otro inmueble: ' + cmiEscapeHtml(b.label) + '</span>';
+                    });
+                    extraHtml += '</div>';
+                }
+            } else if (data.status === 'shared_same_property') {
+                stateClass = 'is-shared';
+                iconClass = 'fa-users';
+            } else if (data.status === 'suggest_same_property_hour') {
+                stateClass = 'is-suggest';
+                iconClass = 'fa-clock-o';
+                if (data.recommended_time && data.recommended_label) {
+                    extraHtml += '<div><button type="button" class="cmi-unify-btn" data-pick-time="' + cmiEscapeHtml(data.recommended_time) + '"><i class="fa fa-check-circle"></i> Agendar a la misma hora (' + cmiEscapeHtml(data.recommended_label) + ')</button></div>';
+                }
+            } else {
+                stateClass = 'is-ok';
+                iconClass = 'fa-check-circle';
+                if (Array.isArray(data.same_property_slots) && data.same_property_slots.length > 0) {
+                    extraHtml += '<div style="margin-top:4px;font-weight:700;color:#15803d;">★ Este inmueble ya tiene visita programada ese día: también puedes unirte en los horarios marcados con ★.</div>';
+                }
+            }
+
+            box.classList.add(stateClass);
+            box.innerHTML = '<i class="fa ' + iconClass + '"></i><div><div>' + cmiEscapeHtml(data.message) + '</div>' + extraHtml + '</div>';
+
+            // Botón 1-clic de unificación a misma hora del mismo inmueble
+            var unifyBtn = box.querySelector('[data-pick-time]');
+            if (unifyBtn) {
+                unifyBtn.addEventListener('click', function () {
+                    var t = this.getAttribute('data-pick-time');
+                    var timeEl = document.getElementById('main_time');
+                    if (timeEl && t) {
+                        timeEl.value = t;
+                        cmiCheckVisitAvailability();
+                    }
+                });
+            }
+
+            // Chips de franjas horarias disponibles (y resaltado de horas del mismo inmueble)
+            var slots = Array.isArray(data.suggested_slots) ? data.suggested_slots : [];
+            if (slots.length > 0) {
+                var normSelected = String(selectedTime || '').slice(0, 5);
+                var hasSameProp = slots.some(function (s) { return !!s.same_property; });
+                var html = '<div class="cmi-slots-head">'
+                    + '<span><i class="fa fa-clock-o" style="color:#1b5e20;"></i> Horarios disponibles ese día (haz clic para elegir):</span>'
+                    + (hasSameProp ? '<span style="color:#15803d;">★ = Visita activa en este mismo inmueble (misma hora permitida)</span>' : '')
+                    + '</div><div class="cmi-slots-list">';
+                slots.forEach(function (slot) {
+                    var cls = 'cmi-slot-chip';
+                    if (slot.same_property) cls += ' is-same-prop';
+                    if (slot.time === normSelected) cls += ' is-selected';
+                    html += '<button type="button" class="' + cls + '" data-slot-time="' + cmiEscapeHtml(slot.time) + '" title="' + (slot.same_property ? 'Mismo inmueble — permitido agendar a la misma hora' : 'Franja libre sin cruces') + '">'
+                        + (slot.same_property ? '★ ' : '') + cmiEscapeHtml(slot.label)
+                        + '</button>';
+                });
+                html += '</div>';
+                slotsWrap.innerHTML = html;
+                slotsWrap.style.display = 'block';
+
+                slotsWrap.querySelectorAll('[data-slot-time]').forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        var picked = this.getAttribute('data-slot-time');
+                        var timeEl = document.getElementById('main_time');
+                        if (timeEl && picked) {
+                            timeEl.value = picked;
+                            cmiCheckVisitAvailability();
+                        }
+                    });
+                });
+            } else if (!data.available && data.status === 'conflict_other_property') {
+                slotsWrap.innerHTML = '<div style="font-size:12px;color:#991b1b;font-weight:700;"><i class="fa fa-calendar-times-o"></i> No quedan franjas libres ese día; por favor selecciona otra fecha.</div>';
+                slotsWrap.style.display = 'block';
+            } else {
+                slotsWrap.innerHTML = '';
+                slotsWrap.style.display = 'none';
+            }
+        }
+
+        function cmiCheckVisitAvailability() {
+            var dateEl = document.getElementById('main_date');
+            var timeEl = document.getElementById('main_time');
+            var box = document.getElementById('cmiVisitAvailabilityBox');
+            if (!dateEl || !timeEl || !box) return;
+
+            var dateVal = (dateEl.value || '').trim();
+            var timeVal = (timeEl.value || '').trim();
+            if (!dateVal || !timeVal) {
+                cmiVisitState.checked = true;
+                cmiVisitState.loading = false;
+                cmiVisitState.available = false;
+                cmiVisitState.status = 'invalid';
+                cmiVisitState.calendarUrl = null;
+                cmiRenderAvailability({
+                    available: false,
+                    status: 'invalid',
+                    message: 'Selecciona una fecha y hora para comprobar disponibilidad en la agenda.',
+                    suggested_slots: []
+                }, '');
+                cmiUpdateSubmitUi();
+                return;
+            }
+
+            var myReq = ++cmiVisitState.reqId;
+            cmiVisitState.loading = true;
+            cmiVisitState.checked = false;
+            cmiVisitState.calendarUrl = null;
+            box.className = 'cmi-avail-box is-loading';
+            box.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>Comprobando que no haya cruce con visitas de otros inmuebles...</span>';
+            cmiUpdateSubmitUi();
+
+            var url = cmiAvailabilityUrl + '?date=' + encodeURIComponent(dateVal) + '&time=' + encodeURIComponent(timeVal);
+            fetch(url, {
+                method: 'GET',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (resp) {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return resp.json();
+            })
+            .then(function (data) {
+                if (myReq !== cmiVisitState.reqId) return;
+                cmiVisitState.loading = false;
+                cmiVisitState.checked = true;
+                cmiVisitState.available = !!data.available;
+                cmiVisitState.status = data.status || (data.available ? 'available' : 'conflict_other_property');
+                cmiVisitState.message = data.message || '';
+                cmiVisitState.calendarUrl = data.calendar_url || null;
+                cmiRenderAvailability(data, timeVal);
+                cmiUpdateSubmitUi();
+            })
+            .catch(function () {
+                if (myReq !== cmiVisitState.reqId) return;
+                // Ante fallo transitorio de red, no bloquear el formulario; el servidor validará antes de guardar
+                cmiVisitState.loading = false;
+                cmiVisitState.checked = true;
+                cmiVisitState.available = true;
+                cmiVisitState.status = 'fallback';
+                cmiVisitState.calendarUrl = null;
+                box.className = 'cmi-avail-box is-suggest';
+                box.innerHTML = '<i class="fa fa-info-circle"></i><span>La disponibilidad de tu horario se confirmará automáticamente al enviar la solicitud.</span>';
+                cmiUpdateSubmitUi();
+            });
         }
 
         function maybeOpenGoogleCalendar(form) {
             var chk = document.getElementById('main_add_gcal');
             if (!chk || !chk.checked || cmiCalendarOpenedForSubmit) return;
+            if (!cmiVisitState.checked || cmiVisitState.loading || !cmiVisitState.available) return;
             var calUrl = buildGoogleCalendarUrl(form);
             if (calUrl) {
                 cmiCalendarOpenedForSubmit = true;
@@ -2050,14 +2381,39 @@
             }
         }
 
-        // Acción unificada: al hacer clic en "Enviar Mensaje y Agendar Visita", abre Google Calendar en el gesto del usuario (sin bloqueo de popup) y envía el formulario
+        // Acción unificada + comprobación en tiempo real de agenda sin cruces con otros inmuebles
         (function () {
             var btn = document.getElementById('submitButton');
             var form = document.getElementById('form-contact-agent');
+            var dateEl = document.getElementById('main_date');
+            var timeEl = document.getElementById('main_time');
+            var debounceTimer = null;
+
+            function scheduleCheck() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(cmiCheckVisitAvailability, 180);
+            }
+            if (dateEl) dateEl.addEventListener('change', scheduleCheck);
+            if (timeEl) {
+                timeEl.addEventListener('change', scheduleCheck);
+                timeEl.addEventListener('input', scheduleCheck);
+            }
+            // Verificar disponibilidad inmediatamente al cargar la página
+            cmiCheckVisitAvailability();
+
             if (!btn || !form) return;
 
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function (e) {
                 cmiCalendarOpenedForSubmit = false;
+                if (cmiVisitState.loading || !cmiVisitState.available) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    var box = document.getElementById('cmiVisitAvailabilityBox');
+                    if (box && typeof box.scrollIntoView === 'function') {
+                        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
                 if (typeof form.checkValidity === 'function' && form.checkValidity()) {
                     maybeOpenGoogleCalendar(form);
                 }
@@ -2067,6 +2423,13 @@
         function onSubmitUnified(token) {
             var form = document.getElementById('form-contact-agent');
             if (!form) return;
+            if (cmiVisitState.loading || !cmiVisitState.available) {
+                var box = document.getElementById('cmiVisitAvailabilityBox');
+                if (box && typeof box.scrollIntoView === 'function') {
+                    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
             if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
                 return;
             }
