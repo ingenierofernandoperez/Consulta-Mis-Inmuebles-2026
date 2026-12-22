@@ -46,14 +46,14 @@ class AgendaAppointmentController extends Controller
 
         $services = Service::where('active', 'Si')
             ->orderBy('name', 'ASC')
-            ->get(['id', 'name', 'slug']);
+            ->get(['id', 'name', 'slug', 'type_service_id']);
 
         $users = User::with('roles')
             ->where(function ($q) {
                 $q->where('active', 'Si')->orWhereNull('active');
             })
             ->orderBy('name', 'ASC')
-            ->get(['id', 'name', 'lastname', 'fullname', 'document', 'phone', 'email', 'photo']);
+            ->get(['id', 'name', 'last_name', 'fullname', 'document', 'phone', 'email', 'photo']);
 
         $officeAddress = AgendaAppointment::defaultOfficeAddress();
 
