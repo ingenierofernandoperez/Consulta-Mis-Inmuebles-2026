@@ -287,17 +287,9 @@
         'Aprendizaje continuo',
     ];
 
-    $testimonios = [
-        ['name' => 'Alexander Torres', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/alexander-torres-280x280.jpg', 'text' => 'Puedo decir que conozco al Ingeniero Fernando Pérez de hace años y es una persona muy íntegra, dedicada a su familia y profesión; confiable, responsable, honesto y siempre atento a las necesidades de sus clientes.'],
-        ['name' => 'Javier J. López', 'img' => asset('/images/testimonials/joselopez.jpg'), 'text' => 'Excelente atención, capacidad de respuesta inmediata, sin duda los mejores. Cubrieron todas mis expectativas.'],
-        ['name' => 'Gloria Negro', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/gloria-negro-280x280.jpg', 'text' => 'Doy testimonio del profesionalismo en la agencia inmobiliaria que dirige, en el desarrollo de aplicaciones y páginas web.'],
-        ['name' => 'Claudia Zapata', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/claudia-zapata-280x280.jpg', 'text' => 'El Ingeniero Fernando es una persona amable, respetuosa, responsable, confiable, puntual y muy acertada en la prestación de su servicio; todos sus servicios son óptimos y garantizados. 100% recomendado.'],
-        ['name' => 'George Sánchez', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/george-sanchez-280x280.jpg', 'text' => 'El Ing. Fernando Pérez es una persona honorable, responsable y honesta en su labor y como persona. ¡Un gran profesional!'],
-        ['name' => 'Federico Vega', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/federico-vega-280x280.jpg', 'text' => 'Es un gran amigo contemporáneo, muy trabajador y con un gran talento como gerente inmobiliario y en el desarrollo de soluciones digitales para su sector.'],
-        ['name' => 'Hugo Carranza', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/hugo-carranza-280x280.jpg', 'text' => 'El Ing. Fernando Pérez es un excelente profesional y persona. Comprometido siempre con sus labores encomendadas y el cumplimiento responsable de todos sus deberes.'],
-        ['name' => 'Edgar Urrea', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/edgar-urrea.jpg', 'text' => 'Profesional en sistemas íntegro, confiable y honesto; hemos trabajado juntos durante años en múltiples proyectos y siempre han salido perfectos.'],
-        ['name' => 'Stella Alarcón', 'img' => 'https://ingenierofernandoperez.com/wp-content/uploads/2020/12/stella-alarcon-280x280.jpg', 'text' => 'Mi hijo: es mi vida, es mi todo, es una película diáfana y transparente. Igual que su vida y sus costumbres.'],
-    ];
+    $dbNosotrosReviews = \App\Models\Review::publishedFor('nosotros');
+    $grCfgNos = \App\Services\GoogleReviewsService::loadConfig();
+    $grReviewUrlNos = $grCfgNos['review_url'] ?? \App\Services\GoogleReviewsService::DEFAULT_REVIEW_URL;
 
     $certificados = [
         ['num' => 1, 'title' => 'Técnico Laboral por Competencias en Avalúos', 'entity' => 'Corporación Tecnológica Empresarial', 'date' => '29-07-2023', 'img' => 'certificates/tecnico-laboral-por-competencias-en-avaluos.jpg'],
@@ -415,30 +407,55 @@
                 </div>
             </div>
 
-            {{-- Testimonios --}}
+            {{-- Testimonios (dinámicos desde módulo Reviews + Google Reviews) --}}
+            @if($dbNosotrosReviews->isNotEmpty())
             <div class="cmi-surface" id="testimonios">
                 <div class="cmi-surface-head">
                     <h2><i class="fa fa-comments"></i> Qué Dicen Sobre Nuestra Agencia</h2>
+                    <a href="{{ $grReviewUrlNos }}" target="_blank" rel="noopener noreferrer"
+                        style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#1b5e20;color:#ffffff !important;font-size:12px;font-weight:800;text-decoration:none;">
+                        <i class="fa fa-google"></i> Califícanos en Google
+                    </a>
                 </div>
                 <div class="cmi-about-test-grid">
-                    @foreach($testimonios as $t)
+                    @foreach($dbNosotrosReviews as $t)
+                        @php
+                            $tPhoto = $t->photoUrl();
+                            $tStars = max(1, min(5, (int) $t->rating));
+                        @endphp
                         <article class="cmi-about-tcard">
-                            <div style="color:#f59e0b;font-size:13px;letter-spacing:2px;">
-                                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                <div style="color:#f59e0b;font-size:13px;letter-spacing:2px;">
+                                    @for($s = 1; $s <= 5; $s++)
+                                        <i class="fa {{ $s <= $tStars ? 'fa-star' : 'fa-star-o' }}"></i>
+                                    @endfor
+                                </div>
+                                @if($t->isGoogle())
+                                    <span style="padding:2px 8px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:10.5px;font-weight:800;">
+                                        <i class="fa fa-google"></i> Google
+                                    </span>
+                                @endif
                             </div>
-                            <p>“{{ $t['text'] }}”</p>
+                            <p>“{{ $t->comment }}”</p>
                             <div class="cmi-about-tauthor">
-                                <img src="{{ $t['img'] }}" alt="{{ $t['name'] }}" loading="lazy"
-                                    onerror="this.style.display='none';">
+                                @if($tPhoto)
+                                    <img src="{{ $tPhoto }}" alt="{{ $t->author_name }}" loading="lazy"
+                                        onerror="this.style.display='none';">
+                                @else
+                                    <span style="width:42px;height:42px;border-radius:50%;background:#1b5e20;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                        {{ $t->authorInitials() }}
+                                    </span>
+                                @endif
                                 <div>
-                                    <strong style="display:block;font-size:13.5px;color:#0f172a;">{{ $t['name'] }}</strong>
-                                    <span style="font-size:11.5px;color:#1b5e20;font-weight:700;">Testimonio Verificado</span>
+                                    <strong style="display:block;font-size:13.5px;color:#0f172a;">{{ $t->author_name }}</strong>
+                                    <span style="font-size:11.5px;color:#1b5e20;font-weight:700;">{{ $t->author_role ?: 'Testimonio Verificado' }}</span>
                                 </div>
                             </div>
                         </article>
                     @endforeach
                 </div>
             </div>
+            @endif
 
             {{-- Logros y Certificaciones --}}
             <div class="cmi-surface" id="logros">

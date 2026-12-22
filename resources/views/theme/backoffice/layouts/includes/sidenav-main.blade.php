@@ -297,6 +297,12 @@
 
             {{-- 7. PORTAL WEB, CONTENIDO Y MARKETING --}}
             <li class="cmi-nav-header">7 · Portal Web y Marketing</li>
+            <li class="bold {{ $__r('backoffice.review.*') ? 'active' : '' }}">
+                <a class="waves-effect waves-green {{ $__r('backoffice.review.*') ? 'active' : '' }}" href="{{ route('backoffice.review.index') }}">
+                    <i class="material-icons">star_rate</i>
+                    <span class="menu-title">Reseñas y Testimonios</span>
+                </a>
+            </li>
             @php $__banActive = $__r(['backoffice.popup_banner.*', 'backoffice.banner.*', 'backoffice.typebanner.*']); @endphp
             <li class="bold {{ $__banActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
@@ -418,6 +424,7 @@
             <li class="bold {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos</span></a></li>
             <li class="bold {{ $__r('backoffice.juridica.contrataciones.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">gavel</i><span>Contrataciones</span></a></li>
             <li class="cmi-nav-header">Comunicación y Marketing</li>
+            <li class="bold {{ $__r('backoffice.review.*') ? 'active' : '' }}"><a href="{{ route('backoffice.review.index') }}"><i class="material-icons">star_rate</i><span>Reseñas y Testimonios</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
             <li class="bold {{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual Operativo 3D</span></a></li>

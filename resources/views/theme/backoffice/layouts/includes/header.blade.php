@@ -41,6 +41,7 @@
         ['title' => 'Encuestas Inmobiliarias', 'cat' => '6 · CRM', 'icon' => 'assignment', 'url' => route('backoffice.survey.index')],
         ['title' => 'Suscripciones / Boletín', 'cat' => '6 · CRM', 'icon' => 'mail_outline', 'url' => route('backoffice.subscription.index')],
         // 7. Portal Web y Marketing
+        ['title' => 'Reseñas y Testimonios (Google Reviews)', 'cat' => '7 · Portal Web', 'icon' => 'star_rate', 'url' => route('backoffice.review.index')],
         ['title' => 'Ventana Emergente Inicio (Popup)', 'cat' => '7 · Portal Web', 'icon' => 'announcement', 'url' => route('backoffice.popup_banner.index')],
         ['title' => 'Banners del Sitio', 'cat' => '7 · Portal Web', 'icon' => 'panorama', 'url' => route('backoffice.banner.index')],
         ['title' => 'Noticias y Blog SEO', 'cat' => '7 · Portal Web', 'icon' => 'dvr', 'url' => route('backoffice.post.index')],

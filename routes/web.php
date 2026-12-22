@@ -56,6 +56,7 @@ use App\Http\Controllers\PropertyCatalogController;
 use App\Http\Controllers\PropertyDetailsController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\PublicSignatureController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SwapController;
 use App\Http\Controllers\ServiceController;
@@ -1402,6 +1403,23 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::put('agenda/{id}', [AgendaAppointmentController::class, 'update'])->where('id', '[0-9]+')->name('agenda.update');
     Route::post('agenda/{id}/status', [AgendaAppointmentController::class, 'updateStatus'])->where('id', '[0-9]+')->name('agenda.status');
     Route::delete('agenda/{id}', [AgendaAppointmentController::class, 'destroy'])->where('id', '[0-9]+')->name('agenda.destroy');
+
+    // RESEÑAS Y TESTIMONIOS (MANUALES + GOOGLE REVIEWS)
+    Route::get('reviews', [ReviewController::class, 'index'])->name('review.index');
+    Route::get('reviews/create', [ReviewController::class, 'create'])->name('review.create');
+    Route::post('reviews', [ReviewController::class, 'store'])->name('review.store');
+    Route::post('reviews/sync-google', [ReviewController::class, 'syncGoogle'])->name('review.sync_google');
+    Route::post('reviews/google-config', [ReviewController::class, 'saveGoogleConfig'])->name('review.google_config');
+    Route::post('reviews/import-json', [ReviewController::class, 'importJson'])->name('review.import_json');
+    Route::get('reviews/restore', [ReviewController::class, 'restore'])->name('review.restore');
+    Route::post('reviews_make_restore/{id?}', [ReviewController::class, 'make_restore'])->name('review.make_restore');
+    Route::delete('reviews/{id}/force-delete', [ReviewController::class, 'force_delete'])->where('id', '[0-9]+')->name('review.force_delete');
+    Route::post('reviews/{id}/toggle-active', [ReviewController::class, 'toggleActive'])->where('id', '[0-9]+')->name('review.toggle_active');
+    Route::post('reviews/{id}/toggle-featured', [ReviewController::class, 'toggleFeatured'])->where('id', '[0-9]+')->name('review.toggle_featured');
+    Route::get('reviews/{id}', [ReviewController::class, 'show'])->where('id', '[0-9]+')->name('review.show');
+    Route::get('reviews/{id}/edit', [ReviewController::class, 'edit'])->where('id', '[0-9]+')->name('review.edit');
+    Route::put('reviews/{id}', [ReviewController::class, 'update'])->where('id', '[0-9]+')->name('review.update');
+    Route::delete('reviews/{id}', [ReviewController::class, 'destroy'])->where('id', '[0-9]+')->name('review.destroy');
 
     Route::get('notification/inbox', [NotificationController::class, 'inbox'])->name('notification.inbox');
     Route::post('notification/run-migration', [NotificationController::class, 'runMigration'])->name('notification.run_migration');
