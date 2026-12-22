@@ -29,9 +29,23 @@
     }
     body > .wrapper > #page-footer {
         display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
         flex-shrink: 0;
         width: 100%;
         max-width: 100%;
+    }
+    /* Evita que el badge de reCAPTCHA choque detrás del botón flotante de WhatsApp */
+    .grecaptcha-badge {
+        bottom: 98px !important;
+        z-index: 9980 !important;
+    }
+    @media (max-width: 767px) {
+        .grecaptcha-badge {
+            bottom: 72px !important;
+            transform: scale(0.82);
+            transform-origin: bottom right;
+        }
     }
     .navigation,
     .navigation .secondary-navigation,

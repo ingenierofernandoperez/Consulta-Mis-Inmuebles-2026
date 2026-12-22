@@ -1304,7 +1304,9 @@
         .cmi-social-body .fb-page,
         .cmi-social-body .fb-page > span,
         .cmi-social-body .fb-page iframe,
-        .cmi-social-body .tiktok-embed {
+        .cmi-social-body .tiktok-embed,
+        .cmi-social-body .tiktok-embed iframe {
+            width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
         }
@@ -2026,9 +2028,9 @@
                                 </div>
                             @endif
 
-                            @if(!empty($agentBarcode))
+                            @if(!empty($agentBarcode) && is_file(public_path('images/users/barcodes/' . $agentBarcode)))
                                 <div style="margin-top:10px;">
-                                    <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:220px;height:38px;" alt="{{ $agentFullname }}" loading="lazy" />
+                                    <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" onerror="this.parentNode.style.display='none';" style="max-width:220px;height:38px;" alt="{{ $agentFullname }}" loading="lazy" />
                                 </div>
                             @endif
                         </div>
@@ -2235,7 +2237,7 @@
                                     cite="https://www.tiktok.com/@consultamisinmuebles"
                                     data-unique-id="consultamisinmuebles"
                                     data-embed-type="creator"
-                                    style="max-width:100%;min-width:260px;margin:0;">
+                                    style="width:100%;max-width:100%;min-width:0;margin:0;">
                                     <section>
                                         <a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@consultamisinmuebles?refer=creator_embed" style="font-weight:800;color:#0f172a;">
                                             @consultamisinmuebles en TikTok
