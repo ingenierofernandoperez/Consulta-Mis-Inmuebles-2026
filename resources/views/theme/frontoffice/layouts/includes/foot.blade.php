@@ -74,6 +74,7 @@
             style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     @include('theme.frontoffice.layouts.includes.whatsapp-float')
+    @include('theme.frontoffice.layouts.includes.messenger-float')
     <script type="text/javascript">
         (function () {
             function syncCmiFixedNavOffset() {

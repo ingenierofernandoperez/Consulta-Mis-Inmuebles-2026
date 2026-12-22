@@ -413,6 +413,49 @@ class IndexController extends Controller
         return $pdf->download('Ficha-Tecnica-Inmueble-Codigo-' . $property->code . '-Consulta-Mis-Inmuebles.pdf');
 	}
 
+    /**
+     * Inmuebles similares estrictamente relacionados por:
+     * 1) Mismo tipo de inmueble (category_id),
+     * 2) Gestión compatible (arriendo, venta o ambos),
+     * 3) Mismo departamento (state_code) y misma ciudad (city_code).
+     */
+    private function fetchSimilarProperties(Property $property, int $limit = 8)
+    {
+        $compatibleStatusIds = method_exists($property, 'compatibleStatusIds')
+            ? $property->compatibleStatusIds()
+            : ($property->status_id ? [(int) $property->status_id] : []);
+
+        $query = Property::select(
+            'id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages',
+            'status_id', 'title', 'category_id', 'main_photo', 'country_code',
+            'state_code', 'city_code', 'neighborhood_code', 'total_area',
+            'type_area_id', 'currency_id', 'sale_price', 'sale_price_old',
+            'rental_price', 'rental_price_old', 'swap_price', 'address', 'created_at'
+        )
+            ->with(['status', 'category', 'city', 'state', 'neighborhood', 'neighborhoodByCode', 'type_area', 'currency'])
+            ->where('active', 'Si')
+            ->where('id', '!=', $property->id);
+
+        if (!empty($property->category_id)) {
+            $query->where('category_id', $property->category_id);
+        }
+        if (!empty($compatibleStatusIds)) {
+            $query->whereIn('status_id', $compatibleStatusIds);
+        }
+        if (!empty($property->state_code)) {
+            $query->where('state_code', $property->state_code);
+        }
+        if (!empty($property->city_code)) {
+            $query->where('city_code', $property->city_code);
+        }
+
+        return $query
+            ->orderByRaw('CASE WHEN status_id = ? THEN 0 ELSE 1 END', [(int) ($property->status_id ?? 0)])
+            ->orderByDesc('created_at')
+            ->take($limit)
+            ->get();
+    }
+
     private function propertyCardRelations(): array
     {
         return [
@@ -962,19 +1005,7 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarStatusIds = $property->compatibleStatusIds();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
-        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
-        ->where('active', 'Si')
-        ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property, $similarStatusIds) {
-            $q->where('category_id', '=', $property->category_id)
-                ->orWhereIn('status_id', $similarStatusIds)
-                ->orWhere('city_code', '=', $property->city_code);
-        })
-        ->inRandomOrder()
-        ->take(6)
-        ->get();
+        $similarProperties = $this->fetchSimilarProperties($property, 8);
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
@@ -1104,19 +1135,7 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarStatusIds = $property->compatibleStatusIds();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
-        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
-        ->where('active', 'Si')
-        ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property, $similarStatusIds) {
-            $q->where('category_id', '=', $property->category_id)
-                ->orWhereIn('status_id', $similarStatusIds)
-                ->orWhere('city_code', '=', $property->city_code);
-        })
-        ->inRandomOrder()
-        ->take(6)
-        ->get();
+        $similarProperties = $this->fetchSimilarProperties($property, 8);
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
@@ -1272,19 +1291,7 @@ class IndexController extends Controller
         $categoryProperties = Category::where('active', 'Si')
         ->orderBy('created_at', 'DESC')
         ->get();
-        $similarStatusIds = $property->compatibleStatusIds();
-        $similarProperties = Property::select('id', 'slug', 'code', 'floors', 'bedrooms', 'bathrooms', 'garages', 'status_id', 'title', 'category_id', 'main_photo', 'country_code', 'state_code', 'city_code', 'neighborhood_code', 'total_area', 'type_area_id', 'currency_id', 'sale_price', 'rental_price', 'swap_price')
-        ->with(['status', 'category', 'city', 'state', 'neighborhoodByCode', 'type_area', 'currency'])
-        ->where('active', 'Si')
-        ->where('id', '!=', $property->id)
-        ->where(function ($q) use ($property, $similarStatusIds) {
-            $q->where('category_id', '=', $property->category_id)
-                ->orWhereIn('status_id', $similarStatusIds)
-                ->orWhere('city_code', '=', $property->city_code);
-        })
-        ->inRandomOrder()
-        ->take(6)
-        ->get();
+        $similarProperties = $this->fetchSimilarProperties($property, 8);
         $exclusiveProperties = Property::where('active', 'Si')
         ->orWhere('exclusive', 'Si')
         ->orderBy('created_at', 'DESC')
