@@ -273,23 +273,35 @@ class ReviewController extends Controller
     }
 
     /**
-     * Importa reseñas de Google en lote pegando un JSON (sin depender de API Key).
+     * Importa reseñas de Google en lote pegando un JSON o subiendo un archivo .json (sin depender de API Key).
      */
     public function importJson(Request $request)
     {
-        $request->validate([
-            'reviews_json' => 'required|string|min:5',
-        ]);
+        $rawJson = trim((string) $request->input('reviews_json', ''));
 
-        $res = GoogleReviewsService::importFromJson((string) $request->input('reviews_json'), [
+        if ($request->hasFile('reviews_json_file')) {
+            $file = $request->file('reviews_json_file');
+            if ($file && $file->isValid()) {
+                $rawJson = (string) @file_get_contents($file->getRealPath());
+            }
+        }
+
+        if (strlen(trim($rawJson)) < 2) {
+            alert()->warning('Falta el JSON', 'Pega el contenido JSON de reseñas o selecciona un archivo .json antes de importar.')->autoClose(10000);
+            return redirect()->route('backoffice.review.index');
+        }
+
+        $res = GoogleReviewsService::importFromJson($rawJson, [
             'default_placement' => $request->input('import_placement', 'both'),
             'auto_publish' => $request->has('import_auto_publish'),
         ]);
 
         if (!empty($res['ok'])) {
             alert()->success('Reseñas importadas', $res['message'])->autoClose(12000);
+        } elseif (!empty($res['is_credential_file'])) {
+            alert()->info('Archivo de credencial OAuth detectado', $res['message'])->autoClose(22000);
         } else {
-            alert()->warning('Error en JSON', $res['message'])->autoClose(14000);
+            alert()->warning('Error en JSON', $res['message'])->autoClose(16000);
         }
         return redirect()->route('backoffice.review.index');
     }

@@ -2,13 +2,18 @@
 
 @section('title', 'Nuevo Testimonio / Reseña')
 
-@section('breadcrumbs')
-    <li><a href="{{ route('backoffice.administracion.show') }}">Administración</a></li>
-    <li><a href="{{ route('backoffice.review.index') }}">Reseñas y Testimonios</a></li>
-    <li class="active">Nuevo</li>
+@section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
+@endsection
+
+@section('breadcrumbs-inline')
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.review.index') }}" style="color:black;">Reseñas y Testimonios</a></li>
+    <li class="breadcrumb-item active">Nuevo</li>
 @endsection
 
 @section('content')
+<div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
         'icon' => 'rate_review',
         'title' => 'Registrar Nuevo Testimonio o Reseña',
@@ -18,7 +23,7 @@
         ],
     ])
 
-    <div class="card" style="border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.05);">
+    <div class="card">
         <div class="card-content">
             @include('theme.backoffice.pages.review.partials.form', [
                 'action' => route('backoffice.review.store'),
@@ -27,4 +32,5 @@
             ])
         </div>
     </div>
+</div>
 @endsection

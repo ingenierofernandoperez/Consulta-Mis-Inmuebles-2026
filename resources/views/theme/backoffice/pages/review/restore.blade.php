@@ -2,13 +2,18 @@
 
 @section('title', 'Papelera · Reseñas y Testimonios')
 
-@section('breadcrumbs')
-    <li><a href="{{ route('backoffice.administracion.show') }}">Administración</a></li>
-    <li><a href="{{ route('backoffice.review.index') }}">Reseñas y Testimonios</a></li>
-    <li class="active">Papelera</li>
+@section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
+@endsection
+
+@section('breadcrumbs-inline')
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.review.index') }}" style="color:black;">Reseñas y Testimonios</a></li>
+    <li class="breadcrumb-item active">Papelera</li>
 @endsection
 
 @section('content')
+<div class="section cmi-bo-wrap">
 @include('theme.backoffice.layouts.includes.module-hero', [
     'icon' => 'restore_from_trash',
     'title' => 'Papelera de Reseñas y Testimonios',
@@ -59,5 +64,6 @@
             </table>
         @endif
     </div>
+</div>
 </div>
 @endsection

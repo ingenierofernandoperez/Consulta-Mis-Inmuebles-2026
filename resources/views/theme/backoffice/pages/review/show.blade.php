@@ -2,13 +2,18 @@
 
 @section('title', 'Detalle de Testimonio · ' . $review->author_name)
 
-@section('breadcrumbs')
-    <li><a href="{{ route('backoffice.administracion.show') }}">Administración</a></li>
-    <li><a href="{{ route('backoffice.review.index') }}">Reseñas y Testimonios</a></li>
-    <li class="active">{{ $review->author_name }}</li>
+@section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
+@endsection
+
+@section('breadcrumbs-inline')
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.review.index') }}" style="color:black;">Reseñas y Testimonios</a></li>
+    <li class="breadcrumb-item active">{{ $review->author_name }}</li>
 @endsection
 
 @section('content')
+<div class="section cmi-bo-wrap">
 @php
     $sm = $review->sourceMeta();
     $photo = $review->photoUrl();
@@ -94,5 +99,6 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection

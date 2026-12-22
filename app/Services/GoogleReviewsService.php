@@ -202,95 +202,176 @@ class GoogleReviewsService
     }
 
     /**
-     * Importa reseñas en lote desde un JSON (Google Places, Google Takeout, Outscraper o formato simple).
+     * Importa reseñas en lote desde un JSON (Google Places v1/Legacy, Google Takeout / GBP,
+     * Outscraper, Apify, SerpApi o formato simple). También detecta si el usuario pegó por error
+     * un archivo de credenciales OAuth (`client_secret_*.json`) o Service Account.
      */
     public static function importFromJson(string $rawJson, ?array $overrideCfg = null): array
     {
         Review::seedLegacyFrontendTestimonials();
         $cfg = $overrideCfg ? array_merge(self::loadConfig(), $overrideCfg) : self::loadConfig();
 
-        $decoded = json_decode(trim($rawJson), true);
-        if (!is_array($decoded)) {
-            return ['ok' => false, 'message' => 'El texto pegado no es un JSON válido.'];
+        $clean = ltrim(trim($rawJson), "\xEF\xBB\xBF");
+        if ($clean === '') {
+            return ['ok' => false, 'message' => 'No se recibió contenido JSON. Pega el JSON o sube un archivo .json de reseñas.'];
         }
 
-        // Soportar tanto raíz array `[...]` como objeto `{ "reviews": [...] }` o `{ "result": { "reviews": [...] } }`
-        $list = $decoded;
-        if (isset($decoded['result']['reviews']) && is_array($decoded['result']['reviews'])) {
-            $list = $decoded['result']['reviews'];
-        } elseif (isset($decoded['reviews']) && is_array($decoded['reviews'])) {
-            $list = $decoded['reviews'];
+        $decoded = json_decode($clean, true);
+        // Soportar NDJSON / JSONL (una reseña JSON por línea)
+        if (!is_array($decoded)) {
+            $lines = preg_split('/\r\n|\r|\n/', $clean);
+            $ndItems = [];
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $obj = json_decode($line, true);
+                if (is_array($obj)) {
+                    $ndItems[] = $obj;
+                }
+            }
+            if (!empty($ndItems)) {
+                $decoded = $ndItems;
+            }
         }
+
+        if (!is_array($decoded)) {
+            return [
+                'ok' => false,
+                'message' => 'El contenido ingresado no es un JSON válido (' . json_last_error_msg() . '). Pulsa "Cargar ejemplo JSON" para ver el formato correcto.',
+            ];
+        }
+
+        // Detectar archivo de credenciales Google Cloud (OAuth client_secret_*.json o Service Account)
+        $isOAuthClient = (isset($decoded['web']) && is_array($decoded['web']) && isset($decoded['web']['client_id']))
+            || (isset($decoded['installed']) && is_array($decoded['installed']) && isset($decoded['installed']['client_id']))
+            || (isset($decoded['client_id']) && isset($decoded['client_secret']));
+        $isServiceAccount = (($decoded['type'] ?? '') === 'service_account') && isset($decoded['private_key']);
+
+        if ($isOAuthClient || $isServiceAccount) {
+            $proj = $decoded['web']['project_id']
+                ?? $decoded['installed']['project_id']
+                ?? $decoded['project_id']
+                ?? 'tu proyecto de Google Cloud';
+
+            return [
+                'ok' => false,
+                'is_credential_file' => true,
+                'message' => 'El JSON que cargaste corresponde a una credencial de Google Cloud (' . ($isOAuthClient ? 'OAuth client_secret.json' : 'Service Account') . ' del proyecto "' . $proj . '"), NO a un archivo con reseñas. '
+                    . 'Para extraer las reseñas automáticamente en 1 clic: 1) Abre Google Cloud Console en ese mismo proyecto, habilita "Places API (New)", '
+                    . '2) Ve a Credenciales -> + Crear credenciales -> Clave de API (clave que empieza por AIza...), y '
+                    . '3) Pega esa Clave de API en "Configurar API / Place ID" y pulsa "Extraer de Google Reviews". '
+                    . 'En cambio, "Importar JSON Google" sirve para pegar reseñas exportadas (Google Takeout, Places, Outscraper o formato simple).',
+            ];
+        }
+
+        // Extraer la lista de reseñas soportando múltiples estructuras
+        $list = self::extractReviewArray($decoded);
 
         $normalized = [];
         foreach ($list as $row) {
             if (!is_array($row)) {
                 continue;
             }
-            $author = trim((string) (
-                $row['author_name']
-                ?? $row['authorName']
-                ?? ($row['authorAttribution']['displayName'] ?? '')
-                ?? ($row['reviewer']['displayName'] ?? '')
-                ?? $row['author']
-                ?? $row['name']
-                ?? ''
-            ));
+
+            $author = self::firstNonEmptyString([
+                $row['author_name'] ?? null,
+                $row['authorName'] ?? null,
+                $row['author_title'] ?? null,
+                $row['reviewer_name'] ?? null,
+                $row['reviewerName'] ?? null,
+                $row['authorAttribution']['displayName'] ?? null,
+                $row['reviewer']['displayName'] ?? null,
+                $row['user']['name'] ?? null,
+                $row['author'] ?? null,
+                $row['autor'] ?? null,
+                $row['nombre'] ?? null,
+                $row['cliente'] ?? null,
+                // Usar `name` solo si NO parece un resource path de Places/GBP (`places/...` o `accounts/...`)
+                (isset($row['name']) && is_string($row['name']) && !preg_match('#^(places|accounts)/#i', $row['name'])) ? $row['name'] : null,
+            ]);
+
             $rawText = is_array($row['text'] ?? null)
                 ? ($row['text']['text'] ?? '')
                 : ($row['text'] ?? '');
             $rawOrigText = is_array($row['originalText'] ?? null)
                 ? ($row['originalText']['text'] ?? '')
                 : ($row['originalText'] ?? '');
-            $comment = trim((string) (
-                $row['comment']
-                ?? ($rawText !== '' ? $rawText : null)
-                ?? ($rawOrigText !== '' ? $rawOrigText : null)
-                ?? $row['review_text']
-                ?? ''
-            ));
+
+            $comment = self::firstNonEmptyString([
+                $row['comment'] ?? null,
+                $row['comentario'] ?? null,
+                $row['testimonio'] ?? null,
+                $row['resena'] ?? null,
+                $row['reseña'] ?? null,
+                $rawText,
+                $rawOrigText,
+                $row['review_text'] ?? null,
+                $row['review'] ?? null,
+                $row['snippet'] ?? null,
+                $row['body'] ?? null,
+                $row['description'] ?? null,
+                $row['textTranslated'] ?? null,
+            ]);
+
+            $rating = self::parseStarRating(
+                $row['rating']
+                ?? $row['starRating']
+                ?? $row['review_rating']
+                ?? $row['review_stars']
+                ?? $row['stars']
+                ?? $row['estrellas']
+                ?? $row['calificacion']
+                ?? null
+            );
+
+            // Permitir reseñas reales de Google que solo tienen calificación en estrellas sin texto
+            if ($author !== '' && $comment === '' && $rating !== null) {
+                $comment = 'Calificación verificada en Google (' . $rating . '/5 estrellas).';
+            }
+
             if ($author === '' || $comment === '') {
                 continue;
             }
-            $rating = (int) ($row['rating'] ?? $row['starRating'] ?? $row['stars'] ?? 5);
-            if ($rating < 1 || $rating > 5) {
+            if ($rating === null) {
                 $rating = 5;
             }
 
-            $photo = trim((string) (
-                $row['profile_photo_url']
-                ?? $row['author_photo']
-                ?? ($row['authorAttribution']['photoUri'] ?? '')
-                ?? ($row['reviewer']['profilePhotoUrl'] ?? '')
-                ?? ''
-            ));
-            $authorUrl = trim((string) (
-                $row['author_url']
-                ?? ($row['authorAttribution']['uri'] ?? '')
-                ?? ''
-            ));
-            $relTime = trim((string) (
-                $row['relative_time_description']
-                ?? $row['relativePublishTimeDescription']
-                ?? ''
-            ));
+            $photo = self::firstNonEmptyString([
+                $row['profile_photo_url'] ?? null,
+                $row['author_photo'] ?? null,
+                $row['author_image'] ?? null,
+                $row['reviewer_photo_url'] ?? null,
+                $row['authorAttribution']['photoUri'] ?? null,
+                $row['reviewer']['profilePhotoUrl'] ?? null,
+                $row['user']['thumbnail'] ?? null,
+                $row['avatar'] ?? null,
+                $row['foto'] ?? null,
+            ]);
+            $authorUrl = self::firstNonEmptyString([
+                $row['author_url'] ?? null,
+                $row['author_link'] ?? null,
+                $row['review_link'] ?? null,
+                $row['authorAttribution']['uri'] ?? null,
+                $row['user']['link'] ?? null,
+            ]);
+            $relTime = self::firstNonEmptyString([
+                $row['relative_time_description'] ?? null,
+                $row['relativePublishTimeDescription'] ?? null,
+                $row['date'] ?? null,
+                $row['fecha_relativa'] ?? null,
+            ]);
 
-            $reviewedAt = null;
-            if (!empty($row['time']) && is_numeric($row['time'])) {
-                $reviewedAt = Carbon::createFromTimestamp((int) $row['time']);
-            } elseif (!empty($row['publishTime'])) {
-                try {
-                    $reviewedAt = Carbon::parse((string) $row['publishTime']);
-                } catch (\Throwable $e) {
-                }
-            } elseif (!empty($row['reviewed_at'])) {
-                try {
-                    $reviewedAt = Carbon::parse((string) $row['reviewed_at']);
-                } catch (\Throwable $e) {
-                }
-            }
+            $reviewedAt = self::parseReviewDate($row);
 
-            $extId = trim((string) ($row['name'] ?? $row['review_id'] ?? $row['google_review_id'] ?? ''));
+            $extId = self::firstNonEmptyString([
+                $row['reviewId'] ?? null,
+                $row['review_id'] ?? null,
+                $row['google_review_id'] ?? null,
+                (isset($row['name']) && is_string($row['name']) && preg_match('#^(places|accounts)/#i', $row['name'])) ? $row['name'] : null,
+            ]);
+
             $normalized[] = [
                 'google_review_id' => self::makeStableReviewId($extId, $author, $comment),
                 'author_name' => $author,
@@ -304,7 +385,10 @@ class GoogleReviewsService
         }
 
         if (empty($normalized)) {
-            return ['ok' => false, 'message' => 'No se encontraron reseñas válidas con autor y comentario dentro del JSON.'];
+            return [
+                'ok' => false,
+                'message' => 'No se encontraron reseñas válidas con autor y comentario dentro del JSON. Verifica que cada elemento incluya autor (ej. "author_name") y comentario (ej. "comment" o "text"), o pulsa "Cargar ejemplo JSON".',
+            ];
         }
 
         $stats = self::upsertNormalizedReviews($normalized, $cfg);
@@ -320,6 +404,116 @@ class GoogleReviewsService
                 $stats['skipped']
             ),
         ];
+    }
+
+    private static function extractReviewArray(array $decoded): array
+    {
+        if (isset($decoded['result']['reviews']) && is_array($decoded['result']['reviews'])) {
+            return $decoded['result']['reviews'];
+        }
+        if (isset($decoded['place_results']['reviews']) && is_array($decoded['place_results']['reviews'])) {
+            return $decoded['place_results']['reviews'];
+        }
+        foreach (['reviews', 'data', 'items', 'results'] as $wrapperKey) {
+            if (isset($decoded[$wrapperKey]) && is_array($decoded[$wrapperKey])) {
+                $inner = $decoded[$wrapperKey];
+                // Soportar Outscraper `data: [[ {...}, {...} ]]` o `[{ reviews_data: [...] }]`
+                if (isset($inner[0]) && is_array($inner[0]) && isset($inner[0]['reviews_data']) && is_array($inner[0]['reviews_data'])) {
+                    return $inner[0]['reviews_data'];
+                }
+                if (isset($inner[0]) && is_array($inner[0]) && isset($inner[0][0]) && is_array($inner[0][0])) {
+                    return $inner[0];
+                }
+                return $inner;
+            }
+        }
+        // Soportar array de lugares donde cada lugar tiene `reviews` o `reviews_data`
+        if (isset($decoded[0]) && is_array($decoded[0])) {
+            if (isset($decoded[0]['reviews_data']) && is_array($decoded[0]['reviews_data'])) {
+                $merged = [];
+                foreach ($decoded as $place) {
+                    if (isset($place['reviews_data']) && is_array($place['reviews_data'])) {
+                        $merged = array_merge($merged, $place['reviews_data']);
+                    }
+                }
+                return $merged;
+            }
+            if (isset($decoded[0]['reviews']) && is_array($decoded[0]['reviews'])) {
+                $merged = [];
+                foreach ($decoded as $place) {
+                    if (isset($place['reviews']) && is_array($place['reviews'])) {
+                        $merged = array_merge($merged, $place['reviews']);
+                    }
+                }
+                return $merged;
+            }
+            return $decoded;
+        }
+        // Soportar un único objeto de reseña `{ "author_name": "...", "comment": "..." }`
+        return [$decoded];
+    }
+
+    private static function firstNonEmptyString(array $candidates): string
+    {
+        foreach ($candidates as $val) {
+            if (is_string($val) || is_numeric($val)) {
+                $s = trim((string) $val);
+                if ($s !== '') {
+                    return $s;
+                }
+            }
+        }
+        return '';
+    }
+
+    private static function parseStarRating($value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            $n = (int) round((float) $value);
+            return ($n >= 1 && $n <= 5) ? $n : null;
+        }
+        if (is_string($value)) {
+            $up = strtoupper(trim($value));
+            $map = [
+                'ONE' => 1, 'TWO' => 2, 'THREE' => 3, 'FOUR' => 4, 'FIVE' => 5,
+                'UNO' => 1, 'DOS' => 2, 'TRES' => 3, 'CUATRO' => 4, 'CINCO' => 5,
+            ];
+            if (isset($map[$up])) {
+                return $map[$up];
+            }
+            if (preg_match('/([1-5])/', $up, $m)) {
+                return (int) $m[1];
+            }
+        }
+        return null;
+    }
+
+    private static function parseReviewDate(array $row): ?Carbon
+    {
+        foreach (['time', 'review_timestamp'] as $tsKey) {
+            if (!empty($row[$tsKey]) && is_numeric($row[$tsKey])) {
+                $ts = (int) $row[$tsKey];
+                if ($ts > 1000000000000) {
+                    $ts = (int) floor($ts / 1000);
+                }
+                try {
+                    return Carbon::createFromTimestamp($ts);
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+        foreach (['publishTime', 'createTime', 'updateTime', 'reviewed_at', 'review_datetime_utc', 'publishedAtDate', 'fecha'] as $dKey) {
+            if (!empty($row[$dKey]) && is_string($row[$dKey])) {
+                try {
+                    return Carbon::parse($row[$dKey]);
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+        return null;
     }
 
     private static function fetchViaPlacesNewV1(string $placeId, string $apiKey): array
