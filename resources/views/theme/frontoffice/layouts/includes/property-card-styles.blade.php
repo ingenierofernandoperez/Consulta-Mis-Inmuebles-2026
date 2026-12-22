@@ -21,8 +21,8 @@
 
     @media (max-width: 575px) {
         .cmi-fluid {
-            padding-left: 14px;
-            padding-right: 14px;
+            padding-left: 12px;
+            padding-right: 12px;
         }
     }
 
@@ -59,6 +59,11 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 22px;
     }
+    .cmi-pgrid-4 > *,
+    .cmi-pgrid-3 > * {
+        min-width: 0;
+        max-width: 100%;
+    }
 
     @media (max-width: 1280px) {
         .cmi-pgrid-4 {
@@ -76,8 +81,8 @@
 
     @media (max-width: 540px) {
         .cmi-pgrid-4 {
-            grid-template-columns: 1fr;
-            gap: 16px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
         }
     }
 
@@ -96,8 +101,8 @@
 
     @media (max-width: 575px) {
         .cmi-pgrid-3 {
-            grid-template-columns: 1fr;
-            gap: 16px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
         }
     }
 

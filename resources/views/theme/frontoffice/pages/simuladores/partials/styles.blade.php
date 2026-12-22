@@ -166,10 +166,17 @@
     gap: 24px;
     align-items: start;
 }
+.cmi-sim-grid > *,
+.cmi-sim-form-row > *,
+.cmi-res-kpis > *,
+.cmi-sim-actions-row > * {
+    min-width: 0;
+    max-width: 100%;
+}
 
 @media (max-width: 991px) {
     .cmi-sim-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .cmi-sim-hero h1 {
         font-size: 24px;
@@ -241,10 +248,10 @@
 @media (max-width: 640px) {
     .cmi-sim-form-row,
     .cmi-sim-form-row.cols-3 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .cmi-sim-card {
-        padding: 18px;
+        padding: 16px;
     }
 }
 
@@ -379,7 +386,7 @@
 
 @media (max-width: 520px) {
     .cmi-sim-actions-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -469,7 +476,11 @@
 
 @media (max-width: 520px) {
     .cmi-res-kpis {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .cmi-res-hero-value {
+        font-size: 24px;
+        word-break: break-word;
     }
 }
 

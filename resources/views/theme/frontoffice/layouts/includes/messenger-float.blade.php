@@ -121,29 +121,34 @@
     /* Responsivo en tablets y móviles (simétrico con WhatsApp a la derecha, sin obstruir contenido) */
     @media (max-width: 767px) {
         .cmi-float-messenger {
-            left: 18px !important;
-            bottom: 18px !important;
-            width: 54px;
-            height: 54px;
+            left: 12px !important;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+            width: 48px;
+            height: 48px;
         }
         .cmi-float-messenger svg {
-            width: 28px;
-            height: 28px;
+            width: 25px;
+            height: 25px;
+        }
+        .cmi-ms-online-dot {
+            width: 10px;
+            height: 10px;
+            top: 2px;
+            right: 2px;
         }
         .cmi-ms-tooltip {
             display: none !important;
         }
     }
-    @media (max-width: 400px) {
+    @media (max-width: 380px) {
         .cmi-float-messenger {
             left: 10px !important;
-            bottom: 14px !important;
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
         }
         .cmi-float-messenger svg {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
         }
     }
     @media print {

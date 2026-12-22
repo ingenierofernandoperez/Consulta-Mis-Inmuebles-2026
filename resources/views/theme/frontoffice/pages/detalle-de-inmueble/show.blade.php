@@ -416,7 +416,7 @@
         body.cmi-detail-body {
             background: #f4f7f5;
             color: #1e293b;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         .cmi-detail-page {
             color: #1e293b;
@@ -424,6 +424,8 @@
             line-height: 1.62;
             padding-top: 14px;
             padding-bottom: 42px;
+            width: 100%;
+            max-width: 100%;
         }
         .cmi-detail-page a { transition: all 0.18s ease; }
 
@@ -433,22 +435,25 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px 12px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 10px 16px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            max-width: 100%;
         }
         .cmi-top-crumb {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px 6px;
             font-size: 12.5px;
             font-weight: 600;
             color: #64748b;
+            min-width: 0;
+            max-width: 100%;
         }
         .cmi-top-crumb a { color: #1b5e20 !important; text-decoration: none; }
         .cmi-top-crumb a:hover { text-decoration: underline; }
@@ -457,6 +462,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 6px;
+            max-width: 100%;
         }
         .cmi-jump-pill {
             display: inline-flex;
@@ -470,6 +476,8 @@
             font-size: 12px;
             font-weight: 700;
             text-decoration: none !important;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .cmi-jump-pill:hover {
             background: #1b5e20;
@@ -482,6 +490,21 @@
             color: #ffffff !important;
         }
         .cmi-jump-pill.is-cta:hover { background: #14532d; }
+        @media (max-width: 767px) {
+            .cmi-detail-page { padding-top: 10px; padding-bottom: 28px; }
+            .cmi-top-strip { padding: 9px 12px; margin-bottom: 12px; gap: 8px; }
+            .cmi-top-crumb { font-size: 11.8px; }
+            .cmi-jump-nav {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                width: 100%;
+                padding-bottom: 2px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .cmi-jump-nav::-webkit-scrollbar { display: none; }
+            .cmi-jump-pill { padding: 5px 10px; font-size: 11.5px; }
+        }
 
         /* Tarjetas maestras */
         .cmi-card {
@@ -492,34 +515,40 @@
             margin-bottom: 22px;
             box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
             scroll-margin-top: 110px;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
         }
-        @media (max-width: 600px) { .cmi-card { padding: 16px; border-radius: 12px; } }
+        @media (max-width: 600px) { .cmi-card { padding: 14px; border-radius: 12px; margin-bottom: 16px; } }
         .cmi-card-title {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
-            margin: 0 0 18px;
-            padding-bottom: 12px;
+            gap: 8px 10px;
+            margin: 0 0 16px;
+            padding-bottom: 11px;
             border-bottom: 2px solid #f1f5f9;
             font-size: 19px;
             font-weight: 800;
             color: #14532d;
+            overflow-wrap: break-word;
         }
+        @media (max-width: 600px) { .cmi-card-title { font-size: 16.5px; margin-bottom: 13px; } }
         .cmi-card-title .cmi-title-left {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
+            min-width: 0;
         }
-        .cmi-card-title .fa { color: #6EB04F; font-size: 19px; }
+        .cmi-card-title .fa { color: #6EB04F; font-size: 18px; flex-shrink: 0; }
         .cmi-count-pill {
             background: #ecfdf5;
             color: #14532d;
             border: 1px solid #bbf7d0;
-            padding: 3px 11px;
+            padding: 3px 10px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
         }
 
@@ -530,25 +559,40 @@
             gap: 22px;
             align-items: start;
             margin-bottom: 22px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .cmi-showcase-grid > *,
+        .cmi-split-2col > *,
+        .cmi-maps-grid > *,
+        .cmi-contact-unified > *,
+        .cmi-social-grid > * {
+            min-width: 0;
+            max-width: 100%;
         }
         @media (max-width: 1080px) {
-            .cmi-showcase-grid { grid-template-columns: 1fr; }
+            .cmi-showcase-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
         }
 
         .cmi-badges-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 7px;
+            gap: 6px;
             margin-bottom: 10px;
+            max-width: 100%;
         }
         .cmi-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 4px 11px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11.8px;
             font-weight: 700;
+            max-width: 100%;
+        }
+        @media (max-width: 600px) {
+            .cmi-badge { padding: 3px 8px; font-size: 11px; }
         }
         .cmi-badge-primary { background: #1b5e20; color: #ffffff; }
         .cmi-badge-green { background: #6EB04F; color: #ffffff; }
@@ -559,44 +603,64 @@
 
         .cmi-hero-title {
             margin: 0 0 8px;
-            font-size: 25px;
+            font-size: 24px;
             font-weight: 800;
             color: #0f172a;
             line-height: 1.24;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
-        @media (max-width: 600px) { .cmi-hero-title { font-size: 20px; } }
+        @media (max-width: 600px) { .cmi-hero-title { font-size: 18.5px; line-height: 1.28; } }
         .cmi-hero-location {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 14px;
+            gap: 6px 14px;
             color: #475569;
-            font-size: 13.5px;
-            margin-bottom: 14px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            max-width: 100%;
         }
-        .cmi-hero-location .fa { color: #6EB04F; margin-right: 4px; }
+        .cmi-hero-location > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+        .cmi-hero-location .fa { color: #6EB04F; flex-shrink: 0; }
+        @media (max-width: 600px) {
+            .cmi-hero-location { font-size: 12px; gap: 5px 10px; }
+        }
 
         /* Slider moderno de fotos */
         .cmi-slider-stage {
             position: relative;
             width: 100%;
-            height: 495px;
+            max-width: 100%;
+            height: 485px;
             background: #0f172a;
             border-radius: 12px;
             overflow: hidden;
             user-select: none;
+            touch-action: pan-y;
         }
-        @media (max-width: 767px) { .cmi-slider-stage { height: 295px; } }
+        @media (max-width: 991px) { .cmi-slider-stage { height: 390px; } }
+        @media (max-width: 767px) { .cmi-slider-stage { height: 270px; border-radius: 10px; } }
+        @media (max-width: 420px) { .cmi-slider-stage { height: 235px; } }
         .cmi-slider-track {
             display: flex;
             width: 100%;
             height: 100%;
-            transition: transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+            transition: transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
             will-change: transform;
         }
         .cmi-slide-item {
+            position: relative;
             flex: 0 0 100%;
             width: 100%;
+            min-width: 100%;
+            max-width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
@@ -604,24 +668,41 @@
             background: #0f172a;
             overflow: hidden;
         }
+        .cmi-slide-item.is-loading::after {
+            content: "";
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.22);
+            border-top-color: #86efac;
+            animation: cmiSpin 0.75s linear infinite;
+            z-index: 2;
+        }
+        @keyframes cmiSpin {
+            to { transform: rotate(360deg); }
+        }
         .cmi-slide-item img {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
             display: block;
             cursor: zoom-in;
+            transition: opacity 0.2s ease;
+        }
+        .cmi-slide-item.is-loading img {
+            opacity: 0;
         }
         .cmi-slider-topbar {
             position: absolute;
-            top: 12px;
-            left: 12px;
-            right: 12px;
+            top: 10px;
+            left: 10px;
+            right: 10px;
             z-index: 6;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             pointer-events: none;
         }
         .cmi-gallery-counter,
@@ -629,15 +710,20 @@
             pointer-events: auto;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background: rgba(15, 23, 42, 0.84);
             backdrop-filter: blur(4px);
             color: #ffffff;
-            padding: 6px 13px;
+            padding: 5px 12px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
             border: 1px solid rgba(255, 255, 255, 0.18);
+            white-space: nowrap;
+        }
+        @media (max-width: 600px) {
+            .cmi-gallery-counter,
+            .cmi-gallery-zoom-btn { padding: 4px 10px; font-size: 11px; }
         }
         .cmi-gallery-counter .fa { color: #86efac; }
         .cmi-gallery-zoom-btn { cursor: pointer; }
@@ -648,13 +734,13 @@
             top: 50%;
             transform: translateY(-50%);
             z-index: 6;
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             border: 1px solid rgba(255, 255, 255, 0.28);
             background: rgba(15, 23, 42, 0.72);
             color: #ffffff;
-            font-size: 19px;
+            font-size: 18px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -662,25 +748,29 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
         }
         .cmi-slider-arrow:hover { background: #1b5e20; border-color: #6EB04F; }
-        .cmi-slider-arrow.is-prev { left: 14px; }
-        .cmi-slider-arrow.is-next { right: 14px; }
+        .cmi-slider-arrow.is-prev { left: 12px; }
+        .cmi-slider-arrow.is-next { right: 12px; }
         @media (max-width: 600px) {
-            .cmi-slider-arrow { width: 36px; height: 36px; font-size: 16px; }
+            .cmi-slider-arrow { width: 34px; height: 34px; font-size: 15px; }
             .cmi-slider-arrow.is-prev { left: 8px; }
             .cmi-slider-arrow.is-next { right: 8px; }
         }
         .cmi-slider-thumbs {
             display: flex;
             gap: 8px;
+            width: 100%;
+            max-width: 100%;
             overflow-x: auto;
-            padding: 10px 2px 2px;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            padding: 10px 2px 4px;
             scrollbar-width: thin;
             scrollbar-color: #6EB04F #f1f5f9;
         }
         .cmi-thumb-btn {
             flex: 0 0 auto;
-            width: 84px;
-            height: 60px;
+            width: 82px;
+            height: 58px;
             padding: 0;
             border: 2px solid transparent;
             border-radius: 8px;
@@ -688,6 +778,10 @@
             background: #0f172a;
             cursor: pointer;
             opacity: 0.62;
+        }
+        @media (max-width: 600px) {
+            .cmi-slider-thumbs { gap: 6px; padding-top: 8px; }
+            .cmi-thumb-btn { width: 66px; height: 48px; border-radius: 7px; }
         }
         .cmi-thumb-btn:hover { opacity: 0.92; }
         .cmi-thumb-btn.is-active {
@@ -733,6 +827,17 @@
             top: 96px;
         }
         @media (max-width: 1080px) { .cmi-decision-card { position: static; } }
+        @media (max-width: 600px) {
+            .cmi-decision-card { padding: 15px; border-radius: 12px; }
+            .cmi-price-main { font-size: 21px; }
+            .cmi-mini-specs { gap: 6px; }
+            .cmi-spec-tile { padding: 8px 4px; }
+            .cmi-spec-val { font-size: 13px; }
+            .cmi-act-btn { font-size: 11.5px; padding: 8px 6px; }
+        }
+        @media (max-width: 350px) {
+            .cmi-mini-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
 
         .cmi-price-stack {
             display: grid;
@@ -880,7 +985,7 @@
             gap: 22px;
             align-items: start;
         }
-        @media (max-width: 1024px) { .cmi-split-2col { grid-template-columns: 1fr; } }
+        @media (max-width: 1024px) { .cmi-split-2col { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 
         .cmi-kv-grid {
             display: grid;
@@ -888,7 +993,7 @@
             gap: 0 18px;
             margin: 0;
         }
-        @media (max-width: 576px) { .cmi-kv-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 576px) { .cmi-kv-grid { grid-template-columns: minmax(0, 1fr); } }
         .cmi-kv-row {
             display: flex;
             justify-content: space-between;
@@ -898,13 +1003,13 @@
             font-size: 13px;
         }
         .cmi-kv-row dt { color: #64748b; font-weight: 600; margin: 0; }
-        .cmi-kv-row dd { color: #0f172a; font-weight: 700; margin: 0; text-align: right; }
+        .cmi-kv-row dd { color: #0f172a; font-weight: 700; margin: 0; text-align: right; overflow-wrap: break-word; }
 
         /* Condiciones Comerciales */
         .cmi-options-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
+            gap: 8px;
             margin-top: 14px;
         }
         .cmi-opt-pill {
@@ -939,24 +1044,24 @@
         .cmi-attr-subtitle { font-size: 15px; font-weight: 800; color: #14532d; margin: 14px 0 10px; }
         .cmi-chip-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+            gap: 8px;
         }
         .cmi-attr-chip {
             display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: 9px;
             background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; color: #1e293b; font-weight: 600;
-            line-height: 1.35; overflow-wrap: break-word;
+            line-height: 1.35; overflow-wrap: break-word; min-width: 0;
         }
         .cmi-attr-chip .fa { color: #16a34a; margin-top: 3px; flex-shrink: 0; }
 
         .cmi-entity-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-            gap: 13px;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+            gap: 12px;
         }
         .cmi-entity-card {
             background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 14px;
-            display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0;
         }
         .cmi-entity-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
         .cmi-entity-type { background: #dcfce7; color: #14532d; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
@@ -966,16 +1071,17 @@
         .cmi-entity-map-link { font-size: 12px; font-weight: 700; color: #1b5e20 !important; text-decoration: none; }
 
         /* Planos, Videos y Mapas 2-col */
-        .cmi-plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+        .cmi-plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 14px; }
         .cmi-plan-card { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; text-align: center; }
         .cmi-plan-card img { width: 100%; height: 220px; object-fit: contain; background: #f8fafc; padding: 8px; }
         .cmi-plan-cap { padding: 8px; font-weight: 700; font-size: 13px; color: #14532d; border-top: 1px solid #f1f5f9; }
         .cmi-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; background: #000; }
         .cmi-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .cmi-maps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-        .cmi-maps-grid.is-single { grid-template-columns: 1fr; }
-        @media (max-width: 900px) { .cmi-maps-grid { grid-template-columns: 1fr; } }
-        .cmi-map-frame iframe { width: 100% !important; height: 360px !important; border: 0; border-radius: 10px; display: block; }
+        .cmi-maps-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+        @media (max-width: 900px) { .cmi-maps-grid { grid-template-columns: minmax(0, 1fr); } }
+        .cmi-map-frame iframe { width: 100% !important; height: 340px !important; border: 0; border-radius: 10px; display: block; }
+        @media (max-width: 600px) { .cmi-map-frame iframe { height: 260px !important; } }
 
         /* ==================== SECCIÓN UNIFICADA AGENTE + FORMULARIO ==================== */
         .cmi-contact-unified {
@@ -984,7 +1090,7 @@
             gap: 24px;
             align-items: start;
         }
-        @media (max-width: 991px) { .cmi-contact-unified { grid-template-columns: 1fr; } }
+        @media (max-width: 991px) { .cmi-contact-unified { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
         .cmi-agent-profile-panel {
             background: linear-gradient(180deg, #f8fafc 0%, #f0fdf4 100%);
             border: 1px solid #bbf7d0;
@@ -1184,7 +1290,7 @@
             align-items: stretch;
         }
         @media (max-width: 1120px) { .cmi-social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 720px) { .cmi-social-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 720px) { .cmi-social-grid { grid-template-columns: minmax(0, 1fr); } }
         .cmi-social-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -1192,6 +1298,15 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .cmi-social-body .fb-page,
+        .cmi-social-body .fb-page > span,
+        .cmi-social-body .fb-page iframe,
+        .cmi-social-body .tiktok-embed {
+            max-width: 100% !important;
+            min-width: 0 !important;
         }
         .cmi-social-head {
             padding: 13px 16px;
@@ -1362,12 +1477,20 @@
 
                             <div class="cmi-slider-track" id="cmiSliderTrack">
                                 @foreach ($sliderUrls as $idxSlide => $slideSrc)
-                                    <div class="cmi-slide-item" data-slide-index="{{ $idxSlide }}">
-                                        <img src="{{ $slideSrc }}"
-                                            onerror="this.onerror=null;this.src='{{ $idxSlide === 0 ? $defaultPhoto : $mainPhotoUrl }}';"
+                                    @php $isEagerSlide = $idxSlide < 3; @endphp
+                                    <div class="cmi-slide-item {{ $isEagerSlide ? '' : 'is-loading' }}" data-slide-index="{{ $idxSlide }}">
+                                        <img
+                                            @if($isEagerSlide)
+                                                src="{{ $slideSrc }}"
+                                                loading="eager"
+                                            @else
+                                                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                                                data-src="{{ $slideSrc }}"
+                                            @endif
+                                            data-fallback="{{ $idxSlide === 0 ? $defaultPhoto : $mainPhotoUrl }}"
+                                            onerror="var fb=this.getAttribute('data-fallback');if(fb&&this.src!==fb){this.onerror=null;this.src=fb;}if(this.parentNode)this.parentNode.classList.remove('is-loading');"
                                             alt="{{ $inmueble->title }} - Foto {{ $idxSlide + 1 }} | {{ config('app.name') }}"
-                                            loading="{{ $idxSlide === 0 ? 'eager' : 'lazy' }}"
-                                            fetchpriority="{{ $idxSlide === 0 ? 'high' : 'low' }}"
+                                            fetchpriority="{{ $idxSlide === 0 ? 'high' : 'auto' }}"
                                             decoding="async" />
                                     </div>
                                 @endforeach
@@ -2509,21 +2632,57 @@
 
             var total = slides.length;
             var currentIdx = 0;
+            var thumbsBar = document.getElementById('cmiSliderThumbs');
+
+            function ensureSlideLoaded(idx) {
+                if (total <= 0) return;
+                var norm = ((idx % total) + total) % total;
+                var slide = slides[norm];
+                if (!slide) return;
+                var img = slide.querySelector('img');
+                if (!img) return;
+                var pending = img.getAttribute('data-src');
+                if (pending) {
+                    slide.classList.add('is-loading');
+                    img.addEventListener('load', function onLd() {
+                        slide.classList.remove('is-loading');
+                        img.removeEventListener('load', onLd);
+                    });
+                    img.setAttribute('loading', 'eager');
+                    img.src = pending;
+                    img.removeAttribute('data-src');
+                }
+                if (img.complete && img.naturalWidth > 0) {
+                    slide.classList.remove('is-loading');
+                }
+            }
 
             function getSlideSrc(idx) {
+                ensureSlideLoaded(idx);
                 var img = slides[idx] ? slides[idx].querySelector('img') : null;
-                return img ? (img.currentSrc || img.src) : '';
+                return img ? (img.getAttribute('data-src') || img.src || img.currentSrc) : '';
             }
             function goToSlide(idx) {
                 if (total <= 0) return;
                 currentIdx = ((idx % total) + total) % total;
+                // Precargar foto actual, anterior y 2 siguientes (evita cuadros vacíos en iOS/Android)
+                ensureSlideLoaded(currentIdx);
+                ensureSlideLoaded(currentIdx + 1);
+                ensureSlideLoaded(currentIdx + 2);
+                ensureSlideLoaded(currentIdx - 1);
+
                 track.style.transform = 'translateX(-' + (currentIdx * 100) + '%)';
                 if (currentEl) currentEl.textContent = String(currentIdx + 1);
                 thumbs.forEach(function (t, i) {
                     var active = (i === currentIdx);
                     t.classList.toggle('is-active', active);
-                    if (active && typeof t.scrollIntoView === 'function') {
-                        t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    if (active && thumbsBar) {
+                        var targetLeft = t.offsetLeft - (thumbsBar.clientWidth / 2) + (t.offsetWidth / 2);
+                        if (typeof thumbsBar.scrollTo === 'function') {
+                            thumbsBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+                        } else {
+                            thumbsBar.scrollLeft = Math.max(0, targetLeft);
+                        }
                     }
                 });
                 if (lb && lb.classList.contains('is-open')) {
@@ -2531,6 +2690,10 @@
                     if (lbCounter) lbCounter.innerHTML = '<i class="fa fa-camera" style="color:#86efac;margin-right:6px;"></i> ' + (currentIdx + 1) + ' / ' + total;
                 }
             }
+            // Precargar inmediatamente las primeras fotos
+            ensureSlideLoaded(0);
+            ensureSlideLoaded(1);
+            ensureSlideLoaded(2);
             function openLightbox() {
                 if (!lb || !lbImg) return;
                 lbImg.src = getSlideSrc(currentIdx);

@@ -103,18 +103,32 @@
             .floatWapp,
             .floatWapp:link,
             .floatWapp:visited {
-                width: 54px;
-                height: 54px;
-                bottom: 18px;
-                right: 18px;
+                width: 48px;
+                height: 48px;
+                bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
             }
             .floatWapp .my-floatWapp,
             .floatWapp svg {
-                width: 28px;
-                height: 28px;
+                width: 25px;
+                height: 25px;
             }
             .floatWapp .floatWapp-tooltip {
                 display: none !important;
+            }
+        }
+        @media (max-width: 380px) {
+            .floatWapp,
+            .floatWapp:link,
+            .floatWapp:visited {
+                width: 44px;
+                height: 44px;
+                right: 10px;
+            }
+            .floatWapp .my-floatWapp,
+            .floatWapp svg {
+                width: 22px;
+                height: 22px;
             }
         }
 

@@ -155,10 +155,15 @@
         gap: 28px;
         align-items: start;
     }
+    .cmi-mod-layout > *,
+    .cmi-ed-grid > * {
+        min-width: 0;
+        max-width: 100%;
+    }
 
     @media (max-width: 1024px) {
         .cmi-mod-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
@@ -216,7 +221,7 @@
 
     @media (max-width: 760px) {
         .cmi-ed-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 

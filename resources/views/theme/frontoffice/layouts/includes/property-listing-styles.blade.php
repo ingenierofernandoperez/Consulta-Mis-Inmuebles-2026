@@ -160,10 +160,14 @@
         gap: 26px;
         align-items: start;
     }
+    .cmi-list-layout > * {
+        min-width: 0;
+        max-width: 100%;
+    }
 
     @media (max-width: 1024px) {
         .cmi-list-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 

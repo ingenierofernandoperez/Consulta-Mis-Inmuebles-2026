@@ -1,5 +1,51 @@
 <style>
     /* =========================================================================
+       BLINDAJE GLOBAL RESPONSIVO (CERO DESBORDAMIENTO HORIZONTAL EN MÓVIL/TABLET)
+       Reemplaza el antiguo .wrapper { display: table } del tema base que estiraba
+       el viewport horizontalmente cuando había grids, tablas o carruseles.
+       ========================================================================= */
+    html {
+        max-width: 100%;
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+    }
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+    body > .wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 100vh;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: clip;
+    }
+    body > .wrapper > #page-content {
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+    body > .wrapper > #page-footer {
+        display: block !important;
+        flex-shrink: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    .navigation,
+    .navigation .secondary-navigation,
+    .navigation .navbar {
+        max-width: 100%;
+    }
+    img,
+    video,
+    canvas,
+    iframe {
+        max-width: 100%;
+    }
+
+    /* =========================================================================
        CONSULTA MIS INMUEBLES — TOP BAR Y HEADER MODERNO, ATRACTIVO Y DINÁMICO
        ========================================================================= */
     .navigation {
@@ -836,7 +882,7 @@
         .navigation .navbar {
             display: block !important;
             padding: 10px 0 !important;
-            min-height: 68px !important;
+            min-height: 62px !important;
         }
         .navigation .navbar .navbar-header {
             width: 100% !important;
@@ -845,10 +891,11 @@
             justify-content: space-between !important;
         }
         .navigation .navbar .navbar-brand {
-            max-width: calc(100% - 58px) !important;
+            max-width: calc(100% - 56px) !important;
+            padding: 2px 0 !important;
         }
         .navigation .navbar .navbar-brand img {
-            max-height: 62px !important;
+            max-height: 52px !important;
             max-width: 100% !important;
         }
         .navigation .navbar .navbar-toggle.cmi-nav-toggle {
@@ -1050,6 +1097,11 @@
     }
 
     @media (max-width: 575px) {
+        .navigation > .container,
+        .navigation .secondary-navigation > .container {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
         .navigation .secondary-navigation .user-area .actions a.cmi-top-link {
             padding: 3px 6px !important;
             font-size: 11.2px !important;
@@ -1061,9 +1113,25 @@
             font-size: 11.4px !important;
             padding: 3px 8px !important;
         }
+        .navigation .navbar {
+            padding: 9px 0 !important;
+            min-height: 58px !important;
+        }
         .navigation .navbar .navbar-brand img {
-            max-height: 56px !important;
+            max-height: 44px !important;
             max-width: 100% !important;
+        }
+        .navigation .navbar .navbar-toggle.cmi-nav-toggle {
+            width: 40px !important;
+            height: 40px !important;
+        }
+        #page-footer #footer-copyright {
+            padding-bottom: 78px !important;
+        }
+    }
+    @media (max-width: 390px) {
+        .navigation .navbar .navbar-brand img {
+            max-height: 38px !important;
         }
     }
 
