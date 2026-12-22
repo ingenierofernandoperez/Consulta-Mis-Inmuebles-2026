@@ -493,8 +493,8 @@ class VisitScheduleService
 
     private static function fetchExternalIcsIntervals(string $date, string $propertyCode): array
     {
-        $icsUrl = trim((string) env('GOOGLE_CALENDAR_ICS_URL', ''));
-        if ($icsUrl === '' || !filter_var($icsUrl, FILTER_VALIDATE_URL)) {
+        $icsUrl = \App\Support\GoogleCalendarConfig::getIcsUrl();
+        if ($icsUrl === '') {
             return [];
         }
 

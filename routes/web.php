@@ -1393,6 +1393,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('agenda', [AgendaAppointmentController::class, 'index'])->name('agenda.index');
     Route::get('agenda/events', [AgendaAppointmentController::class, 'events'])->name('agenda.events');
     Route::get('agenda/check-availability', [AgendaAppointmentController::class, 'checkAvailability'])->name('agenda.availability');
+    Route::post('agenda/google-calendar-config', [AgendaAppointmentController::class, 'saveGoogleCalendarConfig'])->name('agenda.gcal_config');
     Route::get('agenda/restore', [AgendaAppointmentController::class, 'restore'])->name('agenda.restore');
     Route::post('agenda_make_restore/{id?}', [AgendaAppointmentController::class, 'make_restore'])->name('agenda.make_restore');
     Route::delete('agenda/{id}/force-delete', [AgendaAppointmentController::class, 'force_delete'])->where('id', '[0-9]+')->name('agenda.force_delete');

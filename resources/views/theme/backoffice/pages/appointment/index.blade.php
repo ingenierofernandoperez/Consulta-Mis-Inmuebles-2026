@@ -343,6 +343,7 @@
         'subtitle' => 'Agenda visitas a inmuebles, citas en oficina, inspecciones de avalúos R.A.A. o en otro lugar con control automático de cruces, Google Calendar y notificaciones al equipo.',
         'actions' => [
             ['label' => 'Nueva Cita / Visita', 'url' => 'javascript:cmiOpenCreateModal()', 'icon' => 'add_circle', 'primary' => true],
+            ['label' => 'Google Calendar', 'url' => 'https://calendar.google.com/calendar/u/0/r', 'icon' => 'open_in_new', 'blank' => true],
             ['label' => 'Notificaciones', 'url' => route('backoffice.notification.index'), 'icon' => 'notifications_active'],
             ['label' => 'Papelera (' . $kpis['trashed'] . ')', 'url' => route('backoffice.agenda.restore'), 'icon' => 'restore_from_trash'],
         ],

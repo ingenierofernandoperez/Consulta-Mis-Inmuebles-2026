@@ -507,6 +507,34 @@ class AgendaAppointmentController extends Controller
         return redirect()->route('backoffice.agenda.restore');
     }
 
+    /**
+     * Guarda la configuración de Google Calendar desde el Dashboard del Backend
+     * (Calendario principal, Avalúos, Embed URL o feed ICS secreto para validar cruces).
+     */
+    public function saveGoogleCalendarConfig(Request $request)
+    {
+        $saved = \App\Support\GoogleCalendarConfig::save([
+            'primary_calendar_id' => $request->input('primary_calendar_id'),
+            'appraisal_calendar_id' => $request->input('appraisal_calendar_id'),
+            'include_appraisal_in_embed' => $request->has('include_appraisal_in_embed'),
+            'custom_embed_url' => $request->input('custom_embed_url'),
+            'ics_url' => $request->input('ics_url'),
+            'default_mode' => $request->input('default_mode', 'MONTH'),
+        ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Configuración de Google Calendar guardada correctamente.',
+                'config' => $saved,
+                'embed_url' => \App\Support\GoogleCalendarConfig::buildEmbedUrl($saved['default_mode'], 'all'),
+            ]);
+        }
+
+        alert()->success('Google Calendar actualizado', 'Se guardó la configuración de Google Calendar en el Dashboard y el verificador de disponibilidad.');
+        return redirect()->back();
+    }
+
     private function errorResponse(Request $request, string $message, int $code = 422, array $extra = [])
     {
         if ($request->expectsJson() || $request->ajax()) {
