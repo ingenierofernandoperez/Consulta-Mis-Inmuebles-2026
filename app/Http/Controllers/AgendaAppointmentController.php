@@ -48,7 +48,7 @@ class AgendaAppointmentController extends Controller
             ->orderBy('name', 'ASC')
             ->get(['id', 'name', 'slug', 'type_service_id']);
 
-        $users = User::with('roles')
+        $users = User::with(['roles', 'positions:id,name'])
             ->where(function ($q) {
                 $q->where('active', 'Si')->orWhereNull('active');
             })

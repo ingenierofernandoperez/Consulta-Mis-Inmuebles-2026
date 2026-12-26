@@ -92,6 +92,18 @@
                     </select>
                     @error('active')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
+
+                <div class="cmi-field span-full">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                        <label class="cmi-lbl" for="positions" style="margin:0;">Cargos Organizacionales (Carnet y Perfil)</label>
+                        <button type="button" class="btn btn-small green darken-3 white-text" style="height:26px;line-height:26px;padding:0 10px;font-size:11px;border-radius:7px;" onclick="cmiOpenQuickPosModal()">+ Nuevo Cargo</button>
+                    </div>
+                    <select id="positions" name="positions[]" class="cmi-select select2 browser-default" multiple data-placeholder="Opcional: selecciona uno o varios cargos...">
+                        @foreach($positions ?? [] as $pos)
+                            <option value="{{ $pos->id }}" {{ in_array((string) $pos->id, array_map('strval', (array) old('positions', [])), true) ? 'selected' : '' }}>{{ $pos->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
         </div>
 
@@ -320,6 +332,7 @@
             </div>
         </div>
     </form>
+    @include('theme.backoffice.pages.position.partials.quick-create-modal')
 </div>
 @endsection
 

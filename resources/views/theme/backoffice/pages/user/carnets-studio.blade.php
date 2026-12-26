@@ -439,10 +439,16 @@
         <div class="cmi-cs-search-group">
             <input type="text" id="carnetSearchInput" class="cmi-cs-input browser-default" style="min-width:230px;flex:1 1 230px;"
                 placeholder="Buscar por nombre, documento, cargo, código o correo...">
-            <select id="carnetRoleFilter" class="cmi-cs-select browser-default" style="min-width:170px;">
+            <select id="carnetRoleFilter" class="cmi-cs-select browser-default" style="min-width:160px;">
                 <option value="">Todos los roles</option>
                 @foreach($roles as $r)
                     <option value="{{ mb_strtolower($r->name, 'UTF-8') }}">{{ $r->name }}</option>
+                @endforeach
+            </select>
+            <select id="carnetPosFilter" class="cmi-cs-select browser-default" style="min-width:170px;">
+                <option value="">Todos los cargos</option>
+                @foreach($positions ?? [] as $p)
+                    <option value="{{ mb_strtolower($p->name, 'UTF-8') }}">{{ $p->name }}</option>
                 @endforeach
             </select>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;font-weight:700;color:#14532d;margin:0;">
@@ -559,9 +565,10 @@
             @php
                 $isLongName = mb_strlen($card['fullname'], 'UTF-8') > 21;
                 $rolesSearch = mb_strtolower(implode(' ', $card['roles_list']), 'UTF-8');
-                $searchHaystack = mb_strtolower($card['fullname'] . ' ' . $card['doc_number'] . ' ' . $card['emp_code'] . ' ' . $card['email'] . ' ' . $card['primary_title'] . ' ' . $rolesSearch, 'UTF-8');
+                $posSearch = mb_strtolower(implode(' | ', $card['positions_list'] ?? []), 'UTF-8');
+                $searchHaystack = mb_strtolower($card['fullname'] . ' ' . $card['doc_number'] . ' ' . $card['emp_code'] . ' ' . $card['email'] . ' ' . $card['primary_title'] . ' ' . $rolesSearch . ' ' . $posSearch, 'UTF-8');
             @endphp
-            <div class="cmi-cs-user-card" data-search="{{ $searchHaystack }}" data-roles="{{ $rolesSearch }}" data-uid="{{ $card['id'] }}">
+            <div class="cmi-cs-user-card" data-search="{{ $searchHaystack }}" data-roles="{{ $rolesSearch }}" data-positions="{{ $posSearch }}" data-uid="{{ $card['id'] }}">
                 <div class="cmi-cs-user-head">
                     <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
                         <input type="checkbox" class="cmi-carnet-chk" value="{{ $card['id'] }}" style="position:static;opacity:1;pointer-events:auto;width:17px;height:17px;accent-color:#1b5e20;">
@@ -751,22 +758,27 @@
     function filterCards() {
         var q = (document.getElementById('carnetSearchInput').value || '').trim().toLowerCase();
         var role = (document.getElementById('carnetRoleFilter').value || '').trim().toLowerCase();
+        var pos = (document.getElementById('carnetPosFilter') ? document.getElementById('carnetPosFilter').value : '').trim().toLowerCase();
         document.querySelectorAll('.cmi-cs-user-card').forEach(function (card) {
             var hay = card.getAttribute('data-search') || '';
             var roles = card.getAttribute('data-roles') || '';
+            var poss = card.getAttribute('data-positions') || '';
             var okQ = !q || hay.indexOf(q) !== -1;
             var okR = !role || roles.indexOf(role) !== -1;
-            card.style.display = (okQ && okR) ? '' : 'none';
+            var okP = !pos || poss.indexOf(pos) !== -1;
+            card.style.display = (okQ && okR && okP) ? '' : 'none';
         });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
         var searchEl = document.getElementById('carnetSearchInput');
         var roleEl = document.getElementById('carnetRoleFilter');
+        var posEl = document.getElementById('carnetPosFilter');
         var frameEl = document.getElementById('toggleLanyardFrame');
 
         if (searchEl) searchEl.addEventListener('input', filterCards);
         if (roleEl) roleEl.addEventListener('change', filterCards);
+        if (posEl) posEl.addEventListener('change', filterCards);
         if (frameEl) {
             frameEl.addEventListener('change', function () {
                 document.querySelectorAll('.cmi-cs-stage').forEach(function (st) {

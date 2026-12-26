@@ -607,8 +607,9 @@
                             <label for="ap_agent_id">Agente / Asesor Responsable *</label>
                             <select id="ap_agent_id" name="agent_id" class="cmi-ag-sel browser-default">
                                 @foreach($users as $u)
+                                    @php $uPos = $u->positions ? $u->positions->pluck('name')->first() : null; @endphp
                                     <option value="{{ $u->id }}" {{ auth()->id() == $u->id ? 'selected' : '' }}>
-                                        {{ $u->fullname ?: $u->name }} {{ $u->document ? ('· Doc. ' . $u->document) : '' }}
+                                        {{ $u->fullname ?: $u->name }}{{ $uPos ? (' — ' . $uPos) : '' }}{{ $u->document ? (' · Doc. ' . $u->document) : '' }}
                                     </option>
                                 @endforeach
                             </select>

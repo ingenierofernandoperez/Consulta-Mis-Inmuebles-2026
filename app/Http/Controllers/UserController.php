@@ -67,6 +67,7 @@ class UserController extends Controller
         if ($request->ajax()) {
             $status = $request->input('status', 'active');
             $roleId = $request->input('role_id');
+            $positionId = $request->input('position_id');
 
             $query = User::query()
                 ->with(['roles:id,name,slug', 'city:id,city_code,city_name', 'positions:id,name']);
@@ -92,6 +93,11 @@ class UserController extends Controller
                     $q->where('roles.id', (int) $roleId);
                 });
             }
+            if (!empty($positionId)) {
+                $query->whereHas('positions', function ($q) use ($positionId) {
+                    $q->where('positions.id', (int) $positionId);
+                });
+            }
 
             $users = $query->orderBy('id', 'DESC')->get();
 
@@ -111,13 +117,21 @@ class UserController extends Controller
                     return '<div class="cmi-user-cell"><strong>' . $code . $name . '</strong><small>' . $email . '</small></div>';
                 })
                 ->addColumn('rol', function ($user) {
-                    if ($user->roles->isEmpty()) {
-                        return '<span class="cmi-badge-slate">Sin rol</span>';
+                    $rolesHtml = $user->roles->isEmpty()
+                        ? '<span class="cmi-badge-slate">Sin rol</span>'
+                        : $user->roles->map(function ($r) {
+                            $cls = $r->slug === config('app.administrador_role') ? 'cmi-badge-purple' : 'cmi-badge-blue';
+                            return '<span class="' . $cls . '">' . e($r->name) . '</span>';
+                        })->implode(' ');
+
+                    $posHtml = '';
+                    if ($user->positions && $user->positions->isNotEmpty()) {
+                        $posHtml = '<div style="margin-top:4px;">' . $user->positions->map(function ($p) {
+                            return '<span class="cmi-badge-green" style="font-size:0.7rem;">' . e($p->name) . '</span>';
+                        })->implode(' ') . '</div>';
                     }
-                    return $user->roles->map(function ($r) {
-                        $cls = $r->slug === config('app.administrador_role') ? 'cmi-badge-purple' : 'cmi-badge-blue';
-                        return '<span class="' . $cls . '">' . e($r->name) . '</span>';
-                    })->implode(' ');
+
+                    return $rolesHtml . $posHtml;
                 })
                 ->addColumn('city_name', function ($user) {
                     return e(optional($user->city)->city_name ?: 'Sin ciudad');
@@ -159,11 +173,13 @@ class UserController extends Controller
                 ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
+        Position::ensureSchemaReady();
         return view('theme.backoffice.pages.user.index', [
             'activeCount' => User::where('active', 'Si')->count(),
             'inactiveCount' => User::where('active', '!=', 'Si')->count(),
             'trashedCount' => User::onlyTrashed()->count(),
             'roles' => Role::orderBy('name', 'ASC')->get(),
+            'positions' => Position::orderBy('name', 'ASC')->get(),
             'initialStatus' => $request->input('status', 'active'),
         ]);
     }
@@ -299,9 +315,11 @@ class UserController extends Controller
             $bankAccounts = collect();
         }
 
+        Position::ensureSchemaReady();
+        $user->load('positions:id');
         return view($user->edit_view($view), [
             'user' => $user,
-            'positions' => Position::orderBy('name', 'ASC')->get(),
+            'positions' => Auth::user()->visible_positions(),
             'countries' => $countries,
             'states' => $states,
             'cities' => $cities,
@@ -493,13 +511,16 @@ class UserController extends Controller
         })->count();
 
         $roles = Role::orderBy('name', 'ASC')->get();
+        Position::ensureSchemaReady();
+        $positions = Position::orderBy('name', 'ASC')->get();
 
         return view('theme.backoffice.pages.user.carnets-studio', compact(
             'cards',
             'config',
             'sharedAssets',
             'withPhotoCount',
-            'roles'
+            'roles',
+            'positions'
         ));
     }
 
@@ -582,6 +603,12 @@ class UserController extends Controller
             if (!empty($ids)) {
                 $query->whereIn('id', $ids);
             }
+        }
+        $posFilter = (int) $request->input('position_id', 0);
+        if ($posFilter > 0) {
+            $query->whereHas('positions', function ($q) use ($posFilter) {
+                $q->where('positions.id', $posFilter);
+            });
         }
 
         $users = $query->get();

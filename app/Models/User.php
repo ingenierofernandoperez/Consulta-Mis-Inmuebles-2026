@@ -326,6 +326,12 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $updated = $this->update($payload);
+
+        if ($request->has('sync_positions_flag') || $request->has('positions')) {
+            $positions = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('positions', [])))));
+            $this->positions()->sync($positions);
+        }
+
         alert('Éxito', 'Usuario actualizado correctamente', 'success');
         return $updated;
     }
@@ -750,7 +756,17 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function visible_positions()
     {
-        return Position::orderBy('name', 'ASC')->get();
+        Position::ensureSchemaReady();
+        $q = Position::query();
+        if (Position::hasColumnSafe('active')) {
+            $q->where(function ($sub) {
+                $sub->where('active', 'Si')->orWhereNull('active');
+            });
+        }
+        if (Position::hasColumnSafe('hierarchy_order')) {
+            $q->orderBy('hierarchy_order', 'ASC');
+        }
+        return $q->orderBy('name', 'ASC')->get();
     }
 
     // OTRAS OPERACIONES

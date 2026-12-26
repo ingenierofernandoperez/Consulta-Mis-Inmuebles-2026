@@ -16,9 +16,9 @@ class PositionPolicy
      * @param  \App\Models\User  $user
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function viewAny(User $user, Position $position)
+    public function viewAny(User $user)
     {
-        return false;
+        return $user->is_admin() || $user->has_permission('index-position');
     }
 
     /**

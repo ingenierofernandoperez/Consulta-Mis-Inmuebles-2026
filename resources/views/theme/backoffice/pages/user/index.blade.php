@@ -92,11 +92,17 @@
                         Todos
                     </button>
                 </div>
-                <div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <select id="filterRoleId" class="cmi-filter-select browser-default">
                         <option value="">Todos los roles</option>
                         @foreach($roles ?? [] as $r)
                             <option value="{{ $r->id }}">{{ $r->name }}</option>
+                        @endforeach
+                    </select>
+                    <select id="filterPositionId" class="cmi-filter-select browser-default">
+                        <option value="">Todos los cargos</option>
+                        @foreach($positions ?? [] as $pos)
+                            <option value="{{ $pos->id }}">{{ $pos->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -154,6 +160,7 @@
                 data: function (d) {
                     d.status = currentStatus;
                     d.role_id = $('#filterRoleId').val() || '';
+                    d.position_id = $('#filterPositionId').val() || '';
                 }
             },
             columns: [
@@ -197,7 +204,7 @@
             table.ajax.reload();
         });
 
-        $('#filterRoleId').on('change', function () {
+        $('#filterRoleId, #filterPositionId').on('change', function () {
             table.ajax.reload();
         });
 

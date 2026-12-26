@@ -44,6 +44,7 @@
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                         <input type="text" id="searchPosBox" class="cmi-filter-select browser-default" placeholder="Buscar cargo...">
+                        <button type="button" class="btn btn-small green darken-3 white-text" style="border-radius:8px;" onclick="cmiOpenQuickPosModal()">+ Nuevo Cargo</button>
                         <button type="button" class="cmi-btn-cancel" id="btnPosAll" style="padding:6px 12px;font-size:0.8rem;">Marcar todos</button>
                         <button type="button" class="cmi-btn-cancel" id="btnPosNone" style="padding:6px 12px;font-size:0.8rem;">Limpiar</button>
                     </div>
@@ -75,6 +76,7 @@
             </form>
         </div>
     </div>
+    @include('theme.backoffice.pages.position.partials.quick-create-modal')
 </div>
 @endsection
 

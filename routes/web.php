@@ -683,12 +683,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('position/restore', [PositionController::class, 'restore'])->name('position.restore');
     Route::post('position_make_restore', [PositionController::class, 'make_restore'])->name('position.make_restore');
     Route::put('position/{id}/restore_item', [PositionController::class, 'restore_item'])->name('position.restore_item');
+    Route::delete('position/{id}/force-delete', [PositionController::class, 'force_delete'])->where('id', '[0-9]+')->name('position.force_delete');
+    Route::post('position/quick-store', [PositionController::class, 'quickStore'])->name('position.quick_store');
     Route::get('position_export', [PositionController::class, 'export'])->name('position.export');
     Route::get('position_import', [PositionController::class, 'import'])->name('position.import');
     Route::post('position_make_import', [PositionController::class, 'make_import'])->name('position.make_import');
     Route::get('position/generate', [PositionController::class, 'generate'])->name('position.generate');
     Route::get('position/print', [PositionController::class, 'print'])->name('position.print');
     Route::resource('position', PositionController::class);
+    Route::post('position/{position}/toggle-active', [PositionController::class, 'toggleActive'])->name('position.toggle_active');
+    Route::post('position/{position}/sync-users', [PositionController::class, 'syncUsers'])->name('position.sync_users');
     Route::delete('position/{position}/destroy', [PositionController::class, 'destroy'])->name('position.destroy_ajax');
 // COUNTRY
     Route::get('country/restore', [CountryController::class, 'restore'])->name('country.restore');

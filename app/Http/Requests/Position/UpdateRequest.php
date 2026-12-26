@@ -1,44 +1,47 @@
 <?php
 
 namespace App\Http\Requests\Position;
+
 use App\Models\Position;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         $position = $this->route('position');
-        return $this->user()->can('update', $position);
+        return $this->user() && $position && $this->user()->can('update', $position);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
-        $positionId = optional($this->route('position'))->id;
+        Position::ensureSchemaReady();
+        $position = $this->route('position');
+        $positionId = is_object($position) ? $position->id : (int) $position;
+
         return [
-            'name' => 'required|string|unique:positions,name,' . $positionId . '|max:255',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('positions', 'name')->ignore($positionId)->whereNull('deleted_at'),
+            ],
+            'area' => 'nullable|string|max:120',
+            'hierarchy_order' => 'nullable|integer|min:0|max:9999',
             'description' => 'nullable|string',
             'active' => 'nullable|in:Si,No',
+            'users' => 'nullable|array',
+            'users.*' => 'integer|exists:users,id',
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required' => 'El campo de cargo es requerido',
-            'name.unique' => 'El cargo ya está en uso',
-            'name.max' => 'Solo se permiten 255 caracteres',
-            'description.nullable' => 'La descripción es opcional',
+            'name.required' => 'El nombre del cargo es obligatorio.',
+            'name.unique' => 'Ya existe otro cargo activo con ese nombre.',
+            'name.max' => 'Solo se permiten hasta 255 caracteres.',
         ];
     }
 }

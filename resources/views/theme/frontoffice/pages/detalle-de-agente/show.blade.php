@@ -1,5 +1,12 @@
 @php
     $agentObj = ($agente instanceof \App\Models\User) ? $agente : optional($inmueble ?? null)->agent;
+    if ($agentObj instanceof \App\Models\User) {
+        try { $agentObj->loadMissing('positions'); } catch (\Throwable $e) {}
+    }
+    $agentPositionNames = ($agentObj instanceof \App\Models\User && $agentObj->positions)
+        ? $agentObj->positions->pluck('name')->filter()->values()->all()
+        : [];
+    $agentPrimaryPosition = !empty($agentPositionNames) ? $agentPositionNames[0] : 'Agente Inmobiliario';
     $agentFullname = optional($agentObj)->fullname ?: trim((optional($agentObj)->name ?? '') . ' ' . (optional($agentObj)->last_name ?? '')) ?: 'Agente Inmobiliario';
     $agentSlug = optional($agentObj)->slug ?: (optional($agentObj)->id ?? '');
     $agentPhoto = optional($agentObj)->photo ?? '';
@@ -97,7 +104,7 @@
                 [
                     '@type' => 'Person',
                     'name' => (string) $agentFullname,
-                    'jobTitle' => 'Agente Inmobiliario',
+                    'jobTitle' => (string) $agentPrimaryPosition,
                     'description' => (string) $metaDesc,
                     'image' => $agentPhotoUrl,
                     'url' => $agentCanonical,
@@ -381,7 +388,12 @@
                             </div>
 
                             <div>
-                                <span class="cmi-agent-badge"><i class="fa fa-user-circle"></i> Agente Inmobiliario</span>
+                                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                                    <span class="cmi-agent-badge" style="margin-bottom:0;"><i class="fa fa-briefcase"></i> {{ $agentPrimaryPosition }}</span>
+                                    @foreach(array_slice($agentPositionNames, 1, 2) as $extraPos)
+                                        <span class="cmi-agent-badge" style="margin-bottom:0;background:#f0f9ff;color:#0369a1;border-color:#bae6fd;"><i class="fa fa-check-circle"></i> {{ $extraPos }}</span>
+                                    @endforeach
+                                </div>
                                 <h1 class="cmi-agent-name">{{ $agentFullname }}</h1>
 
                                 @if(!empty($agentDescription))

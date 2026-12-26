@@ -17,7 +17,7 @@
     @include('theme.backoffice.layouts.includes.module-hero', [
         'icon' => 'cloud_upload',
         'title' => 'Importar Cargos desde Excel',
-        'subtitle' => 'Carga masiva de cargos en formato .xlsx, .xls o .csv.',
+        'subtitle' => 'Carga masiva de cargos en formato .xlsx, .xls o .csv (actualiza duplicados automáticamente).',
         'actions' => [
             ['url' => route('backoffice.position.export'), 'label' => 'Exportar actual', 'icon' => 'file_download'],
             ['url' => route('backoffice.position.index'), 'label' => 'Volver al listado', 'icon' => 'arrow_back'],
@@ -25,6 +25,9 @@
     ])
     <div class="card">
         <div class="card-content">
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 15px;margin-bottom:16px;font-size:0.85rem;color:#14532d;">
+                <strong>Columnas esperadas (en orden):</strong> <code>Cargo</code> | <code>Área Organizacional</code> | <code>Descripción</code> | <code>Estado (Si/No)</code>. Si un cargo ya existe, se actualiza sin duplicarlo.
+            </div>
             <form method="post" action="{{ route('backoffice.position.make_import') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="cmi-form-section" style="margin-bottom:0;">

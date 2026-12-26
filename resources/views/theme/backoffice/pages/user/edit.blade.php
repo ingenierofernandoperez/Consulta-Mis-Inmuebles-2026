@@ -203,6 +203,26 @@
                         <label><input type="radio" class="with-gap" name="alive" value="No" {{ old('alive', $user->alive) === 'No' ? 'checked' : '' }}><span>No</span></label>
                     </div>
                 </div>
+
+                @if($isAdmin)
+                @php
+                    $userPosIds = old('sync_positions_flag')
+                        ? array_map('intval', (array) old('positions', []))
+                        : ($user->positions ? $user->positions->pluck('id')->all() : []);
+                @endphp
+                <div class="cmi-field span-full">
+                    <input type="hidden" name="sync_positions_flag" value="1">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                        <label class="cmi-lbl" for="positions" style="margin:0;">Cargos Organizacionales (Carnet y Perfil)</label>
+                        <button type="button" class="btn btn-small green darken-3 white-text" style="height:26px;line-height:26px;padding:0 10px;font-size:11px;border-radius:7px;" onclick="cmiOpenQuickPosModal()">+ Nuevo Cargo</button>
+                    </div>
+                    <select id="positions" name="positions[]" class="cmi-select select2 browser-default" multiple data-placeholder="Selecciona uno o varios cargos...">
+                        @foreach($positions ?? [] as $pos)
+                            <option value="{{ $pos->id }}" {{ in_array((int) $pos->id, $userPosIds, true) ? 'selected' : '' }}>{{ $pos->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @endif
             </div>
         </div>
 
@@ -338,6 +358,9 @@
             </div>
         </div>
     </form>
+    @if($isAdmin)
+        @include('theme.backoffice.pages.position.partials.quick-create-modal')
+    @endif
 </div>
 @endsection
 
