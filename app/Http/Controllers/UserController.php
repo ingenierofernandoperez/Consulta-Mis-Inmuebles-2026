@@ -202,7 +202,11 @@ class UserController extends Controller
             ? Neighborhood::where('city_code', old('city_id'))->orderBy('neighborhood_name', 'ASC')->get()
             : collect();
 
+        $nextSeq = ((int) User::withTrashed()->max('id')) + 1;
+        $suggestedCode = 'CMI-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+
         return view('theme.backoffice.pages.user.create', [
+            'suggestedCode' => $suggestedCode,
             'roles' => Auth::user()->visible_roles(),
             'positions' => Auth::user()->visible_positions(),
             'specialities' => Speciality::orderBy('name', 'ASC')->get(),

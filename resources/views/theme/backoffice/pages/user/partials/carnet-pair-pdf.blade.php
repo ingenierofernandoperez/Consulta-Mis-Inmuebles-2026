@@ -60,11 +60,11 @@
                                             <span class="cmi-info-val">{{ $card['doc_display'] }} · {{ $card['emp_code'] }}</span>
                                         </div>
                                         <div class="cmi-info-row">
-                                            <span class="cmi-info-lbl">Celular / WhatsApp</span>
+                                            <span class="cmi-info-lbl">Celular Corporativo</span>
                                             <span class="cmi-info-val">{{ $card['phone'] }}</span>
                                         </div>
                                         <div class="cmi-info-row">
-                                            <span class="cmi-info-lbl">Correo Electrónico</span>
+                                            <span class="cmi-info-lbl">Correo Corporativo</span>
                                             <span class="cmi-info-val">{{ $card['email'] }}</span>
                                         </div>
                                         <div class="cmi-info-row" style="margin-bottom:0;">

@@ -68,8 +68,8 @@
                 </div>
 
                 <div class="cmi-field">
-                    <label class="cmi-lbl" for="email_two">Email Corporativo</label>
-                    <input id="email_two" type="email" name="email_two" class="cmi-input browser-default" value="{{ old('email_two') }}" placeholder="opcional@consultamisinmuebles.com">
+                    <label class="cmi-lbl" for="email_two">Email Corporativo (visible en Carnet)</label>
+                    <input id="email_two" type="email" name="email_two" class="cmi-input browser-default" value="{{ old('email_two') }}" placeholder="colaborador@consultamisinmuebles.com">
                     @error('email_two')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
 
@@ -117,6 +117,12 @@
                 </div>
             </div>
             <div class="cmi-form-grid">
+                <div class="cmi-field">
+                    <label class="cmi-lbl" for="code">Código de Usuario / Carnet</label>
+                    <input id="code" type="text" name="code" class="cmi-input browser-default" value="{{ old('code', $suggestedCode ?? '') }}" maxlength="50" placeholder="Ej. {{ $suggestedCode ?? 'CMI-0001' }}">
+                    @error('code')<span class="cmi-err">{{ $message }}</span>@enderror
+                </div>
+
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="name">Nombres <span class="req">*</span></label>
                     <input id="name" type="text" name="name" class="cmi-input browser-default" value="{{ old('name') }}" required maxlength="60">
@@ -189,8 +195,8 @@
                 </div>
 
                 <div class="cmi-field">
-                    <label class="cmi-lbl" for="phone_two">Celular Corporativo</label>
-                    <input id="phone_two" type="tel" name="phone_two" class="cmi-input browser-default" value="{{ old('phone_two') }}" maxlength="20">
+                    <label class="cmi-lbl" for="phone_two">Celular Corporativo (visible en Carnet)</label>
+                    <input id="phone_two" type="tel" name="phone_two" class="cmi-input browser-default" value="{{ old('phone_two') }}" maxlength="20" placeholder="Ej. 3203052255">
                     @error('phone_two')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
 

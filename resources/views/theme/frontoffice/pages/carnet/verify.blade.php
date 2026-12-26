@@ -159,8 +159,8 @@
             <div class="v-list">
                 <div class="v-row"><span>Identificación</span><strong>{{ $card['doc_display'] }}</strong></div>
                 <div class="v-row"><span>Código ID</span><strong>{{ $card['emp_code'] }}</strong></div>
-                <div class="v-row"><span>Celular</span><strong>{{ $card['phone'] }}</strong></div>
-                <div class="v-row"><span>Correo</span><strong>{{ $card['email'] }}</strong></div>
+                <div class="v-row"><span>Celular Corporativo</span><strong>{{ $card['phone'] }}</strong></div>
+                <div class="v-row"><span>Correo Corporativo</span><strong>{{ $card['email'] }}</strong></div>
                 <div class="v-row"><span>Sede</span><strong>{{ $card['location'] }}</strong></div>
                 <div class="v-row"><span>Entidad</span><strong>{{ $card['config']['company_name'] }}</strong></div>
                 <div class="v-row"><span>NIT</span><strong>{{ $card['config']['nit'] }}</strong></div>

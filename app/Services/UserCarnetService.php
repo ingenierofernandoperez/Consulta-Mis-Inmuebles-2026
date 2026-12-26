@@ -156,10 +156,13 @@ class UserCarnetService
             $empCode = 'CMI-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
         }
 
-        $rawPhone = trim((string) ($user->phone ?: ($user->phone_two ?: '')));
-        $phoneDisplay = $rawPhone !== '' ? self::formatPhone($rawPhone) : $cfg['company_phone'];
+        // Usar exclusivamente datos CORPORATIVOS en el carnet (nunca celular ni correo particular)
+        $rawCorpPhone = trim((string) ($user->phone_two ?? ''));
+        $phoneDisplay = $rawCorpPhone !== '' ? self::formatPhone($rawCorpPhone) : $cfg['company_phone'];
 
-        $emailDisplay = trim((string) ($user->email ?: $cfg['company_email']));
+        $rawCorpEmail = trim((string) ($user->email_two ?? ''));
+        $emailDisplay = $rawCorpEmail !== '' ? $rawCorpEmail : $cfg['company_email'];
+
         $cityName = trim((string) optional($user->city)->city_name);
         $stateName = trim((string) optional($user->state)->state_name);
         $locationDisplay = $cityName !== ''

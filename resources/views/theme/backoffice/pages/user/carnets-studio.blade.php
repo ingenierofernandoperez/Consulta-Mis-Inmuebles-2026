@@ -504,6 +504,10 @@
                     <input type="text" name="website" class="cmi-cs-input browser-default" style="width:100%;" value="{{ $config['website'] }}">
                 </div>
                 <div class="cmi-cs-field">
+                    <label>Correo Corporativo por Defecto</label>
+                    <input type="email" name="company_email" class="cmi-cs-input browser-default" style="width:100%;" value="{{ $config['company_email'] }}">
+                </div>
+                <div class="cmi-cs-field">
                     <label>Dirección Corporativa</label>
                     <input type="text" name="company_address" class="cmi-cs-input browser-default" style="width:100%;" value="{{ $config['company_address'] }}">
                 </div>
@@ -620,11 +624,11 @@
                                         <span class="cmi-wc-val">{{ $card['doc_display'] }} · {{ $card['emp_code'] }}</span>
                                     </div>
                                     <div class="cmi-wc-row">
-                                        <span class="cmi-wc-lbl">Celular / WhatsApp</span>
+                                        <span class="cmi-wc-lbl">Celular Corporativo</span>
                                         <span class="cmi-wc-val">{{ $card['phone'] }}</span>
                                     </div>
                                     <div class="cmi-wc-row">
-                                        <span class="cmi-wc-lbl">Correo Electrónico</span>
+                                        <span class="cmi-wc-lbl">Correo Corporativo</span>
                                         <span class="cmi-wc-val">{{ $card['email'] }}</span>
                                     </div>
                                     <div class="cmi-wc-row" style="margin-bottom:0;">
