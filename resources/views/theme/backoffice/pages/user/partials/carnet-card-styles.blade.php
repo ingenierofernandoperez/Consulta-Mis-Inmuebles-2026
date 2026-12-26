@@ -202,22 +202,18 @@
 
     .cmi-front-body {
         position: absolute;
-        top: 54.2mm;
-        left: 3.2mm;
-        right: 3.2mm;
+        top: 53.6mm;
+        left: 3mm;
+        right: 3mm;
         border-top: 0.3mm solid #e2e8f0;
-        padding-top: 2mm;
+        padding-top: 1.8mm;
         z-index: 3;
     }
-    .cmi-front-body-tbl {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    .cmi-front-body-tbl td {
-        vertical-align: top;
+    .cmi-front-left-col {
+        width: 37.5mm;
     }
     .cmi-info-row {
-        margin-bottom: 1.4mm;
+        margin-bottom: 1.35mm;
         line-height: 1.12;
     }
     .cmi-info-lbl {
@@ -235,18 +231,22 @@
         word-wrap: break-word;
         display: block;
     }
+    /* QR anclado con posición fija a la derecha: nunca se desplaza ni recorta por correos largos */
     .cmi-qr-box {
-        width: 16.4mm;
+        position: absolute;
+        top: 55.6mm;
+        right: 3mm;
+        width: 17mm;
         background: #ffffff;
-        border: 0.4mm solid #6eb04f;
+        border: 0.45mm solid #6eb04f;
         border-radius: 2mm;
         padding: 1.1mm;
         text-align: center;
-        margin-left: 1mm;
+        z-index: 5;
     }
     .cmi-qr-box img {
-        width: 16mm;
-        height: 16mm;
+        width: 16.4mm;
+        height: 16.4mm;
         display: block;
         margin: 0 auto;
     }
@@ -254,9 +254,24 @@
         font-size: 4.1pt;
         font-weight: bold;
         color: #14532d;
-        letter-spacing: 0.3px;
-        margin-top: 0.8mm;
+        letter-spacing: 0.25px;
+        margin-top: 0.7mm;
         text-transform: uppercase;
+    }
+    /* Correo corporativo a ancho completo debajo del bloque superior para que nunca choque con el QR */
+    .cmi-front-email-full {
+        position: absolute;
+        top: 79.4mm;
+        left: 3mm;
+        right: 3mm;
+        background: #f8fafc;
+        border: 0.25mm solid #e2e8f0;
+        border-radius: 1.6mm;
+        padding: 1.3mm 2mm;
+        z-index: 4;
+    }
+    .cmi-front-email-full .cmi-info-val {
+        font-size: 5.1pt;
     }
 
     .cmi-front-webstrip {
@@ -336,20 +351,20 @@
 
     .cmi-back-meta {
         position: absolute;
-        top: 39.8mm;
+        top: 37.6mm;
         left: 4mm;
         right: 4mm;
         background: #f0fdf4;
         border: 0.3mm solid #bbf7d0;
         border-radius: 2mm;
-        padding: 1.5mm 2.2mm;
+        padding: 1.3mm 2mm;
         text-align: center;
         z-index: 3;
     }
     .cmi-back-meta-line {
-        font-size: 5pt;
+        font-size: 4.9pt;
         color: #14532d;
-        line-height: 1.35;
+        line-height: 1.32;
     }
     .cmi-back-meta-line strong {
         color: #0f172a;
@@ -357,38 +372,38 @@
 
     .cmi-back-signature {
         position: absolute;
-        top: 51.2mm;
-        left: 5mm;
-        right: 5mm;
+        top: 47.4mm;
+        left: 3.5mm;
+        right: 3.5mm;
         text-align: center;
         z-index: 3;
     }
     .cmi-sig-img {
-        max-width: 34mm;
-        max-height: 9.5mm;
+        max-width: 49mm;
+        max-height: 14.2mm;
         display: block;
         margin: 0 auto 0.5mm auto;
     }
     .cmi-sig-rule {
-        width: 38mm;
-        border-top: 0.3mm solid #64748b;
-        margin: 0 auto 0.9mm auto;
+        width: 45mm;
+        border-top: 0.35mm solid #475569;
+        margin: 0 auto 0.8mm auto;
     }
     .cmi-sig-name {
-        font-size: 6pt;
+        font-size: 6.1pt;
         font-weight: bold;
         color: #14532d;
-        line-height: 1.15;
+        line-height: 1.12;
     }
     .cmi-sig-role {
         font-size: 4.5pt;
         color: #475569;
-        margin-top: 0.3mm;
+        margin-top: 0.25mm;
     }
 
     .cmi-back-barcode {
         position: absolute;
-        top: 68.8mm;
+        top: 70.2mm;
         left: 4mm;
         right: 4mm;
         text-align: center;
@@ -396,7 +411,7 @@
     }
     .cmi-back-barcode img {
         width: 44mm;
-        height: 8.2mm;
+        height: 7.6mm;
         display: block;
         margin: 0 auto;
     }

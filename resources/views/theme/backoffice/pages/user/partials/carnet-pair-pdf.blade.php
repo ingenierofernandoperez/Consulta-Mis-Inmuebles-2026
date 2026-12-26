@@ -52,36 +52,32 @@
                         </div>
 
                         <div class="cmi-front-body">
-                            <table class="cmi-front-body-tbl">
-                                <tr>
-                                    <td style="width:37.6mm;padding-right:1.2mm;">
-                                        <div class="cmi-info-row">
-                                            <span class="cmi-info-lbl">Identificación / ID</span>
-                                            <span class="cmi-info-val">{{ $card['doc_display'] }} · {{ $card['emp_code'] }}</span>
-                                        </div>
-                                        <div class="cmi-info-row">
-                                            <span class="cmi-info-lbl">Celular Corporativo</span>
-                                            <span class="cmi-info-val">{{ $card['phone'] }}</span>
-                                        </div>
-                                        <div class="cmi-info-row">
-                                            <span class="cmi-info-lbl">Correo Corporativo</span>
-                                            <span class="cmi-info-val">{{ $card['email'] }}</span>
-                                        </div>
-                                        <div class="cmi-info-row" style="margin-bottom:0;">
-                                            <span class="cmi-info-lbl">Sede / Ciudad</span>
-                                            <span class="cmi-info-val">{{ $card['location'] }}</span>
-                                        </div>
-                                    </td>
-                                    <td style="width:20mm;text-align:center;">
-                                        <div class="cmi-qr-box">
-                                            @if(!empty($card['qr_data_uri']))
-                                                <img src="{{ $card['qr_data_uri'] }}" alt="QR">
-                                            @endif
-                                            <div class="cmi-qr-lbl">Verificar ID</div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
+                            <div class="cmi-front-left-col">
+                                <div class="cmi-info-row">
+                                    <span class="cmi-info-lbl">Identificación / ID</span>
+                                    <span class="cmi-info-val">{{ $card['doc_display'] }} · {{ $card['emp_code'] }}</span>
+                                </div>
+                                <div class="cmi-info-row">
+                                    <span class="cmi-info-lbl">Celular Corporativo</span>
+                                    <span class="cmi-info-val">{{ $card['phone'] }}</span>
+                                </div>
+                                <div class="cmi-info-row" style="margin-bottom:0;">
+                                    <span class="cmi-info-lbl">Sede / Ciudad</span>
+                                    <span class="cmi-info-val">{{ $card['location'] }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cmi-qr-box">
+                            @if(!empty($card['qr_data_uri']))
+                                <img src="{{ $card['qr_data_uri'] }}" alt="QR">
+                            @endif
+                            <div class="cmi-qr-lbl">Verificar ID</div>
+                        </div>
+
+                        <div class="cmi-front-email-full">
+                            <span class="cmi-info-lbl">Correo Corporativo</span>
+                            <span class="cmi-info-val">{{ $card['email'] }}</span>
                         </div>
 
                         <div class="cmi-front-webstrip">

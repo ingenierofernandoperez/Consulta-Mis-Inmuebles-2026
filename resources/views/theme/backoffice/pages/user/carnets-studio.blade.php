@@ -251,20 +251,21 @@
 
         .cmi-wc-front-body {
             position: absolute;
-            top: 213px; left: 11px; right: 11px;
+            top: 204px; left: 11px; right: 11px;
             border-top: 1px solid #e2e8f0;
-            padding-top: 8px;
+            padding-top: 7px;
             display: flex;
             align-items: flex-start;
+            justify-content: space-between;
             gap: 8px;
             z-index: 3;
         }
         .cmi-wc-info { flex: 1 1 auto; min-width: 0; }
-        .cmi-wc-row { margin-bottom: 5px; line-height: 1.18; }
-        .cmi-wc-lbl { font-size: 6.5px; font-weight: 800; color: #1b5e20; text-transform: uppercase; display: block; }
+        .cmi-wc-row { margin-bottom: 6px; line-height: 1.18; }
+        .cmi-wc-lbl { font-size: 6.4px; font-weight: 800; color: #1b5e20; text-transform: uppercase; display: block; }
         .cmi-wc-val { font-size: 7.7px; font-weight: 700; color: #1e293b; word-break: break-word; overflow-wrap: anywhere; }
         .cmi-wc-qr {
-            width: 72px;
+            width: 74px;
             flex-shrink: 0;
             background: #ffffff;
             border: 1.5px solid #6eb04f;
@@ -273,8 +274,18 @@
             text-align: center;
             box-sizing: border-box;
         }
-        .cmi-wc-qr img { width: 61px; height: 61px; display: block; margin: 0 auto; }
+        .cmi-wc-qr img { width: 63px; height: 63px; display: block; margin: 0 auto; }
         .cmi-wc-qr span { display: block; font-size: 5.8px; font-weight: 800; color: #14532d; margin-top: 3px; text-transform: uppercase; }
+        .cmi-wc-email-full {
+            position: absolute;
+            top: 300px; left: 11px; right: 11px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 7px;
+            z-index: 4;
+        }
+        .cmi-wc-email-full .cmi-wc-val { font-size: 7.4px; }
 
         .cmi-wc-webstrip {
             position: absolute;
@@ -319,35 +330,35 @@
 
         .cmi-wc-meta {
             position: absolute;
-            top: 149px; left: 13px; right: 13px;
+            top: 142px; left: 13px; right: 13px;
             background: #f0fdf4;
             border: 1px solid #bbf7d0;
             border-radius: 7px;
             padding: 5px 8px;
             text-align: center;
-            font-size: 7px; color: #14532d; line-height: 1.4;
+            font-size: 7px; color: #14532d; line-height: 1.38;
             z-index: 3;
         }
         .cmi-wc-meta strong { color: #0f172a; }
 
         .cmi-wc-sig {
             position: absolute;
-            top: 193px; left: 16px; right: 16px;
+            top: 180px; left: 12px; right: 12px;
             text-align: center;
             z-index: 3;
         }
-        .cmi-wc-sig img { max-width: 132px; max-height: 40px; display: block; margin: 0 auto 2px auto; object-fit: contain; }
-        .cmi-wc-sig-rule { width: 145px; border-top: 1px solid #64748b; margin: 0 auto 3px auto; }
+        .cmi-wc-sig img { max-width: 185px; max-height: 54px; display: block; margin: 0 auto 2px auto; object-fit: contain; }
+        .cmi-wc-sig-rule { width: 170px; border-top: 1.2px solid #475569; margin: 0 auto 3px auto; }
         .cmi-wc-sig-name { font-size: 8.6px; font-weight: 800; color: #14532d; }
         .cmi-wc-sig-role { font-size: 6.5px; color: #475569; }
 
         .cmi-wc-barcode {
             position: absolute;
-            top: 258px; left: 14px; right: 14px;
+            top: 264px; left: 14px; right: 14px;
             text-align: center;
             z-index: 4;
         }
-        .cmi-wc-barcode img { width: 168px; height: 31px; display: block; margin: 0 auto; }
+        .cmi-wc-barcode img { width: 168px; height: 29px; display: block; margin: 0 auto; }
         .cmi-wc-barcode span { display: block; font-size: 6.8px; font-weight: 800; color: #0f172a; letter-spacing: 1.3px; margin-top: 2px; }
 
         .cmi-wc-back-bg {
@@ -627,10 +638,6 @@
                                         <span class="cmi-wc-lbl">Celular Corporativo</span>
                                         <span class="cmi-wc-val">{{ $card['phone'] }}</span>
                                     </div>
-                                    <div class="cmi-wc-row">
-                                        <span class="cmi-wc-lbl">Correo Corporativo</span>
-                                        <span class="cmi-wc-val">{{ $card['email'] }}</span>
-                                    </div>
                                     <div class="cmi-wc-row" style="margin-bottom:0;">
                                         <span class="cmi-wc-lbl">Sede / Ciudad</span>
                                         <span class="cmi-wc-val">{{ $card['location'] }}</span>
@@ -642,6 +649,11 @@
                                     @endif
                                     <span>Verificar ID</span>
                                 </div>
+                            </div>
+
+                            <div class="cmi-wc-email-full">
+                                <span class="cmi-wc-lbl">Correo Corporativo</span>
+                                <span class="cmi-wc-val">{{ $card['email'] }}</span>
                             </div>
 
                             <div class="cmi-wc-webstrip">{{ $card['website'] }}</div>
@@ -798,8 +810,8 @@
         var canvas = document.getElementById('cmiSigCanvas');
         if (canvas && canvas.getContext) {
             var ctx = canvas.getContext('2d');
-            ctx.strokeStyle = '#14532d';
-            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3.6;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             var drawing = false;
