@@ -131,6 +131,27 @@ class Entity extends Model
                 }
             }
 
+            // Garantizar que columnas opcionales legacy (ej. neighborhood_code, inspection_code, etc.) acepten NULL
+            // preservando su tipo exacto para compatibilidad 100% con llaves foráneas MySQL
+            $optionalCols = [
+                'neighborhood_code', 'inspection_code', 'type_direction_id', 'contact_id',
+                'state_code', 'city_code', 'country_code', 'nit', 'entity_code', 'logo',
+                'zipcode', 'complement', 'numeral', 'stripe', 'additional',
+                'phone', 'email', 'url', 'latitude', 'longitude', 'length',
+            ];
+            $allMeta = DB::select('SHOW COLUMNS FROM `entities`');
+            foreach ($allMeta as $colInfo) {
+                $field = (string) ($colInfo->Field ?? '');
+                $isNotNull = strtoupper((string) ($colInfo->Null ?? 'YES')) === 'NO';
+                $colType = (string) ($colInfo->Type ?? '');
+                if ($isNotNull && $colType !== '' && in_array($field, $optionalCols, true)) {
+                    try {
+                        DB::statement("ALTER TABLE `entities` MODIFY COLUMN `{$field}` {$colType} NULL DEFAULT NULL");
+                    } catch (\Throwable $e) {
+                    }
+                }
+            }
+
             $varcharWiden = [
                 'phone' => 120,
                 'email' => 191,
@@ -144,10 +165,9 @@ class Entity extends Model
                 if (Schema::hasColumn('entities', $colName)) {
                     $col = DB::select("SHOW COLUMNS FROM `entities` LIKE '{$colName}'");
                     $type = isset($col[0]->Type) ? strtolower((string) $col[0]->Type) : '';
-                    $isNotNull = isset($col[0]->Null) && strtoupper((string) $col[0]->Null) === 'NO';
-                    if ((preg_match('/varchar\((\d+)\)/', $type, $m) && (int) $m[1] < $minLen) || ($colName === 'entity_code' && $isNotNull)) {
+                    if (preg_match('/varchar\((\d+)\)/', $type, $m) && (int) $m[1] < $minLen) {
                         try {
-                            DB::statement("ALTER TABLE `entities` MODIFY COLUMN `{$colName}` VARCHAR({$minLen}) NULL");
+                            DB::statement("ALTER TABLE `entities` MODIFY COLUMN `{$colName}` VARCHAR({$minLen}) NULL DEFAULT NULL");
                         } catch (\Throwable $e) {
                         }
                     }
