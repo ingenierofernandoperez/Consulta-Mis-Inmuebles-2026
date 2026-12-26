@@ -52,7 +52,7 @@
         <h6>
             <span><i class="material-icons tiny" style="vertical-align:middle;margin-right:6px;">link</i> Cargar Rápidamente desde un Módulo Existente</span>
         </h6>
-        <div class="sig-grid-2">
+        <div class="sig-grid-3">
             <div class="sig-fld">
                 <label>Pre-llenar desde una Contratación Jurídica</label>
                 <select id="quickPickContract" class="browser-default">
@@ -71,6 +71,17 @@
                     @foreach($inventories as $inv)
                         <option value="{{ $inv->id }}" {{ $prefill['document_type'] === 'inventario' && (int)$prefill['signable_id'] === (int)$inv->id ? 'selected' : '' }}>
                             {{ $inv->code ?: ('INV-' . $inv->id) }} · {{ \Illuminate\Support\Str::limit($inv->property_name ?: $inv->name, 55) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="sig-fld">
+                <label>Pre-llenar desde un Recibo de Caja</label>
+                <select id="quickPickReceipt" class="browser-default">
+                    <option value="">-- Elegir recibo de caja --</option>
+                    @foreach($cashReceipts ?? [] as $rc)
+                        <option value="{{ $rc->id }}" {{ $prefill['document_type'] === 'recibo_caja' && (int)$prefill['signable_id'] === (int)$rc->id ? 'selected' : '' }}>
+                            RC-{{ str_pad((string) $rc->id, 5, '0', STR_PAD_LEFT) }} · {{ \Illuminate\Support\Str::limit($rc->received_from, 36) }} ($ {{ number_format((float) $rc->payment, 0, ',', '.') }})
                         </option>
                     @endforeach
                 </select>
@@ -236,6 +247,14 @@
             window.location.href = "{{ route('backoffice.juridica.firmas.create') }}?source=inventario&id=" + this.value;
         }
     });
+    var qpr = document.getElementById('quickPickReceipt');
+    if (qpr) {
+        qpr.addEventListener('change', function () {
+            if (this.value) {
+                window.location.href = "{{ route('backoffice.juridica.firmas.create') }}?source=recibo_caja&id=" + this.value;
+            }
+        });
+    }
 
     (initialSigners && initialSigners.length ? initialSigners : [{}]).forEach(addSignerCard);
 })();

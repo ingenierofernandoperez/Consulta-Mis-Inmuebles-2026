@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agency;
+use App\Models\CashReceipt;
 use App\Models\Inventory;
 use App\Models\LegalContract;
 use App\Models\LegalDocumentTemplate;
@@ -10,6 +11,7 @@ use App\Models\SignatureAuditLog;
 use App\Models\SignatureEnvelope;
 use App\Models\SignatureSigner;
 use App\Models\User;
+use App\Services\CorporateSignatureService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
@@ -126,7 +128,26 @@ class DigitalSignatureController extends Controller
             'stats' => $stats,
             'statusMeta' => SignatureEnvelope::STATUS_META,
             'docTypes' => SignatureEnvelope::DOC_TYPES,
+            'managerSig' => CorporateSignatureService::payload(),
         ]);
+    }
+
+    /**
+     * Guarda o actualiza la Firma Institucional Oficial del Gerente General (Fernando Pérez),
+     * sincronizada automáticamente con Firmas Electrónicas, Carnets Corporativos y Recibos de Caja.
+     */
+    public function saveManagerSignature(Request $request)
+    {
+        CorporateSignatureService::save(
+            $request->file('signature_file'),
+            $request->input('signature_drawn'),
+            $request->boolean('clear_signature'),
+            $request->input('signer_title')
+        );
+
+        return redirect()
+            ->route('backoffice.juridica.firmas.index')
+            ->with('success', 'Firma oficial del Gerente General (Fernando Pérez) actualizada y sincronizada con Carnets Corporativos y Recibos de Caja.');
     }
 
     /**
@@ -256,6 +277,42 @@ class DigitalSignatureController extends Controller
                     ],
                 ];
             }
+        } elseif ($source === 'recibo_caja' && $sourceId > 0) {
+            $rc = CashReceipt::withTrashed()->find($sourceId);
+            if ($rc) {
+                $rcNum = str_pad((string) $rc->id, 5, '0', STR_PAD_LEFT);
+                $prefill['document_type'] = 'recibo_caja';
+                $prefill['signable_type'] = CashReceipt::class;
+                $prefill['signable_id'] = $rc->id;
+                $prefill['title'] = 'Recibo de Caja N.° ' . $rcNum . ' · ' . $rc->received_from;
+                $prefill['document_html_snapshot'] = '<h3 style="text-align:center;">RECIBO DE CAJA OFICIAL N.° ' . e($rcNum) . ' · ' . e($agName) . '</h3>'
+                    . '<p><strong>NIT:</strong> 901.575.056-8 · <strong>Fecha:</strong> ' . e((string) $rc->date) . '</p>'
+                    . '<p><strong>Recibí de:</strong> ' . e($rc->received_from) . ' · <strong>C.C. / NIT:</strong> ' . e($rc->document_number) . '</p>'
+                    . '<p><strong>Por concepto de:</strong> ' . e($rc->concept) . '</p>'
+                    . '<p><strong>Total:</strong> $ ' . number_format((float) $rc->total, 0, ',', '.')
+                    . ' &nbsp;|&nbsp; <strong>Abono recibido:</strong> $ ' . number_format((float) $rc->payment, 0, ',', '.')
+                    . ' &nbsp;|&nbsp; <strong>Saldo pendiente:</strong> $ ' . number_format((float) $rc->balance, 0, ',', '.') . '</p>'
+                    . '<p style="font-size:12px;color:#475569;">Soporte contable y comprobante de pago expedido por Consulta Mis Inmuebles S.A.S. con firma autorizada del Gerente General (Fernando Pérez) y validación electrónica Ley 527 de 1999.</p>';
+
+                $prefill['signers'] = [
+                    [
+                        'role_label' => 'Pagador / Cliente (Recibí Conforme)',
+                        'name' => (string) $rc->received_from,
+                        'doc_type' => 'C.C.',
+                        'doc_number' => (string) $rc->document_number,
+                        'email' => '',
+                        'phone' => '',
+                    ],
+                    [
+                        'role_label' => 'Gerente General · Recibido por Inmobiliaria',
+                        'name' => CorporateSignatureService::MANAGER_NAME . ' (' . $agName . ')',
+                        'doc_type' => 'NIT',
+                        'doc_number' => '901.575.056-8',
+                        'email' => $agEmail,
+                        'phone' => $agPhone,
+                    ],
+                ];
+            }
         } elseif ($source === 'modelo' && $sourceId > 0) {
             $tpl = LegalDocumentTemplate::withTrashed()->find($sourceId);
             if ($tpl) {
@@ -278,6 +335,7 @@ class DigitalSignatureController extends Controller
             'prefill' => $prefill,
             'contracts' => LegalContract::latest('id')->limit(150)->get(['id', 'code', 'title']),
             'inventories' => Inventory::latest('id')->limit(150)->get(['id', 'code', 'name', 'property_name']),
+            'cashReceipts' => CashReceipt::latest('id')->limit(150)->get(['id', 'received_from', 'concept', 'payment', 'date']),
             'users' => User::orderBy('fullname')->limit(400)->get(['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone']),
             'docTypes' => SignatureEnvelope::DOC_TYPES,
         ]);
@@ -292,7 +350,7 @@ class DigitalSignatureController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:250',
-            'document_type' => 'required|in:contrato,inventario,modelo,libre',
+            'document_type' => 'required|in:contrato,inventario,recibo_caja,modelo,libre',
             'signable_type' => 'nullable|string|max:120',
             'signable_id' => 'nullable|integer',
             'document_html_snapshot' => 'nullable|string',

@@ -487,16 +487,16 @@
             @csrf
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                 <div>
-                    <h6 style="margin:0;font-weight:800;color:#14532d;">Configuración Corporativa del Carnet (Firma Autorizada, Vigencia e Información Legal)</h6>
-                    <small style="color:#64748b;">Los cambios se aplican inmediatamente a todos los carnets en vista previa y PDF.</small>
+                    <h6 style="margin:0;font-weight:800;color:#14532d;">Configuración Corporativa del Carnet (Firma del Gerente General, Vigencia e Información Legal)</h6>
+                    <small style="color:#64748b;">La firma del reverso corresponde siempre al Gerente General (<strong>Fernando Pérez</strong>) y se sincroniza automáticamente con <a href="{{ route('backoffice.juridica.firmas.index') }}" style="color:#15803d;font-weight:700;text-decoration:underline;">Firmas Electrónicas</a> y <a href="{{ route('backoffice.cashreceipt.index') }}" style="color:#15803d;font-weight:700;text-decoration:underline;">Recibos de Caja</a>.</small>
                 </div>
                 <button type="button" class="btn-flat" onclick="cmiToggleCarnetCfg()" style="color:#475569;font-weight:700;">Cerrar ✕</button>
             </div>
 
             <div class="cmi-cs-cfg-grid">
                 <div class="cmi-cs-field">
-                    <label>Nombre del Firmante Autorizado</label>
-                    <input type="text" name="signer_name" class="cmi-cs-input browser-default" style="width:100%;" value="{{ $config['signer_name'] }}" required>
+                    <label>Firmante Institucional (Gerente General · Fijo)</label>
+                    <input type="text" name="signer_name" class="cmi-cs-input browser-default" style="width:100%;background:#f1f5f9 !important;font-weight:700;" value="{{ \App\Services\CorporateSignatureService::MANAGER_NAME }}" readonly>
                 </div>
                 <div class="cmi-cs-field">
                     <label>Cargo del Firmante</label>

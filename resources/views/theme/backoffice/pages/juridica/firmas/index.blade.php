@@ -33,6 +33,8 @@
         'subtitle' => 'Plena validez jurídica en Colombia: Ley 527 de 1999 · Decreto 2364 de 2012 · CGP Arts. 243, 244 y 247 · Ley 1581 de 2012 · Sello SHA-256 + OTP + QR.',
         'actions' => [
             ['label' => 'Nuevo Sobre de Firma', 'url' => route('backoffice.juridica.firmas.create'), 'icon' => 'add_circle', 'primary' => true],
+            ['label' => 'Carnets Corporativos', 'url' => route('backoffice.user.carnets_studio'), 'icon' => 'badge'],
+            ['label' => 'Recibos de Caja', 'url' => route('backoffice.cashreceipt.index'), 'icon' => 'receipt'],
             ['label' => 'Contrataciones', 'url' => route('backoffice.juridica.contrataciones.index'), 'icon' => 'gavel'],
             ['label' => 'Inventarios', 'url' => route('backoffice.inventory.index'), 'icon' => 'assignment_turned_in'],
         ],
@@ -43,6 +45,72 @@
             <i class="material-icons tiny" style="vertical-align:middle;margin-right:6px;">check_circle</i>{{ session('success') }}
         </div>
     @endif
+
+    {{-- BÓVEDA DE FIRMA INSTITUCIONAL DEL GERENTE GENERAL (FERNANDO PÉREZ) --}}
+    @php $msig = $managerSig ?? \App\Services\CorporateSignatureService::payload(); @endphp
+    <div style="background:#ffffff;border:1px solid #bbf7d0;border-left:5px solid #14532d;border-radius:14px;padding:16px 20px;margin-bottom:18px;box-shadow:0 4px 16px rgba(20,83,45,0.06);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 14px;min-width:170px;text-align:center;">
+                    <img src="{{ $msig['signature_data_uri'] }}" alt="Firma {{ $msig['signer_name'] }}" style="max-height:54px;max-width:190px;display:block;margin:0 auto;object-fit:contain;">
+                    <div style="border-top:1px solid #64748b;margin-top:4px;padding-top:2px;font-size:10.5px;font-weight:800;color:#14532d;">{{ $msig['signer_name'] }}</div>
+                </div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px;">
+                        <strong style="font-size:14px;color:#0f172a;">Firma Institucional del Gerente General ({{ $msig['signer_name'] }})</strong>
+                        <span style="padding:2px 9px;border-radius:999px;font-size:10.8px;font-weight:800;background:#dcfce7;color:#15803d;">Activa en Carnets</span>
+                        <span style="padding:2px 9px;border-radius:999px;font-size:10.8px;font-weight:800;background:#d1fae5;color:#047857;">Activa en Recibos de Caja</span>
+                    </div>
+                    <div style="font-size:12.2px;color:#475569;">
+                        {{ $msig['signer_title'] }} · {{ $msig['company_name'] }} ({{ $msig['nit'] }})
+                    </div>
+                    <div style="font-size:11px;color:#64748b;font-family:monospace;margin-top:3px;">
+                        Huella SHA-256: {{ substr((string) $msig['signature_hash'], 0, 24) }}…
+                        @if(!empty($msig['updated_at'])) · Actualizada: {{ $msig['updated_at'] }} @endif
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-small green darken-3 white-text" style="border-radius:9px;" onclick="document.getElementById('cmiMgrSigDrawer').style.display = (document.getElementById('cmiMgrSigDrawer').style.display === 'block' ? 'none' : 'block');">
+                <i class="material-icons left" style="font-size:17px;margin-right:4px;">draw</i>Actualizar Firma del Gerente
+            </button>
+        </div>
+
+        <div id="cmiMgrSigDrawer" style="display:none;margin-top:15px;padding-top:15px;border-top:1px dashed #cbd5e1;">
+            <form method="POST" action="{{ route('backoffice.juridica.firmas.save_manager_signature') }}" enctype="multipart/form-data">
+                @csrf
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:14px;align-items:start;">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:800;color:#14532d;margin-bottom:4px;">Titular Institucional (Fijo)</label>
+                        <input type="text" value="{{ $msig['signer_name'] }}" readonly class="browser-default" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;background:#f1f5f9;font-weight:700;color:#0f172a;height:38px;">
+                        <label style="display:block;font-size:12px;font-weight:800;color:#14532d;margin:9px 0 4px;">Cargo / Título Oficial</label>
+                        <input type="text" name="signer_title" value="{{ $msig['signer_title'] }}" required class="browser-default" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;background:#fff;color:#0f172a;height:38px;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:800;color:#14532d;margin-bottom:4px;">Opción 1: Subir imagen de firma (.png, .jpg, .webp, .dng)</label>
+                        <input type="file" name="signature_file" accept=".png,.jpg,.jpeg,.webp,.gif,.dng" class="browser-default" style="font-size:12.5px;padding:6px 0;">
+                        <small style="display:block;color:#64748b;margin-top:4px;">Se recorta el fondo blanco y se engrosa el trazo automáticamente para impresión nítida en Carnets y Recibos de Caja.</small>
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;font-size:12px;font-weight:700;color:#b91c1c;">
+                            <input type="checkbox" name="clear_signature" value="1" style="position:static;opacity:1;pointer-events:auto;width:15px;height:15px;">
+                            <span>Restaurar firma vectorial por defecto</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:800;color:#14532d;margin-bottom:4px;">Opción 2: Dibujar firma a mano alzada</label>
+                        <canvas id="cmiMgrSigCanvas" width="320" height="92" style="width:100%;max-width:320px;height:92px;border:1.5px dashed #6eb04f;border-radius:10px;background:#fff;cursor:crosshair;touch-action:none;display:block;"></canvas>
+                        <input type="hidden" name="signature_drawn" id="cmiMgrSigDrawn">
+                        <div style="margin-top:6px;">
+                            <button type="button" class="btn btn-small grey lighten-3 black-text" style="border-radius:7px;height:26px;line-height:26px;font-size:11px;" onclick="cmiClearMgrSig()">Limpiar trazo</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:12px;text-align:right;">
+                    <button type="submit" class="btn green darken-3 white-text" style="border-radius:9px;">
+                        <i class="material-icons left">save</i>Guardar y Sincronizar en Carnets y Recibos
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div class="cmi-kpi-grid" style="margin-bottom:18px;">
         <div class="cmi-kpi-card">
@@ -215,6 +283,29 @@ $(function () {
             table.ajax.reload(null, false);
         });
     });
+
+    // Pad de firma institucional del Gerente General
+    var mCanvas = document.getElementById('cmiMgrSigCanvas');
+    if (mCanvas && mCanvas.getContext) {
+        var mCtx = mCanvas.getContext('2d');
+        mCtx.strokeStyle = '#0f172a';
+        mCtx.lineWidth = 3.6;
+        mCtx.lineCap = 'round';
+        mCtx.lineJoin = 'round';
+        var mDraw = false, mHas = false;
+        function mPos(e) {
+            var r = mCanvas.getBoundingClientRect();
+            var pt = e.touches ? e.touches[0] : e;
+            return { x: (pt.clientX - r.left) * (mCanvas.width / r.width), y: (pt.clientY - r.top) * (mCanvas.height / r.height) };
+        }
+        mCanvas.addEventListener('mousedown', function (e) { mDraw = true; var p = mPos(e); mCtx.beginPath(); mCtx.moveTo(p.x, p.y); e.preventDefault(); });
+        mCanvas.addEventListener('mousemove', function (e) { if (!mDraw) return; var p = mPos(e); mCtx.lineTo(p.x, p.y); mCtx.stroke(); mHas = true; e.preventDefault(); });
+        window.addEventListener('mouseup', function () { mDraw = false; if (mHas) { var inp = document.getElementById('cmiMgrSigDrawn'); if (inp) inp.value = mCanvas.toDataURL('image/png'); } });
+        mCanvas.addEventListener('touchstart', function (e) { mDraw = true; var p = mPos(e); mCtx.beginPath(); mCtx.moveTo(p.x, p.y); e.preventDefault(); }, { passive: false });
+        mCanvas.addEventListener('touchmove', function (e) { if (!mDraw) return; var p = mPos(e); mCtx.lineTo(p.x, p.y); mCtx.stroke(); mHas = true; e.preventDefault(); }, { passive: false });
+        mCanvas.addEventListener('touchend', function () { mDraw = false; if (mHas) { var inp = document.getElementById('cmiMgrSigDrawn'); if (inp) inp.value = mCanvas.toDataURL('image/png'); } });
+        window.cmiClearMgrSig = function () { mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height); mHas = false; var inp = document.getElementById('cmiMgrSigDrawn'); if (inp) inp.value = ''; };
+    }
 });
 </script>
 @endsection

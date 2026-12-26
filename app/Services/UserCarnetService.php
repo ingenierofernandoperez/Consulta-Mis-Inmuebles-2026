@@ -37,52 +37,37 @@ class UserCarnetService
     {
         $defaults = self::defaults();
         $path = storage_path('app/' . self::CONFIG_FILE);
-        if (!is_file($path)) {
-            return $defaults;
-        }
-        try {
-            $decoded = json_decode((string) @file_get_contents($path), true);
-            if (!is_array($decoded)) {
-                return $defaults;
+        $merged = $defaults;
+        if (is_file($path)) {
+            try {
+                $decoded = json_decode((string) @file_get_contents($path), true);
+                if (is_array($decoded)) {
+                    $merged = array_merge($defaults, $decoded);
+                }
+            } catch (\Throwable $e) {
             }
-            return array_merge($defaults, $decoded);
-        } catch (\Throwable $e) {
-            return $defaults;
         }
+
+        // La firma del reverso de los carnets pertenece SIEMPRE al Gerente General (Fernando Pérez)
+        $corpSig = CorporateSignatureService::load();
+        $merged['signer_name'] = CorporateSignatureService::MANAGER_NAME;
+        $merged['signer_title'] = $corpSig['signer_title'] ?: CorporateSignatureService::MANAGER_TITLE;
+        $merged['signature_file'] = $corpSig['signature_file'];
+
+        return $merged;
     }
 
     public static function saveConfig(array $input, ?UploadedFile $signatureUpload = null, ?string $drawnDataUrl = null, bool $clearSignature = false): array
     {
         $current = self::loadConfig();
-        $signatureFile = $current['signature_file'] ?? null;
 
-        if ($clearSignature) {
-            $signatureFile = null;
-        }
-
-        $sigDir = public_path('images/carnets');
-        if (!is_dir($sigDir)) {
-            @mkdir($sigDir, 0775, true);
-        }
-
-        // Opción 1: Firma subida como archivo (.png, .jpg, .jpeg, .webp, .gif, .dng)
-        if ($signatureUpload && $signatureUpload->isValid()) {
-            $ext = strtolower((string) $signatureUpload->getClientOriginalExtension());
-            if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif', 'dng'], true)) {
-                $fname = 'firma-gerente-' . date('YmdHis') . '.' . $ext;
-                $signatureUpload->move($sigDir, $fname);
-                $signatureFile = 'images/carnets/' . $fname;
-            }
-        } elseif ($drawnDataUrl && preg_match('/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i', trim($drawnDataUrl), $m)) {
-            // Opción 2: Firma dibujada en canvas
-            $bin = base64_decode($m[2], true);
-            if ($bin !== false && strlen($bin) > 200) {
-                $ext = strtolower($m[1]) === 'jpeg' ? 'jpg' : strtolower($m[1]);
-                $fname = 'firma-gerente-' . date('YmdHis') . '.' . $ext;
-                @file_put_contents($sigDir . DIRECTORY_SEPARATOR . $fname, $bin);
-                $signatureFile = 'images/carnets/' . $fname;
-            }
-        }
+        // Guardar y sincronizar la firma oficial del Gerente General en la bóveda central
+        $corpSig = CorporateSignatureService::save(
+            $signatureUpload,
+            $drawnDataUrl,
+            $clearSignature,
+            $input['signer_title'] ?? $current['signer_title']
+        );
 
         $validity = (int) ($input['validity_months'] ?? $current['validity_months'] ?? 12);
         $validity = max(1, min(60, $validity));
@@ -95,9 +80,9 @@ class UserCarnetService
             'company_phone' => trim((string) ($input['company_phone'] ?? $current['company_phone'])) ?: $current['company_phone'],
             'company_email' => trim((string) ($input['company_email'] ?? $current['company_email'])) ?: $current['company_email'],
             'company_address' => trim((string) ($input['company_address'] ?? $current['company_address'])) ?: $current['company_address'],
-            'signer_name' => trim((string) ($input['signer_name'] ?? $current['signer_name'])) ?: $current['signer_name'],
-            'signer_title' => trim((string) ($input['signer_title'] ?? $current['signer_title'])) ?: $current['signer_title'],
-            'signature_file' => $signatureFile,
+            'signer_name' => CorporateSignatureService::MANAGER_NAME,
+            'signer_title' => $corpSig['signer_title'],
+            'signature_file' => $corpSig['signature_file'],
             'validity_months' => $validity,
             'legal_bullet_1' => trim((string) ($input['legal_bullet_1'] ?? $current['legal_bullet_1'])) ?: $current['legal_bullet_1'],
             'legal_bullet_2' => trim((string) ($input['legal_bullet_2'] ?? $current['legal_bullet_2'])) ?: $current['legal_bullet_2'],
@@ -251,155 +236,7 @@ class UserCarnetService
 
     public static function signatureDataUri(array $cfg): string
     {
-        if (!empty($cfg['signature_file'])) {
-            $full = public_path(ltrim((string) $cfg['signature_file'], '/'));
-            if (is_file($full) && is_readable($full)) {
-                $enhanced = self::enhanceSignatureImageToPngDataUri($full);
-                if ($enhanced !== '') {
-                    return $enhanced;
-                }
-                $ext = strtolower(pathinfo($full, PATHINFO_EXTENSION));
-                $mime = $ext === 'jpg' || $ext === 'jpeg' ? 'image/jpeg' : ($ext === 'webp' ? 'image/webp' : 'image/png');
-                $bin = @file_get_contents($full);
-                if ($bin) {
-                    return 'data:' . $mime . ';base64,' . base64_encode($bin);
-                }
-            }
-        }
-
-        // Firma vectorial caligráfica corporativa más gruesa y legible si aún no se sube una imagen de firma
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 66" width="240" height="66">'
-            . '<path d="M16 46 C24 14, 42 7, 52 14 C58 18, 34 31, 26 33 C42 31, 56 26, 62 35 C66 42, 54 48, 66 44 C76 40, 80 28, 86 28 C92 28, 84 44, 94 42 C104 40, 112 24, 120 26 C126 28, 118 44, 128 42 C138 40, 148 13, 156 11 C164 9, 150 44, 162 42 C172 40, 178 28, 186 30 C192 32, 188 43, 200 40 C210 38, 218 33, 226 35" '
-            . 'fill="none" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
-            . '<path d="M22 55 C78 49, 152 49, 220 53" fill="none" stroke="#1b5e20" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>'
-            . '</svg>';
-
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
-    }
-
-    /**
-     * Recorta márgenes vacíos de una firma escaneada/dibujada, vuelve transparente el fondo blanco,
-     * oscurece el trazo y lo engrosa suavemente (dilatación 3x3) para máxima nitidez en impresión.
-     */
-    private static function enhanceSignatureImageToPngDataUri(string $path): string
-    {
-        if (!function_exists('imagecreatefromstring') || !function_exists('imagecreatetruecolor')) {
-            return '';
-        }
-        $bin = @file_get_contents($path);
-        if (!$bin) {
-            return '';
-        }
-        $src = @imagecreatefromstring($bin);
-        if (!$src) {
-            return '';
-        }
-
-        $w = imagesx($src);
-        $h = imagesy($src);
-        if ($w <= 2 || $h <= 2) {
-            imagedestroy($src);
-            return '';
-        }
-
-        // Normalizar ancho máximo a 520px para procesar rápido y con espesor consistente
-        $targetW = min($w, 520);
-        $targetH = max(1, (int) round($h * ($targetW / $w)));
-        $work = imagecreatetruecolor($targetW, $targetH);
-        imagealphablending($work, false);
-        imagesavealpha($work, true);
-        $clear = imagecolorallocatealpha($work, 255, 255, 255, 127);
-        imagefill($work, 0, 0, $clear);
-        imagecopyresampled($work, $src, 0, 0, 0, 0, $targetW, $targetH, $w, $h);
-        imagedestroy($src);
-
-        // Detectar máscara de tinta y bounding box real de los trazos
-        $ink = [];
-        $minX = $targetW;
-        $minY = $targetH;
-        $maxX = -1;
-        $maxY = -1;
-
-        for ($y = 0; $y < $targetH; $y++) {
-            for ($x = 0; $x < $targetW; $x++) {
-                $rgba = imagecolorat($work, $x, $y);
-                $alpha = ($rgba >> 24) & 0x7F; // 0 opaco, 127 transparente
-                if ($alpha >= 115) {
-                    continue;
-                }
-                $r = ($rgba >> 16) & 0xFF;
-                $g = ($rgba >> 8) & 0xFF;
-                $b = $rgba & 0xFF;
-                $lum = (0.299 * $r) + (0.587 * $g) + (0.114 * $b);
-                // Considerar tinta todo píxel claramente más oscuro que fondo blanco/gris muy claro
-                if ($lum < 228) {
-                    $strength = (int) min(255, round((232 - $lum) * (1 - ($alpha / 127.0)) * 1.45));
-                    if ($strength > 18) {
-                        $ink[$y][$x] = $strength;
-                        if ($x < $minX) $minX = $x;
-                        if ($x > $maxX) $maxX = $x;
-                        if ($y < $minY) $minY = $y;
-                        if ($y > $maxY) $maxY = $y;
-                    }
-                }
-            }
-        }
-        imagedestroy($work);
-
-        if ($maxX < $minX || $maxY < $minY) {
-            return '';
-        }
-
-        // Engrosar suavemente los trazos (dilatación cruz + vecinos 3x3) para que no se pierdan al imprimir
-        $pad = 6;
-        $outW = ($maxX - $minX + 1) + ($pad * 2);
-        $outH = ($maxY - $minY + 1) + ($pad * 2);
-
-        $out = imagecreatetruecolor($outW, $outH);
-        imagealphablending($out, false);
-        imagesavealpha($out, true);
-        $trans = imagecolorallocatealpha($out, 255, 255, 255, 127);
-        imagefill($out, 0, 0, $trans);
-
-        $dilated = [];
-        $offsets = [
-            [0, 0, 1.0],
-            [-1, 0, 0.92], [1, 0, 0.92], [0, -1, 0.92], [0, 1, 0.92],
-            [-1, -1, 0.65], [1, -1, 0.65], [-1, 1, 0.65], [1, 1, 0.65],
-            [-2, 0, 0.45], [2, 0, 0.45], [0, -2, 0.45], [0, 2, 0.45],
-        ];
-
-        foreach ($ink as $y => $row) {
-            foreach ($row as $x => $val) {
-                foreach ($offsets as $off) {
-                    $nx = ($x - $minX) + $pad + $off[0];
-                    $ny = ($y - $minY) + $pad + $off[1];
-                    if ($nx < 0 || $ny < 0 || $nx >= $outW || $ny >= $outH) {
-                        continue;
-                    }
-                    $nv = (int) min(255, round($val * $off[2]));
-                    if (!isset($dilated[$ny][$nx]) || $nv > $dilated[$ny][$nx]) {
-                        $dilated[$ny][$nx] = $nv;
-                    }
-                }
-            }
-        }
-
-        foreach ($dilated as $ny => $row) {
-            foreach ($row as $nx => $strength) {
-                // Tinta azul-negro profundo de bolígrafo elegante (#0f172a) con opacidad reforzada
-                $gdAlpha = max(0, min(127, (int) round(127 - ($strength / 255.0) * 127)));
-                $col = imagecolorallocatealpha($out, 15, 23, 42, $gdAlpha);
-                imagesetpixel($out, $nx, $ny, $col);
-            }
-        }
-
-        ob_start();
-        imagepng($out, null, 6);
-        $pngBin = ob_get_clean();
-        imagedestroy($out);
-
-        return $pngBin ? ('data:image/png;base64,' . base64_encode($pngBin)) : '';
+        return CorporateSignatureService::signatureDataUri($cfg);
     }
 
     /**

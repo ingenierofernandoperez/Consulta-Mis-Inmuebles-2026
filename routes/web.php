@@ -382,6 +382,7 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
 
         // Firmas Electrónicas y Evidencia Forense (Ley 527/1999 · Decreto 2364/2012 · CGP Art. 244)
         Route::get('firmas', [DigitalSignatureController::class, 'index'])->name('firmas.index');
+        Route::post('firmas/firma-gerente', [DigitalSignatureController::class, 'saveManagerSignature'])->name('firmas.save_manager_signature');
         Route::get('firmas/create', [DigitalSignatureController::class, 'create'])->name('firmas.create');
         Route::post('firmas', [DigitalSignatureController::class, 'store'])->name('firmas.store');
         Route::post('firmas/{envelope}/firmante/{signer}/enviar-correo', [DigitalSignatureController::class, 'sendEmailInvite'])->name('firmas.send_email');
