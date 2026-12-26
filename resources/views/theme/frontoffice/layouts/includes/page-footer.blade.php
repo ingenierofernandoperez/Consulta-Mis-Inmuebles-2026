@@ -11,31 +11,36 @@
         }
     }
 
-    if (!isset($recentPosts) || !($recentPosts instanceof \Illuminate\Support\Collection) || $recentPosts->isEmpty()) {
+    $ftPosts = collect();
+    if (isset($recentPosts) && ($recentPosts instanceof \Illuminate\Support\Collection) && $recentPosts->count() >= 6) {
+        $ftPosts = $recentPosts->take(6);
+    } else {
         try {
-            $recentPosts = \App\Models\Post::where('active', 'Si')
+            $ftPosts = \App\Models\Post::where('active', 'Si')
                 ->orderBy('created_at', 'DESC')
-                ->take(3)
+                ->take(6)
                 ->get();
         } catch (\Throwable $e) {
-            $recentPosts = collect();
+            $ftPosts = isset($recentPosts) && ($recentPosts instanceof \Illuminate\Support\Collection)
+                ? $recentPosts->take(6)
+                : collect();
         }
-    } else {
-        $recentPosts = $recentPosts->take(3);
     }
 
     $ftProperties = collect();
-    if (isset($recentProperties) && ($recentProperties instanceof \Illuminate\Support\Collection) && $recentProperties->isNotEmpty()) {
-        $ftProperties = $recentProperties->take(3);
+    if (isset($recentProperties) && ($recentProperties instanceof \Illuminate\Support\Collection) && $recentProperties->count() >= 6) {
+        $ftProperties = $recentProperties->take(6);
     } else {
         try {
             $ftProperties = \App\Models\Property::with(['status', 'category', 'city'])
                 ->where('active', 'Si')
                 ->orderBy('created_at', 'DESC')
-                ->take(3)
+                ->take(6)
                 ->get();
         } catch (\Throwable $e) {
-            $ftProperties = collect();
+            $ftProperties = isset($recentProperties) && ($recentProperties instanceof \Illuminate\Support\Collection)
+                ? $recentProperties->take(6)
+                : collect();
         }
     }
 
@@ -314,16 +319,124 @@
         color: #fee2e2;
     }
 
-    /* Grid principal 4 columnas */
+    /* Grid principal 4 columnas — altura perfectamente igualada */
     .cmi-ft-grid {
         display: grid;
         grid-template-columns: 1.15fr 1.2fr 1.05fr 0.95fr;
         gap: 30px;
-        align-items: start;
+        align-items: stretch;
+    }
+    .cmi-ft-col {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
     #page-footer.cmi-ft .cmi-ft-col article {
         margin-bottom: 0 !important;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        height: 100%;
     }
+    .cmi-ft-push-bottom {
+        margin-top: auto !important;
+    }
+
+    /* Bloques enriquecidos Columna 1 */
+    .cmi-ft-section-mini-lbl {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #fde68a;
+        margin: 14px 0 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .cmi-ft-specs-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .cmi-ft-spec-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: #e2e8f0 !important;
+        font-size: 11.4px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: all 0.18s ease;
+    }
+    .cmi-ft-spec-pill i { color: #86efac; font-size: 11.5px; flex-shrink: 0; }
+    .cmi-ft-spec-pill:hover {
+        background: rgba(110, 176, 79, 0.18);
+        border-color: rgba(134, 239, 172, 0.4);
+        color: #ffffff !important;
+    }
+    .cmi-ft-leader-card {
+        margin-top: 14px;
+        padding: 11px 13px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(110, 176, 79, 0.13), rgba(245, 196, 81, 0.08));
+        border: 1px solid rgba(134, 239, 172, 0.24);
+        font-size: 11.8px;
+        line-height: 1.48;
+        color: #cbd5e1;
+    }
+    .cmi-ft-leader-card strong {
+        display: block;
+        color: #ffffff;
+        font-size: 12.6px;
+        margin-bottom: 2px;
+    }
+    .cmi-ft-leader-card span {
+        color: #fde68a;
+        font-weight: 700;
+        font-size: 11.2px;
+    }
+
+    /* Bloque Avalúos Certificados Columna 3 */
+    .cmi-ft-appraisal-box {
+        padding: 11px 13px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(245, 196, 81, 0.12), rgba(110, 176, 79, 0.08));
+        border: 1px solid rgba(245, 196, 81, 0.3);
+        margin-bottom: 12px;
+    }
+    .cmi-ft-appraisal-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #fde68a;
+        margin-bottom: 6px;
+    }
+    .cmi-ft-appraisal-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: #e2e8f0;
+        line-height: 1.45;
+        margin-bottom: 3px;
+    }
+    .cmi-ft-appraisal-line a {
+        color: #ffffff !important;
+        font-weight: 700;
+        text-decoration: none !important;
+        word-break: break-word;
+    }
+    .cmi-ft-appraisal-line a:hover { color: #fde68a !important; }
+    .cmi-ft-appraisal-line i { color: #fde68a; width: 14px; text-align: center; flex-shrink: 0; }
     .cmi-ft-col-title {
         display: flex !important;
         align-items: center;
@@ -476,7 +589,8 @@
     .cmi-ft-tab-panel.is-active {
         display: flex;
         flex-direction: column;
-        gap: 11px;
+        flex: 1 1 auto;
+        gap: 9px;
         animation: cmiFtFade 0.25s ease;
     }
     @keyframes cmiFtFade {
@@ -485,11 +599,11 @@
     }
     .cmi-ft-card {
         display: grid;
-        grid-template-columns: 78px minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 11px;
         align-items: center;
-        padding: 9px;
-        border-radius: 13px;
+        padding: 8px;
+        border-radius: 12px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.09);
         text-decoration: none !important;
@@ -501,8 +615,8 @@
         border-color: rgba(134, 239, 172, 0.34);
     }
     .cmi-ft-card-thumb {
-        width: 78px;
-        height: 60px;
+        width: 74px;
+        height: 54px;
         border-radius: 9px;
         overflow: hidden;
         background: #0f2e1c;
@@ -747,8 +861,13 @@
         transform: translateX(2px);
         color: #fde68a;
     }
+    .cmi-ft-bookmark-btn::before,
+    .cmi-ft-bookmark-btn::after {
+        content: none !important;
+        display: none !important;
+    }
     .cmi-ft-bookmark-btn {
-        margin-top: 8px;
+        margin-top: auto;
         width: 100%;
         display: inline-flex !important;
         align-items: center;
@@ -1008,6 +1127,34 @@
                                 <span class="cmi-ft-badge"><i class="fa fa-certificate"></i> R.A.A. / A.N.A.</span>
                                 <span class="cmi-ft-badge"><i class="fa fa-check-circle"></i> NIT 901575056-8</span>
                             </div>
+
+                            <div class="cmi-ft-section-mini-lbl">
+                                <i class="fa fa-star"></i> Áreas de Especialidad
+                            </div>
+                            <div class="cmi-ft-specs-grid">
+                                <a href="{{ url('inmuebles-en-arriendo') }}" class="cmi-ft-spec-pill"><i class="fa fa-key"></i> Arriendos Seguros</a>
+                                <a href="{{ url('inmuebles-en-venta') }}" class="cmi-ft-spec-pill"><i class="fa fa-home"></i> Ventas y Permutas</a>
+                                <a href="{{ url('servicios') }}" class="cmi-ft-spec-pill"><i class="fa fa-certificate"></i> Avalúos R.A.A.</a>
+                                <a href="{{ url('servicios') }}" class="cmi-ft-spec-pill"><i class="fa fa-balance-scale"></i> Asesoría Jurídica</a>
+                                <a href="{{ url('entidades') }}" class="cmi-ft-spec-pill"><i class="fa fa-university"></i> Entidades Colombia</a>
+                                <a href="{{ url('simulador-credito-hipotecario') }}" class="cmi-ft-spec-pill"><i class="fa fa-calculator"></i> Simuladores 2026</a>
+                            </div>
+
+                            <div class="cmi-ft-section-mini-lbl">
+                                <i class="fa fa-book"></i> Revistas y Catálogos 3D
+                            </div>
+                            <div class="cmi-ft-specs-grid">
+                                <a href="{{ url('catalogo/arriendos') }}#page/1" class="cmi-ft-spec-pill"><i class="fa fa-book"></i> Arriendos 3D</a>
+                                <a href="{{ url('catalogo/ventas') }}#page/1" class="cmi-ft-spec-pill"><i class="fa fa-book"></i> Ventas 3D</a>
+                                <a href="{{ url('catalogo/servicios') }}#page/1" class="cmi-ft-spec-pill"><i class="fa fa-book"></i> Servicios 3D</a>
+                                <a href="{{ url('catalogo/entidades') }}#page/1" class="cmi-ft-spec-pill"><i class="fa fa-book"></i> Entidades 3D</a>
+                            </div>
+
+                            <div class="cmi-ft-leader-card cmi-ft-push-bottom">
+                                <strong>Fernando Pérez · Gerente General</strong>
+                                <span>Técnico Avaluador Lonja Colombiana (R.A.A.)</span><br>
+                                Cobertura profesional en Ibagué, Tolima y toda Colombia.
+                            </div>
                         </article>
                     </div>
 
@@ -1017,16 +1164,16 @@
                             <div class="cmi-ft-col-title">
                                 <span class="cmi-ft-col-title-left"><i class="fa fa-newspaper-o"></i> Actualidad</span>
                                 <div class="cmi-ft-tabs" role="tablist" aria-label="Contenido reciente">
-                                    <button type="button" class="cmi-ft-tab-btn is-active" data-ft-tab="news" role="tab" aria-selected="true">Noticias</button>
+                                    <button type="button" class="cmi-ft-tab-btn is-active" data-ft-tab="news" role="tab" aria-selected="true">Noticias ({{ $ftPosts->count() }})</button>
                                     @if($ftProperties->isNotEmpty())
-                                        <button type="button" class="cmi-ft-tab-btn" data-ft-tab="props" role="tab" aria-selected="false">Inmuebles</button>
+                                        <button type="button" class="cmi-ft-tab-btn" data-ft-tab="props" role="tab" aria-selected="false">Inmuebles ({{ $ftProperties->count() }})</button>
                                     @endif
                                 </div>
                             </div>
 
                             {{-- Panel Noticias Recientes --}}
                             <div class="cmi-ft-tab-panel is-active" data-ft-panel="news">
-                                @forelse ($recentPosts as $post)
+                                @forelse ($ftPosts as $post)
                                     <a href="{{ url('detalle-de-noticia', $post) }}" class="cmi-ft-card" rel="follow">
                                         <div class="cmi-ft-card-thumb">
                                             <img src="{{ url('/posts/images/' . $post->id . '/main/' . $post->image) }}"
@@ -1034,7 +1181,7 @@
                                                 loading="lazy" decoding="async" />
                                         </div>
                                         <div class="cmi-ft-card-body">
-                                            <h4>{{ \Illuminate\Support\Str::limit($post->title, 58) }}</h4>
+                                            <h4>{{ \Illuminate\Support\Str::limit($post->title, 54) }}</h4>
                                             <div class="cmi-ft-card-meta">
                                                 <span class="cmi-ft-card-pill">Leer noticia <i class="fa fa-angle-right"></i></span>
                                                 @if(!empty($post->created_at))
@@ -1046,7 +1193,7 @@
                                 @empty
                                     <p style="font-size:13px;color:#94a3b8;margin:0;">Explora las novedades y guías del sector inmobiliario en nuestra sección de noticias.</p>
                                 @endforelse
-                                <a href="{{ url('noticias') }}" class="cmi-ft-more-link">
+                                <a href="{{ url('noticias') }}" class="cmi-ft-more-link cmi-ft-push-bottom">
                                     Ver todas las noticias <i class="fa fa-long-arrow-right"></i>
                                 </a>
                             </div>
@@ -1077,7 +1224,7 @@
                                                     loading="lazy" decoding="async" />
                                             </div>
                                             <div class="cmi-ft-card-body">
-                                                <h4>{{ \Illuminate\Support\Str::limit($ftPropTitle, 52) }}</h4>
+                                                <h4>{{ \Illuminate\Support\Str::limit($ftPropTitle, 50) }}</h4>
                                                 <div class="cmi-ft-card-meta">
                                                     <span class="cmi-ft-card-pill is-gold">{{ $ftPropPrice }}</span>
                                                     @if($ftPropCity)
@@ -1087,7 +1234,7 @@
                                             </div>
                                         </a>
                                     @endforeach
-                                    <a href="{{ url('inmuebles') }}" class="cmi-ft-more-link">
+                                    <a href="{{ url('inmuebles') }}" class="cmi-ft-more-link cmi-ft-push-bottom">
                                         Explorar todos los inmuebles <i class="fa fa-long-arrow-right"></i>
                                     </a>
                                 </div>
@@ -1140,9 +1287,36 @@
                                         <i class="fa fa-copy"></i>
                                     </button>
                                 </div>
+
+                                <div class="cmi-ft-contact-item">
+                                    <span class="cmi-ft-contact-ico"><i class="fa fa-clock-o"></i></span>
+                                    <div class="cmi-ft-contact-txt">
+                                        <small>Horarios de Atención</small>
+                                        <strong style="color:#ffffff;">Lun – Vie:</strong> 8:00 a.m. – 6:00 p.m.<br>
+                                        <strong style="color:#ffffff;">Sábados:</strong> 8:00 a.m. – 1:00 p.m. · <span style="color:#86efac;">WhatsApp 24/7</span>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="cmi-ft-translate-box">
+                            <div class="cmi-ft-appraisal-box">
+                                <div class="cmi-ft-appraisal-title">
+                                    <i class="fa fa-certificate"></i> Línea Avalúos Certificados (R.A.A.)
+                                </div>
+                                <div class="cmi-ft-appraisal-line">
+                                    <i class="fa fa-whatsapp"></i>
+                                    <a href="https://wa.me/573108677862?text={{ rawurlencode('Hola Avaluador Fernando Pérez, deseo cotizar un avalúo certificado R.A.A.') }}" target="_blank" rel="noopener noreferrer">+57 310 867 7862</a>
+                                </div>
+                                <div class="cmi-ft-appraisal-line">
+                                    <i class="fa fa-envelope-o"></i>
+                                    <a href="mailto:avaluadorfernandoperez@gmail.com">avaluadorfernandoperez@gmail.com</a>
+                                </div>
+                                <div class="cmi-ft-appraisal-line" style="margin-bottom:0;">
+                                    <i class="fa fa-globe"></i>
+                                    <a href="https://www.avaluadorfernandoperez.com" target="_blank" rel="noopener noreferrer">www.avaluadorfernandoperez.com</a>
+                                </div>
+                            </div>
+
+                            <div class="cmi-ft-translate-box cmi-ft-push-bottom">
                                 <div class="cmi-ft-translate-label">
                                     <i class="fa fa-globe"></i> Traducir Sitio Web
                                 </div>
