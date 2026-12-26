@@ -44,7 +44,7 @@ class Speciality extends Model
             }
             if (DB::getDriverName() === 'mysql') {
                 $col = DB::selectOne("SHOW COLUMNS FROM `specialities` WHERE Field = 'description'");
-                if ($col && isset($col->Type) && stripos((string) $col->Type, 'text') === false) {
+                if ($col && isset($col->Type) && stripos((string) $col->Type, 'longtext') === false) {
                     DB::statement('ALTER TABLE `specialities` MODIFY `description` LONGTEXT NULL');
                 }
             }

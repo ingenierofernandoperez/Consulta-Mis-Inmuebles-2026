@@ -87,7 +87,7 @@ class Position extends Model
 
             if (DB::getDriverName() === 'mysql') {
                 $descCol = DB::selectOne("SHOW COLUMNS FROM `positions` WHERE Field = 'description'");
-                if ($descCol && isset($descCol->Type) && stripos((string) $descCol->Type, 'text') === false) {
+                if ($descCol && isset($descCol->Type) && stripos((string) $descCol->Type, 'longtext') === false) {
                     DB::statement('ALTER TABLE `positions` MODIFY `description` LONGTEXT NULL');
                 }
                 $slugCol = DB::selectOne("SHOW COLUMNS FROM `positions` WHERE Field = 'slug'");

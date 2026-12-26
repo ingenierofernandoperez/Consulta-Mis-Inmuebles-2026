@@ -189,7 +189,14 @@ class PositionController extends Controller
             'active' => 'Si',
         ];
         $safe = array_intersect_key($candidate, array_flip(Position::tableColumns()));
-        $created = Position::create($safe);
+        try {
+            $created = Position::create($safe);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'No se pudo guardar el cargo: ' . $e->getMessage(),
+            ], 422);
+        }
 
         return response()->json([
             'ok' => true,
