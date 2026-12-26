@@ -29,6 +29,7 @@ class SitemapController extends Controller
                 ['loc' => $baseUrl . '/inmuebles-en-venta', 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.95'],
                 ['loc' => $baseUrl . '/inmuebles', 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.90'],
                 ['loc' => $baseUrl . '/servicios', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.85'],
+                ['loc' => $baseUrl . '/entidades', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.88'],
                 ['loc' => $baseUrl . '/noticias', 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.85'],
                 ['loc' => $baseUrl . '/nosotros', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.80'],
                 ['loc' => $baseUrl . '/contactanos', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.80'],

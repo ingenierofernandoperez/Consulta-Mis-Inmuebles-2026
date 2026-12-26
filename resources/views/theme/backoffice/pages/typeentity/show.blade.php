@@ -1,122 +1,101 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Tipo de Entidades')
+@section('title', 'Categoría: ' . $typeentity->name)
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeentity.index') }}" class="black-text">Tipo de Entidades</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.edit', $typeentity) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.restore') }}">Restaurar</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeentity.index') }}" style="color:black;">Tipos de Entidades</a></li>
+    <li class="breadcrumb-item active">{{ $typeentity->name }}</li>
 @endsection
 
 @section('content')
-<div class="section users-view">
-    <div class="card-panel">
-        <div class="row">
-            <div class="col s12 m7">
-                <div class="display-flex media">
-                    <div class="media-body">
-                        <h6 class="media-heading">
-                            <span class="users-view-name black-text">&nbsp;&nbsp;&nbsp;{{ $typeentity->name }} </span>
-                            <span class="green-text">@</span>
-                            <span class="users-view-username black-text">{{ $typeentity->id }}</span>
-                        </h6>
-                        <span class="green-text">&nbsp;&nbsp;&nbsp;ID:</span>
-                        <span class="users-view-id black-text">{{ $typeentity->id }}</span>
-                    </div>
-                </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => $typeentity->resolvedIcon(),
+        'title' => $typeentity->name,
+        'subtitle' => $typeentity->description ?: 'Categoría de entidades registradas en la plataforma.',
+        'actions' => [
+            ['url' => route('backoffice.typeentity.edit', $typeentity), 'label' => 'Editar Categoría', 'icon' => 'edit', 'primary' => true],
+            ['url' => route('backoffice.entity.index', ['type_entity_id' => $typeentity->id]), 'label' => 'Ver Entidades', 'icon' => 'place'],
+            ['url' => route('backoffice.typeentity.index'), 'label' => 'Listado', 'icon' => 'arrow_back'],
+        ],
+    ])
+
+    <div class="cmi-kpi-grid">
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-green"><i class="material-icons">tag</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $typeentity->prefix ?: '—' }}</div>
+                <div class="cmi-kpi-lbl">Prefijo</div>
             </div>
-            <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="{{ route('backoffice.typeentity.edit', $typeentity) }}" class="btn-small green">Editar</a>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-blue"><i class="material-icons">public</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ ($typeentity->show_in_frontend ?? 'No') === 'Si' ? 'Sí' : 'No' }}</div>
+                <div class="cmi-kpi-lbl">Visible en Frontend</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-amber"><i class="material-icons">account_balance</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ ($typeentity->is_real_estate ?? 'No') === 'Si' ? 'Inmobiliaria' : 'Entorno' }}</div>
+                <div class="cmi-kpi-lbl">Clasificación</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-purple"><i class="material-icons">place</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $typeentity->entities_count ?? 0 }}</div>
+                <div class="cmi-kpi-lbl">Entidades Vinculadas</div>
             </div>
         </div>
     </div>
 
     <div class="card">
         <div class="card-content">
-            <div class="row">
-                <div class="col s12 m3">
+            <h6 style="font-weight:800;color:#0f3d21;margin-top:0;margin-bottom:14px;">Entidades en esta categoría (hasta 25)</h6>
+            @if(isset($sampleEntities) && $sampleEntities->isNotEmpty())
+                <div class="responsive-table" style="overflow-x:auto;">
                     <table class="striped">
-                        <tbody class="black-text">
+                        <thead>
                             <tr>
-                                <td>Registrado:</td>
-                                <td>{{ $typeentity->created_at }}</td>
+                                <th>Entidad</th>
+                                <th>Representante / Titular</th>
+                                <th>Ubicación</th>
+                                <th>Teléfono</th>
+                                <th>Acción</th>
                             </tr>
-                            <tr>
-                                <td>Actualizado:</td>
-                                <td class="users-view-latest-activity black-text">{{ $typeentity->updated_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Estado:</td>
-                                <td><span class=" users-view-status chip green lighten-5 green-text">Activo</span></td>
-                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($sampleEntities as $ent)
+                                <tr>
+                                    <td><strong>{{ $ent->name }}</strong></td>
+                                    <td>
+                                        {{ $ent->representative_name ?: '—' }}
+                                        @if($ent->representative_title)
+                                            <br><small style="color:#64748b;">{{ $ent->representative_title }}</small>
+                                        @endif
+                                    </td>
+                                    <td>{{ optional($ent->city)->city_name ?: '—' }}{{ optional($ent->state)->state_name ? ', ' . $ent->state->state_name : '' }}</td>
+                                    <td>{{ $ent->phone ?: '—' }}</td>
+                                    <td>
+                                        <a href="{{ route('backoffice.entity.show', $ent) }}" class="btn-small" style="background:#15803d;color:#ffffff !important;border-radius:8px;text-transform:none;">Ver</a>
+                                        <a href="{{ route('backoffice.entity.edit', $ent) }}" class="btn-small" style="background:#0284c7;color:#ffffff !important;border-radius:8px;text-transform:none;">Editar</a>
+                                    </td>
+                                </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Información del Tipo de Dirección</h6>
-                    <table class="striped responsive">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Tipo de Dirección:</td>
-                                <td>{{ $typeentity->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Prefijo:</td>
-                                <td>{{ $typeentity->prefix }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            @else
+                <p style="color:#64748b;">No hay entidades registradas aún en esta categoría.</p>
+            @endif
         </div>
     </div>
 </div>
-<form method="post" action="{{ route('backoffice.typeentity.destroy', $typeentity) }}" name="delete_form">
-	{{ csrf_field() }}
-	{{ method_field('DELETE') }}
-</form>
-@endsection
-
-@section('foot')
-    <script type="text/javascript">
-        function enviar_formulario()
-        {
-            Swal.fire({
-                title: "Deseas eliminar este atributo?",
-                text: "Esta acción no se puede deshacer",
-                icon: "warning",
-                showCancelButton: true,
-                closeOnConfirm: false,
-                showLoaderOnConfirm: true,
-                confirmButtonText: "Si, continuar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if (result.isConfirmed || result.value) {
-                    document.delete_form.submit();
-                }else{
-                    Swal.fire({ title: 'Operación cancelada', text: 'Registro no eliminado', icon: 'error', confirmButtonColor: '#15803d' })
-                }
-            });
-        }
-    </script>
 @endsection

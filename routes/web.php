@@ -248,6 +248,11 @@ Route::group(['as' => 'frontoffice.'], function () {
     // PAGOS Y PASARELAS DE COLOMBIA
     Route::get('pagos', [IndexController::class, 'pagos'])->name('pagos.index');
     Route::post('pagos/store', [IndexController::class, 'store_payment'])->name('pagos.store')->middleware('throttle:10,1');
+    // DIRECTORIO PÚBLICO DE ENTIDADES INMOBILIARIAS DE COLOMBIA
+    Route::get('entidades', [EntityController::class, 'publicDirectory'])->name('entidades.index');
+    Route::get('directorio-inmobiliario', [EntityController::class, 'publicDirectory'])->name('entidades.directorio');
+    Route::get('entidades/data', [EntityController::class, 'publicData'])->name('entidades.data');
+    Route::get('entidades/ciudades/{stateCode}', [EntityController::class, 'publicCities'])->name('entidades.cities');
     Route::post('pagos/validate-user', [IndexController::class, 'validate_user'])->name('pagos.validate_user')->middleware('throttle:20,1');
     Route::post('pagos/consultar', [IndexController::class, 'lookup_payment'])->name('pagos.lookup')->middleware('throttle:20,1');
     Route::get('pagos/respuesta/{provider}', [\App\Http\Controllers\PaymentWebhookController::class, 'gatewayResponse'])->name('pagos.respuesta');
@@ -790,6 +795,11 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('cities/{state_id}', [ComplexController::class, 'cities'])->name('inspection.cities');
     Route::get('inspections/{city_id}', [ComplexController::class, 'inspections'])->name('complex.inspections');
 // ENTITY
+    Route::post('entity/sync-catalog', [EntityController::class, 'syncCatalog'])->name('entity.sync_catalog');
+    Route::post('entity/{entity}/toggle-frontend', [EntityController::class, 'toggleFrontend'])->name('entity.toggle_frontend');
+    Route::get('entity/geo/states/{country_id}', [EntityController::class, 'states'])->name('entity.geo.states');
+    Route::get('entity/geo/cities/{state_id}', [EntityController::class, 'cities'])->name('entity.geo.cities');
+    Route::get('entity/geo/neighborhoods/{city_id}', [EntityController::class, 'neighborhoods'])->name('entity.geo.neighborhoods');
     Route::get('entity/restore', [EntityController::class, 'restore'])->name('entity.restore');
     Route::post('entity_make_restore', [EntityController::class, 'make_restore'])->name('entity.make_restore');
     Route::get('entity_export', [EntityController::class, 'export'])->name('entity.export');
@@ -1073,6 +1083,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('typeform/{typeform}/show', [TypeFormController::class, 'show'])->name('typeform.show');
     Route::delete('typeform/{typeform}/destroy', [TypeFormController::class, 'destroy'])->name('typeform.destroy');
 // TYPE ENTITY
+    Route::post('typeentity/{typeentity}/toggle-frontend', [TypeEntityController::class, 'toggleFrontend'])->name('typeentity.toggle_frontend');
     Route::get('typeentity/restore', [TypeEntityController::class, 'restore'])->name('typeentity.restore');
     Route::post('typeentity_make_restore', [TypeEntityController::class, 'make_restore'])->name('typeentity.make_restore');
     Route::get('typeentity_export', [TypeEntityController::class, 'export'])->name('typeentity.export');

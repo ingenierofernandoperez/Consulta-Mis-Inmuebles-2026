@@ -1,100 +1,61 @@
 <?php
 
 namespace App\Http\Requests\Entity;
+
 use App\Models\Entity;
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
-        return $this->user()->can('create',Entity::class);
+        return $this->user()->can('create', Entity::class);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
             'name' => 'required|string|max:255',
-            'nit' => 'nullable|string|max:20',
-            'entity_code' => 'nullable|max:255|string',
-            'type_entity_id' => 'nullable', 'exists:type_entities,id',
-            'country_code' => 'required|max:3', 'exists:countries,country_code',
-            'state_code' => 'required|max:3', 'exists:states,state_code',
-            'city_code' => 'required|max:6', 'exists:cities,city_code',
-            'type_direction_id' => 'nullable', 'exists:type_directions,id',
+            'nit' => 'nullable|string|max:60',
+            'type_entity_id' => 'required|exists:type_entities,id',
+            'representative_name' => 'nullable|string|max:191',
+            'representative_title' => 'nullable|string|max:150',
+            'country_code' => 'nullable|string|max:10|exists:countries,country_code',
+            'state_code' => 'nullable|string|max:10|exists:states,state_code',
+            'city_code' => 'nullable|string|max:12|exists:cities,city_code',
+            'neighborhood_code' => 'nullable|string|max:60',
+            'type_direction_id' => 'nullable|exists:type_directions,id',
             'complement' => 'nullable|string|max:100',
             'numeral' => 'nullable|string|max:100',
             'stripe' => 'nullable|string|max:100',
             'additional' => 'nullable|string|max:255',
-            'neighborhood_id' => 'nullable', 'exists:neighborhoods,id',
-            'address' => 'required|string',
+            'address' => 'nullable|string|max:1000',
             'latitude' => 'nullable|string|max:60',
             'longitude' => 'nullable|string|max:60',
+            'length' => 'nullable|string|max:60',
             'map_code' => 'nullable|string',
-            'map_link' => 'nullable|string',
-            'contact_id' => 'nullable', 'exists:users,id',
-            'phone' => 'nullable|string',
-            'url' => 'nullable|string',
+            'map_link' => 'nullable|string|max:1000',
+            'contact_id' => 'nullable|exists:users,id',
+            'phone' => 'nullable|string|max:120',
+            'whatsapp' => 'nullable|string|max:60',
+            'schedule' => 'nullable|string|max:255',
+            'url' => 'nullable|string|max:255',
             'zipcode' => 'nullable|string|max:20',
-            'email' => 'nullable|string|max:255',
+            'email' => 'nullable|string|max:191',
             'description' => 'nullable|string',
-            'logo' => 'nullable|file|cmi_image|max:20480',
-            'active' => 'required',
+            'active' => 'nullable|in:Si,No',
+            'show_in_frontend' => 'nullable|in:Si,No',
+            'logo' => 'nullable|file|max:8192',
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required' => 'El nombre de la entidad es requerido',
-            'name.max' => 'Solo se permiten 255 caracteres',
-            'name.string' => 'El valor no es correcto',
-            'nit.nullable' => 'El nit de la entidad es opcional',
-            'nit.max' => 'Solo se permiten 20 caracteres',
-            'nit.string' => 'El valor no es correcto',
-            'entity_code.nullable' => 'El código de la entidad es opcional',
-            'entity_code.max' => 'Solo se permiten 255 caracteres',
-            'entity_code.unique' => 'El código del inmueble ya está registrado',
-            'entity_code.string' => 'El valor no es correcto',
-            'type_entity_id.nullable' => 'El tipo de la entidad es opcional',
-            'country_code.required' => 'El código del país es requerido',
-            'country_code.max' => 'Solo se permiten 3 caracteres',
-            'state_code.required' => 'El código del departamento es requerido',
-            'state_code.max' => 'Solo se permiten 3 caracteres',
-            'city_code.required' => 'El código de la ciudad es requerido',
-            'city_code.max' => 'Solo se permiten 6 caracteres',
-            'type_direction_id.nullable' => 'El tipo de dirección es opcional',
-            'complement.nullable' => 'El complemento es opcional',
-            'numeral.nullable' => 'El numeral es opcional',
-            'stripe.nullable' => 'El guión es opcional',
-            'additional.nullable' => 'El adicional es opcional',
-            'neighborhood_id.nullable' => 'El barrio es opcional',
-            'address.required' => 'La dirección es requerida',
-            'latitude.nullable' => 'La latitud es opcional',
-            'longitude.nullable' => 'La longitud es opcional',
-            'map_code.nullable' => 'El código de mapa es opcional',
-            'map_link.nullable' => 'El link de mapa es opcional',
-            'contact_id.nullable' => 'El contacto es opcional',
-            'phone.nullable' => 'El télefono es opcional',
-            'url.nullable' => 'El sitio web es opcional',
-            'zipcode.nullable' => 'El código postal es opcional',
-            'email.nullable' => 'El email es opcional',
-            'description.nullable' => 'La dirección es opcional',
-            'logo.nullable' => 'La foto principal es opcional',
-            'logo.mimes' => 'Solo estas extensiones .jpg,.jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.avif son permitidas',
-            'logo.max' => 'El tamaño máximo del logo es de 50MB',
-            'active.required' => 'El activo es requerido',
+            'name.required' => 'El nombre de la entidad es obligatorio.',
+            'type_entity_id.required' => 'Selecciona la categoría o tipo de entidad.',
+            'type_entity_id.exists' => 'El tipo de entidad seleccionado no es válido.',
+            'logo.max' => 'El logo no debe superar 8 MB.',
         ];
     }
 }

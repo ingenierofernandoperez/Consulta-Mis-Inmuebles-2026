@@ -1,360 +1,298 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Entidades')
+@section('title', 'Crear Entidad')
 
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/vendors/select2/select2-materialize.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backoffice/css/pages/form-select2.min.css') }}">
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
+    <style>
+        .cmi-ent-sec {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 20px 22px; margin-bottom: 18px;
+        }
+        .cmi-ent-sec-title {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 15px; font-weight: 800; color: #0f3d21;
+            margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+        }
+        .cmi-ent-sec-title i { color: #15803d; font-size: 20px; }
+        .cmi-field-lbl { display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 5px; }
+        .cmi-field-inp {
+            width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 10px;
+            padding: 0 12px; font-size: 13.5px; color: #0f172a; background: #ffffff;
+        }
+        .cmi-field-inp:focus { outline: none; border-color: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12); }
+        textarea.cmi-field-inp { height: auto; padding: 10px 12px; }
+    </style>
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.entity.index') }}" style="color:black;">Entidades</a></li>
-    <li class="breadcrumb-item active">Ingresar</li>
-@endsection
-
-@section('dropdowns')
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.create') }}">Ingresar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.import') }}">Importar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.export') }}">Exportar</a></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.generate') }}">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="0"><a class="grey-text text-darken-2" href="{{ route('backoffice.entity.restore') }}">Restaurar</a></li>
+    <li class="breadcrumb-item active">Crear</li>
 @endsection
 
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.entity.store') }}">
-                            {{ csrf_field() }}
-						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Entidad ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="name" type="text" name="name" value="{{ old('name') }}">
-                                        <label for="name">{{ __('Entidad') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'add_location_alt',
+        'title' => 'Registrar Nueva Entidad',
+        'subtitle' => 'Ingresa notarías, curadurías, oficinas de registro, casas de justicia, entidades públicas o puntos de entorno urbano.',
+        'actions' => [
+            ['url' => route('backoffice.entity.index'), 'label' => 'Volver al Listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="nit" type="text" name="nit" value="{{ old('nit') }}">
-                                        <label for="nit">{{ __('Nit') }}</label>
-                                        @if ($errors->has('nit'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('nit') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="type_entity_id" name="type_entity_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($type_entities as $type_entity)
-                                                <option value="{{ $type_entity->id }}">{{ $type_entity->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="type_entity_id">{{ __('Tipo Entidad') }}</label>
-                                        @if ($errors->has('type_entity_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red !important;">{{ $errors->first('type_entity_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="country_code" name="country_code" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($countries as $country)
-                                                <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="country_code">{{ __('País') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('country_code'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('country_code') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="state_code" name="state_code" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                        </select>
-                                        <label for="state_code">{{ __('Departamento') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('state_code'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('state_code') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="city_code" name="city_code" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                        </select>
-                                        <label for="city_code">{{ __('Ciudad') }}<strong class="data-forced"> *</strong></label>
-                                        @if ($errors->has('city_code'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('city_code') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="neighborhood_code" name="neighborhood_code" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                        </select>
-                                        <label for="neighborhood_code">{{ __('Barrio') }}</label>
-                                        @if ($errors->has('neighborhood_code'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('neighborhood_code') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="contact_id" name="contact_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($contacts as $contact)
-                                                <option value="{{ $contact->id }}">{{ $contact->fullname }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="contact_id">{{ __('Contacto') }}</label>
-                                        @if ($errors->has('contact_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red !important;">{{ $errors->first('contact_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <select id="type_direction_id" name="type_direction_id" class="select2 browser-default">
-                                            <option value="" disabled="" selected="">{{ __('Selecciona') }}</option>
-                                            @foreach($type_directions as $type_direction)
-                                                <option value="{{ $type_direction->id }}">{{ $type_direction->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label for="type_direction_id">{{ __('Tipo Dirección') }}</label>
-                                        @if ($errors->has('type_direction_id'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('type_direction_id') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="complement" type="text" name="complement" value="{{ old('complement') }}">
-                                        <label for="complement">{{ __('Complemento') }}</label>
-                                        @if ($errors->has('complement'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('complement') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l1">
-                                        <input id="numeral" type="text" name="numeral" value="{{ old('numeral') }}">
-                                        <label for="numeral">{{ __(' # ') }}</label>
-                                        @if ($errors->has('numeral'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('numeral') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l1">
-                                        <input id="stripe" type="text" name="stripe" value="{{ old('stripe') }}">
-                                        <label for="stripe">{{ __(' - ') }}</label>
-                                        @if ($errors->has('stripe'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('stripe') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="address" name="address" class="ckeditor" cols="50" rows="10">{{ old('address') }}</textarea>
-                                        <label for="address" style="font-size: 1rem; color: #9e9e9e;">{{ __('Dirección') }}<strong class="data-forced"> *</strong></label><br /><br />
-                                        @if ($errors->has('address'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('address') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="zipcode" type="text" name="zipcode" value="{{ old('zipcode') }}">
-                                        <label for="zipcode">{{ __('Código Postal') }}</label>
-                                        @if ($errors->has('zipcode'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('zipcode') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="phone" type="text" name="phone" value="{{ old('phone') }}">
-                                        <label for="phone">{{ __('Teléfono') }}</label>
-                                        @if ($errors->has('phone'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('phone') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="url" type="text" name="url" value="{{ old('url') }}">
-                                        <label for="url">{{ __('Sitio Web') }}</label>
-                                        @if ($errors->has('url'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('url') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="email" type="text" name="email" value="{{ old('email') }}">
-                                        <label for="email">{{ __('Email') }}</label>
-                                        @if ($errors->has('email'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('email') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="latitude" type="text" name="latitude" value="{{ old('latitude') }}">
-                                        <label for="latitude">{{ __('Latitud') }}</label>
-                                        @if ($errors->has('latitude'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('latitude') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="longitude" type="text" name="longitude" value="{{ old('longitude') }}">
-                                        <label for="longitude">{{ __('Longitud') }}</label>
-                                        @if ($errors->has('longitude'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('longitude') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="map_link" type="text" name="map_link" value="{{ old('map_link') }}">
-                                        <label for="map_link">{{ __('Link Mapa') }}</label>
-                                        @if ($errors->has('map_link'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('map_link') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="map_code" name="map_code" class="ckeditor" cols="50" rows="10">{{ old('map_code') }}</textarea>
-                                        <label for="map_code" style="font-size: 1rem; color: #9e9e9e;">{{ __('Código Mapa') }}</label><br /><br />
-                                        @if ($errors->has('map_code'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('map_code') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class=" col s12 m12 l12" style="margin-bottom: 20px;">
-                                        <textarea id="description" name="description" class="ckeditor" cols="50" rows="10">{{ old('description') }}</textarea>
-                                        <label for="description" style="font-size: 1rem; color: #9e9e9e;">{{ __('Descripción') }}</label><br /><br />
-                                        @if ($errors->has('description'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('description') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="file-field input-field col s12 m10 l2">
-                                        <div class="btn">
-                                            <label for="logo" class="text-white">{{ __('Cargar') }}</label>
-                                            <span>{{ __('Logo') }}</span>
-                                            <input type="file" id="logo" name="logo" value="{{ old('logo') }}" accept="image/*,.dng,.DNG" data-default-file=".jpg,.jpeg,.png,.jpg,.gif,.bmp,.svg,.webp,.tiff,.wbmp,.avif,.dng" />
-                                          </div>
-                                          <div class="file-path-wrapper">
-                                            <input class="file-path validate" type="text">
-                                          </div>
-                                        @if ($errors->has('logo'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('logo') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="input-field col s12 m10 l2">
-                                        <span>Activo <strong class="data-forced"> *</strong><br />
-                                            <label>
-                                                <input type="radio" class="with-gap" id="active" name="active" value="Si">
-                                                <span>Si</span>
-                                            </label>
-                                            <label>
-                                                <input type="radio" class="with-gap" id="active" name="active" value="No">
-                                                <span>No</span>
-                                            </label>
-                                        </span>
-                                        @if ($errors->has('active'))
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong style="color:red;">{{ $errors->first('active') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l12">
-                                        <button class="btn waves-effect waves-light right" type="submit">Ingresar
-                                            <i class="material-icons right">send</i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+    @if($errors->any())
+        <div class="card-panel red lighten-5" style="border:1px solid #fecaca;border-radius:12px;color:#991b1b;">
+            <strong>Por favor revisa los siguientes campos:</strong>
+            <ul style="margin:6px 0 0 18px;">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
         </div>
-	</div>
+    @endif
+
+    <form method="POST" action="{{ route('backoffice.entity.store') }}" enctype="multipart/form-data">
+        @csrf
+
+        {{-- SECCIÓN 1: IDENTIFICACIÓN Y VISIBILIDAD --}}
+        <div class="cmi-ent-sec">
+            <h6 class="cmi-ent-sec-title"><i class="material-icons">account_balance</i> 1. Identificación, Categoría y Visibilidad Web</h6>
+            <div class="row">
+                <div class="col s12 m5">
+                    <label class="cmi-field-lbl">Nombre de la Entidad *</label>
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Ej: Notaría Primera de Ibagué / Curaduría Urbana N.° 1..." class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m4">
+                    <label class="cmi-field-lbl">Categoría / Tipo de Entidad *</label>
+                    <select name="type_entity_id" required class="cmi-field-inp browser-default">
+                        <option value="">Selecciona categoría...</option>
+                        @foreach($type_entities as $te)
+                            <option value="{{ $te->id }}" {{ old('type_entity_id') == $te->id ? 'selected' : '' }}>
+                                {{ ($te->is_real_estate === 'Si' ? '🏛 ' : '📍 ') . $te->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">NIT (Opcional)</label>
+                    <input type="text" name="nit" value="{{ old('nit') }}" placeholder="Ej: 899999007-0" class="cmi-field-inp browser-default">
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+                <div class="col s12 m4">
+                    <label class="cmi-field-lbl">¿Mostrar en Directorio Público Frontend?</label>
+                    <select name="show_in_frontend" class="cmi-field-inp browser-default">
+                        <option value="Si" {{ old('show_in_frontend', 'Si') === 'Si' ? 'selected' : '' }}>Sí — Visible en Frontend (si su categoría está activa)</option>
+                        <option value="No" {{ old('show_in_frontend') === 'No' ? 'selected' : '' }}>No — Ocultar del Frontend público</option>
+                    </select>
+                </div>
+                <div class="col s12 m4">
+                    <label class="cmi-field-lbl">Estado en Plataforma</label>
+                    <select name="active" class="cmi-field-inp browser-default">
+                        <option value="Si" {{ old('active', 'Si') === 'Si' ? 'selected' : '' }}>Activa</option>
+                        <option value="No" {{ old('active') === 'No' ? 'selected' : '' }}>Inactiva</option>
+                    </select>
+                </div>
+                <div class="col s12 m4">
+                    <label class="cmi-field-lbl">Logo / Escudo (Opcional, soporta .dng)</label>
+                    <input type="file" name="logo" accept="image/*,.dng,.DNG" class="cmi-field-inp browser-default" style="padding-top:7px;">
+                </div>
+            </div>
+        </div>
+
+        {{-- SECCIÓN 2: REPRESENTANTE / NOTARIO / CURADOR --}}
+        <div class="cmi-ent-sec">
+            <h6 class="cmi-ent-sec-title"><i class="material-icons">badge</i> 2. Representante, Notario, Curador o Director Titular</h6>
+            <div class="row">
+                <div class="col s12 m5">
+                    <label class="cmi-field-lbl">Nombre del Representante / Notario / Curador</label>
+                    <input type="text" name="representative_name" value="{{ old('representative_name') }}" placeholder="Ej: Doris Mora Orrego / Arq. Manuel Medina Espinosa" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m4">
+                    <label class="cmi-field-lbl">Cargo del Representante</label>
+                    <input type="text" name="representative_title" list="repTitlesList" value="{{ old('representative_title') }}" placeholder="Ej: Notario Primero Titular / Curador Urbano N.° 1" class="cmi-field-inp browser-default">
+                    <datalist id="repTitlesList">
+                        <option value="Notario Primero Titular">
+                        <option value="Notaria Titular">
+                        <option value="Curador Urbano N.° 1">
+                        <option value="Curadora Urbana N.° 2">
+                        <option value="Registrador Principal ORIP">
+                        <option value="Director Territorial">
+                        <option value="Presidente Ejecutivo">
+                        <option value="Gerente General">
+                        <option value="Coordinador Casa de Justicia">
+                        <option value="Representante Legal">
+                    </datalist>
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Contacto Interno (Opcional)</label>
+                    <select name="contact_id" class="cmi-field-inp browser-default">
+                        <option value="">Ninguno</option>
+                        @foreach($contacts as $ct)
+                            <option value="{{ $ct->id }}" {{ old('contact_id') == $ct->id ? 'selected' : '' }}>{{ $ct->fullname }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        {{-- SECCIÓN 3: UBICACIÓN GEOGRÁFICA Y GPS --}}
+        <div class="cmi-ent-sec">
+            <h6 class="cmi-ent-sec-title"><i class="material-icons">location_on</i> 3. Ubicación Geográfica y Coordenadas GPS</h6>
+            <div class="row">
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">País</label>
+                    <select id="entCountryCode" name="country_code" class="cmi-field-inp browser-default">
+                        <option value="">Selecciona país...</option>
+                        @foreach($countries as $country)
+                            <option value="{{ $country->country_code }}" {{ old('country_code', $defaultCountryCode ?? 'COL') == $country->country_code ? 'selected' : '' }}>{{ $country->country_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Departamento</label>
+                    <select id="entStateCode" name="state_code" class="cmi-field-inp browser-default">
+                        <option value="">Selecciona departamento...</option>
+                        @foreach($states as $state)
+                            <option value="{{ $state->state_code }}" {{ old('state_code', $defaultStateCode ?? '') == $state->state_code ? 'selected' : '' }}>{{ $state->state_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Ciudad / Municipio</label>
+                    <select id="entCityCode" name="city_code" class="cmi-field-inp browser-default">
+                        <option value="">Selecciona ciudad...</option>
+                        @foreach($cities as $city)
+                            <option value="{{ $city->city_code }}" {{ old('city_code', $defaultCityCode ?? '') == $city->city_code ? 'selected' : '' }}>{{ $city->city_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Barrio / Sector (Opcional)</label>
+                    <select id="entNeighborhoodCode" name="neighborhood_code" class="cmi-field-inp browser-default">
+                        <option value="">Opcional...</option>
+                        @foreach($neighborhoods as $nb)
+                            <option value="{{ $nb->neighborhood_code }}" {{ old('neighborhood_code') == $nb->neighborhood_code ? 'selected' : '' }}>{{ $nb->neighborhood_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+                <div class="col s12 m6">
+                    <label class="cmi-field-lbl">Dirección Completa</label>
+                    <input type="text" name="address" value="{{ old('address') }}" placeholder="Ej: Calle 10A # 3-19, Barrio Centro, Ibagué, Tolima" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m2">
+                    <label class="cmi-field-lbl">Latitud</label>
+                    <input type="text" name="latitude" value="{{ old('latitude') }}" placeholder="Ej: 4.4446" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m2">
+                    <label class="cmi-field-lbl">Longitud</label>
+                    <input type="text" name="longitude" value="{{ old('longitude') }}" placeholder="Ej: -75.2422" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m2">
+                    <label class="cmi-field-lbl">Código Postal</label>
+                    <input type="text" name="zipcode" value="{{ old('zipcode') }}" placeholder="Ej: 730001" class="cmi-field-inp browser-default">
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+                <div class="col s12">
+                    <label class="cmi-field-lbl">Enlace directo Google Maps (Opcional — si lo dejas vacío se genera automáticamente)</label>
+                    <input type="text" name="map_link" value="{{ old('map_link') }}" placeholder="https://maps.google.com/..." class="cmi-field-inp browser-default">
+                </div>
+            </div>
+        </div>
+
+        {{-- SECCIÓN 4: CANALES DE CONTACTO, HORARIO Y DESCRIPCIÓN --}}
+        <div class="cmi-ent-sec">
+            <h6 class="cmi-ent-sec-title"><i class="material-icons">contact_phone</i> 4. Canales de Atención, Horario y Descripción</h6>
+            <div class="row">
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Teléfono / PBX</label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="Ej: (608) 2553016" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">WhatsApp / Celular</label>
+                    <input type="text" name="whatsapp" value="{{ old('whatsapp') }}" placeholder="Ej: 3134096020" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Correo Electrónico</label>
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="entidad@dominio.gov.co" class="cmi-field-inp browser-default">
+                </div>
+                <div class="col s12 m3">
+                    <label class="cmi-field-lbl">Sitio Web Oficial</label>
+                    <input type="text" name="url" value="{{ old('url') }}" placeholder="https://www.entidad.gov.co" class="cmi-field-inp browser-default">
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+                <div class="col s12">
+                    <label class="cmi-field-lbl">Horario de Atención</label>
+                    <input type="text" name="schedule" value="{{ old('schedule') }}" placeholder="Ej: Lunes a Viernes 7:30 a.m. - 5:00 p.m. · Sábados 8:00 a.m. - 12:00 m." class="cmi-field-inp browser-default">
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+                <div class="col s12">
+                    <label class="cmi-field-lbl">Descripción / Trámites y Servicios</label>
+                    <textarea name="description" rows="4" placeholder="Detalla los trámites inmobiliarios, jurisdicción, recomendaciones o servicios clave de esta entidad..." class="cmi-field-inp browser-default">{{ old('description') }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:24px;">
+            <a href="{{ route('backoffice.entity.index') }}" class="btn" style="background:#f1f5f9;color:#1e293b !important;box-shadow:none;border-radius:10px;text-transform:none;font-weight:700;">Cancelar</a>
+            <button type="submit" class="btn" style="background:#15803d;color:#ffffff !important;border-radius:10px;text-transform:none;font-weight:700;">
+                <i class="material-icons left">save</i> Guardar Entidad
+            </button>
+        </div>
+    </form>
 </div>
 @endsection
 
 @section('foot')
-    <script>
-        
-    </script>
-
-    <script type="text/javascript" src="{{ asset('assets/backoffice/vendors/select2/select2.full.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/form-select2.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('states/states.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('cities/cities.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('neighborhoods/neighborhoods.js') }}"></script>
-    <script type="text/javascript">
-        $(function() {
-            $(".select2").select2({
-                dropdownAutoWidth: true,
-                width: '100%'
-            });
+<script>
+$(function () {
+    $('#entCountryCode').on('change', function () {
+        var c = $(this).val();
+        $('#entStateCode').html('<option value="">Cargando...</option>');
+        $('#entCityCode').html('<option value="">Selecciona ciudad...</option>');
+        $('#entNeighborhoodCode').html('<option value="">Opcional...</option>');
+        if (!c) { $('#entStateCode').html('<option value="">Selecciona departamento...</option>'); return; }
+        $.get('/entity/geo/states/' + encodeURIComponent(c), function (rows) {
+            var html = '<option value="">Selecciona departamento...</option>';
+            (rows || []).forEach(function (r) { html += '<option value="' + r.state_code + '">' + r.state_name + '</option>'; });
+            $('#entStateCode').html(html);
         });
-    </script>
+    });
+
+    $('#entStateCode').on('change', function () {
+        var s = $(this).val();
+        $('#entCityCode').html('<option value="">Cargando...</option>');
+        $('#entNeighborhoodCode').html('<option value="">Opcional...</option>');
+        if (!s) { $('#entCityCode').html('<option value="">Selecciona ciudad...</option>'); return; }
+        $.get('/entity/geo/cities/' + encodeURIComponent(s), function (rows) {
+            var html = '<option value="">Selecciona ciudad...</option>';
+            (rows || []).forEach(function (r) { html += '<option value="' + r.city_code + '">' + r.city_name + '</option>'; });
+            $('#entCityCode').html(html);
+        });
+    });
+
+    $('#entCityCode').on('change', function () {
+        var ct = $(this).val();
+        $('#entNeighborhoodCode').html('<option value="">Cargando...</option>');
+        if (!ct) { $('#entNeighborhoodCode').html('<option value="">Opcional...</option>'); return; }
+        $.get('/entity/geo/neighborhoods/' + encodeURIComponent(ct), function (rows) {
+            var html = '<option value="">Opcional...</option>';
+            (rows || []).forEach(function (r) { html += '<option value="' + r.neighborhood_code + '">' + r.neighborhood_name + '</option>'; });
+            $('#entNeighborhoodCode').html(html);
+        });
+    });
+});
+</script>
 @endsection

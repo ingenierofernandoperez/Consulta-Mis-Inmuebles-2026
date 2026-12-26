@@ -1162,6 +1162,7 @@
                                 <li><a href="{{ url('inmuebles-en-arriendo') }}"><i class="fa fa-angle-right"></i> Inmuebles en Arriendo</a></li>
                                 <li><a href="{{ url('inmuebles-en-venta') }}"><i class="fa fa-angle-right"></i> Inmuebles en Venta</a></li>
                                 <li><a href="{{ url('servicios') }}"><i class="fa fa-angle-right"></i> Avalúos y Servicios</a></li>
+                                <li><a href="{{ url('entidades') }}"><i class="fa fa-angle-right"></i> Directorio de Entidades Inmobiliarias</a></li>
                                 <li><a href="{{ $ftSubscribePageUrl }}"><i class="fa fa-angle-right"></i> Suscribirme al Boletín</a></li>
                                 <li><a href="{{ route('login') }}"><i class="fa fa-angle-right"></i> Acceder a la Plataforma</a></li>
                                 <li><a href="{{ url('preguntas-frecuentes') }}"><i class="fa fa-angle-right"></i> Preguntas Frecuentes</a></li>

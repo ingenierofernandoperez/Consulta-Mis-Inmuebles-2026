@@ -1,106 +1,101 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Tipo de Entidades')
+@section('title', 'Editar Categoría: ' . $typeentity->name)
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
     <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeentity.index') }}" style="color:black;">Tipo de Entidades</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.typeentity.index') }}" style="color:black;">Tipos de Entidades</a></li>
     <li class="breadcrumb-item active">Editar</li>
 @endsection
 
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.show', $typeentity) }}">Mostrar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.typeentity.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
-@endsection
-
 @section('content')
-<div class="section">
-	<div id="basic-form" class="section">
-		<div class="row">
-			<div class="col s12 m12 l12">
-				<div class="card">
-					<div class="card-content">
-                        <form class="row" method="post" action="{{ route('backoffice.typeentity.update', $typeentity) }}">
-                            {{ csrf_field() }}
-                            {{ method_field('PUT') }}
-						    <fieldset class="border p-2">
-                                <legend class="w-auto"><h6 class="green-text">&nbsp;&nbsp;&nbsp;{{ __(' Datos de Tipo de Entidad ') }}&nbsp;&nbsp;&nbsp;</h6></legend>
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="name" type="text" name="name" value="{{ $typeentity->name }}">
-                                        <label for="name">{{ __('Tipo de Entidad *') }}</label>
-                                        @if ($errors->has('name'))
-                                            <span class="invalid-feedback" typeentity="alert">
-                                                <strong style="color:red;">{{ $errors->first('name') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'edit',
+        'title' => 'Editar Categoría: ' . $typeentity->name,
+        'subtitle' => 'Ajusta la clasificación, visibilidad en el Directorio Público Frontend, color y descripción.',
+        'actions' => [
+            ['url' => route('backoffice.typeentity.show', $typeentity), 'label' => 'Ver Detalle', 'icon' => 'visibility'],
+            ['url' => route('backoffice.typeentity.index'), 'label' => 'Volver al Listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                                    <div class="input-field col s12 m10 l2">
-                                        <input id="slug" type="text" name="slug" value="{{ $typeentity->slug }}">
-                                        <label for="slug">{{ __('Prefijo *') }}</label>
-                                        @if ($errors->has('slug'))
-                                            <span class="invalid-feedback" typeentity="alert">
-                                                <strong style="color:red;">{{ $errors->first('slug') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+    <div class="card">
+        <div class="card-content">
+            <form method="POST" action="{{ route('backoffice.typeentity.update', $typeentity) }}">
+                @csrf
+                @method('PUT')
 
-                                <div class="row">
-                                    <div class="input-field col s12 m10 l12">
-                                        <button class="btn waves-effect waves-light right" type="submit">Editar
-                                            <i class="material-icons right">send</i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </form>
-	              	</div>
-				</div>
-			</div>
+                <div class="row">
+                    <div class="col s12 m6">
+                        <label style="font-weight:700;color:#0f172a;">Nombre de la Categoría *</label>
+                        <input type="text" name="name" value="{{ old('name', $typeentity->name) }}" required class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;">
+                        @error('name') <small style="color:#dc2626;font-weight:700;">{{ $message }}</small> @enderror
+                    </div>
+
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">Prefijo / Sigla</label>
+                        <input type="text" name="prefix" value="{{ old('prefix', $typeentity->prefix) }}" maxlength="20" class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;text-transform:uppercase;">
+                    </div>
+
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">Color distintivo</label>
+                        <input type="color" name="color" value="{{ old('color', $typeentity->color ?: '#15803d') }}" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:4px;margin-top:6px;cursor:pointer;">
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:14px;">
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">¿Mostrar en Frontend Web? *</label>
+                        <select name="show_in_frontend" class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;">
+                            <option value="Si" {{ old('show_in_frontend', $typeentity->show_in_frontend ?? 'No') === 'Si' ? 'selected' : '' }}>Sí — Visible en Frontend</option>
+                            <option value="No" {{ old('show_in_frontend', $typeentity->show_in_frontend ?? 'No') === 'No' ? 'selected' : '' }}>No — Solo Panel Interno</option>
+                        </select>
+                    </div>
+
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">Clasificación</label>
+                        <select name="is_real_estate" class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;">
+                            <option value="Si" {{ old('is_real_estate', $typeentity->is_real_estate ?? 'No') === 'Si' ? 'selected' : '' }}>Gestión Inmobiliaria</option>
+                            <option value="No" {{ old('is_real_estate', $typeentity->is_real_estate ?? 'No') === 'No' ? 'selected' : '' }}>Entorno Cercano</option>
+                        </select>
+                    </div>
+
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">Estado</label>
+                        <select name="active" class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;">
+                            <option value="Si" {{ old('active', $typeentity->active ?? 'Si') === 'Si' ? 'selected' : '' }}>Activa</option>
+                            <option value="No" {{ old('active', $typeentity->active ?? 'Si') === 'No' ? 'selected' : '' }}>Inactiva</option>
+                        </select>
+                    </div>
+
+                    <div class="col s12 m3">
+                        <label style="font-weight:700;color:#0f172a;">Ícono Material</label>
+                        <input type="text" name="icon" value="{{ old('icon', $typeentity->icon) }}" placeholder="Ej: gavel, place" class="browser-default" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:6px;">
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:14px;">
+                    <div class="col s12">
+                        <label style="font-weight:700;color:#0f172a;">Descripción</label>
+                        <textarea name="description" rows="4" class="browser-default" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin-top:6px;">{{ old('description', $typeentity->description) }}</textarea>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:18px;">
+                    <div class="col s12" style="display:flex;justify-content:flex-end;gap:10px;">
+                        <a href="{{ route('backoffice.typeentity.index') }}" class="btn" style="background:#f1f5f9;color:#1e293b !important;box-shadow:none;border-radius:10px;text-transform:none;font-weight:700;">Cancelar</a>
+                        <button type="submit" class="btn" style="background:#15803d;color:#ffffff !important;border-radius:10px;text-transform:none;font-weight:700;">
+                            <i class="material-icons left">save</i> Actualizar Categoría
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
-	</div>
+    </div>
 </div>
-<form method="post" action="{{ route('backoffice.typeentity.destroy', $typeentity) }}" name="delete_form">
-	{{ csrf_field() }}
-	{{ method_field('DELETE') }}
-</form>
-@endsection
-
-@section('foot')
-    <script type="text/javascript">
-        $(function() {
-        });
-    </script>
-    <script type="text/javascript">
-        function enviar_formulario()
-        {
-            swal({
-                title: "Deseas eliminar este tipo de dirección?",
-                text: "Esta acción no se puede deshacer",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Si, continuar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if(result.value) {
-                    document.delete_form.submit();
-                }else{
-                    swal(
-                        'Operación cancelada',
-                        'Registro no eliminado',
-                        'error'
-                    )
-                }
-            });
-        }
-        </script>
 @endsection
