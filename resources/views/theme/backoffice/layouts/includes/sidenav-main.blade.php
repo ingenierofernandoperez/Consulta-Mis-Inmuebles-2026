@@ -372,7 +372,8 @@
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Agentes</span></a></li>
+                        <li class="{{ $__r(['backoffice.user.index', 'backoffice.user.create', 'backoffice.user.edit', 'backoffice.user.show']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Agentes</span></a></li>
+                        <li class="{{ $__r(['backoffice.user.carnets_studio', 'backoffice.user.carnets']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.carnets_studio') }}"><i class="material-icons">badge</i><span>Carnets Corporativos</span></a></li>
                         <li class="{{ $__r('backoffice.role.*') ? 'active' : '' }}"><a href="{{ route('backoffice.role.index') }}"><i class="material-icons">security</i><span>Roles</span></a></li>
                         <li class="{{ $__r('backoffice.permission.*') ? 'active' : '' }}"><a href="{{ route('backoffice.permission.index') }}"><i class="material-icons">verified_user</i><span>Permisos</span></a></li>
                         <li class="{{ $__r('backoffice.position.*') ? 'active' : '' }}"><a href="{{ Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position') }}"><i class="material-icons">work</i><span>Cargos</span></a></li>

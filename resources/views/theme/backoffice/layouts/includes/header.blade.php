@@ -50,6 +50,7 @@
         // 8. Organización y Sistema
         ['title' => 'Agencias (Nosotros)', 'cat' => '8 · Organización', 'icon' => 'business', 'url' => route('backoffice.agency.index')],
         ['title' => 'Usuarios y Agentes', 'cat' => '8 · Organización', 'icon' => 'face', 'url' => route('backoffice.user.index')],
+        ['title' => 'Carnets Corporativos (QR y Barras)', 'cat' => '8 · Organización', 'icon' => 'badge', 'url' => route('backoffice.user.carnets_studio')],
         ['title' => 'Roles y Permisos', 'cat' => '8 · Organización', 'icon' => 'security', 'url' => route('backoffice.role.index')],
         ['title' => 'Cargos', 'cat' => '8 · Organización', 'icon' => 'work', 'url' => Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position')],
         ['title' => 'Especialidades Profesionales', 'cat' => '8 · Organización', 'icon' => 'school', 'url' => route('backoffice.speciality.index')],

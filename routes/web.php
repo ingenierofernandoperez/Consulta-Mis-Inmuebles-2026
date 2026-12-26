@@ -223,6 +223,7 @@ Route::group(['as' => 'frontoffice.'], function () {
         ->middleware('throttle:5,1');
     Route::get('detalle-de-servicio/{service}', [IndexController::class, 'show_service'])->name('detalle-de-servicio.show');
     Route::get('detalle-de-agente/{agent}', [IndexController::class, 'show_agent'])->name('detalle-de-agente.show');
+    Route::get('verificar-carnet/{identifier}', [UserController::class, 'verifyCarnetPublic'])->name('carnet.verify');
     Route::post('detalle-de-servicio/{property}', [IndexController::class, 'store_service'])
         ->name('detalle-de-servicio.store_service')
         ->middleware('throttle:5,1');
@@ -446,6 +447,8 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('user/print', [UserController::class, 'print'])->name('user.print');
     Route::get('user/edit_password', [UserController::class, 'edit_password'])->name('user.edit_password');
     Route::put('user/change_password', [UserController::class, 'change_password'])->name('user.change_password');
+    Route::get('user/carnets', [UserController::class, 'carnetsStudio'])->name('user.carnets_studio');
+    Route::post('user/carnets/config', [UserController::class, 'saveCarnetConfig'])->name('user.carnets_config');
     Route::get('user/carnets/carnets.pdf', [UserController::class, 'listPdfs'])->name('user.carnets');
     Route::get('user_export', [UserController::class, 'export'])->name('user.export');
     Route::get('user_import', [UserController::class, 'import'])->name('user.import');

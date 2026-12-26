@@ -25,8 +25,10 @@ use App\Models\TypeDirection;
 use App\Models\TypeDocument;
 use App\Models\TypePeople;
 use App\Models\User;
+use App\Services\UserCarnetService;
 use DataTables;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -44,7 +46,7 @@ class UserController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'verified'])->except(['states', 'cities']);
+        $this->middleware(['auth', 'verified'])->except(['states', 'cities', 'verifyCarnetPublic']);
     }
 
     public function viewAny()
@@ -465,30 +467,162 @@ class UserController extends Controller
         return redirect()->route('backoffice.user.index');
     }
 
-    public function generatePdf(User $user)
-    {
-        $this->authorize('view', $user);
-        $pdf = PDF::loadView('theme.backoffice.pages.user.carnet', compact('user'))
-            ->setPaper('A4', 'landscape')
-            ->setOption('margin-top', 1)
-            ->setOption('margin-right', 1)
-            ->setOption('margin-bottom', 1)
-            ->setOption('margin-left', 1);
-        $pdf->render();
-        return $pdf->stream('Carnet-' . ucfirst($user->fullname) . '-' . $user->document . '.pdf');
-    }
-
-    public function listPdfs()
+    /**
+     * Centro visual e interactivo de Carnets Corporativos (frente y reverso + configuración de firma y legales).
+     */
+    public function carnetsStudio(Request $request)
     {
         $this->authorize('index', User::class);
-        $users = User::where('active', 'Si')->get();
-        $pdf = PDF::loadView('theme.backoffice.pages.user.carnets', compact('users'))
-            ->setPaper('A4', 'landscape')
-            ->setOption('margin-top', 1)
-            ->setOption('margin-right', 1)
-            ->setOption('margin-bottom', 1)
-            ->setOption('margin-left', 1);
-        return $pdf->download('Carnets-' . date('Y-m-d') . '.pdf');
+
+        $config = UserCarnetService::loadConfig();
+        $sharedAssets = UserCarnetService::buildSharedAssets($config);
+
+        $users = User::with(['roles', 'positions', 'specialities', 'typedocument', 'city', 'state'])
+            ->where('active', 'Si')
+            ->orderBy('fullname', 'ASC')
+            ->get();
+
+        $cards = $users->map(function (User $u) use ($config, $sharedAssets) {
+            return UserCarnetService::buildCardData($u, $config, $sharedAssets);
+        });
+
+        $withPhotoCount = $users->filter(function (User $u) {
+            return !empty($u->photo)
+                && strtolower((string) $u->photo) !== 'photo_default.jpg'
+                && is_file(public_path('images/users/photos/' . ltrim((string) $u->photo, '/')));
+        })->count();
+
+        $roles = Role::orderBy('name', 'ASC')->get();
+
+        return view('theme.backoffice.pages.user.carnets-studio', compact(
+            'cards',
+            'config',
+            'sharedAssets',
+            'withPhotoCount',
+            'roles'
+        ));
+    }
+
+    /**
+     * Guarda la configuración global de firma autorizada, vigencia e información legal de los carnets.
+     */
+    public function saveCarnetConfig(Request $request)
+    {
+        $this->authorize('index', User::class);
+
+        UserCarnetService::saveConfig(
+            $request->only([
+                'company_name',
+                'tagline',
+                'nit',
+                'website',
+                'company_phone',
+                'company_email',
+                'company_address',
+                'signer_name',
+                'signer_title',
+                'validity_months',
+                'legal_bullet_1',
+                'legal_bullet_2',
+                'legal_bullet_3',
+            ]),
+            $request->file('signature_file'),
+            $request->input('signature_drawn'),
+            $request->boolean('clear_signature')
+        );
+
+        alert('Configuración guardada', 'La firma autorizada, vigencia e información legal de los carnets se actualizaron correctamente.', 'success');
+        return redirect()->route('backoffice.user.carnets_studio');
+    }
+
+    /**
+     * Genera el PDF oficial (frente + reverso) del carnet de un usuario individual.
+     */
+    public function generatePdf(Request $request, User $user)
+    {
+        $this->authorize('view', $user);
+
+        $card = UserCarnetService::buildCardData($user);
+
+        $pdf = PDF::loadView('theme.backoffice.pages.user.carnet', compact('card'))
+            ->setPaper('a4', 'portrait')
+            ->setWarnings(false)
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => false,
+                'defaultFont' => 'DejaVu Sans',
+            ]);
+
+        $safeSlug = Str::slug($card['fullname'] . '-' . $card['doc_number']);
+        $fileName = 'Carnet-CMI-' . ($safeSlug ?: $user->id) . '.pdf';
+
+        if ($request->boolean('download')) {
+            return $pdf->download($fileName);
+        }
+        return $pdf->stream($fileName);
+    }
+
+    /**
+     * Genera el PDF en lote (2 carnets frente+reverso por hoja A4) de todos los usuarios activos o seleccionados.
+     */
+    public function listPdfs(Request $request)
+    {
+        $this->authorize('index', User::class);
+
+        $config = UserCarnetService::loadConfig();
+        $sharedAssets = UserCarnetService::buildSharedAssets($config);
+
+        $query = User::with(['roles', 'positions', 'specialities', 'typedocument', 'city', 'state'])
+            ->where('active', 'Si')
+            ->orderBy('fullname', 'ASC');
+
+        $idsRaw = trim((string) $request->input('ids', ''));
+        if ($idsRaw !== '') {
+            $ids = array_values(array_filter(array_map('intval', explode(',', $idsRaw))));
+            if (!empty($ids)) {
+                $query->whereIn('id', $ids);
+            }
+        }
+
+        $users = $query->get();
+        $cards = $users->map(function (User $u) use ($config, $sharedAssets) {
+            return UserCarnetService::buildCardData($u, $config, $sharedAssets);
+        });
+
+        $pdf = PDF::loadView('theme.backoffice.pages.user.carnets', compact('cards', 'config'))
+            ->setPaper('a4', 'portrait')
+            ->setWarnings(false)
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => false,
+                'defaultFont' => 'DejaVu Sans',
+            ]);
+
+        $fileName = 'Carnets-Corporativos-CMI-' . date('Y-m-d') . '.pdf';
+        if ($request->input('mode') === 'stream') {
+            return $pdf->stream($fileName);
+        }
+        return $pdf->download($fileName);
+    }
+
+    /**
+     * Página pública de verificación instantánea al escanear el código QR del carnet.
+     */
+    public function verifyCarnetPublic(string $identifier)
+    {
+        $clean = trim($identifier);
+        $user = User::withTrashed()
+            ->with(['roles', 'positions', 'specialities', 'typedocument', 'city', 'state'])
+            ->where('slug', $clean)
+            ->orWhere('code', $clean)
+            ->orWhere('document', $clean)
+            ->when(ctype_digit($clean), function ($q) use ($clean) {
+                $q->orWhere('id', (int) $clean);
+            })
+            ->firstOrFail();
+
+        $card = UserCarnetService::buildCardData($user);
+        return view('theme.frontoffice.pages.carnet.verify', compact('card'));
     }
 
     public function generate()

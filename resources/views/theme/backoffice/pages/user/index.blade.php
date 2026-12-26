@@ -19,7 +19,8 @@
     <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.create') }}">Nuevo usuario</a></li>
     <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.import') }}">Importar Excel</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.export') }}">Exportar Excel</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.carnets') }}">Carnets PDF</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.carnets_studio') }}">Carnets Corporativos</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.user.carnets') }}" target="_blank">Descargar Todos los Carnets (PDF)</a></li>
 @endsection
 
 @section('content')
@@ -29,7 +30,7 @@
         ['url' => route('backoffice.user.create'), 'label' => 'Nuevo Usuario', 'icon' => 'person_add', 'primary' => true],
         ['url' => route('backoffice.user.export'), 'label' => 'Exportar Excel', 'icon' => 'file_download'],
         ['url' => route('backoffice.user.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
-        ['url' => route('backoffice.user.carnets'), 'label' => 'Carnets PDF', 'icon' => 'contact_mail', 'blank' => true],
+        ['url' => route('backoffice.user.carnets_studio'), 'label' => 'Carnets Corporativos', 'icon' => 'badge'],
     ];
 @endphp
 <div class="section cmi-bo-wrap">
