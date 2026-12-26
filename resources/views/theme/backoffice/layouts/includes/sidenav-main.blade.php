@@ -144,6 +144,7 @@
                         <li><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">vpn_key</i><span>Revista 3D · Arriendos</span></a></li>
                         <li><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">home</i><span>Revista 3D · Ventas</span></a></li>
                         <li><a href="{{ route('frontoffice.catalogo.servicios') }}" target="_blank"><i class="material-icons">star</i><span>Catálogo 3D · Servicios</span></a></li>
+                        <li><a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank"><i class="material-icons">account_balance</i><span>Catálogo 3D · Entidades</span></a></li>
                         <li><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual 3D · Inmuebles</span></a></li>
                     </ul>
                 </div>
@@ -443,6 +444,7 @@
             <li class="cmi-nav-header">Revistas 3D y Notificaciones</li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Arriendos</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Ventas</span></a></li>
+            <li class="bold"><a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank"><i class="material-icons">account_balance</i><span>Catálogo 3D Entidades</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i><span>Mis Notificaciones</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual 3D Inmuebles</span></a></li>
 

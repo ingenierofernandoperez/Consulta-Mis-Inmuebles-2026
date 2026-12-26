@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agency;
+use App\Models\City;
 use App\Models\Entity;
 use App\Models\ExternalAttribute;
 use App\Models\IndustryAttribute;
 use App\Models\InternalAttribute;
 use App\Models\Property;
 use App\Models\Service;
+use App\Models\State;
+use App\Models\TypeEntity;
+use App\Services\ColombiaEntitiesCatalogService;
+use Illuminate\Http\Request;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class CatalogFlipbookController extends Controller
@@ -237,6 +242,116 @@ class CatalogFlipbookController extends Controller
             'brochureUrl' => $brochureUrl,
             'webDetailUrl' => $webDetailUrl,
             'qrSvg' => $this->makeQrSvg($brochureUrl, 136),
+        ]);
+    }
+
+    /**
+     * Catálogo Flipbook 3D: Directorio Nacional de Entidades Inmobiliarias de Colombia
+     */
+    public function entidades(Request $request)
+    {
+        $catalogService = new ColombiaEntitiesCatalogService();
+        $catalogService->ensureCatalogBootstrapped();
+
+        $cmi = $this->getAgency();
+
+        $selectedStateCode = trim((string) $request->query('departamento', ''));
+        $selectedCategoryId = $request->query('categoria') ? (int) $request->query('categoria') : null;
+
+        $query = Entity::query()
+            ->with(['type_entity', 'state', 'city'])
+            ->visibleInFrontend();
+
+        if ($selectedStateCode !== '') {
+            $query->where('entities.state_code', $selectedStateCode);
+        }
+        if ($selectedCategoryId) {
+            $query->where('entities.type_entity_id', $selectedCategoryId);
+        }
+
+        $entities = $query
+            ->orderByRaw("CASE WHEN entities.city_code IN (SELECT city_code FROM cities WHERE LOWER(city_name) LIKE '%ibag%') THEN 0 ELSE 1 END")
+            ->orderBy('entities.name', 'ASC')
+            ->get();
+
+        // Ordenar categorías: Notarías, Curadurías, ORIP, Casas de Justicia, Catastro, Lonjas, Cámaras, Servicios Públicos, Nacionales, Alcaldías, luego resto
+        $priorityOrder = [
+            'notar' => 1,
+            'curad' => 2,
+            'registr' => 3,
+            'orip' => 3,
+            'justic' => 4,
+            'catastr' => 5,
+            'lonja' => 6,
+            'cámara' => 7,
+            'camara' => 7,
+            'servicio' => 8,
+            'nacional' => 9,
+            'alcald' => 10,
+        ];
+
+        $grouped = $entities->groupBy(function (Entity $e) {
+            return $e->type_entity_id ?: 0;
+        })->map(function ($group) use ($priorityOrder) {
+            $type = $group->first()->type_entity;
+            $name = $type ? $type->name : 'Otras Entidades';
+            $low = mb_strtolower($name, 'UTF-8');
+            $weight = 50;
+            foreach ($priorityOrder as $needle => $w) {
+                if (str_contains($low, $needle)) {
+                    $weight = $w;
+                    break;
+                }
+            }
+            return [
+                'type' => $type,
+                'name' => $name,
+                'color' => ($type && $type->color) ? $type->color : '#15803d',
+                'fa' => $type ? $type->resolvedFontAwesomeIcon() : 'fa-building',
+                'description' => $type ? trim((string) $type->description) : '',
+                'weight' => $weight,
+                'entities' => $group->values(),
+            ];
+        })->sortBy(function ($g) {
+            return sprintf('%03d_%s', $g['weight'], $g['name']);
+        })->values();
+
+        $selectedStateObj = $selectedStateCode !== ''
+            ? State::where('state_code', $selectedStateCode)->first()
+            : null;
+        $selectedCategoryObj = $selectedCategoryId
+            ? TypeEntity::find($selectedCategoryId)
+            : null;
+
+        // Opciones rápidas de filtro (Tolima + Departamentos con entidades publicadas)
+        $availableStateCodes = Entity::visibleInFrontend()->whereNotNull('state_code')->distinct()->pluck('state_code');
+        $availableStates = State::whereIn('state_code', $availableStateCodes)
+            ->orderBy('state_name', 'ASC')
+            ->get(['state_code', 'state_name']);
+
+        $tolimaState = $availableStates->first(function ($s) {
+            return stripos((string) $s->state_name, 'tolima') !== false;
+        });
+
+        $catalogUrl = route('frontoffice.catalogo.entidades', array_filter([
+            'departamento' => $selectedStateCode ?: null,
+            'categoria' => $selectedCategoryId ?: null,
+        ]));
+
+        return view('theme.frontoffice.pages.catalogos.entidades', [
+            'cmi' => $cmi,
+            'entities' => $entities,
+            'groupedCategories' => $grouped,
+            'availableStates' => $availableStates,
+            'tolimaState' => $tolimaState,
+            'selectedState' => $selectedStateObj,
+            'selectedCategory' => $selectedCategoryObj,
+            'totalEntities' => $entities->count(),
+            'totalCategories' => $grouped->count(),
+            'totalStates' => $entities->pluck('state_code')->filter()->unique()->count(),
+            'totalCities' => $entities->pluck('city_code')->filter()->unique()->count(),
+            'catalogUrl' => $catalogUrl,
+            'qrSvg' => $this->makeQrSvg($catalogUrl, 132),
         ]);
     }
 }

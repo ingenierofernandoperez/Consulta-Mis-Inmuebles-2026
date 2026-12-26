@@ -236,6 +236,7 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('catalogo/inmueble/{identifier}', [\App\Http\Controllers\CatalogFlipbookController::class, 'inmueble'])->name('catalogo.inmueble');
     Route::get('catalogo/servicios', [\App\Http\Controllers\CatalogFlipbookController::class, 'servicios'])->name('catalogo.servicios');
     Route::get('catalogo/servicio/{identifier}', [\App\Http\Controllers\CatalogFlipbookController::class, 'servicio'])->name('catalogo.servicio');
+    Route::get('catalogo/entidades', [\App\Http\Controllers\CatalogFlipbookController::class, 'entidades'])->name('catalogo.entidades');
     // TRACKING LIVIANO DE VENTANA EMERGENTE (POPUP)
     Route::post('popup-banner/{id}/track', [\App\Http\Controllers\PopupBannerController::class, 'track'])
         ->name('popup_banner.track')

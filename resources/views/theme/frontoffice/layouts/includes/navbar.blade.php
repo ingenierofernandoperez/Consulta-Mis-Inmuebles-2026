@@ -184,6 +184,11 @@
                     <a href="{{ url('entidades') }}" class="cmi-dd-foot-link is-3d">
                         <i class="fa fa-university"></i> Directorio de Entidades
                     </a>
+                    @if(\Illuminate\Support\Facades\Route::has('frontoffice.catalogo.entidades'))
+                        <a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" class="cmi-dd-foot-link is-3d">
+                            <i class="fa fa-book"></i> Catálogo 3D Entidades
+                        </a>
+                    @endif
                     @if($has3dServicios)
                         <a href="{{ route('frontoffice.catalogo.servicios') }}" class="cmi-dd-foot-link is-3d">
                             <i class="fa fa-book"></i> Catálogo 3D de Servicios

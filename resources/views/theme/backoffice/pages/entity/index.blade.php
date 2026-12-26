@@ -34,7 +34,8 @@
         'actions' => [
             ['url' => route('backoffice.entity.create'), 'label' => 'Nueva Entidad', 'icon' => 'add_circle', 'primary' => true],
             ['url' => route('backoffice.typeentity.index'), 'label' => 'Categorías Web', 'icon' => 'category'],
-            ['url' => route('frontoffice.entidades.index'), 'label' => 'Ver en Frontend', 'icon' => 'public'],
+            ['url' => route('frontoffice.entidades.index'), 'label' => 'DataTable Web', 'icon' => 'public'],
+            ['url' => route('frontoffice.catalogo.entidades') . '#page/1', 'label' => 'Flipbook 3D', 'icon' => 'import_contacts'],
             ['url' => route('backoffice.entity.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
         ],
     ])

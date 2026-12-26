@@ -403,6 +403,15 @@
                     <strong>Cámaras de Comercio</strong> y <strong>Empresas de Servicios Públicos</strong> por departamento y ciudad, listas para filtrar, ubicar en mapa o exportar a PDF y Excel.
                 </p>
 
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+                    <a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:11px;background:linear-gradient(135deg,#f5c451,#d97706);color:#0f172a !important;font-size:13.2px;font-weight:800;text-decoration:none;box-shadow:0 8px 20px rgba(245,196,81,0.28);">
+                        <i class="fa fa-book"></i> Abrir Catálogo Flipbook 3D
+                    </a>
+                    <a href="{{ route('frontoffice.catalogo.entidades', ['departamento' => '73']) }}#page/1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#ffffff !important;font-size:13px;font-weight:700;text-decoration:none;">
+                        <i class="fa fa-map-marker"></i> Flipbook 3D · Tolima / Ibagué
+                    </a>
+                </div>
+
                 <div class="cmi-dir-kpis">
                     <div class="cmi-dir-kpi">
                         <span class="cmi-dir-kpi-ico"><i class="fa fa-building"></i></span>
@@ -524,6 +533,9 @@
                 </p>
             </div>
             <div class="cmi-dir-cta-btns">
+                <a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank" rel="noopener" class="cmi-dir-cta-btn is-ghost">
+                    <i class="fa fa-book"></i> Ver Catálogo Flipbook 3D
+                </a>
                 <a href="https://wa.me/573203052255?text={{ rawurlencode('Hola Consulta Mis Inmuebles S.A.S., necesito asesoría con trámites inmobiliarios ante entidades.') }}" target="_blank" rel="noopener" class="cmi-dir-cta-btn is-wa">
                     <i class="fa fa-whatsapp"></i> Asesoría por WhatsApp
                 </a>
