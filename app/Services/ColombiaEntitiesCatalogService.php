@@ -8,6 +8,7 @@ use App\Models\Entity;
 use App\Models\State;
 use App\Models\TypeEntity;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -67,7 +68,7 @@ class ColombiaEntitiesCatalogService
                 $this->seedAll();
             }
         } catch (\Throwable $e) {
-            // Nunca romper el flujo público si hay error temporal de BD
+            Log::error('ColombiaEntitiesCatalogService::ensureCatalogBootstrapped error: ' . $e->getMessage());
         }
     }
 
@@ -561,8 +562,9 @@ class ColombiaEntitiesCatalogService
                 }
                 $this->typesByKey[$key] = $match;
             } else {
-                $created = TypeEntity::create([
+                $created = TypeEntity::create(TypeEntity::filterColumns([
                     'name' => $def['name'],
+                    'slug' => Str::slug($def['name']),
                     'prefix' => $def['prefix'],
                     'active' => 'Si',
                     'show_in_frontend' => $def['show_in_frontend'],
@@ -570,7 +572,7 @@ class ColombiaEntitiesCatalogService
                     'icon' => $def['icon'],
                     'color' => $def['color'],
                     'description' => $def['description'],
-                ]);
+                ]));
                 $this->typesByKey[$key] = $created;
                 $existingAll->push($created);
                 $stats['categories_created']++;
@@ -666,8 +668,17 @@ class ColombiaEntitiesCatalogService
             return;
         }
 
+        $tempCode = trim(implode('-', array_filter([
+            $loc['country_code'],
+            $loc['state_code'],
+            $loc['city_code'],
+            strtoupper(Str::random(6)),
+        ])));
+
         $payload = Entity::buildSafePayload([
             'name' => $item['name'],
+            'slug' => Str::slug($item['name'] . '-' . $item['city']),
+            'entity_code' => $tempCode,
             'nit' => $item['nit'] ?? null,
             'type_entity_id' => $type->id,
             'representative_name' => $item['rep'] ?? null,
@@ -687,7 +698,7 @@ class ColombiaEntitiesCatalogService
             'active' => 'Si',
             'show_in_frontend' => $defaultShowFrontend,
             'verified_at' => now(),
-        ]);
+        ], true);
 
         try {
             $created = Entity::create($payload);
@@ -703,7 +714,7 @@ class ColombiaEntitiesCatalogService
             $this->existingByNormName[$normName] = $created;
             $stats['entities_created']++;
         } catch (\Throwable $e) {
-            // Ignora silenciosamente registros con restricciones particulares sin detener el resto del catálogo
+            Log::warning('ColombiaEntitiesCatalogService::upsertEntityItem (' . ($item['name'] ?? '') . '): ' . $e->getMessage());
         }
     }
 

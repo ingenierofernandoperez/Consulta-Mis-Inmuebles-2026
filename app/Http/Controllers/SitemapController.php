@@ -13,7 +13,7 @@ class SitemapController extends Controller
 {
     public function index(): Response
     {
-        $xml = Cache::remember('cmi_sitemap_xml_v2', 3600, function () {
+        $xml = Cache::remember('cmi_sitemap_xml_v3', 3600, function () {
             $baseUrl = rtrim((string) config('app.url', 'https://consultamisinmuebles.com'), '/');
             if ($baseUrl === '' || strpos($baseUrl, 'localhost') !== false) {
                 $baseUrl = rtrim(url('/'), '/');

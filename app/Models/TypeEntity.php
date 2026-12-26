@@ -22,6 +22,7 @@ class TypeEntity extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'prefix',
         'active',
         'show_in_frontend',
@@ -180,7 +181,7 @@ class TypeEntity extends Model
         return 'fa-building';
     }
 
-    protected static function filterColumns(array $data): array
+    public static function filterColumns(array $data): array
     {
         try {
             $cols = Schema::getColumnListing('type_entities');
@@ -205,6 +206,7 @@ class TypeEntity extends Model
 
         $payload = self::filterColumns([
             'name' => $name,
+            'slug' => Str::slug($name),
             'prefix' => strtoupper($prefix),
             'active' => $request->input('active', 'Si') === 'No' ? 'No' : 'Si',
             'show_in_frontend' => $request->input('show_in_frontend', 'No') === 'Si' ? 'Si' : 'No',
@@ -230,6 +232,7 @@ class TypeEntity extends Model
 
         $payload = self::filterColumns([
             'name' => $name,
+            'slug' => Str::slug($name),
             'prefix' => strtoupper($prefix),
             'active' => $request->input('active', $this->active ?? 'Si') === 'No' ? 'No' : 'Si',
             'show_in_frontend' => $request->input('show_in_frontend', $this->show_in_frontend ?? 'No') === 'Si' ? 'Si' : 'No',

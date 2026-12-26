@@ -20,6 +20,7 @@ class Entity extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'nit',
         'entity_code',
         'type_entity_id',
@@ -28,6 +29,7 @@ class Entity extends Model
         'country_code',
         'state_code',
         'city_code',
+        'inspection_code',
         'neighborhood_code',
         'type_direction_id',
         'complement',
@@ -60,6 +62,9 @@ class Entity extends Model
     ];
 
     protected static $schemaChecked = false;
+
+    /** @var array<string, object>|null */
+    protected static $columnMetaCache = null;
 
     /**
      * Garantiza de forma idempotente todas las columnas modernas de `entities`
@@ -139,7 +144,8 @@ class Entity extends Model
                 if (Schema::hasColumn('entities', $colName)) {
                     $col = DB::select("SHOW COLUMNS FROM `entities` LIKE '{$colName}'");
                     $type = isset($col[0]->Type) ? strtolower((string) $col[0]->Type) : '';
-                    if (preg_match('/varchar\((\d+)\)/', $type, $m) && (int) $m[1] < $minLen) {
+                    $isNotNull = isset($col[0]->Null) && strtoupper((string) $col[0]->Null) === 'NO';
+                    if ((preg_match('/varchar\((\d+)\)/', $type, $m) && (int) $m[1] < $minLen) || ($colName === 'entity_code' && $isNotNull)) {
                         try {
                             DB::statement("ALTER TABLE `entities` MODIFY COLUMN `{$colName}` VARCHAR({$minLen}) NULL");
                         } catch (\Throwable $e) {
@@ -147,6 +153,7 @@ class Entity extends Model
                     }
                 }
             }
+            self::$columnMetaCache = null;
         } catch (\Throwable $e) {
             // Silencioso si no hay conexión DB disponible en contexto local
         }
@@ -294,27 +301,49 @@ class Entity extends Model
 
     // ALMACENAMIENTO
 
-    public static function buildSafePayload(array $raw): array
+    public static function getColumnMeta(): array
     {
-        $cols = [];
+        if (self::$columnMetaCache !== null) {
+            return self::$columnMetaCache;
+        }
+        $meta = [];
         try {
-            $cols = Schema::getColumnListing('entities');
+            $rows = DB::select('SHOW COLUMNS FROM `entities`');
+            foreach ($rows as $r) {
+                $meta[$r->Field] = $r;
+            }
         } catch (\Throwable $e) {
+        }
+        self::$columnMetaCache = $meta;
+        return $meta;
+    }
+
+    public static function buildSafePayload(array $raw, bool $forCreate = false): array
+    {
+        $meta = self::getColumnMeta();
+        $cols = array_keys($meta);
+        if (empty($cols)) {
+            try {
+                $cols = Schema::getColumnListing('entities');
+            } catch (\Throwable $e) {
+            }
         }
 
         // Sincronizar longitude <-> length
-        $lng = $raw['longitude'] ?? $raw['length'] ?? null;
-        if (is_string($lng)) {
-            $lng = trim($lng) === '' ? null : trim($lng);
+        if (array_key_exists('longitude', $raw) || array_key_exists('length', $raw)) {
+            $lng = $raw['longitude'] ?? $raw['length'] ?? null;
+            if (is_string($lng)) {
+                $lng = trim($lng) === '' ? null : trim($lng);
+            }
+            $raw['longitude'] = $lng;
+            $raw['length'] = $lng;
         }
-        $raw['longitude'] = $lng;
-        $raw['length'] = $lng;
 
         $nullableStrings = [
             'nit', 'representative_name', 'representative_title', 'neighborhood_code',
-            'type_direction_id', 'complement', 'numeral', 'stripe', 'additional',
-            'latitude', 'longitude', 'length', 'map_code', 'map_link', 'contact_id',
-            'phone', 'whatsapp', 'schedule', 'url', 'zipcode', 'email', 'description',
+            'inspection_code', 'type_direction_id', 'complement', 'numeral', 'stripe',
+            'additional', 'latitude', 'longitude', 'length', 'map_code', 'map_link',
+            'contact_id', 'phone', 'whatsapp', 'schedule', 'url', 'zipcode', 'email', 'description',
         ];
         foreach ($nullableStrings as $field) {
             if (array_key_exists($field, $raw) && is_string($raw[$field])) {
@@ -331,6 +360,43 @@ class Entity extends Model
         }
         if (array_key_exists('show_in_frontend', $raw)) {
             $raw['show_in_frontend'] = ($raw['show_in_frontend'] === 'No') ? 'No' : 'Si';
+        }
+
+        // En creación, garantizar defaults seguros para columnas NOT NULL sin valor por defecto
+        if ($forCreate && !empty($meta)) {
+            $fkColumns = [
+                'type_entity_id', 'country_code', 'state_code', 'city_code',
+                'inspection_code', 'neighborhood_code', 'type_direction_id', 'contact_id',
+            ];
+            foreach ($meta as $colName => $info) {
+                if (in_array($colName, ['id', 'created_at', 'updated_at', 'deleted_at'], true)) {
+                    continue;
+                }
+                $isNotNull = strtoupper((string) ($info->Null ?? 'YES')) === 'NO';
+                $hasDefault = ($info->Default !== null);
+                $val = $raw[$colName] ?? null;
+                if ($isNotNull && !$hasDefault && ($val === null || $val === '')) {
+                    if ($colName === 'entity_code') {
+                        $raw['entity_code'] = trim(implode('-', array_filter([
+                            $raw['country_code'] ?? 'COL',
+                            $raw['state_code'] ?? null,
+                            $raw['city_code'] ?? null,
+                            strtoupper(Str::random(6)),
+                        ])));
+                    } elseif ($colName === 'slug' && !empty($raw['name'])) {
+                        $raw['slug'] = Str::slug($raw['name']) . '-' . strtolower(Str::random(4));
+                    } elseif ($colName === 'active' || $colName === 'show_in_frontend') {
+                        $raw[$colName] = 'Si';
+                    } elseif (!in_array($colName, $fkColumns, true)) {
+                        $typeStr = strtolower((string) ($info->Type ?? ''));
+                        if (str_contains($typeStr, 'int') || str_contains($typeStr, 'decimal') || str_contains($typeStr, 'float')) {
+                            $raw[$colName] = 0;
+                        } else {
+                            $raw[$colName] = '';
+                        }
+                    }
+                }
+            }
         }
 
         if (!empty($cols)) {
@@ -354,9 +420,17 @@ class Entity extends Model
         if (empty($data['country_code'])) {
             $data['country_code'] = 'COL';
         }
+        if (empty($data['entity_code'])) {
+            $data['entity_code'] = trim(implode('-', array_filter([
+                $data['country_code'] ?? 'COL',
+                $data['state_code'] ?? null,
+                $data['city_code'] ?? null,
+                strtoupper(Str::random(6)),
+            ])));
+        }
         $data['verified_at'] = now();
 
-        $entity = self::create(self::buildSafePayload($data));
+        $entity = self::create(self::buildSafePayload($data, true));
         alert('Éxito', 'Entidad creada con éxito', 'success');
         return $entity;
     }
