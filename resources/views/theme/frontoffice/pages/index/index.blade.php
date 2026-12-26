@@ -50,7 +50,7 @@
         .cmi-hero-slide {
             position: relative;
             width: 100%;
-            height: 490px;
+            height: 550px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -74,8 +74,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            height: 110px;
-            background: linear-gradient(to top, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0));
+            height: 44px;
+            background: linear-gradient(to top, rgba(7, 25, 16, 0.78), rgba(7, 25, 16, 0));
             z-index: 2;
             pointer-events: none;
         }
@@ -85,6 +85,8 @@
             z-index: 3;
             width: 100%;
             height: 100%;
+            padding: 10px 14px 40px;
+            box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -98,6 +100,7 @@
             object-fit: contain;
             display: block;
             margin: 0 auto;
+            border-radius: 6px;
         }
 
         .cmi-hero-ctrl {
@@ -131,7 +134,8 @@
         }
 
         .cmi-hero-indicators {
-            bottom: 58px !important;
+            bottom: 10px !important;
+            margin-bottom: 0 !important;
             z-index: 5 !important;
         }
 
@@ -151,19 +155,37 @@
             background: #6eb04f !important;
         }
 
+        @media (max-width: 1199px) {
+            .cmi-hero-slide {
+                height: 460px;
+            }
+        }
+
         @media (max-width: 991px) {
             .cmi-hero-slide {
-                height: 360px;
+                height: 390px;
+            }
+
+            .cmi-hero-slide-link {
+                padding: 8px 10px 36px;
             }
 
             .cmi-hero-indicators {
-                bottom: 20px !important;
+                bottom: 9px !important;
             }
         }
 
         @media (max-width: 767px) {
             .cmi-hero-slide {
-                height: 230px;
+                height: 265px;
+            }
+
+            .cmi-hero-slide-link {
+                padding: 6px 8px 32px;
+            }
+
+            .cmi-hero-indicators {
+                bottom: 7px !important;
             }
 
             .cmi-hero-ctrl {
@@ -229,11 +251,11 @@
             flex-wrap: wrap;
         }
 
-        /* Executive Overlapping Search Shell */
+        /* Executive Search Shell (debajo del slider, sin tapar las fotos) */
         .cmi-search-shell {
             position: relative;
             z-index: 25;
-            margin-top: -46px;
+            margin-top: 22px;
             padding-bottom: 24px;
         }
 
