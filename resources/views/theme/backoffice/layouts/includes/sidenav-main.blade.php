@@ -85,6 +85,7 @@
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
                         <li class="{{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos (658)</span></a></li>
+                        <li class="{{ $__r('backoffice.sistemas.variables*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.variables') }}"><i class="material-icons">code</i><span>Variables Dinámicas ({{'{'}}{{'{'}}...{{'}'}}{{'}'}})</span></a></li>
                         <li class="{{ $__r('backoffice.juridica.contrataciones.*') && !request('type') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">assignment_turned_in</i><span>Central de Contratos</span></a></li>
                         <li class="{{ request('type') === 'venta' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'venta']) }}"><i class="material-icons">home</i><span>Ventas y Promesas</span></a></li>
                         <li class="{{ request('type') === 'arriendo' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'arriendo']) }}"><i class="material-icons">vpn_key</i><span>Arrendamientos</span></a></li>
@@ -347,6 +348,7 @@
                         <li class="{{ $__r('backoffice.sistemas.tickets*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.tickets') }}"><i class="material-icons">support_agent</i><span>Mesa de Ayuda TI</span></a></li>
                         <li class="{{ $__r('backoffice.sistemas.audit*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.audit') }}"><i class="material-icons">security</i><span>Auditoría y Logs</span></a></li>
                         <li class="{{ $__r('backoffice.sistemas.settings*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.settings') }}"><i class="material-icons">tune</i><span>Parámetros Globales (2020–2026)</span></a></li>
+                        <li class="{{ $__r('backoffice.sistemas.variables*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.variables') }}"><i class="material-icons">code</i><span>Variables Dinámicas (Multi-Módulo)</span></a></li>
                     </ul>
                 </div>
             </li>

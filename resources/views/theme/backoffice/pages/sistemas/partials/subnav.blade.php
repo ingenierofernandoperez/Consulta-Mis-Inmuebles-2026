@@ -14,4 +14,7 @@
     <a href="{{ route('backoffice.sistemas.settings') }}" class="{{ request()->routeIs('backoffice.sistemas.settings*') ? 'is-active' : '' }}">
         <i class="material-icons">tune</i> Parámetros Globales (2020–2026)
     </a>
+    <a href="{{ route('backoffice.sistemas.variables') }}" class="{{ request()->routeIs('backoffice.sistemas.variables*') ? 'is-active' : '' }}">
+        <i class="material-icons">code</i> Variables Dinámicas (Todos los Módulos)
+    </a>
 </div>

@@ -49,6 +49,7 @@
         'subtitle' => 'Índice General completo de Práctica General de Derecho (11 Partes + Anexo Avalúos R.A.A.) listo para cargar, parametrizar variables {{...}} y generar contratos oficiales.',
         'actions' => [
             ['label' => 'Nuevo Modelo', 'url' => route('backoffice.juridica.documentos.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Variables Dinámicas', 'url' => route('backoffice.sistemas.variables'), 'icon' => 'code'],
             ['label' => 'Módulo de Contrataciones', 'url' => route('backoffice.juridica.contrataciones.index'), 'icon' => 'assignment_turned_in'],
         ],
     ])

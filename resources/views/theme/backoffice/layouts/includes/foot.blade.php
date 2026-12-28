@@ -89,3 +89,4 @@
 @include('theme.backoffice.layouts.includes.notifications-modal')
 @yield('foot')
 @include('theme.backoffice.layouts.includes.cmi-datatables-standard')
+@include('theme.backoffice.layouts.includes.dynamic-variables-picker')

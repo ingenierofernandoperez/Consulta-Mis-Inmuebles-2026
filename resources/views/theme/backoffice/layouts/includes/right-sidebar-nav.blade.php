@@ -103,6 +103,10 @@
                         <i class="material-icons" style="color:#7c3aed !important;">memory</i>
                         <span>5 · Sistemas, Seguridad y Auditoría TI</span>
                     </a>
+                    <a href="{{ route('backoffice.sistemas.variables') }}" class="cmi-rs-link">
+                        <i class="material-icons" style="color:#0f766e !important;">code</i>
+                        <span>Variables Dinámicas (Todos los Módulos)</span>
+                    </a>
                 @endif
             </div>
 

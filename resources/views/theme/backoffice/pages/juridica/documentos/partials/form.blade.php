@@ -150,8 +150,11 @@
                 <i class="material-icons" style="font-size:15px;">build</i> Insertar Estructura Jurídica Base
             </button>
             <button type="button" id="btnInsertCustomVar" class="jur-tb-btn" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;">
-                <i class="material-icons" style="font-size:15px;">code</i> + Variable Personalizada
+                <i class="material-icons" style="font-size:15px;">code</i> + Nueva Variable Permanente
             </button>
+            <a href="{{ route('backoffice.sistemas.variables') }}" target="_blank" class="jur-tb-btn" style="background:#14532d;border-color:#14532d;color:#ffffff !important;text-decoration:none;">
+                <i class="material-icons" style="font-size:15px;">tune</i> Administrar Todas las Variables
+            </a>
         </div>
     </div>
 
@@ -375,12 +378,27 @@
     });
 
     document.getElementById('btnInsertCustomVar').addEventListener('click', function () {
-        var name = prompt('Nombre clave de la variable personalizada (sin espacios, ej: clausula.penal o testigo.nombre):');
+        var name = prompt('Clave de la variable personalizada (sin espacios, ej: clausula.penal o testigo.nombre):');
         if (!name) return;
-        var clean = name.trim().toLowerCase().replace(/[^a-z0-9_.\-]/g, '_');
-        if (clean) {
-            insertTextAtCursor('\u007B\u007B' + clean + '\u007D\u007D');
-        }
+        var clean = name.trim().toLowerCase().replace(/[^a-z0-9_.\-]/g, '_').replace(/^[._-]+|[._-]+$/g, '');
+        if (!clean) return;
+        var label = prompt('Nombre descriptivo para guardarla en el Centro de Variables (todos los módulos):', clean.replace(/[._-]/g, ' ')) || clean;
+        var token = '\u007B\u007B' + clean + '\u007D\u007D';
+        insertTextAtCursor(token);
+
+        var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+        var fd = new FormData();
+        fd.append('_token', csrf);
+        fd.append('var_key', clean);
+        fd.append('label', label);
+        fd.append('module_key', 'personalizada');
+        fd.append('value_type', 'text');
+        fd.append('applicable_modules[]', 'todos');
+        fetch('{{ route("backoffice.sistemas.variables.store") }}', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: fd
+        }).catch(function () {});
     });
 
     document.getElementById('btnInsertStarterBoilerplate').addEventListener('click', function () {

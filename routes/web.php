@@ -1636,5 +1636,18 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
         Route::post('parametros/restaurar', [\App\Http\Controllers\SystemModuleController::class, 'restoreSettings'])->name('settings.restore');
         Route::post('parametros/crear-vigencia', [\App\Http\Controllers\SystemModuleController::class, 'createYear'])->name('settings.create_year');
         Route::get('parametros/imprimir', [\App\Http\Controllers\SystemModuleController::class, 'printSettings'])->name('settings.print');
+
+        // Centro Maestro de Variables Dinámicas Multi-Módulo ({{clave}})
+        Route::get('variables', [\App\Http\Controllers\DynamicVariableController::class, 'index'])->name('variables');
+        Route::post('variables', [\App\Http\Controllers\DynamicVariableController::class, 'store'])->name('variables.store');
+        Route::put('variables/{id}', [\App\Http\Controllers\DynamicVariableController::class, 'update'])->name('variables.update');
+        Route::post('variables/{id}/toggle', [\App\Http\Controllers\DynamicVariableController::class, 'toggleActive'])->name('variables.toggle');
+        Route::delete('variables/{id}', [\App\Http\Controllers\DynamicVariableController::class, 'destroy'])->name('variables.destroy');
+        Route::post('variables/restaurar-base', [\App\Http\Controllers\DynamicVariableController::class, 'restoreDefaults'])->name('variables.restore_defaults');
+        Route::get('variables/columnas', [\App\Http\Controllers\DynamicVariableController::class, 'tableColumns'])->name('variables.columns');
+        Route::get('variables/catalogo-json', [\App\Http\Controllers\DynamicVariableController::class, 'apiCatalog'])->name('variables.catalog_json');
+        Route::post('variables/compilar', [\App\Http\Controllers\DynamicVariableController::class, 'compileUniversal'])->name('variables.compile');
+        Route::post('variables/imprimir', [\App\Http\Controllers\DynamicVariableController::class, 'printCompiled'])->name('variables.print');
+        Route::post('variables/word', [\App\Http\Controllers\DynamicVariableController::class, 'exportWordCompiled'])->name('variables.word');
     });
 });

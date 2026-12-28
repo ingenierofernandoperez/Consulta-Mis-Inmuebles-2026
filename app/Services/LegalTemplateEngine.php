@@ -11,9 +11,17 @@ class LegalTemplateEngine
 {
     /**
      * Catálogo estructurado de variables dinámicas disponibles para clic-e-insertar en el editor.
+     * Conectado al Centro Maestro de Variables Dinámicas Multi-Módulo (incluye personalizadas + todos los módulos).
      */
-    public static function standardVariableGroups(): array
+    public static function standardVariableGroups(?string $targetModule = 'juridica'): array
     {
+        if (class_exists(DynamicVariableService::class)) {
+            $dynamicGroups = DynamicVariableService::groupedForModule($targetModule);
+            if (!empty($dynamicGroups)) {
+                return $dynamicGroups;
+            }
+        }
+
         return [
             'Inmobiliaria / Agencia' => [
                 ['key' => 'agencia.nombre', 'label' => 'Razón social agencia'],
@@ -154,7 +162,7 @@ class LegalTemplateEngine
     /**
      * Construye el diccionario completo de valores para compilar una plantilla desde un Contrato.
      */
-    public static function buildContextFromContract(LegalContract $contract, ?Agency $agency = null, ?Property $property = null): array
+    public static function buildContextFromContract(LegalContract $contract, ?Agency $agency = null, ?Property $property = null, bool $includeUniversal = true): array
     {
         $safe = function (callable $fn, $default = '') {
             try {
@@ -170,6 +178,14 @@ class LegalTemplateEngine
         $parties = $contract->partiesArray();
         $fin = $contract->financialArray();
         $custom = $contract->variablesArray();
+
+        $baseUniversal = [];
+        if ($includeUniversal && class_exists(DynamicVariableService::class)) {
+            $baseUniversal = DynamicVariableService::buildContext([
+                'agency' => $agency,
+                'property' => $property,
+            ]);
+        }
 
         $p1 = $parties['primary'] ?? [];
         $p2 = $parties['secondary'] ?? [];
@@ -280,6 +296,8 @@ class LegalTemplateEngine
             'fecha.anio' => $now->format('Y'),
         ];
 
+        $ctx = array_merge($baseUniversal, $ctx);
+
         // Mezclar valores personalizados diligenciados por el abogado/usuario
         foreach ($custom as $k => $v) {
             if ($v !== null && trim((string) $v) !== '') {
@@ -295,6 +313,10 @@ class LegalTemplateEngine
      */
     public static function compile(string $templateHtml, array $context, bool $highlightMissing = true): string
     {
+        if (class_exists(DynamicVariableService::class)) {
+            return DynamicVariableService::compile($templateHtml, $context, $highlightMissing);
+        }
+
         return (string) preg_replace_callback('/\{\{\s*([a-zA-Z0-9_\.\-]+)\s*\}\}/', function ($m) use ($context, $highlightMissing) {
             $key = $m[1];
             $val = $context[$key] ?? null;
