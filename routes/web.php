@@ -263,6 +263,12 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('inmuebles-en-arriendo', [IndexController::class, 'index_rental_properties'])->name('index.inmuebles-en-arriendo');
     Route::get('inmuebles/destacados', [IndexController::class, 'featured'])->name('inmuebles.destacados.index');
     Route::get('servicios', [IndexController::class, 'services'])->name('servicios.index');
+    // ACADEMIA INMOBILIARIA: CURSOS, CAPACITACIONES Y VERIFICADOR QR DE CERTIFICADOS
+    Route::get('cursos-y-capacitaciones', [\App\Http\Controllers\CourseFrontController::class, 'index'])->name('cursos.index');
+    Route::get('cursos', [\App\Http\Controllers\CourseFrontController::class, 'index'])->name('cursos.alias');
+    Route::get('curso/{slug}', [\App\Http\Controllers\CourseFrontController::class, 'show'])->name('cursos.show');
+    Route::post('curso/{slug}/inscribirse', [\App\Http\Controllers\CourseFrontController::class, 'enroll'])->name('cursos.enroll')->middleware('throttle:10,1');
+    Route::get('verificar-certificado/{code?}', [\App\Http\Controllers\CourseFrontController::class, 'verifyCertificate'])->name('cursos.verify_certificate');
     Route::get('nosotros', [IndexController::class, 'aboutus'])->name('nosotros.index');
     // PAGOS Y PASARELAS DE COLOMBIA
     Route::get('pagos', [IndexController::class, 'pagos'])->name('pagos.index');
@@ -1558,6 +1564,27 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('states/{country_id}', [PropertyController::class, 'states'])->name('property.states');
     Route::get('cities/{state_id}', [PropertyController::class, 'cities'])->name('property.cities');
     Route::get('neighborhoods/{city_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
+
+// CURSOS, CAPACITACIONES Y CERTIFICADOS QR (ACADEMIA INMOBILIARIA CMI)
+    Route::prefix('academico')->as('cursos.')->group(function () {
+        Route::get('cursos', [\App\Http\Controllers\CourseController::class, 'index'])->name('index');
+        Route::get('cursos/crear', [\App\Http\Controllers\CourseController::class, 'create'])->name('create');
+        Route::post('cursos', [\App\Http\Controllers\CourseController::class, 'store'])->name('store');
+        Route::post('cursos/cargar-catalogo', [\App\Http\Controllers\CourseController::class, 'seedCatalog'])->name('seed');
+        Route::get('inscritos', [\App\Http\Controllers\CourseController::class, 'enrollmentsIndex'])->name('enrollments');
+        Route::post('inscritos/{enrollmentId}/actualizar', [\App\Http\Controllers\CourseController::class, 'updateEnrollmentStatus'])->where('enrollmentId', '[0-9]+')->name('update_enrollment');
+        Route::delete('inscritos/{enrollmentId}', [\App\Http\Controllers\CourseController::class, 'destroyEnrollment'])->where('enrollmentId', '[0-9]+')->name('destroy_enrollment');
+        Route::get('certificado/{enrollmentId}/pdf', [\App\Http\Controllers\CourseController::class, 'certificatePdf'])->where('enrollmentId', '[0-9]+')->name('certificate_pdf');
+        Route::get('cursos/{id}', [\App\Http\Controllers\CourseController::class, 'show'])->where('id', '[0-9]+')->name('show');
+        Route::get('cursos/{id}/editar', [\App\Http\Controllers\CourseController::class, 'edit'])->where('id', '[0-9]+')->name('edit');
+        Route::put('cursos/{id}', [\App\Http\Controllers\CourseController::class, 'update'])->where('id', '[0-9]+')->name('update');
+        Route::post('cursos/{id}/toggle', [\App\Http\Controllers\CourseController::class, 'toggleActive'])->where('id', '[0-9]+')->name('toggle');
+        Route::delete('cursos/{id}', [\App\Http\Controllers\CourseController::class, 'destroy'])->where('id', '[0-9]+')->name('destroy');
+        Route::post('cursos/{id}/restaurar', [\App\Http\Controllers\CourseController::class, 'restore'])->where('id', '[0-9]+')->name('restore');
+        Route::get('cursos/{id}/ficha-pdf', [\App\Http\Controllers\CourseController::class, 'printCourse'])->where('id', '[0-9]+')->name('print_course');
+        Route::get('cursos/{id}/inscritos-pdf', [\App\Http\Controllers\CourseController::class, 'printEnrollments'])->where('id', '[0-9]+')->name('print_enrollments');
+        Route::post('cursos/{id}/inscribir', [\App\Http\Controllers\CourseController::class, 'storeEnrollmentManual'])->where('id', '[0-9]+')->name('enroll_manual');
+    });
 
 // NOVEDADES EN INMUEBLES (FORMULARIO POR FECHA/HORA, EVIDENCIAS, ENVÍO MANUAL Y REPORTES DÍA/SEMANA/MES/AÑO)
     Route::prefix('novedades')->as('novedades.')->group(function () {

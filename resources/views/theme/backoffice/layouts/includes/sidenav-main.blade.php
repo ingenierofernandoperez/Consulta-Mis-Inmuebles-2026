@@ -201,6 +201,21 @@
                     </ul>
                 </div>
             </li>
+            @php $__coursesActive = $__r('backoffice.cursos.*'); @endphp
+            <li class="bold {{ $__coursesActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">school</i>
+                    <span class="menu-title">Cursos y Capacitaciones</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r(['backoffice.cursos.index', 'backoffice.cursos.show', 'backoffice.cursos.edit']) ? 'active' : '' }}"><a href="{{ route('backoffice.cursos.index') }}"><i class="material-icons">menu_book</i><span>Catálogo de Cursos</span></a></li>
+                        <li class="{{ $__r('backoffice.cursos.create') ? 'active' : '' }}"><a href="{{ route('backoffice.cursos.create') }}"><i class="material-icons">add_circle_outline</i><span>Nuevo Curso / Taller</span></a></li>
+                        <li class="{{ $__r('backoffice.cursos.enrollments') ? 'active' : '' }}"><a href="{{ route('backoffice.cursos.enrollments') }}"><i class="material-icons">people</i><span>Inscritos y Certificados</span></a></li>
+                        <li><a href="{{ route('frontoffice.cursos.index') }}" target="_blank"><i class="material-icons">public</i><span>Portal Público Academia</span></a></li>
+                    </ul>
+                </div>
+            </li>
             <li class="bold">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">import_contacts</i>

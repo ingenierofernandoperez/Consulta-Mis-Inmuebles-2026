@@ -44,6 +44,8 @@
         if (str_contains($n, 'crédit') || str_contains($n, 'credit') || str_contains($n, 'financ') || str_contains($n, 'hipotec')) return 'fa-line-chart';
         if (str_contains($n, 'seguro') || str_contains($n, 'póliza') || str_contains($n, 'poliza')) return 'fa-shield';
         if (str_contains($n, 'foto') || str_contains($n, 'video') || str_contains($n, 'marketing') || str_contains($n, 'dron')) return 'fa-camera';
+        if (str_contains($n, 'pintor') || str_contains($n, 'pintura')) return 'fa-paint-brush';
+        if (str_contains($n, 'capacitac') || str_contains($n, 'curso') || str_contains($n, 'diplomado')) return 'fa-graduation-cap';
         if (str_contains($n, 'manten') || str_contains($n, 'remodel') || str_contains($n, 'obra')) return 'fa-wrench';
         return 'fa-briefcase';
     };
@@ -180,6 +182,9 @@
                 <div class="cmi-dd-footer">
                     <a href="{{ url('servicios') }}" class="cmi-dd-foot-link is-primary">
                         Ver todos los servicios <i class="fa fa-arrow-right"></i>
+                    </a>
+                    <a href="{{ url('cursos-y-capacitaciones') }}" class="cmi-dd-foot-link is-primary">
+                        <i class="fa fa-graduation-cap"></i> Cursos y Capacitaciones
                     </a>
                     <a href="{{ url('entidades') }}" class="cmi-dd-foot-link is-3d">
                         <i class="fa fa-university"></i> Directorio de Entidades

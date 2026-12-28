@@ -1336,6 +1336,8 @@
                                 <li><a href="{{ url('inmuebles-en-arriendo') }}"><i class="fa fa-angle-right"></i> Inmuebles en Arriendo</a></li>
                                 <li><a href="{{ url('inmuebles-en-venta') }}"><i class="fa fa-angle-right"></i> Inmuebles en Venta</a></li>
                                 <li><a href="{{ url('servicios') }}"><i class="fa fa-angle-right"></i> Avalúos y Servicios</a></li>
+                                <li><a href="{{ url('cursos-y-capacitaciones') }}"><i class="fa fa-angle-right"></i> Cursos y Capacitaciones (Academia)</a></li>
+                                <li><a href="{{ url('verificar-certificado') }}"><i class="fa fa-angle-right"></i> Verificar Certificado Académico QR</a></li>
                                 <li><a href="{{ url('entidades') }}"><i class="fa fa-angle-right"></i> Directorio de Entidades Inmobiliarias</a></li>
                                 <li><a href="{{ url('catalogo/entidades') }}#page/1"><i class="fa fa-angle-right"></i> Catálogo 3D de Entidades (Flipbook)</a></li>
                                 <li><a href="{{ $ftSubscribePageUrl }}"><i class="fa fa-angle-right"></i> Suscribirme al Boletín</a></li>

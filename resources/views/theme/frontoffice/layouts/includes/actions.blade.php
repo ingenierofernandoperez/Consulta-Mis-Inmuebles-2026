@@ -4,6 +4,7 @@
         : url('suscribirme');
 @endphp
 <div class="actions">
+    <a href="{{ url('cursos-y-capacitaciones') }}" class="cmi-top-link is-gold {{ request()->is('cursos*') || request()->is('curso/*') || request()->is('verificar-certificado*') ? 'is-active' : '' }}">Cursos</a>
     <a href="{{ url('entidades') }}" class="cmi-top-link {{ request()->is('entidades*') || request()->is('directorio-inmobiliario*') ? 'is-active' : '' }}">Entidades</a>
     <a href="{{ url('atencion-al-cliente') }}" class="cmi-top-link {{ request()->is('atencion-al-cliente*') ? 'is-active' : '' }}">PQRSF</a>
     <a href="{{ url('glosario') }}" class="cmi-top-link is-gold {{ request()->is('glosario*') ? 'is-active' : '' }}">Glosario</a>
