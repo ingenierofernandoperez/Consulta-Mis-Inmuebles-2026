@@ -301,7 +301,7 @@
                         </div>
                         <div class="cmi-erp-field">
                             <label>Archivos (Fotos, .DNG, PDF, Word, Excel, Chats, Audio/Video)</label>
-                            <input type="file" name="evidences[]" multiple accept="image/*,.dng,.DNG,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,audio/*,video/*" required>
+                            <input type="file" name="evidences[]" multiple accept="image/*,.dng,.DNG,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,audio/*,video/*" required style="width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;font-size:0.78rem;padding:6px 8px;border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;">
                         </div>
                         <div class="cmi-erp-field" style="justify-content:flex-end;">
                             <button type="submit" class="cmi-erp-btn is-green">

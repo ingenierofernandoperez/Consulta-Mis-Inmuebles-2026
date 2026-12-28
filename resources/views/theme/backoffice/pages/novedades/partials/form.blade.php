@@ -12,25 +12,50 @@
 <style>
     .cmi-nov-upload-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
     }
     .cmi-nov-drop {
+        min-width: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         border: 1.5px dashed #94a3b8;
         border-radius: 12px;
-        padding: 13px 14px;
+        padding: 14px 15px;
         background: #f8fafc;
+        box-sizing: border-box;
         transition: border-color .15s, background .15s;
     }
     .cmi-nov-drop:hover { border-color: #15803d; background: #f0fdf4; }
     .cmi-nov-drop-hdr {
-        display: flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 5px;
+        display: flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 800; color: #0f172a; margin-bottom: 5px; line-height: 1.3;
     }
-    .cmi-nov-drop-sub { font-size: 0.74rem; color: #475569; margin-bottom: 9px; line-height: 1.35; }
-    .cmi-nov-file-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .cmi-nov-drop-sub { font-size: 0.75rem; color: #475569; margin-bottom: 10px; line-height: 1.4; }
+    .cmi-nov-file-wrap {
+        display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .cmi-nov-file-inp {
+        position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important;
+    }
+    .cmi-nov-pick-btn {
+        display: inline-flex !important; align-items: center; justify-content: center; gap: 6px;
+        width: 100%; box-sizing: border-box; padding: 8px 12px !important; height: auto !important;
+        border-radius: 9px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a !important;
+        font-size: 0.79rem !important; font-weight: 800 !important; cursor: pointer; margin: 0 !important;
+        transition: all .15s;
+    }
+    .cmi-nov-pick-btn:hover { border-color: #15803d; background: #15803d; color: #ffffff !important; }
+    .cmi-nov-pick-btn i.material-icons { font-size: 16px; color: inherit; }
+    .cmi-nov-file-status {
+        font-size: 0.73rem; color: #64748b; font-weight: 600; word-break: break-word; line-height: 1.3;
+    }
+    .cmi-nov-file-list { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
     .cmi-nov-file-chip {
-        display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px;
-        background: #ffffff; border: 1px solid #cbd5e1; font-size: 0.72rem; font-weight: 700; color: #0f172a;
+        display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
+        background: #ffffff; border: 1px solid #cbd5e1; font-size: 0.71rem; font-weight: 700; color: #0f172a;
+        max-width: 100%; word-break: break-word;
     }
     .cmi-nov-check-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
     .cmi-nov-check-card {
@@ -193,38 +218,68 @@
     <div class="cmi-erp-card-body">
         <div class="cmi-nov-upload-grid">
             <div class="cmi-nov-drop">
-                <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#15803d;">photo_camera</i> Fotos y Evidencias Visuales</div>
-                <div class="cmi-nov-drop-sub">Sube múltiples fotos del inmueble, daños, arreglos o lecturas (.jpg, .png, .webp, .dng).</div>
-                <input type="file" name="files_foto[]" multiple accept="image/*,.dng,.DNG" class="cmi-nov-file-inp" data-preview="prev_foto">
-                <div id="prev_foto" class="cmi-nov-file-list"></div>
+                <div>
+                    <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#15803d;">photo_camera</i> Fotos y Evidencias Visuales</div>
+                    <div class="cmi-nov-drop-sub">Sube múltiples fotos del inmueble, daños, arreglos o lecturas (.jpg, .png, .webp, .dng).</div>
+                </div>
+                <div class="cmi-nov-file-wrap">
+                    <input type="file" id="inp_foto" name="files_foto[]" multiple accept="image/*,.dng,.DNG" class="cmi-nov-file-inp" data-preview="prev_foto" data-status="st_foto">
+                    <label for="inp_foto" class="cmi-nov-pick-btn"><i class="material-icons">add_photo_alternate</i> Elegir Fotos</label>
+                    <div id="st_foto" class="cmi-nov-file-status">Sin archivos seleccionados</div>
+                    <div id="prev_foto" class="cmi-nov-file-list"></div>
+                </div>
             </div>
 
             <div class="cmi-nov-drop">
-                <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#1d4ed8;">document_scanner</i> Digitalizar / Escanear (Cámara o PDF)</div>
-                <div class="cmi-nov-drop-sub">Usa la cámara del celular/tablet para digitalizar facturas, actas o recibos al instante.</div>
-                <input type="file" name="files_digitalizado[]" multiple accept="image/*,.pdf,.dng,.DNG" capture="environment" class="cmi-nov-file-inp" data-preview="prev_dig">
-                <div id="prev_dig" class="cmi-nov-file-list"></div>
+                <div>
+                    <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#1d4ed8;">document_scanner</i> Digitalizar / Escanear (Cámara o PDF)</div>
+                    <div class="cmi-nov-drop-sub">Usa la cámara del celular/tablet para digitalizar facturas, actas o recibos al instante.</div>
+                </div>
+                <div class="cmi-nov-file-wrap">
+                    <input type="file" id="inp_dig" name="files_digitalizado[]" multiple accept="image/*,.pdf,.dng,.DNG" capture="environment" class="cmi-nov-file-inp" data-preview="prev_dig" data-status="st_dig">
+                    <label for="inp_dig" class="cmi-nov-pick-btn"><i class="material-icons">camera_alt</i> Digitalizar / Elegir</label>
+                    <div id="st_dig" class="cmi-nov-file-status">Sin archivos seleccionados</div>
+                    <div id="prev_dig" class="cmi-nov-file-list"></div>
+                </div>
             </div>
 
             <div class="cmi-nov-drop">
-                <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#6d28d9;">description</i> Documentos (PDF, Word, Excel)</div>
-                <div class="cmi-nov-drop-sub">Cotizaciones, recibos de servicios, cartas, paz y salvos, cuentas de cobro o contratos.</div>
-                <input type="file" name="files_documento[]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" class="cmi-nov-file-inp" data-preview="prev_doc">
-                <div id="prev_doc" class="cmi-nov-file-list"></div>
+                <div>
+                    <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#6d28d9;">description</i> Documentos (PDF, Word, Excel)</div>
+                    <div class="cmi-nov-drop-sub">Cotizaciones, recibos de servicios, cartas, paz y salvos, cuentas de cobro o contratos.</div>
+                </div>
+                <div class="cmi-nov-file-wrap">
+                    <input type="file" id="inp_doc" name="files_documento[]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" class="cmi-nov-file-inp" data-preview="prev_doc" data-status="st_doc">
+                    <label for="inp_doc" class="cmi-nov-pick-btn"><i class="material-icons">upload_file</i> Elegir Documentos</label>
+                    <div id="st_doc" class="cmi-nov-file-status">Sin archivos seleccionados</div>
+                    <div id="prev_doc" class="cmi-nov-file-list"></div>
+                </div>
             </div>
 
             <div class="cmi-nov-drop">
-                <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#0f766e;">chat</i> Capturas de Chats / WhatsApp / Correos</div>
-                <div class="cmi-nov-drop-sub">Pantallazos de WhatsApp, Telegram, SMS o correos exportados como evidencia.</div>
-                <input type="file" name="files_chat[]" multiple accept="image/*,.pdf,.dng,.DNG" class="cmi-nov-file-inp" data-preview="prev_chat">
-                <div id="prev_chat" class="cmi-nov-file-list"></div>
+                <div>
+                    <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#0f766e;">chat</i> Capturas de Chats / WhatsApp / Correos</div>
+                    <div class="cmi-nov-drop-sub">Pantallazos de WhatsApp, Telegram, SMS o correos exportados como evidencia.</div>
+                </div>
+                <div class="cmi-nov-file-wrap">
+                    <input type="file" id="inp_chat" name="files_chat[]" multiple accept="image/*,.pdf,.dng,.DNG" class="cmi-nov-file-inp" data-preview="prev_chat" data-status="st_chat">
+                    <label for="inp_chat" class="cmi-nov-pick-btn"><i class="material-icons">forum</i> Elegir Capturas</label>
+                    <div id="st_chat" class="cmi-nov-file-status">Sin archivos seleccionados</div>
+                    <div id="prev_chat" class="cmi-nov-file-list"></div>
+                </div>
             </div>
 
             <div class="cmi-nov-drop">
-                <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#b45309;">videocam</i> Audios, Videos u Otros Soportes</div>
-                <div class="cmi-nov-drop-sub">Notas de voz de WhatsApp (.ogg/.mp3/.m4a), videos cortos (.mp4) o archivos comprimidos.</div>
-                <input type="file" name="files_audio_video[]" multiple accept="audio/*,video/*,.zip,.rar" class="cmi-nov-file-inp" data-preview="prev_media">
-                <div id="prev_media" class="cmi-nov-file-list"></div>
+                <div>
+                    <div class="cmi-nov-drop-hdr"><i class="material-icons" style="color:#b45309;">videocam</i> Audios, Videos u Otros Soportes</div>
+                    <div class="cmi-nov-drop-sub">Notas de voz de WhatsApp (.ogg/.mp3/.m4a), videos cortos (.mp4) o archivos comprimidos.</div>
+                </div>
+                <div class="cmi-nov-file-wrap">
+                    <input type="file" id="inp_media" name="files_audio_video[]" multiple accept="audio/*,video/*,.zip,.rar" class="cmi-nov-file-inp" data-preview="prev_media" data-status="st_media">
+                    <label for="inp_media" class="cmi-nov-pick-btn"><i class="material-icons">attach_file</i> Elegir Multimedia</label>
+                    <div id="st_media" class="cmi-nov-file-status">Sin archivos seleccionados</div>
+                    <div id="prev_media" class="cmi-nov-file-list"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -331,9 +386,17 @@
     document.querySelectorAll('.cmi-nov-file-inp').forEach(function (inp) {
         inp.addEventListener('change', function () {
             var box = document.getElementById(this.getAttribute('data-preview'));
+            var stEl = document.getElementById(this.getAttribute('data-status'));
+            var files = this.files || [];
+            if (stEl) {
+                stEl.style.color = files.length > 0 ? '#15803d' : '#64748b';
+                stEl.textContent = files.length > 0
+                    ? (files.length + ' archivo(s) listo(s) para cargar')
+                    : 'Sin archivos seleccionados';
+            }
             if (!box) return;
             box.innerHTML = '';
-            Array.prototype.forEach.call(this.files || [], function (f) {
+            Array.prototype.forEach.call(files, function (f) {
                 var chip = document.createElement('span');
                 chip.className = 'cmi-nov-file-chip';
                 chip.textContent = f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)';
