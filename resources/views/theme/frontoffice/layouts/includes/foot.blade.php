@@ -18,7 +18,7 @@
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/jquery.dependClass-0.1.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/draggable-0.1.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/jquery.slider.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/custom.js') }}?v=20261228"></script>
+    <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/custom.js') }}?v=20261228b"></script>
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/sweetalert2@11.js') }}"></script>
     @include('sweetalert::alert')
     <!--[if gt IE 8]>

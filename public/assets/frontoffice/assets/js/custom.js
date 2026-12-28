@@ -77,14 +77,14 @@ $(document).ready(function($) {
 
 //  Fit videos width and height
 
-    if($(".video").length > 0) {
+    if($(".video").length > 0 && $.fn && typeof $.fn.fitVids === 'function') {
         $(".video").fitVids();
     }
 
 //  Price slider
 
     var $priceSlider = $("#price-input");
-    if($priceSlider.length > 0) {
+    if($priceSlider.length > 0 && $.fn && typeof $.fn.slider === 'function') {
         $priceSlider.slider({
             from: 1000,
             to: 299000,
@@ -254,7 +254,7 @@ $(document).ready(function($) {
 //  Magnific Popup
 
     var imagePopup = $('.image-popup');
-    if (imagePopup.length > 0) {
+    if (imagePopup.length > 0 && $.fn && typeof $.fn.magnificPopup === 'function') {
         imagePopup.magnificPopup({
             type:'image',
             removalDelay: 300,
@@ -265,11 +265,11 @@ $(document).ready(function($) {
 
 //  iCheck
 
-    if ($('.checkbox').length > 0) {
+    if ($('.checkbox').length > 0 && $.fn && typeof $.fn.iCheck === 'function') {
         $('input').iCheck();
     }
 
-    if ($('.radio').length > 0) {
+    if ($('.radio').length > 0 && $.fn && typeof $.fn.iCheck === 'function') {
         $('input').iCheck();
     }
 
