@@ -238,7 +238,16 @@ class Inventory extends Model
     public function utilitiesArray(): array
     {
         $d = json_decode((string) ($this->utilities_json ?? ''), true);
-        return (is_array($d) && !empty($d)) ? $d : InventoryCatalogService::defaultUtilities();
+        if (is_array($d) && !empty($d)) {
+            return $d;
+        }
+        if (!empty($this->property_id)) {
+            $fromProp = PropertyPublicService::toInventoryUtilities((int) $this->property_id);
+            if (!empty($fromProp)) {
+                return $fromProp;
+            }
+        }
+        return InventoryCatalogService::defaultUtilities();
     }
 
     public function keysArray(): array

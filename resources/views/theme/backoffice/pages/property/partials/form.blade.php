@@ -87,6 +87,7 @@
         <a href="#sec-atributos" class="prop-nav-pill"><i class="material-icons">playlist_add_check</i> 6. Atributos</a>
         <a href="#sec-multimedia" class="prop-nav-pill"><i class="material-icons">photo_library</i> 7. Multimedia</a>
         <a href="#sec-personas" class="prop-nav-pill"><i class="material-icons">people</i> 8. Personas</a>
+        <a href="#sec-servicios-publicos" class="prop-nav-pill"><i class="material-icons">flash_on</i> 9. Servicios Públicos</a>
     </div>
 </div>
 
@@ -1349,6 +1350,9 @@
             </div>
         </div>
     </section>
+
+    {{-- ==================== SECCIÓN 9: SERVICIOS PÚBLICOS DOMICILIARIOS ==================== --}}
+    @include('theme.backoffice.pages.property.partials.public-services-section')
 
     {{-- ==================== BARRA FIJA INFERIOR DE GUARDADO ==================== --}}
     <div class="prop-sticky-footer">

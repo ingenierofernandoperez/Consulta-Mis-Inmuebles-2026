@@ -24,6 +24,7 @@ use App\Models\IndustryAttribute;
 use App\Models\InternalAttribute;
 use App\Models\Neighborhood;
 use App\Models\Property;
+use App\Models\PropertyPublicService;
 use App\Models\Role;
 use App\Models\State;
 use App\Models\Status;
@@ -515,6 +516,11 @@ class PropertyController extends Controller
         // Una sola consulta de usuarios con foto, documento y nombre completo
         $users = User::withTrashed()->orderBy('fullname', 'ASC')->get(['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo']);
 
+        PropertyPublicService::ensureSchemaReady();
+        $propertyPublicServices = ($property && $property->exists)
+            ? PropertyPublicService::forProperty((int) $property->id)
+            : collect();
+
         return [
             'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'countries' => $countries,
@@ -544,6 +550,9 @@ class PropertyController extends Controller
             'roles' => Role::orderBy('name', 'ASC')->get(['id', 'name', 'slug']),
             'defaultCountryCode' => $selectedCountry,
             'resolvedNeighborhoodCode' => $selectedNeighborhood,
+            'propertyPublicServices' => $propertyPublicServices,
+            'publicServiceTypes' => PropertyPublicService::SERVICE_TYPES,
+            'publicServiceProviders' => PropertyPublicService::colombiaProvidersCatalog(),
         ];
     }
 
@@ -619,6 +628,11 @@ class PropertyController extends Controller
             $property->creator_id = Auth::id();
             $property->save();
 
+            // 2.5 Sincronizar Servicios Públicos Domiciliarios vinculados al inmueble
+            if ($request->has('_public_services_submitted') || $request->has('public_services')) {
+                PropertyPublicService::syncForProperty($property, (array) $request->input('public_services', []));
+            }
+
             // 3. Generar código de barras y QR con el slug definitivo
             $this->generateCodes($property);
             $property->save();
@@ -689,6 +703,7 @@ class PropertyController extends Controller
             'entities' => Entity::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'complexes' => Complex::where('active', 'Si')->orderBy('complex_name', 'ASC')->get(),
             'agente' => $property->agent_id ? Property::where('agent_id', $property->agent_id)->get() : collect(),
+            'propertyPublicServices' => PropertyPublicService::forProperty((int) $property->id),
         ]);
     }
 
@@ -740,6 +755,7 @@ class PropertyController extends Controller
             // 1. Actualizar atributos escalares (excluyendo archivos y controles auxiliares)
             $updatePayload = Property::stripMissingExtendedColumns($request->except([
                 '_token', '_method', 'auto_title_style', '_people_multi_submitted',
+                '_public_services_submitted', 'public_services',
                 'main_photo', 'photos', 'order',
                 'main_document', 'documents', 'remove_documents',
                 'main_plan', 'plans', 'remove_plans',
@@ -842,6 +858,11 @@ class PropertyController extends Controller
             $property->save();
             $this->generateCodes($property);
             $property->save();
+
+            // 4.5 Sincronizar Servicios Públicos Domiciliarios del inmueble
+            if ($request->has('_public_services_submitted') || $request->has('public_services')) {
+                PropertyPublicService::syncForProperty($property, (array) $request->input('public_services', []));
+            }
 
             // 5. Enviar notificación por correo al terminar la respuesta HTTP (evita bloqueos por SMTP)
             $adminEmail = $this->adminNotificationEmail();

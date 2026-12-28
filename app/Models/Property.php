@@ -263,6 +263,13 @@ class Property extends Model
       return $this->belongsTo(Neighborhood::class, 'neighborhood_code', 'neighborhood_code');
     }
 
+    public function publicServices()
+    {
+      return $this->hasMany(PropertyPublicService::class, 'property_id', 'id')
+          ->orderBy('sort_order', 'ASC')
+          ->orderBy('id', 'ASC');
+    }
+
     public function resolvedNeighborhood()
     {
       if (!empty($this->neighborhood_code)) {
@@ -1276,6 +1283,7 @@ class Property extends Model
 
         $payload = $request->except([
             '_token', '_method', 'auto_title_style', '_people_multi_submitted',
+            '_public_services_submitted', 'public_services',
             'photos', 'documents', 'plans', 'videos', 'audios',
             'main_photo', 'main_document', 'main_plan', 'main_video', 'main_audio',
             'order', 'remove_documents', 'remove_plans', 'remove_videos', 'remove_audios',
@@ -1358,6 +1366,7 @@ class Property extends Model
 
         $attributes = $request->except([
             '_token', '_method', 'auto_title_style', '_people_multi_submitted',
+            '_public_services_submitted', 'public_services',
             'order',
             'photos',
             'main_photo',

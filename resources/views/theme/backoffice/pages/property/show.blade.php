@@ -211,6 +211,156 @@
         .pshow-doc-pill:hover { background: #e2e8f0; }
         .pshow-empty { color: #64748b; font-size: 0.88rem; margin: 0; }
         .pshow-richtext { line-height: 1.65; color: #1e293b; }
+
+        .pshow-ps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+        .pshow-ps-card {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+        }
+        .pshow-ps-head {
+            padding: 10px 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .pshow-ps-head-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .pshow-ps-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pshow-ps-ico i { font-size: 19px; }
+        .pshow-ps-type {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .pshow-ps-prov {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .pshow-ps-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .pshow-ps-body {
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            flex: 1;
+        }
+        .pshow-ps-codebox {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+        .pshow-ps-codebox small {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #166534;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+        .pshow-ps-codebox code {
+            display: block;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #0f172a;
+            word-break: break-all;
+        }
+        .pshow-ps-copy {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: #14532d;
+            color: #ffffff !important;
+            border: none;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .pshow-ps-copy:hover { opacity: .9; }
+        .pshow-ps-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 10px;
+            font-size: 0.78rem;
+            color: #334155;
+        }
+        .pshow-ps-meta div strong {
+            display: block;
+            font-size: 0.69rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .pshow-ps-foot {
+            padding: 8px 13px;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+        .pshow-ps-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 7px;
+            background: #1d4ed8;
+            color: #ffffff !important;
+            font-weight: 700;
+            text-decoration: none !important;
+            font-size: 0.73rem;
+        }
+        .pshow-ps-link:hover { opacity: .92; }
     </style>
 @endsection
 
@@ -474,6 +624,150 @@
                     @endif
                 </table>
             </div>
+        </div>
+    </div>
+
+    {{-- SERVICIOS PÚBLICOS DOMICILIARIOS --}}
+    @php
+        $psList = $propertyPublicServices ?? \App\Models\PropertyPublicService::forProperty((int) $property->id);
+        $psSummaryText = \App\Models\PropertyPublicService::formatSummaryForDocuments((int) $property->id);
+    @endphp
+    <div class="pshow-card">
+        <div class="pshow-card-head" style="flex-wrap:wrap;">
+            <h6>
+                <i class="material-icons">flash_on</i>
+                Servicios Públicos Domiciliarios ({{ $psList->count() }})
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:0.7rem;font-weight:700;">
+                    <i class="material-icons" style="font-size:13px;color:#b45309;">lock</i> Uso Interno
+                </span>
+            </h6>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                @if($psList->isNotEmpty())
+                    <button type="button" id="btnCopyPublicServicesSummary" class="pshow-btn" style="background:#0f172a;color:#ffffff !important;padding:6px 11px;font-size:0.77rem;">
+                        <i class="material-icons" style="font-size:15px;">content_copy</i> Copiar Resumen
+                    </button>
+                    <textarea id="psSummaryPayload" style="position:absolute;left:-9999px;top:-9999px;" readonly>{{ "SERVICIOS PÚBLICOS — INMUEBLE " . $property->code . "\n" . $psSummaryText }}</textarea>
+                @endif
+                <a href="{{ route('backoffice.inventory.create', ['property_id' => $property->id]) }}" class="pshow-btn" style="background:#eff6ff;color:#1d4ed8 !important;border:1px solid #bfdbfe;padding:6px 11px;font-size:0.77rem;">
+                    <i class="material-icons" style="font-size:15px;">assignment</i> Acta Inventario
+                </a>
+                @can('update', $property)
+                    <a href="{{ route('backoffice.property.edit', $property) }}#sec-servicios-publicos" class="pshow-btn" style="background:#15803d;color:#ffffff !important;padding:6px 11px;font-size:0.77rem;">
+                        <i class="material-icons" style="font-size:15px;">add_circle_outline</i> Gestionar Servicios
+                    </a>
+                @endcan
+            </div>
+        </div>
+        <div class="pshow-card-body">
+            @if($psList->isNotEmpty())
+                <div class="pshow-ps-grid">
+                    @foreach($psList as $svc)
+                        @php
+                            $meta = \App\Models\PropertyPublicService::serviceTypeMeta($svc->service_type);
+                            $stCol = $svc->statusBadgeColors();
+                            $avgCost = $svc->formattedAverageCost();
+                        @endphp
+                        <div class="pshow-ps-card" style="border-color:{{ $meta['border'] }};">
+                            <div class="pshow-ps-head" style="background:{{ $meta['bg'] }};border-bottom-color:{{ $meta['border'] }};">
+                                <div class="pshow-ps-head-left">
+                                    <span class="pshow-ps-ico" style="color:{{ $meta['color'] }};border:1px solid {{ $meta['border'] }};">
+                                        <i class="material-icons">{{ $meta['icon'] }}</i>
+                                    </span>
+                                    <div style="min-width:0;">
+                                        <span class="pshow-ps-type" style="color:{{ $meta['color'] }};">{{ $meta['short'] }}</span>
+                                        <span class="pshow-ps-prov" title="{{ $svc->provider_name }}">{{ $svc->provider_name ?: 'Empresa sin definir' }}</span>
+                                    </div>
+                                </div>
+                                <span class="pshow-ps-status" style="background:{{ $stCol['bg'] }};color:{{ $stCol['color'] }};border:1px solid {{ $stCol['border'] }};">
+                                    {{ $svc->payment_status ?: 'Al día' }}
+                                </span>
+                            </div>
+
+                            <div class="pshow-ps-body">
+                                <div class="pshow-ps-codebox">
+                                    <div style="min-width:0;">
+                                        <small>{{ $meta['code_label'] }}</small>
+                                        <code>{{ $svc->account_code ?: 'Sin código registrado' }}</code>
+                                    </div>
+                                    @if(!empty($svc->account_code))
+                                        <button type="button" class="pshow-ps-copy js-copy-ps-code" data-code="{{ $svc->account_code }}">
+                                            <i class="material-icons" style="font-size:14px;">content_copy</i> Copiar
+                                        </button>
+                                    @endif
+                                </div>
+
+                                <div class="pshow-ps-meta">
+                                    <div>
+                                        <strong>Medidor / Contador</strong>
+                                        <span>{{ $svc->meter_number ?: '—' }}@if(!empty($svc->meter_type)) ({{ $svc->meter_type }})@endif</span>
+                                    </div>
+                                    <div>
+                                        <strong>Responsable Pago</strong>
+                                        <span>{{ $svc->responsible_party ?: '—' }}</span>
+                                    </div>
+                                    <div>
+                                        <strong>Última Lectura</strong>
+                                        <span>{{ $svc->last_reading ?: '—' }}</span>
+                                    </div>
+                                    <div>
+                                        <strong>Estrato / Tarifa</strong>
+                                        <span>{{ $svc->stratum_or_tariff ?: '—' }}</span>
+                                    </div>
+                                    @if(!empty($svc->holder_name))
+                                        <div style="grid-column:1 / -1;">
+                                            <strong>Titular en Factura</strong>
+                                            <span>{{ $svc->holder_name }}</span>
+                                        </div>
+                                    @endif
+                                    @if(!empty($svc->billing_cycle) || !empty($svc->due_day) || $avgCost)
+                                        <div>
+                                            <strong>Ciclo / Día Pago</strong>
+                                            <span>{{ trim(implode(' · ', array_filter([$svc->billing_cycle, $svc->due_day]))) ?: '—' }}</span>
+                                        </div>
+                                        <div>
+                                            <strong>Promedio Mensual</strong>
+                                            <span>{{ $avgCost ?: '—' }}</span>
+                                        </div>
+                                    @endif
+                                    @if(!empty($svc->notes))
+                                        <div style="grid-column:1 / -1;background:#f8fafc;padding:7px 9px;border-radius:7px;border:1px solid #e2e8f0;">
+                                            <strong>Observaciones / Ubicación Medidor</strong>
+                                            <span>{{ $svc->notes }}</span>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if(!empty($svc->provider_phone) || !empty($svc->payment_portal_url))
+                                <div class="pshow-ps-foot">
+                                    <span style="color:#475569;font-weight:600;">
+                                        @if(!empty($svc->provider_phone))
+                                            <i class="material-icons" style="font-size:14px;vertical-align:middle;color:#15803d;">phone</i> {{ $svc->provider_phone }}
+                                        @endif
+                                    </span>
+                                    @if(!empty($svc->payment_portal_url))
+                                        <a href="{{ $svc->payment_portal_url }}" target="_blank" rel="noopener" class="pshow-ps-link">
+                                            <i class="material-icons" style="font-size:14px;">open_in_new</i> Portal / Factura
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:10px;border:1.5px dashed #cbd5e1;background:#f8fafc;">
+                    <div>
+                        <strong style="display:block;color:#0f172a;font-size:0.9rem;">No hay servicios públicos relacionados a este inmueble</strong>
+                        <small style="color:#64748b;">Registra agua, energía, gas, aseo, internet o administración con empresa, código de contrato y medidor para usarlos en contratos e inventarios.</small>
+                    </div>
+                    @can('update', $property)
+                        <a href="{{ route('backoffice.property.edit', $property) }}#sec-servicios-publicos" class="pshow-btn" style="background:#15803d;color:#ffffff !important;">
+                            <i class="material-icons">add_circle_outline</i> Agregar Servicios Públicos
+                        </a>
+                    @endcan
+                </div>
+            @endif
         </div>
     </div>
 
@@ -858,6 +1152,17 @@ $(function () {
 
     $('#copiador').on('click', function () {
         copyText($('#enlace').text(), 'Código del mapa copiado al portapapeles.');
+    });
+
+    $('.js-copy-ps-code').on('click', function () {
+        copyText($(this).data('code'), 'Código de servicio público copiado al portapapeles.');
+    });
+
+    $('#btnCopyPublicServicesSummary').on('click', function () {
+        var txt = $('#psSummaryPayload').val() || '';
+        if (txt) {
+            copyText(txt, 'Resumen completo de servicios públicos copiado para compartir.');
+        }
     });
 
     $('#btnDeletePropertyShow').on('click', function () {

@@ -63,6 +63,7 @@ class DynamicVariableService
         ''              => 'Manual / Valor fijo o calculado',
         'agencies'      => 'Agencias (agencies)',
         'properties'    => 'Inmuebles (properties)',
+        'property_public_services' => 'Servicios Públicos Inmueble (property_public_services)',
         'users'         => 'Usuarios / Agentes / Clientes (users)',
         'legal_contracts' => 'Contratos Jurídicos (legal_contracts)',
         'hr_contracts'  => 'Contratos Laborales RRHH (hr_contracts)',
@@ -153,6 +154,18 @@ class DynamicVariableService
             ['inmueble.ficha_catastral', 'Cédula / Ficha catastral', 'inmueble', 'Inmueble (BD Propiedades)', 'properties', 'cadastral_code', 'text', '', ['todos'], 'Referencia catastral IGAC.', 50],
             ['inmueble.linderos', 'Linderos / Tradición', 'inmueble', 'Inmueble (BD Propiedades)', 'properties', 'boundaries', 'text', 'Los contenidos en la escritura pública de adquisición y el certificado de tradición y libertad anexo.', ['todos'], 'Descripción de linderos del inmueble.', 51],
             ['inmueble.url', 'Enlace público del inmueble', 'inmueble', 'Inmueble (BD Propiedades)', 'properties', 'public_url', 'text', '', ['todos'], 'URL directa a la ficha en el sitio web.', 52],
+            ['inmueble.servicios_publicos', 'Resumen completo de servicios públicos', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', null, 'text', '', ['todos'], 'Listado de empresas, códigos/contratos, medidores y responsables de servicios públicos del inmueble.', 53],
+            ['inmueble.agua_empresa', 'Empresa de Acueducto / Agua', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'provider_name', 'text', '', ['todos'], 'Prestador del servicio de agua/acueducto del inmueble.', 54],
+            ['inmueble.agua_codigo', 'Código / Matrícula Acueducto', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'account_code', 'text', '', ['todos'], 'Código de suscriptor o matrícula de agua.', 55],
+            ['inmueble.agua_medidor', 'Número Medidor de Agua', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'meter_number', 'text', '', ['todos'], 'Número del contador de acueducto.', 56],
+            ['inmueble.energia_empresa', 'Empresa de Energía Eléctrica', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'provider_name', 'text', '', ['todos'], 'Prestador del servicio de energía eléctrica.', 57],
+            ['inmueble.energia_codigo', 'Código Cliente / NIC Energía', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'account_code', 'text', '', ['todos'], 'NIC, NIU o cuenta contrato de energía.', 58],
+            ['inmueble.energia_medidor', 'Número Medidor de Energía', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'meter_number', 'text', '', ['todos'], 'Número de medidor eléctrico.', 59],
+            ['inmueble.gas_empresa', 'Empresa de Gas Natural', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'provider_name', 'text', '', ['todos'], 'Prestador del servicio de gas domiciliario.', 60],
+            ['inmueble.gas_codigo', 'Código / Contrato Gas Natural', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'account_code', 'text', '', ['todos'], 'Código de usuario o cuenta de gas.', 61],
+            ['inmueble.gas_medidor', 'Número Medidor de Gas', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'meter_number', 'text', '', ['todos'], 'Número del contador de gas.', 62],
+            ['inmueble.aseo_empresa', 'Empresa de Aseo / Basuras', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'provider_name', 'text', '', ['todos'], 'Prestador del servicio de aseo.', 63],
+            ['inmueble.aseo_codigo', 'Código Suscriptor Aseo', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'account_code', 'text', '', ['todos'], 'Código o factura de aseo.', 64],
 
             // 3. USUARIOS, PARTES Y CODEUDOR
             ['usuario.nombre', 'Nombre completo usuario/agente', 'usuario', 'Usuario / Agente / Cliente (BD)', 'users', 'fullname', 'text', '', ['todos'], 'Nombre completo registrado en usuarios.', 60],
@@ -509,6 +522,23 @@ class DynamicVariableService
             $ctx['inmueble.administracion'] = $adminFee > 0 ? LegalTemplateEngine::formatCop($adminFee) : 'No aplica';
             $ctx['inmueble.matricula'] = (string) ($property->enrollment ?? '');
             $ctx['inmueble.url'] = $property->slug ? url('/detalle-de-inmueble/' . $property->slug) : url('/inmuebles');
+
+            // Servicios públicos domiciliarios del inmueble
+            $psList = $safe(fn () => \App\Models\PropertyPublicService::forProperty((int) $property->id), collect());
+            if ($psList instanceof \Illuminate\Support\Collection && $psList->isNotEmpty()) {
+                $ctx['inmueble.servicios_publicos'] = \App\Models\PropertyPublicService::formatSummaryForDocuments((int) $property->id);
+                $byType = $psList->keyBy('service_type');
+                foreach (['acueducto' => 'agua', 'energia' => 'energia', 'gas' => 'gas', 'aseo' => 'aseo', 'internet' => 'internet'] as $tKey => $varPrefix) {
+                    $svc = $byType->get($tKey);
+                    if ($svc) {
+                        $ctx['inmueble.' . $varPrefix . '_empresa'] = (string) ($svc->provider_name ?? '');
+                        $ctx['inmueble.' . $varPrefix . '_codigo'] = (string) ($svc->account_code ?? '');
+                        if (in_array($varPrefix, ['agua', 'energia', 'gas'], true)) {
+                            $ctx['inmueble.' . $varPrefix . '_medidor'] = (string) ($svc->meter_number ?? '');
+                        }
+                    }
+                }
+            }
         }
 
         // 6. Usuario (User)
