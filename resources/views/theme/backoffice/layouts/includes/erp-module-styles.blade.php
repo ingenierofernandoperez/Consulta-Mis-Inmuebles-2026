@@ -185,6 +185,8 @@
     .cmi-erp-btn.is-green { background: #15803d !important; color: #ffffff !important; }
     .cmi-erp-btn.is-green:hover { background: #166534 !important; }
     .cmi-erp-btn.is-dark { background: #0f172a !important; color: #ffffff !important; }
+    .cmi-erp-btn.is-slate { background: #334155 !important; color: #ffffff !important; }
+    .cmi-erp-btn.is-slate:hover { background: #1e293b !important; }
     .cmi-erp-btn.is-blue { background: #1d4ed8 !important; color: #ffffff !important; }
     .cmi-erp-btn.is-amber { background: #d97706 !important; color: #ffffff !important; }
     .cmi-erp-btn.is-red { background: #dc2626 !important; color: #ffffff !important; }

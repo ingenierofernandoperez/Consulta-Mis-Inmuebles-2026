@@ -5,7 +5,49 @@
 @section('head')
     @include('theme.backoffice.layouts.includes.module-modern-styles')
     @include('theme.backoffice.layouts.includes.erp-module-styles')
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
     <style>
+        .cmi-var-act-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .cmi-var-act-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-width: 32px !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+            transition: transform .12s ease, filter .12s ease;
+        }
+        .cmi-var-act-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .cmi-var-act-btn i.material-icons {
+            font-size: 17px !important;
+            line-height: 1 !important;
+            color: #ffffff !important;
+            margin: 0 !important;
+            float: none !important;
+            display: block !important;
+        }
+        .cmi-var-act-btn.is-copy { background: #0f766e !important; }
+        .cmi-var-act-btn.is-edit { background: #1d4ed8 !important; }
+        .cmi-var-act-btn.is-toggle-off { background: #d97706 !important; }
+        .cmi-var-act-btn.is-toggle-on { background: #15803d !important; }
+        .cmi-var-act-btn.is-delete { background: #dc2626 !important; }
+        #cmiVariablesTable_wrapper { margin-top: 6px; }
+        #cmiVariablesTable td { vertical-align: middle !important; }
         .cmi-var-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
         .cmi-var-tab {
             display:inline-flex; align-items:center; gap:7px; padding:10px 16px; border-radius:12px;
@@ -103,26 +145,26 @@
     @include('theme.backoffice.pages.sistemas.partials.subnav')
 
     {{-- KPIs --}}
-    <div class="cmi-erp-kpis" style="margin-bottom:16px;">
+    <div class="cmi-erp-kpi-grid" style="margin-bottom:16px;">
         <div class="cmi-erp-kpi">
-            <div class="kpi-lbl">Variables Activas</div>
-            <div class="kpi-val">{{ $totalActive }}</div>
-            <div class="kpi-sub">Disponibles en editores y plantillas</div>
+            <div class="cmi-erp-kpi-lbl">Variables Activas</div>
+            <div class="cmi-erp-kpi-val">{{ $totalActive }}</div>
+            <div class="cmi-erp-kpi-sub">Disponibles en editores y plantillas</div>
         </div>
         <div class="cmi-erp-kpi is-blue">
-            <div class="kpi-lbl">Personalizadas Creadas</div>
-            <div class="kpi-val">{{ $totalCustom }}</div>
-            <div class="kpi-sub">Alimentadas por tu equipo</div>
+            <div class="cmi-erp-kpi-lbl">Personalizadas Creadas</div>
+            <div class="cmi-erp-kpi-val">{{ $totalCustom }}</div>
+            <div class="cmi-erp-kpi-sub">Alimentadas por tu equipo</div>
         </div>
         <div class="cmi-erp-kpi is-purple">
-            <div class="kpi-lbl">Módulos Integrados</div>
-            <div class="kpi-val">11</div>
-            <div class="kpi-sub">Desde Jurídica hasta RRHH, PUC y CRM</div>
+            <div class="cmi-erp-kpi-lbl">Módulos Integrados</div>
+            <div class="cmi-erp-kpi-val">11</div>
+            <div class="cmi-erp-kpi-sub">Desde Jurídica hasta RRHH, PUC y CRM</div>
         </div>
         <div class="cmi-erp-kpi is-amber">
-            <div class="kpi-lbl">Parámetros Legales</div>
-            <div class="kpi-val">2020–{{ max($availableYears) }}</div>
-            <div class="kpi-sub">Vigencia activa: {{ $activeYear }} (SMMLV, UVT, IPC)</div>
+            <div class="cmi-erp-kpi-lbl">Parámetros Legales</div>
+            <div class="cmi-erp-kpi-val">2020–{{ max($availableYears) }}</div>
+            <div class="cmi-erp-kpi-sub">Vigencia activa: {{ $activeYear }} (SMMLV, UVT, IPC)</div>
         </div>
     </div>
 
@@ -263,17 +305,17 @@
                 </div>
 
                 <div style="overflow-x:auto;">
-                    <table class="cmi-erp-table">
+                    <table id="cmiVariablesTable" class="cmi-erp-table display" style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Etiqueta / Token (clic para copiar)</th>
+                                <th>Etiqueta / Token</th>
                                 <th>Nombre y Descripción</th>
                                 <th>Módulo / Grupo</th>
                                 <th>Origen BD / Valor Defecto</th>
                                 <th>Formato</th>
                                 <th>Alcance</th>
                                 <th>Estado</th>
-                                <th style="text-align:right;">Acciones</th>
+                                <th style="text-align:center;">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -327,7 +369,7 @@
                                             {{ $v->active === 'Si' ? 'Activa' : 'Inactiva' }}
                                         </span>
                                     </td>
-                                    <td style="text-align:right;white-space:nowrap;">
+                                    <td style="text-align:center;white-space:nowrap;">
                                         @php
                                             $editVarData = [
                                                 'id' => $v->id,
@@ -344,24 +386,33 @@
                                                 'active' => $v->active,
                                             ];
                                         @endphp
-                                        <button type="button" class="cmi-erp-btn is-blue" style="padding:5px 9px;font-size:0.74rem;"
-                                            data-var-json="{{ json_encode($editVarData, JSON_UNESCAPED_UNICODE) }}"
-                                            onclick="cmiOpenEditVar(JSON.parse(this.getAttribute('data-var-json')))">
-                                            <i class="material-icons" style="font-size:15px;">edit</i>
-                                        </button>
-                                        <form method="POST" action="{{ route('backoffice.sistemas.variables.toggle', $v->id) }}" style="display:inline;">
-                                            @csrf
-                                            <button type="submit" class="cmi-erp-btn is-slate" style="padding:5px 9px;font-size:0.74rem;" title="Activar / Desactivar">
-                                                <i class="material-icons" style="font-size:15px;">{{ $v->active === 'Si' ? 'visibility_off' : 'visibility' }}</i>
+                                        <div class="cmi-var-act-group">
+                                            <button type="button" class="cmi-var-act-btn is-copy"
+                                                onclick="cmiCopyTokenBtn('{{ $v->token() }}', this)"
+                                                title="Copiar {{ $v->token() }}" aria-label="Copiar">
+                                                <i class="material-icons">content_copy</i>
                                             </button>
-                                        </form>
-                                        <form method="POST" action="{{ route('backoffice.sistemas.variables.destroy', $v->id) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar la variable {{ $v->token() }}?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="cmi-erp-btn is-red" style="padding:5px 9px;font-size:0.74rem;" title="Eliminar">
-                                                <i class="material-icons" style="font-size:15px;">delete</i>
+                                            <button type="button" class="cmi-var-act-btn is-edit"
+                                                data-var-json="{{ json_encode($editVarData, JSON_UNESCAPED_UNICODE) }}"
+                                                onclick="cmiOpenEditVar(JSON.parse(this.getAttribute('data-var-json')))"
+                                                title="Editar variable" aria-label="Editar">
+                                                <i class="material-icons">edit</i>
                                             </button>
-                                        </form>
+                                            <form method="POST" action="{{ route('backoffice.sistemas.variables.toggle', $v->id) }}" style="display:inline;margin:0;">
+                                                @csrf
+                                                <button type="submit" class="cmi-var-act-btn {{ $v->active === 'Si' ? 'is-toggle-off' : 'is-toggle-on' }}"
+                                                    title="{{ $v->active === 'Si' ? 'Desactivar variable' : 'Activar variable' }}" aria-label="Cambiar estado">
+                                                    <i class="material-icons">{{ $v->active === 'Si' ? 'visibility_off' : 'visibility' }}</i>
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('backoffice.sistemas.variables.destroy', $v->id) }}" style="display:inline;margin:0;" onsubmit="return confirm('¿Eliminar la variable {{ $v->token() }}?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="cmi-var-act-btn is-delete" title="Eliminar variable" aria-label="Eliminar">
+                                                    <i class="material-icons">delete</i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -602,6 +653,15 @@
 @endsection
 
 @section('foot')
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+<script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
 <script>
 function cmiCopyToken(token, el) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -611,6 +671,51 @@ function cmiCopyToken(token, el) {
     el.innerHTML = '<i class="material-icons" style="font-size:14px;">check</i> Copiado';
     setTimeout(function () { el.innerHTML = old; }, 1100);
 }
+
+function cmiCopyTokenBtn(token, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(token);
+    }
+    var ico = btn.querySelector('i');
+    if (ico) {
+        var prev = ico.textContent;
+        ico.textContent = 'check';
+        setTimeout(function () { ico.textContent = prev; }, 1000);
+    }
+}
+
+$(function () {
+    if ($('#cmiVariablesTable').length && $.fn.DataTable) {
+        $('#cmiVariablesTable').DataTable({
+            responsive: true,
+            destroy: true,
+            dom: 'Bfrtip',
+            pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100, -1], ['10', '25', '50', '100', 'Todas']],
+            order: [],
+            autoWidth: false,
+            columnDefs: [
+                { responsivePriority: 1, targets: 0 },
+                { responsivePriority: 1, targets: 7, orderable: false, searchable: false },
+                { responsivePriority: 2, targets: 1 },
+                { responsivePriority: 3, targets: 2 },
+                { responsivePriority: 4, targets: 6 }
+            ],
+            buttons: [
+                { extend: 'copyHtml5', text: 'Copiar', className: 'dt-button' },
+                { extend: 'excelHtml5', text: 'Excel', className: 'dt-button' },
+                { extend: 'csvHtml5', text: 'CSV', className: 'dt-button' },
+                { extend: 'pdfHtml5', text: 'PDF', className: 'dt-button' },
+                { extend: 'print', text: 'Imprimir', className: 'dt-button' },
+                'colvis',
+                'pageLength'
+            ],
+            language: {
+                url: "{{ asset('assets/backoffice/js/scripts/es_es.json') }}"
+            }
+        });
+    }
+});
 
 function cmiLoadTableColumns(tableName, datalistId, hintId) {
     var dl = document.getElementById(datalistId);
