@@ -13,6 +13,12 @@ return [
     |
     */
     'administrador_role' => env('ADMINISTRADOR_ROLE', 'administrador'),
+    'gerente_role' => env('GERENTE_ROLE', 'gerente'),
+    'contador_role' => env('CONTADOR_ROLE', 'contador'),
+    'abogado_role' => env('ABOGADO_ROLE', 'abogado'),
+    'administrador_ph_role' => env('ADMINISTRADOR_PH_ROLE', 'administrador-ph'),
+    'marketing_role' => env('MARKETING_ROLE', 'marketing'),
+    'sistemas_role' => env('SISTEMAS_ROLE', 'sistemas'),
     'secretario_role' => env('SECRETARIO_ROLE', 'secretario'),
     'agente_role' => env('AGENTE_ROLE', 'agente'),
     'referente_role' => env('REFERENTE_ROLE', 'referente'),
@@ -23,7 +29,7 @@ return [
     'vendedor_role' => env('VENDEDOR_ROLE', 'vendedor'),
     'comprador_role' => env('COMPRADOR_ROLE', 'comprador'),
     'avaluador_role' => env('AVALUADOR_ROLE', 'avaluador'),
-    'profesional_role' => env('COMPRADOR_ROLE', 'profesional'),
+    'profesional_role' => env('PROFESIONAL_ROLE', 'profesional'),
     'agencia_role' => env('AGENCIA_ROLE', 'agencia'),
     'constructora_role' => env('CONSTRUCTORA_ROLE', 'constructora'),
     'interesado_role' => env('INTERESADO_ROLE', 'interesado'),

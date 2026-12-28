@@ -24,6 +24,7 @@ header("Pragma: no-cache");
             <div class="col s12">
                 <div class="container">
                     @include('theme.backoffice.layouts.includes.breadcrumbs-inline')
+                    @include('theme.backoffice.layouts.includes.role-preview-bar')
                     @yield('content')
                     {{--<div class="section">
                         @include('theme.backoffice.layouts.includes.row-vertical-modern-dashboard')

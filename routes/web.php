@@ -1711,5 +1711,15 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
         Route::post('variables/compilar', [\App\Http\Controllers\DynamicVariableController::class, 'compileUniversal'])->name('variables.compile');
         Route::post('variables/imprimir', [\App\Http\Controllers\DynamicVariableController::class, 'printCompiled'])->name('variables.print');
         Route::post('variables/word', [\App\Http\Controllers\DynamicVariableController::class, 'exportWordCompiled'])->name('variables.word');
+
+        // Centro Maestro RBAC: Matriz Roles × Módulos, Cargos/Especialidades y Simulador por Rol
+        Route::get('matriz-acceso', [\App\Http\Controllers\AccessMatrixController::class, 'index'])->name('access_matrix');
+        Route::post('matriz-acceso/guardar', [\App\Http\Controllers\AccessMatrixController::class, 'saveMatrix'])->name('access_matrix.save');
+        Route::post('matriz-acceso/asociaciones', [\App\Http\Controllers\AccessMatrixController::class, 'saveAssociations'])->name('access_matrix.save_associations');
+        Route::post('matriz-acceso/sincronizar', [\App\Http\Controllers\AccessMatrixController::class, 'syncCatalog'])->name('access_matrix.sync');
+        Route::post('matriz-acceso/restaurar', [\App\Http\Controllers\AccessMatrixController::class, 'resetMatrix'])->name('access_matrix.reset');
+        Route::get('matriz-acceso/probar-rol/{roleSlug}', [\App\Http\Controllers\AccessMatrixController::class, 'startPreview'])->name('access_matrix.preview_start');
+        Route::get('matriz-acceso/cambiar-rol', [\App\Http\Controllers\AccessMatrixController::class, 'startPreview'])->name('access_matrix.preview_switch');
+        Route::get('matriz-acceso/salir-prueba', [\App\Http\Controllers\AccessMatrixController::class, 'stopPreview'])->name('access_matrix.preview_stop');
     });
 });

@@ -474,6 +474,7 @@
                     <div class="cmi-err-code-big">{{ $code }}</div>
                     <h1 id="cmi-err-heading" class="cmi-err-title">{{ $errorTitle ?? 'Ha ocurrido un inconveniente' }}</h1>
                     <p class="cmi-err-desc">{{ $errorDescription ?? 'No pudimos completar tu solicitud en este momento. Nuestro equipo ya fue informado para revisarlo.' }}</p>
+                    @yield('error_extra')
 
                     <div class="cmi-err-actions">
                         @if($isBackoffice)

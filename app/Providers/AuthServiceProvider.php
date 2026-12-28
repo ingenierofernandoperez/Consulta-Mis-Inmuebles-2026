@@ -260,6 +260,31 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // Matriz RBAC unificada: Administrador y Gerente tienen control total;
+        // los demás roles (incluyendo el Modo Prueba de Rol) se evalúan coherentemente por módulo y acción.
+        Gate::before(function (User $user, $ability, $arguments = []) {
+            if (\App\Services\AccessMatrixService::isFullAccess($user)) {
+                return true;
+            }
+
+            $target = $arguments[0] ?? null;
+            if ($target !== null) {
+                $moduleKey = \App\Services\AccessMatrixService::resolveModuleForModel($target);
+                if ($moduleKey !== null) {
+                    $ab = strtolower((string) $ability);
+                    $action = 'view';
+                    if (in_array($ab, ['delete', 'forcedelete', 'force_delete'], true)) {
+                        $action = 'delete';
+                    } elseif (in_array($ab, ['create', 'store'], true)) {
+                        $action = 'create';
+                    } elseif (in_array($ab, ['update', 'edit', 'restore', 'import', 'assign_role', 'assign_permission', 'assign_position', 'assign_speciality'], true)) {
+                        $action = 'edit';
+                    }
+                    return \App\Services\AccessMatrixService::canPerformAction($user, $moduleKey, $action);
+                }
+            }
+
+            return null;
+        });
     }
 }

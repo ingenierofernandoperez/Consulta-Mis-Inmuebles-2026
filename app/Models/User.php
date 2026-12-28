@@ -636,33 +636,44 @@ class User extends Authenticatable implements MustVerifyEmail
 
   // VALIDACION
 
-    public function is_admin()
+    public function is_real_super_admin(): bool
     {
-      $administrador = config('app.administrador_role');
-        if($this->has_role($administrador))
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        return \App\Services\AccessMatrixService::realUserIsSuperAdmin($this);
     }
 
-/*
-    public function setDobAttribute($valor)
+    public function is_admin()
     {
-        $valor = str_replace('/', '-', $valor);
-        $this->attributes['dob'] = substr($valor,0,10);
+        return \App\Services\AccessMatrixService::isFullAccess($this);
     }
-*/
+
     public function has_role($id)
     {
-        foreach($this->roles as $role)
-        {
-            if($role->id  == $id || $role->slug == $id) return true;
+        $preview = \App\Services\AccessMatrixService::activePreviewRole($this);
+        if ($preview !== null) {
+            $needle = is_numeric($id)
+                ? optional(\App\Models\Role::find((int) $id))->slug
+                : (string) $id;
+            $needleSlug = \Illuminate\Support\Str::slug((string) $needle, '-');
+            if ($needleSlug === '') {
+                return false;
+            }
+            if ($preview === $needleSlug) {
+                return true;
+            }
+            return \App\Services\AccessMatrixService::canonicalRoleSlug($preview) === \App\Services\AccessMatrixService::canonicalRoleSlug($needleSlug);
+        }
+
+        foreach ($this->roles as $role) {
+            if ($role->id == $id || $role->slug == $id) {
+                return true;
+            }
         }
         return false;
+    }
+
+    public function can_access_module(string $moduleKey, string $action = 'view'): bool
+    {
+        return \App\Services\AccessMatrixService::canPerformAction($this, $moduleKey, $action);
     }
 
     public function has_any_role(array $roles)

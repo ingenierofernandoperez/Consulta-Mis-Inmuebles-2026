@@ -29,7 +29,8 @@
         'title' => 'Gestión de Roles',
         'subtitle' => 'Define los perfiles de acceso, sus prefijos técnicos y los permisos asociados.',
         'actions' => [
-            ['url' => route('backoffice.role.create'), 'label' => 'Nuevo Rol', 'icon' => 'add_circle', 'primary' => true],
+            ['url' => route('backoffice.sistemas.access_matrix'), 'label' => 'Matriz RBAC y Probar Roles', 'icon' => 'admin_panel_settings', 'primary' => true],
+            ['url' => route('backoffice.role.create'), 'label' => 'Nuevo Rol', 'icon' => 'add_circle'],
             ['url' => route('backoffice.permission.index'), 'label' => 'Ver Permisos', 'icon' => 'vpn_key'],
             ['url' => route('backoffice.role.export'), 'label' => 'Exportar', 'icon' => 'file_download'],
             ['url' => route('backoffice.role.import'), 'label' => 'Importar', 'icon' => 'cloud_upload'],
