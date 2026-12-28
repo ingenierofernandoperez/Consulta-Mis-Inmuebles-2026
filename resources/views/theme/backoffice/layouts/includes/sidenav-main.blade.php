@@ -52,15 +52,51 @@
             </div>
         </li>
 
-        {{-- ==================== ADMINISTRADOR ==================== --}}
+        {{-- ==================== ADMINISTRADOR (5 ÁREAS CORPORATIVAS) ==================== --}}
         @if($__isAdmin)
-            {{-- 1. INICIO Y MONITOREO --}}
-            <li class="cmi-nav-header is-first">1 · Inicio y Monitoreo</li>
+            {{-- 1. GERENCIA --}}
+            <li class="cmi-nav-header is-first">1 · Gerencia</li>
             <li class="bold {{ $__r('backoffice.administracion.*') ? 'active' : '' }}">
                 <a class="waves-effect waves-green {{ $__r('backoffice.administracion.*') ? 'active' : '' }}" href="{{ route('backoffice.administracion.show') }}">
                     <i class="material-icons">dashboard</i>
                     <span class="menu-title">Dashboard y Analítica</span>
                 </a>
+            </li>
+            @php $__orgActive = $__r(['backoffice.agency.*', 'backoffice.typeagency.*']); @endphp
+            <li class="bold {{ $__orgActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">business</i>
+                    <span class="menu-title">Agencias / Inmobiliaria</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r('backoffice.agency.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agency.index') }}"><i class="material-icons">store</i><span>Agencias (Nosotros)</span></a></li>
+                        <li class="{{ $__r('backoffice.typeagency.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeagency.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Agencia</span></a></li>
+                    </ul>
+                </div>
+            </li>
+            @php $__jurAllActive = $__r(['backoffice.juridica.*', 'backoffice.management.*', 'backoffice.lease.*', 'backoffice.sale.*', 'backoffice.swap.*']); @endphp
+            <li class="bold {{ $__jurAllActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">gavel</i>
+                    <span class="menu-title">Jurídica y Contrataciones</span>
+                    <span class="cmi-nav-badge">658</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos (658)</span></a></li>
+                        <li class="{{ $__r('backoffice.juridica.contrataciones.*') && !request('type') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">assignment_turned_in</i><span>Central de Contratos</span></a></li>
+                        <li class="{{ request('type') === 'venta' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'venta']) }}"><i class="material-icons">home</i><span>Ventas y Promesas</span></a></li>
+                        <li class="{{ request('type') === 'arriendo' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'arriendo']) }}"><i class="material-icons">vpn_key</i><span>Arrendamientos</span></a></li>
+                        <li class="{{ request('type') === 'corretaje' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje']) }}"><i class="material-icons">business_center</i><span>Corretajes</span></a></li>
+                        <li class="{{ request('type') === 'avaluo' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo']) }}"><i class="material-icons">verified_user</i><span>Avalúos R.A.A.</span></a></li>
+                        <li class="{{ $__r('backoffice.juridica.firmas.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.firmas.index') }}"><i class="material-icons">border_color</i><span>Firmas Electrónicas</span></a></li>
+                        <li class="{{ $__r('backoffice.management.*') ? 'active' : '' }}"><a href="{{ route('backoffice.management.index') }}"><i class="material-icons">tune</i><span>Gestión Comercial</span></a></li>
+                        <li class="{{ $__r('backoffice.lease.*') ? 'active' : '' }}"><a href="{{ route('backoffice.lease.index') }}"><i class="material-icons">history</i><span>Arrendamientos (Hist.)</span></a></li>
+                        <li class="{{ $__r('backoffice.sale.*') ? 'active' : '' }}"><a href="{{ route('backoffice.sale.index') }}"><i class="material-icons">local_offer</i><span>Ventas (Hist.)</span></a></li>
+                        <li class="{{ $__r('backoffice.swap.*') ? 'active' : '' }}"><a href="{{ route('backoffice.swap.index') }}"><i class="material-icons">swap_horiz</i><span>Permutas</span></a></li>
+                    </ul>
+                </div>
             </li>
             <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}">
                 <a class="waves-effect waves-green {{ $__r('backoffice.agenda.*') ? 'active' : '' }}" href="{{ route('backoffice.agenda.index') }}">
@@ -75,8 +111,8 @@
                 </a>
             </li>
 
-            {{-- 2. PORTAFOLIO INMOBILIARIO --}}
-            <li class="cmi-nav-header">2 · Portafolio Inmobiliario</li>
+            {{-- 2. ADMINISTRACIÓN --}}
+            <li class="cmi-nav-header">2 · Administración</li>
             <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}">
                 <a class="waves-effect waves-green {{ $__r('backoffice.property.*') ? 'active' : '' }}" href="{{ route('backoffice.property.index') }}">
                     <i class="material-icons">location_city</i>
@@ -134,6 +170,21 @@
                     </ul>
                 </div>
             </li>
+            @php $__srvShopActive = $__r(['backoffice.service.*', 'backoffice.typeservice.*', 'backoffice.product.*', 'backoffice.typeproduct.*']); @endphp
+            <li class="bold {{ $__srvShopActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">star</i>
+                    <span class="menu-title">Servicios y Enseres</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r('backoffice.service.*') ? 'active' : '' }}"><a href="{{ route('backoffice.service.index') }}"><i class="material-icons">star</i><span>Catálogo de Servicios</span></a></li>
+                        <li class="{{ $__r('backoffice.typeservice.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeservice.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Servicios</span></a></li>
+                        <li class="{{ $__r('backoffice.product.*') ? 'active' : '' }}"><a href="{{ route('backoffice.product.index') }}"><i class="material-icons">store</i><span>Tienda de Enseres</span></a></li>
+                        <li class="{{ $__r('backoffice.typeproduct.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeproduct.index') }}"><i class="material-icons">chevron_right</i><span>Categorías de Enseres</span></a></li>
+                    </ul>
+                </div>
+            </li>
             <li class="bold">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">import_contacts</i>
@@ -149,91 +200,58 @@
                     </ul>
                 </div>
             </li>
-
-            {{-- 3. JURÍDICA Y CONTRATACIONES --}}
-            <li class="cmi-nav-header">3 · Jurídica y Contrataciones</li>
-            <li class="bold {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}">
-                <a class="waves-effect waves-green {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}" href="{{ route('backoffice.juridica.documentos.index') }}">
-                    <i class="material-icons">description</i>
-                    <span class="menu-title">Modelos Dinámicos</span>
-                    <span class="cmi-nav-badge">658</span>
-                </a>
-            </li>
-            @php $__jurCtrActive = $__r('backoffice.juridica.contrataciones.*'); @endphp
-            <li class="bold {{ $__jurCtrActive ? 'active' : '' }}">
+            @php $__crmAllActive = $__r(['backoffice.pqrsf.*', 'backoffice.notification.index', 'backoffice.notification.create', 'backoffice.notification.edit', 'backoffice.notification.show', 'backoffice.typenotification.*', 'backoffice.survey.*', 'backoffice.subscription.*', 'backoffice.form.*', 'backoffice.typeform.*']); @endphp
+            <li class="bold {{ $__crmAllActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">gavel</i>
-                    <span class="menu-title">Contrataciones</span>
+                    <i class="material-icons">headset_mic</i>
+                    <span class="menu-title">CRM y Atención al Cliente</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__jurCtrActive && !request('type') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">assignment_turned_in</i><span>Central de Contratos</span></a></li>
-                        <li class="{{ request('type') === 'venta' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'venta']) }}"><i class="material-icons">home</i><span>Ventas y Promesas</span></a></li>
-                        <li class="{{ request('type') === 'arriendo' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'arriendo']) }}"><i class="material-icons">vpn_key</i><span>Arrendamientos</span></a></li>
-                        <li class="{{ request('type') === 'corretaje' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'corretaje']) }}"><i class="material-icons">business_center</i><span>Corretajes</span></a></li>
-                        <li class="{{ request('type') === 'avaluo' ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index', ['type' => 'avaluo']) }}"><i class="material-icons">verified_user</i><span>Avalúos R.A.A.</span></a></li>
+                        <li class="{{ $__r('backoffice.pqrsf.*') ? 'active' : '' }}"><a href="{{ route('backoffice.pqrsf.index') }}"><i class="material-icons">headset_mic</i><span>PQRSF</span></a></li>
+                        <li class="{{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
+                        <li class="{{ $__r('backoffice.notification.create') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.create') }}"><i class="material-icons">add_alert</i><span>Enviar Notificación</span></a></li>
+                        <li class="{{ $__r('backoffice.typenotification.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typenotification.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Notificación</span></a></li>
+                        <li class="{{ $__r('backoffice.survey.*') ? 'active' : '' }}"><a href="{{ route('backoffice.survey.index') }}"><i class="material-icons">assignment</i><span>Encuestas Inmobiliarias</span></a></li>
+                        <li class="{{ $__r('backoffice.subscription.*') ? 'active' : '' }}"><a href="{{ route('backoffice.subscription.index') }}"><i class="material-icons">mail_outline</i><span>Suscripciones / Boletín</span></a></li>
+                        <li class="{{ $__r('backoffice.form.*') ? 'active' : '' }}"><a href="{{ route('backoffice.form.index') }}"><i class="material-icons">storage</i><span>Formularios Web</span></a></li>
+                        <li class="{{ $__r('backoffice.typeform.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeform.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Formulario</span></a></li>
                     </ul>
                 </div>
             </li>
-            <li class="bold {{ $__r('backoffice.juridica.firmas.*') ? 'active' : '' }}">
-                <a class="waves-effect waves-green {{ $__r('backoffice.juridica.firmas.*') ? 'active' : '' }}" href="{{ route('backoffice.juridica.firmas.index') }}">
-                    <i class="material-icons">border_color</i>
-                    <span class="menu-title">Firmas Electrónicas</span>
-                </a>
-            </li>
-            @php $__histOpActive = $__r(['backoffice.management.*', 'backoffice.lease.*', 'backoffice.sale.*', 'backoffice.swap.*']); @endphp
-            <li class="bold {{ $__histOpActive ? 'active' : '' }}">
+            @php $__mktAllActive = $__r(['backoffice.review.*', 'backoffice.popup_banner.*', 'backoffice.banner.*', 'backoffice.typebanner.*', 'backoffice.post.*', 'backoffice.categorypost.*', 'backoffice.attributepost.*', 'backoffice.tagpost.*', 'backoffice.commentpost.*', 'backoffice.glossary.*', 'backoffice.typeglossary.*', 'backoffice.faq.*', 'backoffice.socialnetwork.*']); @endphp
+            <li class="bold {{ $__mktAllActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">history</i>
-                    <span class="menu-title">Operaciones Históricas</span>
+                    <i class="material-icons">campaign</i>
+                    <span class="menu-title">Portal Web y Marketing</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.management.*') ? 'active' : '' }}"><a href="{{ route('backoffice.management.index') }}"><i class="material-icons">tune</i><span>Gestión Comercial</span></a></li>
-                        <li class="{{ $__r('backoffice.lease.*') ? 'active' : '' }}"><a href="{{ route('backoffice.lease.index') }}"><i class="material-icons">vpn_key</i><span>Arrendamientos (Hist.)</span></a></li>
-                        <li class="{{ $__r('backoffice.sale.*') ? 'active' : '' }}"><a href="{{ route('backoffice.sale.index') }}"><i class="material-icons">local_offer</i><span>Ventas (Hist.)</span></a></li>
-                        <li class="{{ $__r('backoffice.swap.*') ? 'active' : '' }}"><a href="{{ route('backoffice.swap.index') }}"><i class="material-icons">swap_horiz</i><span>Permutas</span></a></li>
+                        <li class="{{ $__r('backoffice.review.*') ? 'active' : '' }}"><a href="{{ route('backoffice.review.index') }}"><i class="material-icons">star_rate</i><span>Reseñas y Testimonios</span></a></li>
+                        <li class="{{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente (Popup)</span></a></li>
+                        <li class="{{ $__r('backoffice.banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.banner.index') }}"><i class="material-icons">panorama</i><span>Banners Principales</span></a></li>
+                        <li class="{{ $__r('backoffice.typebanner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typebanner.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Banner</span></a></li>
+                        <li class="{{ $__r('backoffice.post.*') ? 'active' : '' }}"><a href="{{ route('backoffice.post.index') }}"><i class="material-icons">dvr</i><span>Noticias y Blog SEO</span></a></li>
+                        <li class="{{ $__r('backoffice.categorypost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.categorypost.index') }}"><i class="material-icons">chevron_right</i><span>Categorías Blog</span></a></li>
+                        <li class="{{ $__r('backoffice.attributepost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.attributepost.index') }}"><i class="material-icons">chevron_right</i><span>Atributos Blog</span></a></li>
+                        <li class="{{ $__r('backoffice.tagpost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.tagpost.index') }}"><i class="material-icons">chevron_right</i><span>Etiquetas Blog</span></a></li>
+                        <li class="{{ $__r('backoffice.commentpost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.commentpost.index') }}"><i class="material-icons">chevron_right</i><span>Comentarios Blog</span></a></li>
+                        <li class="{{ $__r('backoffice.glossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.glossary.index') }}"><i class="material-icons">import_contacts</i><span>Glosario Inmobiliario</span></a></li>
+                        <li class="{{ $__r('backoffice.typeglossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeglossary.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Glosario</span></a></li>
+                        <li class="{{ $__r('backoffice.faq.*') ? 'active' : '' }}"><a href="{{ route('backoffice.faq.index') }}"><i class="material-icons">help_outline</i><span>Preguntas Frecuentes</span></a></li>
+                        <li class="{{ $__r('backoffice.socialnetwork.*') ? 'active' : '' }}"><a href="{{ route('backoffice.socialnetwork.index') }}"><i class="material-icons">share</i><span>Redes Sociales</span></a></li>
                     </ul>
                 </div>
             </li>
 
-            {{-- 4. SERVICIOS Y TIENDA --}}
-            <li class="cmi-nav-header">4 · Servicios y Enseres</li>
-            @php $__srvActive = $__r(['backoffice.service.*', 'backoffice.typeservice.*']); @endphp
-            <li class="bold {{ $__srvActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">star</i>
-                    <span class="menu-title">Servicios Profesionales</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.service.*') ? 'active' : '' }}"><a href="{{ route('backoffice.service.index') }}"><i class="material-icons">star</i><span>Catálogo de Servicios</span></a></li>
-                        <li class="{{ $__r('backoffice.typeservice.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeservice.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Servicios</span></a></li>
-                    </ul>
-                </div>
-            </li>
-            @php $__shopActive = $__r(['backoffice.product.*', 'backoffice.typeproduct.*']); @endphp
-            <li class="bold {{ $__shopActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">shopping_basket</i>
-                    <span class="menu-title">Tienda de Enseres</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.product.*') ? 'active' : '' }}"><a href="{{ route('backoffice.product.index') }}"><i class="material-icons">store</i><span>Enseres / Productos</span></a></li>
-                        <li class="{{ $__r('backoffice.typeproduct.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeproduct.index') }}"><i class="material-icons">chevron_right</i><span>Categorías de Enseres</span></a></li>
-                    </ul>
-                </div>
-            </li>
-
-            {{-- 5. TESORERÍA, CONTABILIDAD Y FINANCIERO --}}
-            <li class="cmi-nav-header">5 · Contabilidad y Tesorería</li>
+            {{-- 3. CONTABILIDAD --}}
+            <li class="cmi-nav-header">3 · Contabilidad</li>
             @php $__accActive = $__r('backoffice.contabilidad.*'); @endphp
             <li class="bold {{ $__accActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">account_balance_wallet</i>
                     <span class="menu-title">Contabilidad (PUC NIIF)</span>
-                    <span class="cmi-nav-badge">NEW</span>
+                    <span class="cmi-nav-badge">PUC</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
@@ -242,25 +260,6 @@
                         <li class="{{ $__r('backoffice.contabilidad.entries*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.entries') }}"><i class="material-icons">menu_book</i><span>Libro Diario y Asientos</span></a></li>
                         <li class="{{ $__r('backoffice.contabilidad.vouchers*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.vouchers') }}"><i class="material-icons">receipt_long</i><span>Facturas, CxC y Gastos CxP</span></a></li>
                         <li class="{{ $__r('backoffice.contabilidad.reports*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.reports') }}"><i class="material-icons">assessment</i><span>Estados Financieros</span></a></li>
-                    </ul>
-                </div>
-            </li>
-            @php $__hrActive = $__r('backoffice.rrhh.*'); @endphp
-            <li class="bold {{ $__hrActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">badge</i>
-                    <span class="menu-title">Recursos Humanos 2026</span>
-                    <span class="cmi-nav-badge">2466</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.rrhh.index') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">dashboard</i><span>Panel RRHH (Cartilla 2026)</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.contracts*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.contracts') }}"><i class="material-icons">assignment</i><span>Contratos (8 Clases)</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.payrolls*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.payrolls') }}"><i class="material-icons">payments</i><span>Nómina y Costos Laborales</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.leaves*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.leaves') }}"><i class="material-icons">event_available</i><span>Licencias Remuneradas</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.disciplinary*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.disciplinary') }}"><i class="material-icons">gavel</i><span>Disciplinarios (Art. 115)</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.regulations*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.regulations') }}"><i class="material-icons">menu_book</i><span>Reglamento de Trabajo (RIT)</span></a></li>
-                        <li class="{{ $__r('backoffice.rrhh.simulator*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.simulator') }}"><i class="material-icons">calculate</i><span>Simulador Costos y SENA</span></a></li>
                     </ul>
                 </div>
             </li>
@@ -280,7 +279,7 @@
             <li class="bold {{ $__bankFinActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">account_balance</i>
-                    <span class="menu-title">Pasarelas, Bancos y Comis.</span>
+                    <span class="menu-title">Bancos, Pasarelas y Comis.</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
@@ -294,100 +293,46 @@
                 </div>
             </li>
 
-            {{-- 6. CRM, CLIENTES Y COMUNICACIÓN --}}
-            <li class="cmi-nav-header">6 · CRM y Comunicación</li>
-            <li class="bold {{ $__r('backoffice.pqrsf.*') ? 'active' : '' }}">
-                <a class="waves-effect waves-green {{ $__r('backoffice.pqrsf.*') ? 'active' : '' }}" href="{{ route('backoffice.pqrsf.index') }}">
-                    <i class="material-icons">headset_mic</i>
-                    <span class="menu-title">Atención al Cliente (PQRSF)</span>
-                </a>
-            </li>
-            @php $__notifActive = $__r(['backoffice.notification.index', 'backoffice.notification.create', 'backoffice.notification.edit', 'backoffice.notification.show', 'backoffice.typenotification.*']); @endphp
-            <li class="bold {{ $__notifActive ? 'active' : '' }}">
+            {{-- 4. NÓMINA Y RECURSOS HUMANOS --}}
+            <li class="cmi-nav-header">4 · Nómina</li>
+            @php $__hrActive = $__r('backoffice.rrhh.*'); @endphp
+            <li class="bold {{ $__hrActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">notifications_active</i>
-                    <span class="menu-title">Notificaciones Internas</span>
+                    <i class="material-icons">payments</i>
+                    <span class="menu-title">Nómina y RRHH 2026</span>
+                    <span class="cmi-nav-badge">2466</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">view_list</i><span>Gestionar Notificaciones</span></a></li>
-                        <li class="{{ $__r('backoffice.notification.create') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.create') }}"><i class="material-icons">add_alert</i><span>Enviar Notificación</span></a></li>
-                        <li class="{{ $__r('backoffice.typenotification.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typenotification.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Notificación</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.index') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">dashboard</i><span>Panel Nómina (Cartilla 2026)</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.contracts*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.contracts') }}"><i class="material-icons">assignment</i><span>Contratos (8 Clases)</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.payrolls*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.payrolls') }}"><i class="material-icons">payments</i><span>Liquidación Nómina y Costos</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.leaves*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.leaves') }}"><i class="material-icons">event_available</i><span>Licencias Remuneradas</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.disciplinary*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.disciplinary') }}"><i class="material-icons">gavel</i><span>Disciplinarios (Art. 115)</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.regulations*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.regulations') }}"><i class="material-icons">menu_book</i><span>Reglamento de Trabajo (RIT)</span></a></li>
+                        <li class="{{ $__r('backoffice.rrhh.simulator*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.simulator') }}"><i class="material-icons">calculate</i><span>Simulador Costos y SENA</span></a></li>
                     </ul>
                 </div>
             </li>
-            @php $__crmActive = $__r(['backoffice.survey.*', 'backoffice.subscription.*', 'backoffice.form.*', 'backoffice.typeform.*']); @endphp
-            <li class="bold {{ $__crmActive ? 'active' : '' }}">
+            @php $__teamActive = $__r(['backoffice.user.*', 'backoffice.position.*', 'backoffice.speciality.*', 'backoffice.gender.*']); @endphp
+            <li class="bold {{ $__teamActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">forum</i>
-                    <span class="menu-title">Encuestas y Contactos</span>
+                    <i class="material-icons">group</i>
+                    <span class="menu-title">Personal, Carnets y Cargos</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.survey.*') ? 'active' : '' }}"><a href="{{ route('backoffice.survey.index') }}"><i class="material-icons">assignment</i><span>Encuestas Inmobiliarias</span></a></li>
-                        <li class="{{ $__r('backoffice.subscription.*') ? 'active' : '' }}"><a href="{{ route('backoffice.subscription.index') }}"><i class="material-icons">mail_outline</i><span>Suscripciones / Boletín</span></a></li>
-                        <li class="{{ $__r('backoffice.form.*') ? 'active' : '' }}"><a href="{{ route('backoffice.form.index') }}"><i class="material-icons">storage</i><span>Formularios Web</span></a></li>
-                        <li class="{{ $__r('backoffice.typeform.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeform.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Formulario</span></a></li>
-                    </ul>
-                </div>
-            </li>
-
-            {{-- 7. PORTAL WEB, CONTENIDO Y MARKETING --}}
-            <li class="cmi-nav-header">7 · Portal Web y Marketing</li>
-            <li class="bold {{ $__r('backoffice.review.*') ? 'active' : '' }}">
-                <a class="waves-effect waves-green {{ $__r('backoffice.review.*') ? 'active' : '' }}" href="{{ route('backoffice.review.index') }}">
-                    <i class="material-icons">star_rate</i>
-                    <span class="menu-title">Reseñas y Testimonios</span>
-                </a>
-            </li>
-            @php $__banActive = $__r(['backoffice.popup_banner.*', 'backoffice.banner.*', 'backoffice.typebanner.*']); @endphp
-            <li class="bold {{ $__banActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">announcement</i>
-                    <span class="menu-title">Banners y Emergente</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente (Popup)</span></a></li>
-                        <li class="{{ $__r('backoffice.banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.banner.index') }}"><i class="material-icons">panorama</i><span>Banners Principales</span></a></li>
-                        <li class="{{ $__r('backoffice.typebanner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typebanner.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Banner</span></a></li>
-                    </ul>
-                </div>
-            </li>
-            @php $__postActive = $__r(['backoffice.post.*', 'backoffice.categorypost.*', 'backoffice.attributepost.*', 'backoffice.tagpost.*', 'backoffice.commentpost.*']); @endphp
-            <li class="bold {{ $__postActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">dvr</i>
-                    <span class="menu-title">Noticias y Blog SEO</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.post.*') ? 'active' : '' }}"><a href="{{ route('backoffice.post.index') }}"><i class="material-icons">subject</i><span>Noticias / Artículos</span></a></li>
-                        <li class="{{ $__r('backoffice.categorypost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.categorypost.index') }}"><i class="material-icons">chevron_right</i><span>Categorías</span></a></li>
-                        <li class="{{ $__r('backoffice.attributepost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.attributepost.index') }}"><i class="material-icons">chevron_right</i><span>Atributos</span></a></li>
-                        <li class="{{ $__r('backoffice.tagpost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.tagpost.index') }}"><i class="material-icons">chevron_right</i><span>Etiquetas</span></a></li>
-                        <li class="{{ $__r('backoffice.commentpost.*') ? 'active' : '' }}"><a href="{{ route('backoffice.commentpost.index') }}"><i class="material-icons">chevron_right</i><span>Comentarios</span></a></li>
-                    </ul>
-                </div>
-            </li>
-            @php $__kbActive = $__r(['backoffice.glossary.*', 'backoffice.typeglossary.*', 'backoffice.faq.*', 'backoffice.socialnetwork.*']); @endphp
-            <li class="bold {{ $__kbActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">import_contacts</i>
-                    <span class="menu-title">Glosario, FAQ y Redes</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.glossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.glossary.index') }}"><i class="material-icons">import_contacts</i><span>Glosario Inmobiliario</span></a></li>
-                        <li class="{{ $__r('backoffice.typeglossary.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeglossary.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Glosario</span></a></li>
-                        <li class="{{ $__r('backoffice.faq.*') ? 'active' : '' }}"><a href="{{ route('backoffice.faq.index') }}"><i class="material-icons">help_outline</i><span>Preguntas Frecuentes</span></a></li>
-                        <li class="{{ $__r('backoffice.socialnetwork.*') ? 'active' : '' }}"><a href="{{ route('backoffice.socialnetwork.index') }}"><i class="material-icons">share</i><span>Redes Sociales</span></a></li>
+                        <li class="{{ $__r(['backoffice.user.index', 'backoffice.user.create', 'backoffice.user.edit', 'backoffice.user.show']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Agentes</span></a></li>
+                        <li class="{{ $__r(['backoffice.user.carnets_studio', 'backoffice.user.carnets']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.carnets_studio') }}"><i class="material-icons">badge</i><span>Carnets Corporativos</span></a></li>
+                        <li class="{{ $__r('backoffice.position.*') ? 'active' : '' }}"><a href="{{ Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position') }}"><i class="material-icons">work</i><span>Cargos</span></a></li>
+                        <li class="{{ $__r('backoffice.speciality.*') ? 'active' : '' }}"><a href="{{ route('backoffice.speciality.index') }}"><i class="material-icons">school</i><span>Especialidades</span></a></li>
+                        <li class="{{ $__r('backoffice.gender.*') ? 'active' : '' }}"><a href="{{ route('backoffice.gender.index') }}"><i class="material-icons">wc</i><span>Géneros</span></a></li>
                     </ul>
                 </div>
             </li>
 
-            {{-- 8. ORGANIZACIÓN, EQUIPO Y SISTEMAS TI --}}
-            <li class="cmi-nav-header">8 · Organización y Sistemas TI</li>
+            {{-- 5. SISTEMAS --}}
+            <li class="cmi-nav-header">5 · Sistemas</li>
             @php $__sysActive = $__r('backoffice.sistemas.*'); @endphp
             <li class="bold {{ $__sysActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
@@ -405,34 +350,16 @@
                     </ul>
                 </div>
             </li>
-            @php $__orgActive = $__r(['backoffice.agency.*', 'backoffice.typeagency.*']); @endphp
-            <li class="bold {{ $__orgActive ? 'active' : '' }}">
+            @php $__secActive = $__r(['backoffice.role.*', 'backoffice.permission.*']); @endphp
+            <li class="bold {{ $__secActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">business</i>
-                    <span class="menu-title">Agencias / Inmobiliaria</span>
+                    <i class="material-icons">security</i>
+                    <span class="menu-title">Seguridad, Roles y Permisos</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r('backoffice.agency.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agency.index') }}"><i class="material-icons">store</i><span>Agencias (Nosotros)</span></a></li>
-                        <li class="{{ $__r('backoffice.typeagency.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeagency.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Agencia</span></a></li>
-                    </ul>
-                </div>
-            </li>
-            @php $__teamActive = $__r(['backoffice.user.*', 'backoffice.role.*', 'backoffice.permission.*', 'backoffice.position.*', 'backoffice.speciality.*', 'backoffice.gender.*']); @endphp
-            <li class="bold {{ $__teamActive ? 'active' : '' }}">
-                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
-                    <i class="material-icons">group</i>
-                    <span class="menu-title">Usuarios, Roles y Perfil</span>
-                </a>
-                <div class="collapsible-body">
-                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
-                        <li class="{{ $__r(['backoffice.user.index', 'backoffice.user.create', 'backoffice.user.edit', 'backoffice.user.show']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Agentes</span></a></li>
-                        <li class="{{ $__r(['backoffice.user.carnets_studio', 'backoffice.user.carnets']) ? 'active' : '' }}"><a href="{{ route('backoffice.user.carnets_studio') }}"><i class="material-icons">badge</i><span>Carnets Corporativos</span></a></li>
                         <li class="{{ $__r('backoffice.role.*') ? 'active' : '' }}"><a href="{{ route('backoffice.role.index') }}"><i class="material-icons">security</i><span>Roles</span></a></li>
                         <li class="{{ $__r('backoffice.permission.*') ? 'active' : '' }}"><a href="{{ route('backoffice.permission.index') }}"><i class="material-icons">verified_user</i><span>Permisos</span></a></li>
-                        <li class="{{ $__r('backoffice.position.*') ? 'active' : '' }}"><a href="{{ Route::has('backoffice.position.index') ? route('backoffice.position.index') : url('/administracion/position') }}"><i class="material-icons">work</i><span>Cargos</span></a></li>
-                        <li class="{{ $__r('backoffice.speciality.*') ? 'active' : '' }}"><a href="{{ route('backoffice.speciality.index') }}"><i class="material-icons">school</i><span>Especialidades</span></a></li>
-                        <li class="{{ $__r('backoffice.gender.*') ? 'active' : '' }}"><a href="{{ route('backoffice.gender.index') }}"><i class="material-icons">wc</i><span>Géneros</span></a></li>
                     </ul>
                 </div>
             </li>
@@ -440,7 +367,7 @@
             <li class="bold {{ $__geoActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">map</i>
-                    <span class="menu-title">Ubicaciones y Geografía</span>
+                    <span class="menu-title">Maestros y Geografía</span>
                 </a>
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
@@ -454,9 +381,9 @@
                 </div>
             </li>
             <li class="bold">
-                <a class="waves-effect waves-green" href="{{ url('/') }}" target="_blank">
-                    <i class="material-icons">public</i>
-                    <span class="menu-title">Abrir Sitio Web</span>
+                <a class="waves-effect waves-green" href="{{ route('backoffice.barcodes.regenerate') }}">
+                    <i class="material-icons">qr_code_scanner</i>
+                    <span class="menu-title">Regenerar Códigos Barras</span>
                 </a>
             </li>
             <li class="bold">
@@ -465,47 +392,52 @@
                     <span class="menu-title">Depurar Caché</span>
                 </a>
             </li>
+            <li class="bold">
+                <a class="waves-effect waves-green" href="{{ url('/') }}" target="_blank">
+                    <i class="material-icons">public</i>
+                    <span class="menu-title">Abrir Sitio Web</span>
+                </a>
+            </li>
 
         {{-- ==================== SECRETARIO ==================== --}}
         @elseif($__isSecretario)
-            <li class="cmi-nav-header is-first">Inicio</li>
+            <li class="cmi-nav-header is-first">1 · Gerencia</li>
             <li class="bold {{ $__r('backoffice.administracion.*') ? 'active' : '' }}"><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons">dashboard</i><span>Dashboard</span></a></li>
             <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agenda.index') }}"><i class="material-icons">event</i><span>Agenda de Visitas y Citas</span></a></li>
-            <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">inbox</i><span>Mis Notificaciones</span></a></li>
-            <li class="cmi-nav-header">Portafolio Inmobiliario</li>
-            <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Inmuebles</span></a></li>
-            <li class="bold {{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Clientes</span></a></li>
-            <li class="cmi-nav-header">Contabilidad y RRHH 2026</li>
-            <li class="bold {{ $__r('backoffice.contabilidad.*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.index') }}"><i class="material-icons">account_balance_wallet</i><span>Contabilidad (PUC)</span></a></li>
-            <li class="bold {{ $__r('backoffice.rrhh.*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">badge</i><span>Recursos Humanos 2026</span></a></li>
-            <li class="cmi-nav-header">Jurídica y Contratos</li>
             <li class="bold {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos</span></a></li>
             <li class="bold {{ $__r('backoffice.juridica.contrataciones.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">gavel</i><span>Contrataciones</span></a></li>
-            <li class="cmi-nav-header">Comunicación y Marketing</li>
+            <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">inbox</i><span>Mis Notificaciones</span></a></li>
+            <li class="cmi-nav-header">2 · Administración</li>
+            <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Inmuebles</span></a></li>
             <li class="bold {{ $__r('backoffice.review.*') ? 'active' : '' }}"><a href="{{ route('backoffice.review.index') }}"><i class="material-icons">star_rate</i><span>Reseñas y Testimonios</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
             <li class="bold {{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual Operativo 3D</span></a></li>
+            <li class="cmi-nav-header">3 · Contabilidad</li>
+            <li class="bold {{ $__r('backoffice.contabilidad.*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.index') }}"><i class="material-icons">account_balance_wallet</i><span>Contabilidad (PUC)</span></a></li>
+            <li class="cmi-nav-header">4 · Nómina</li>
+            <li class="bold {{ $__r('backoffice.rrhh.*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">badge</i><span>Nómina y RRHH 2026</span></a></li>
+            <li class="bold {{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Usuarios y Clientes</span></a></li>
 
         {{-- ==================== AGENTE ==================== --}}
         @elseif($__isAgente)
-            <li class="cmi-nav-header is-first">Mi Gestión Comercial</li>
+            <li class="cmi-nav-header is-first">1 · Gerencia</li>
             <li class="bold {{ $__r('backoffice.administracion.*') ? 'active' : '' }}"><a href="{{ route('backoffice.administracion.show') }}"><i class="material-icons">dashboard</i><span>Panel Principal</span></a></li>
             <li class="bold {{ $__r('backoffice.agenda.*') ? 'active' : '' }}"><a href="{{ route('backoffice.agenda.index') }}"><i class="material-icons">event</i><span>Agenda de Visitas y Citas</span></a></li>
-            <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Mis Inmuebles</span></a></li>
-            <li class="bold {{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Propietarios y Clientes</span></a></li>
-            <li class="cmi-nav-header">Contabilidad y RRHH 2026</li>
-            <li class="bold {{ $__r('backoffice.contabilidad.*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.index') }}"><i class="material-icons">account_balance_wallet</i><span>Contabilidad (PUC)</span></a></li>
-            <li class="bold {{ $__r('backoffice.rrhh.*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">badge</i><span>Recursos Humanos 2026</span></a></li>
-            <li class="cmi-nav-header">Jurídica y Contratos</li>
             <li class="bold {{ $__r('backoffice.juridica.documentos.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.documentos.index') }}"><i class="material-icons">description</i><span>Modelos Dinámicos</span></a></li>
             <li class="bold {{ $__r('backoffice.juridica.contrataciones.*') ? 'active' : '' }}"><a href="{{ route('backoffice.juridica.contrataciones.index') }}"><i class="material-icons">gavel</i><span>Contrataciones</span></a></li>
-            <li class="cmi-nav-header">Revistas 3D y Notificaciones</li>
+            <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i><span>Mis Notificaciones</span></a></li>
+            <li class="cmi-nav-header">2 · Administración</li>
+            <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Mis Inmuebles</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Arriendos</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Ventas</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank"><i class="material-icons">account_balance</i><span>Catálogo 3D Entidades</span></a></li>
-            <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i><span>Mis Notificaciones</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.manual.ingresar-inmueble') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Manual 3D Inmuebles</span></a></li>
+            <li class="cmi-nav-header">3 · Contabilidad</li>
+            <li class="bold {{ $__r('backoffice.contabilidad.*') ? 'active' : '' }}"><a href="{{ route('backoffice.contabilidad.index') }}"><i class="material-icons">account_balance_wallet</i><span>Contabilidad (PUC)</span></a></li>
+            <li class="cmi-nav-header">4 · Nómina</li>
+            <li class="bold {{ $__r('backoffice.rrhh.*') ? 'active' : '' }}"><a href="{{ route('backoffice.rrhh.index') }}"><i class="material-icons">badge</i><span>Nómina y RRHH 2026</span></a></li>
+            <li class="bold {{ $__r('backoffice.user.*') ? 'active' : '' }}"><a href="{{ route('backoffice.user.index') }}"><i class="material-icons">face</i><span>Propietarios y Clientes</span></a></li>
 
         {{-- ==================== OTROS ROLES ==================== --}}
         @else
@@ -591,37 +523,52 @@
         }
     });
 
-    // 2. Filtro instantáneo de módulos en el menú lateral
+    // 2. Filtro instantáneo de módulos y áreas (insensible a tildes)
     var input = document.getElementById('cmiSidebarFilter');
     if (!input || !nav) return;
 
+    function norm(str) {
+        return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
     input.addEventListener('input', function () {
-        var q = (this.value || '').toLowerCase().trim();
-        var topItems = nav.querySelectorAll(':scope > li');
+        var q = norm(this.value);
+        var topItems = Array.prototype.slice.call(nav.querySelectorAll(':scope > li'));
+        var currentHeader = null;
+        var currentHeaderNorm = '';
+        var headerVisibleMap = [];
+
         topItems.forEach(function (li) {
             if (li.classList.contains('cmi-side-filter-wrap') || li.classList.contains('cmi-mobile-drawer-head')) return;
             if (li.classList.contains('cmi-nav-header')) {
-                li.style.display = q === '' ? '' : 'none';
+                currentHeader = li;
+                currentHeaderNorm = norm(li.textContent);
+                headerVisibleMap.push({ el: li, show: q === '' });
                 return;
             }
+            var areaMatches = q !== '' && currentHeaderNorm.indexOf(q) !== -1;
             var body = li.querySelector('.collapsible-body');
+            var itemVisible = false;
+
             if (!body) {
-                var txt = (li.textContent || '').toLowerCase();
-                li.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+                var txt = norm(li.textContent);
+                itemVisible = !q || areaMatches || txt.indexOf(q) !== -1;
+                li.style.display = itemVisible ? '' : 'none';
             } else {
                 var subItems = body.querySelectorAll('li');
                 var anyMatch = false;
                 var hdrEl = li.querySelector('.collapsible-header');
-                var headerTxt = (hdrEl ? hdrEl.textContent : '').toLowerCase();
-                var headerMatches = q !== '' && headerTxt.indexOf(q) !== -1;
+                var headerTxt = norm(hdrEl ? hdrEl.textContent : '');
+                var headerMatches = q !== '' && (areaMatches || headerTxt.indexOf(q) !== -1);
 
                 subItems.forEach(function (sub) {
-                    var match = !q || headerMatches || (sub.textContent || '').toLowerCase().indexOf(q) !== -1;
+                    var match = !q || headerMatches || norm(sub.textContent).indexOf(q) !== -1;
                     sub.style.display = match ? '' : 'none';
                     if (match) anyMatch = true;
                 });
 
-                li.style.display = (!q || anyMatch) ? '' : 'none';
+                itemVisible = !q || anyMatch;
+                li.style.display = itemVisible ? '' : 'none';
                 if (q !== '' && anyMatch) {
                     li.classList.add('active');
                     body.style.display = 'block';
@@ -629,6 +576,14 @@
                     body.style.display = '';
                 }
             }
+
+            if (itemVisible && headerVisibleMap.length > 0) {
+                headerVisibleMap[headerVisibleMap.length - 1].show = true;
+            }
+        });
+
+        headerVisibleMap.forEach(function (entry) {
+            entry.el.style.display = entry.show ? '' : 'none';
         });
     });
 })();
