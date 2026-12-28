@@ -552,30 +552,24 @@
                         </table>
                     </div>
 
-                    {{-- Información Bancaria para Recaudos --}}
-                    <div class="cmi-ag-bank-box">
-                        <div class="cmi-ag-bank-head">
-                            <strong><i class="material-icons" style="font-size:18px;">account_balance</i> Información Bancaria Corporativa</strong>
-                            @if(!empty($agency->account_number))
-                                <button type="button" onclick="cmiCopyText('{{ addslashes((string) $agency->account_number) }}', this)" class="cmi-ag-btn is-mail" style="padding:5px 10px !important;font-size:0.72rem !important;">
-                                    <i class="material-icons" style="font-size:14px !important;">content_copy</i> Copiar Cuenta
-                                </button>
-                            @endif
+                    {{-- Cuentas Bancarias Corporativas (Múltiples con Predeterminada) --}}
+                    <div style="margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+                            <strong style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;color:#0f172a;">
+                                <i class="material-icons" style="font-size:20px;color:#15803d;">account_balance</i>
+                                Cuentas Bancarias Corporativas ({{ ($bankAccounts ?? collect())->count() }})
+                            </strong>
+                            <a href="{{ route('backoffice.agency.edit', $agency) }}#cmi-bank-accounts" class="cmi-ag-btn is-wa" style="padding:6px 12px !important;font-size:0.75rem !important;">
+                                <i class="material-icons" style="font-size:15px !important;">add_circle_outline</i> Gestionar Cuentas
+                            </a>
                         </div>
-                        <div class="cmi-form-grid cols-3" style="gap:10px;">
-                            <div>
-                                <small class="cmi-muted" style="display:block;font-weight:700;">Entidad Bancaria</small>
-                                <strong style="color:#0f172a;font-size:0.88rem;">{{ optional($agency->bank)->name ?: 'No registrada' }}</strong>
-                            </div>
-                            <div>
-                                <small class="cmi-muted" style="display:block;font-weight:700;">Tipo de Cuenta</small>
-                                <strong style="color:#0f172a;font-size:0.88rem;">{{ optional($agency->type_account_bank)->name ?: 'No definido' }}</strong>
-                            </div>
-                            <div>
-                                <small class="cmi-muted" style="display:block;font-weight:700;">Número de Cuenta</small>
-                                <code style="color:#1e3a8a;font-weight:800;font-size:0.9rem;">{{ $agency->account_number ?: 'Sin registrar' }}</code>
-                            </div>
-                        </div>
+
+                        @include('theme.backoffice.layouts.includes.bank-accounts-show-cards', [
+                            'bankAccounts' => $bankAccounts ?? collect(),
+                            'editUrl' => route('backoffice.agency.edit', $agency) . '#cmi-bank-accounts',
+                            'defaultRouteName' => 'backoffice.agency.bank_account_default',
+                            'ownerRouteParam' => $agency->id,
+                        ])
                     </div>
 
                     @if(!empty(trim(strip_tags((string) $agency->description))))

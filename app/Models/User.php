@@ -163,6 +163,16 @@ class User extends Authenticatable implements MustVerifyEmail
       return $this->hasMany(BankAccount::class);
     }
 */
+    public function bankAccounts()
+    {
+        return $this->hasMany(BankAccount::class, 'user_id', 'id');
+    }
+
+    public function defaultBankAccount()
+    {
+        return BankAccount::forOwner('user', (int) $this->id, $this)->first();
+    }
+
     public function appointments()
     {
       return $this->hasMany(Appointment::class);
@@ -270,7 +280,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function store($request)
     {
         $slug = self::generateUniqueSlug(trim($request->name . ' ' . $request->last_name));
-        $payload = $request->except(['_token', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo']);
+        $payload = $request->except(['_token', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo', 'bank_accounts', 'bank_accounts_default', 'bank_accounts_present']);
         $payload['slug'] = $slug;
         $payload['password'] = Hash::make($request->password);
         $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
@@ -312,7 +322,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function my_update($request)
     {
         $slug = self::generateUniqueSlug(trim($request->name . ' ' . $request->last_name), $this->id);
-        $payload = $request->except(['_token', '_method', 'password', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo']);
+        $payload = $request->except(['_token', '_method', 'password', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo', 'bank_accounts', 'bank_accounts_default', 'bank_accounts_present']);
         $payload['slug'] = $slug;
         $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
         if (array_key_exists('dob', $payload) && (empty($payload['dob']) || $payload['dob'] === '0000-00-00')) {

@@ -307,12 +307,31 @@
             </div>
         </div>
 
-        {{-- 4. Foto y Perfil Profesional --}}
+        {{-- 4. Cuentas Bancarias Múltiples --}}
+        <div id="cmi-bank-accounts" class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">account_balance</i>
+                <div>
+                    <h6>4. Cuentas Bancarias (Múltiples y Predeterminada)</h6>
+                    <p>Agrega una o varias cuentas bancarias, billeteras digitales o llaves Bre-B y define cuál será la predeterminada.</p>
+                </div>
+            </div>
+            @include('theme.backoffice.layouts.includes.bank-accounts-repeater', [
+                'repeaterId' => 'cmiUserCreateBankRepeater',
+                'bankAccounts' => $bankAccounts ?? collect(),
+                'banks' => $banks ?? collect(),
+                'type_accounts_banks' => $type_accounts_banks ?? collect(),
+                'defaultHolderName' => '',
+                'defaultHolderDocument' => '',
+            ])
+        </div>
+
+        {{-- 5. Foto y Perfil Profesional --}}
         <div class="cmi-form-section">
             <div class="cmi-form-section-head">
                 <i class="material-icons">photo_camera</i>
                 <div>
-                    <h6>4. Foto de Perfil y Frase / Biografía</h6>
+                    <h6>5. Foto de Perfil y Frase / Biografía</h6>
                     <p>Imagen visible en carnet, fichas de inmuebles y directorio de agentes.</p>
                 </div>
             </div>

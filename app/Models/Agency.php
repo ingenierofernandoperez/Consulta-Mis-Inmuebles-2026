@@ -117,11 +117,21 @@ class Agency extends Model
       return $this->belongsTo(User::class, 'contact_id', 'id');
     }
 
+    public function bankAccounts()
+    {
+        return $this->hasMany(BankAccount::class, 'agency_id', 'id');
+    }
+
+    public function defaultBankAccount()
+    {
+        return BankAccount::forOwner('agency', (int) $this->id, $this)->first();
+    }
+
     // ALMACENAMIENTO
 
     public function buildSafeAttributes($request): array
     {
-        $payload = $request->except(['_token', '_method', 'long_logo', 'short_logo', 'rut']);
+        $payload = $request->except(['_token', '_method', 'long_logo', 'short_logo', 'rut', 'bank_accounts', 'bank_accounts_default', 'bank_accounts_present']);
         $rawSlug = trim((string) ($payload['slug'] ?? ''));
         $payload['slug'] = $rawSlug !== '' ? Str::slug($rawSlug, '-') : Str::slug((string) ($payload['name'] ?? 'agencia'), '-');
         if (empty($payload['active'])) {

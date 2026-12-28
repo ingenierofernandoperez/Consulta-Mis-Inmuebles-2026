@@ -8,6 +8,7 @@ use App\Http\Requests\Agency\UpdateRequest;
 use App\Imports\AgencyImport;
 use App\Models\Agency;
 use App\Models\Bank;
+use App\Models\BankAccount;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
@@ -34,6 +35,7 @@ class AgencyController extends Controller
 
     protected function formLookups(?Agency $agency = null): array
     {
+        BankAccount::ensureSchemaReady();
         Bank::seedColombiaBanks(false);
 
         $countries = Country::where(function ($q) {
@@ -80,6 +82,9 @@ class AgencyController extends Controller
             'type_agencies' => TypeAgency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'type_accounts_banks' => $typeAccountsBanks,
+            'bankAccounts' => ($agency && $agency->exists)
+                ? BankAccount::forOwner('agency', (int) $agency->id, $agency)
+                : collect(),
         ];
     }
 
@@ -238,6 +243,16 @@ class AgencyController extends Controller
         $this->handleAgencyUploads($request, $created);
         $created->save();
 
+        if ($request->has('bank_accounts_present') || $request->has('bank_accounts')) {
+            BankAccount::syncForOwner(
+                'agency',
+                (int) $created->id,
+                (array) $request->input('bank_accounts', []),
+                $request->input('bank_accounts_default'),
+                $created
+            );
+        }
+
         return redirect()->route('backoffice.agency.show', $created);
     }
 
@@ -303,6 +318,7 @@ class AgencyController extends Controller
         return view('theme.backoffice.pages.agency.show', [
             'agency' => $record,
             'stats' => $stats,
+            'bankAccounts' => BankAccount::forOwner('agency', (int) $record->id, $record),
         ]);
     }
 
@@ -325,7 +341,34 @@ class AgencyController extends Controller
         $this->handleAgencyUploads($request, $agency);
         $agency->save();
 
+        if ($request->has('bank_accounts_present') || $request->has('bank_accounts')) {
+            BankAccount::syncForOwner(
+                'agency',
+                (int) $agency->id,
+                (array) $request->input('bank_accounts', []),
+                $request->input('bank_accounts_default'),
+                $agency
+            );
+        }
+
         return redirect()->route('backoffice.agency.show', $agency);
+    }
+
+    public function setDefaultBankAccount(Request $request, $agency, $account)
+    {
+        $record = ($agency instanceof Agency)
+            ? $agency
+            : Agency::withTrashed()->findOrFail((int) $agency);
+
+        $this->authorize('update', $record);
+
+        $updated = BankAccount::markAsDefault('agency', (int) $record->id, (int) $account, $record);
+        if ($updated) {
+            alert('Éxito', 'Cuenta bancaria predeterminada actualizada correctamente.', 'success');
+        } else {
+            alert('Aviso', 'No se encontró la cuenta bancaria seleccionada.', 'warning');
+        }
+        return redirect()->route('backoffice.agency.show', $record->id);
     }
 
     public function destroy(Request $request, $agency)

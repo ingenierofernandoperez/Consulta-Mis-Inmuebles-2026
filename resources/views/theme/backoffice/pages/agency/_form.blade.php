@@ -481,48 +481,25 @@
         </div>
     </div>
 
-    {{-- SECCIÓN 4: INFORMACIÓN BANCARIA PARA RECAUDOS --}}
-    <div class="card cmi-agf-card">
+    {{-- SECCIÓN 4: CUENTAS BANCARIAS MÚLTIPLES PARA RECAUDOS --}}
+    <div id="cmi-bank-accounts" class="card cmi-agf-card">
         <div class="card-content">
             <div class="cmi-form-section-head">
                 <i class="material-icons">account_balance</i>
                 <div>
-                    <h6>4. Información Bancaria Corporativa</h6>
-                    <p>Cuenta oficial de la inmobiliaria para pagos, transferencias, recibos de caja y contratos.</p>
+                    <h6>4. Cuentas Bancarias Corporativas (Múltiples)</h6>
+                    <p>Registra una o varias cuentas (bancos tradicionales, Nequi, Daviplata, Bre-B) y elige la cuenta predeterminada.</p>
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col s12 m4 cmi-agf-field">
-                    <label for="bank_id" class="cmi-agf-label">Entidad Bancaria</label>
-                    <select id="bank_id" name="bank_id" class="cmi-agf-select browser-default">
-                        <option value="">-- Seleccionar banco --</option>
-                        @foreach(($banks ?? []) as $bk)
-                            <option value="{{ $bk->id }}" {{ (string) old('bank_id', $ag->bank_id) === (string) $bk->id ? 'selected' : '' }}>{{ $bk->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('bank_id')<span class="cmi-agf-err">{{ $message }}</span>@enderror
-                </div>
-
-                <div class="col s12 m4 cmi-agf-field">
-                    <label for="type_account_bank_id" class="cmi-agf-label">Tipo de Cuenta</label>
-                    <select id="type_account_bank_id" name="type_account_bank_id" class="cmi-agf-select browser-default">
-                        <option value="">-- Seleccionar tipo --</option>
-                        @foreach(($type_accounts_banks ?? []) as $tab)
-                            <option value="{{ $tab->id }}" {{ (string) old('type_account_bank_id', $ag->type_account_bank_id) === (string) $tab->id ? 'selected' : '' }}>{{ $tab->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('type_account_bank_id')<span class="cmi-agf-err">{{ $message }}</span>@enderror
-                </div>
-
-                <div class="col s12 m4 cmi-agf-field">
-                    <label for="account_number" class="cmi-agf-label">Número de Cuenta</label>
-                    <input id="account_number" type="text" name="account_number" class="cmi-agf-input browser-default"
-                           value="{{ old('account_number', $ag->account_number) }}" placeholder="Ej. 067-000123-45">
-                    <span class="cmi-agf-help">Acepta cualquier longitud y formato de bancos de Colombia.</span>
-                    @error('account_number')<span class="cmi-agf-err">{{ $message }}</span>@enderror
-                </div>
-            </div>
+            @include('theme.backoffice.layouts.includes.bank-accounts-repeater', [
+                'repeaterId' => 'cmiAgencyBankRepeater',
+                'bankAccounts' => $bankAccounts ?? collect(),
+                'banks' => $banks ?? collect(),
+                'type_accounts_banks' => $type_accounts_banks ?? collect(),
+                'defaultHolderName' => $ag->name ?: '',
+                'defaultHolderDocument' => $ag->nit ?: '',
+            ])
         </div>
     </div>
 

@@ -743,6 +743,31 @@
                 </div>
             </div>
 
+            {{-- Cuentas Bancarias Múltiples del Usuario --}}
+            <div class="card">
+                <div class="card-content">
+                    <div class="cmi-form-section-head" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <i class="material-icons">account_balance</i>
+                            <div>
+                                <h6>Cuentas Bancarias Registradas ({{ ($bankAccounts ?? collect())->count() }})</h6>
+                                <p>Cuentas de abono, transferencia o billeteras digitales vinculadas a este usuario.</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('backoffice.user.edit', $user) }}#cmi-bank-accounts" class="cmi-ua-btn is-view" style="padding:7px 12px !important;">
+                            <i class="material-icons">add_circle_outline</i> Gestionar Cuentas
+                        </a>
+                    </div>
+
+                    @include('theme.backoffice.layouts.includes.bank-accounts-show-cards', [
+                        'bankAccounts' => $bankAccounts ?? collect(),
+                        'editUrl' => route('backoffice.user.edit', $user) . '#cmi-bank-accounts',
+                        'defaultRouteName' => 'backoffice.user.bank_account_default',
+                        'ownerRouteParam' => $user->slug ?: $user->id,
+                    ])
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-content">
                     <div class="cmi-form-section-head">

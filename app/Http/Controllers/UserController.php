@@ -11,6 +11,7 @@ use App\Imports\UserImport;
 use App\Mail\AlertaUsuarioEliminado;
 use App\Mail\AlertaUsuarioRestaurado;
 use App\Models\Bank;
+use App\Models\BankAccount;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;
@@ -203,6 +204,7 @@ class UserController extends Controller
             ? Neighborhood::where('city_code', old('city_id'))->orderBy('neighborhood_name', 'ASC')->get()
             : collect();
 
+        BankAccount::ensureSchemaReady();
         $nextSeq = ((int) User::withTrashed()->max('id')) + 1;
         $suggestedCode = 'CMI-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
 
@@ -223,6 +225,7 @@ class UserController extends Controller
             'banks' => (function () { Bank::seedColombiaBanks(false); return Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(); })(),
             'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'bank_accounts' => collect(),
+            'bankAccounts' => collect(),
             'type_accounts_banks' => DB::table('type_accounts_banks')
                 ->select('id', 'name')
                 ->where('active', 'Si')
@@ -235,6 +238,16 @@ class UserController extends Controller
     {
         $created = $user->store($request);
         $this->syncUserAssetsAndMetadata($created, $request, true);
+
+        if ($request->has('bank_accounts_present') || $request->has('bank_accounts')) {
+            BankAccount::syncForOwner(
+                'user',
+                (int) $created->id,
+                (array) $request->input('bank_accounts', []),
+                $request->input('bank_accounts_default'),
+                $created
+            );
+        }
 
         try {
             if (config('mail.default') && config('mail.default') !== 'array') {
@@ -295,6 +308,7 @@ class UserController extends Controller
             'propertiesCount' => $propertiesCount,
             'activePropertiesCount' => $activePropertiesCount,
             'userActivity' => $userActivity,
+            'bankAccounts' => BankAccount::forOwner('user', (int) $loadedUser->id, $loadedUser),
             'roles' => Role::orderBy('name', 'ASC')->get(),
             'positions' => Auth::user()->visible_positions(),
         ]);
@@ -322,16 +336,18 @@ class UserController extends Controller
             ? Neighborhood::where('city_code', $selectedCity)->orderBy('neighborhood_name', 'ASC')->get()
             : ($user->neighborhood_id ? Neighborhood::where('id', $user->neighborhood_id)->get() : collect());
 
-        $bankAccounts = collect();
+        BankAccount::ensureSchemaReady();
+        $bankAccounts = BankAccount::forOwner('user', (int) $user->id, $user);
+        $typeAccountsBanks = collect();
         try {
-            $bankAccounts = DB::table('bank_accounts')
-                ->where('user_id', $user->id)
-                ->where('active', 'Si')
-                ->orderBy('default_account', 'DESC')
+            $typeAccountsBanks = DB::table('type_accounts_banks')
+                ->select('id', 'name')
+                ->where(function ($q) {
+                    $q->where('active', 'Si')->orWhereNull('active');
+                })
+                ->orderBy('name', 'ASC')
                 ->get();
-        } catch (\Throwable $e) {
-            $bankAccounts = collect();
-        }
+        } catch (\Throwable $e) {}
 
         Position::ensureSchemaReady();
         $user->load('positions:id');
@@ -349,6 +365,8 @@ class UserController extends Controller
             'banks' => (function () { Bank::seedColombiaBanks(false); return Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(); })(),
             'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'bank_accounts' => $bankAccounts,
+            'bankAccounts' => $bankAccounts,
+            'type_accounts_banks' => $typeAccountsBanks,
         ]);
     }
 
@@ -356,6 +374,29 @@ class UserController extends Controller
     {
         $user->my_update($request);
         $this->syncUserAssetsAndMetadata($user, $request, false);
+
+        if ($request->has('bank_accounts_present') || $request->has('bank_accounts')) {
+            BankAccount::syncForOwner(
+                'user',
+                (int) $user->id,
+                (array) $request->input('bank_accounts', []),
+                $request->input('bank_accounts_default'),
+                $user
+            );
+        }
+
+        return redirect()->route('backoffice.user.show', $user);
+    }
+
+    public function setDefaultBankAccount(Request $request, User $user, $account)
+    {
+        $this->authorize('update', $user);
+        $updated = BankAccount::markAsDefault('user', (int) $user->id, (int) $account, $user);
+        if ($updated) {
+            alert('Éxito', 'Cuenta bancaria predeterminada del usuario actualizada.', 'success');
+        } else {
+            alert('Aviso', 'No se encontró la cuenta bancaria seleccionada.', 'warning');
+        }
         return redirect()->route('backoffice.user.show', $user);
     }
 

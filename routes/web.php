@@ -470,6 +470,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::put('user/{user}/restore', [UserController::class, 'restore'])->name('user.restore');
     Route::get('user/{user}/carnet', [UserController::class, 'generatePdf'])->name('user.carnet');
     Route::get('user/{user}/assign_role', [UserController::class, 'assign_role'])->name('user.assign_role');
+    Route::post('user/{user}/bank-account/{account}/default', [UserController::class, 'setDefaultBankAccount'])->name('user.bank_account_default');
     Route::post('user/{user}/role_assignment', [UserController::class, 'role_assignment'])->name('user.role_assignment');
     Route::get('user/{user}/assign_permission', [UserController::class, 'assign_permission'])->name('user.assign_permission');
     Route::post('user/{user}/permission_assignment', [UserController::class, 'permission_assignment'])->name('user.permission_assignment');
@@ -499,6 +500,7 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('agency/create', [AgencyController::class, 'create'])->name('agency.create');
     Route::get('agency/{agency}/edit', [AgencyController::class, 'edit'])->name('agency.edit');
     Route::get('agency/{agency}/show', [AgencyController::class, 'show'])->name('agency.show');
+    Route::post('agency/{agency}/bank-account/{account}/default', [AgencyController::class, 'setDefaultBankAccount'])->name('agency.bank_account_default');
     Route::delete('agency/{agency}/destroy', [AgencyController::class, 'destroy'])->name('agency.destroy');
     Route::get('states/{country_id}', [AgencyController::class, 'states'])->name('agency.states');
     Route::get('cities/{state_id}', [AgencyController::class, 'cities'])->name('agency.cities');

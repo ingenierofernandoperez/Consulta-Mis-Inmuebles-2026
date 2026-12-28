@@ -186,16 +186,6 @@
                 </div>
 
                 <div class="cmi-field">
-                    <label class="cmi-lbl" for="bank_account_id">Cuenta Bancaria</label>
-                    <select id="bank_account_id" name="bank_account_id" class="cmi-select select2 browser-default">
-                        <option value="">Opcional...</option>
-                        @foreach($bank_accounts as $ba)
-                            <option value="{{ $ba->id }}" {{ old('bank_account_id', $user->bank_account_id) == $ba->id ? 'selected' : '' }}>{{ $ba->bank_account_number }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="cmi-field">
                     <label class="cmi-lbl">¿Activo? <span class="req">*</span></label>
                     <div class="cmi-radio-row">
                         <label><input type="radio" class="with-gap" name="active" value="Si" {{ old('active', $user->active ?: 'Si') === 'Si' ? 'checked' : '' }}><span>Sí</span></label>
@@ -305,7 +295,7 @@
 
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="stripe">Placa (-)</label>
-                    <input id="stripe" type="text" name="stripe" class="cmi-input browser-default" value="{{ old('stripe', $user->stripe) }}">
+                    <input id="stripe" type="text" name="stripe" class="cmi-input browser-default" value="{{ old('stripe', $user->getAttributes()['stripe'] ?? '') }}">
                 </div>
 
                 <div class="cmi-field">
@@ -320,12 +310,31 @@
             </div>
         </div>
 
-        {{-- 3. Contraseña Opcional, Foto y Biografía --}}
+        {{-- 3. Cuentas Bancarias Múltiples --}}
+        <div id="cmi-bank-accounts" class="cmi-form-section">
+            <div class="cmi-form-section-head">
+                <i class="material-icons">account_balance</i>
+                <div>
+                    <h6>3. Cuentas Bancarias (Múltiples y Predeterminada)</h6>
+                    <p>Registra todas las cuentas bancarias o billeteras del usuario y marca la cuenta predeterminada para pagos y liquidaciones.</p>
+                </div>
+            </div>
+            @include('theme.backoffice.layouts.includes.bank-accounts-repeater', [
+                'repeaterId' => 'cmiUserEditBankRepeater',
+                'bankAccounts' => $bankAccounts ?? collect(),
+                'banks' => $banks ?? collect(),
+                'type_accounts_banks' => $type_accounts_banks ?? collect(),
+                'defaultHolderName' => $user->fullname ?: trim($user->name . ' ' . $user->last_name),
+                'defaultHolderDocument' => $user->document ?: '',
+            ])
+        </div>
+
+        {{-- 4. Contraseña Opcional, Foto y Biografía --}}
         <div class="cmi-form-section">
             <div class="cmi-form-section-head">
                 <i class="material-icons">lock_open</i>
                 <div>
-                    <h6>3. Foto, Biografía y Cambio de Contraseña (Opcional)</h6>
+                    <h6>4. Foto, Biografía y Cambio de Contraseña (Opcional)</h6>
                     <p>Deja los campos de contraseña vacíos si deseas conservar la clave actual.</p>
                 </div>
             </div>
