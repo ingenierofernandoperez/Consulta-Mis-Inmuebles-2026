@@ -1,8 +1,5 @@
 @php
-    $__isManager = auth()->check() && auth()->user()->has_any_role([
-        config('app.administrador_role'),
-        config('app.secretario_role'),
-    ]);
+    $__isManager = auth()->check() && \App\Services\AccessMatrixService::canPerformAction(auth()->user(), 'crm_pqrsf', 'create');
     $__dashNotifs = $dashboardNotifications ?? collect();
     $__dashUnread = $unreadNotificationsCount ?? 0;
     $__dashStats = $notificationAdminStats ?? ['total' => 0, 'active' => 0, 'deliveries' => 0, 'read' => 0, 'read_rate' => 0];

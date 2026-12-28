@@ -378,6 +378,7 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
     Route::resource('payment', \App\Http\Controllers\PaymentController::class);
 // ADMINISTRACION
     Route::get('administracion', [AdminController::class, 'show'])->name('administracion.show');
+    Route::get('administracion/reporte-gestion-csv', [AdminController::class, 'exportManagementReportCsv'])->name('administracion.management_report_csv');
 
 // JURÍDICA — DOCUMENTOS (MODELOS DINÁMICOS) Y CONTRATACIONES
     Route::prefix('juridica')->as('juridica.')->group(function () {

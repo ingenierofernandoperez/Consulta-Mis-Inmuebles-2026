@@ -3,21 +3,10 @@
     $__dropItems = collect();
     $__dropCanManage = false;
     if (auth()->check()) {
-        $__dropCanManage = auth()->user()->has_any_role([
-            config('app.administrador_role'),
-            config('app.secretario_role'),
-        ]);
+        $__dropCanManage = \App\Services\AccessMatrixService::canPerformAction(auth()->user(), 'crm_pqrsf', 'create');
         if (\App\Models\SystemNotification::tablesReady()) {
             $__dropUnread = \App\Models\SystemNotification::unreadCountForUser(auth()->user());
-            $__dropItems = \App\Models\SystemNotificationRecipient::with('notification')
-                ->where('user_id', auth()->id())
-                ->whereHas('notification', function ($q) {
-                    $q->published();
-                })
-                ->orderBy('is_read', 'ASC')
-                ->orderBy('created_at', 'DESC')
-                ->take(5)
-                ->get();
+            $__dropItems = \App\Models\SystemNotification::forUserDropdown(auth()->user(), 5);
         }
     }
 @endphp

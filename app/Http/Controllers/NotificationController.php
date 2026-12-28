@@ -26,10 +26,7 @@ class NotificationController extends Controller
         if (!$user) {
             return false;
         }
-        return $user->has_any_role([
-            config('app.administrador_role'),
-            config('app.secretario_role'),
-        ]);
+        return \App\Services\AccessMatrixService::canPerformAction($user, 'crm_pqrsf', 'create');
     }
 
     protected function authorizeManager(): void
@@ -60,15 +57,18 @@ class NotificationController extends Controller
             ]);
         }
 
-        $notifications = SystemNotification::with(['sender'])
+        $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors(Auth::user());
+        $notifQuery = SystemNotification::with(['sender'])
             ->withCount([
                 'recipients',
                 'recipients as read_recipients_count' => function ($q) {
                     $q->where('is_read', true);
                 },
-            ])
-            ->orderBy('created_at', 'DESC')
-            ->get();
+            ]);
+        if (!$canSeeErrors) {
+            $notifQuery->excludingSystemErrors();
+        }
+        $notifications = $notifQuery->orderBy('created_at', 'DESC')->get();
 
         $totalDeliveries = (int) $notifications->sum('recipients_count');
         $totalRead = (int) $notifications->sum('read_recipients_count');
@@ -105,11 +105,15 @@ class NotificationController extends Controller
 
         if ($tablesReady) {
             SystemNotification::syncForUser($user);
+            $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors($user);
 
             $items = SystemNotificationRecipient::with(['notification.sender'])
                 ->where('user_id', $user->id)
-                ->whereHas('notification', function ($q) {
+                ->whereHas('notification', function ($q) use ($canSeeErrors) {
                     $q->published();
+                    if (!$canSeeErrors) {
+                        $q->excludingSystemErrors();
+                    }
                 })
                 ->orderBy('is_read', 'ASC')
                 ->orderBy('created_at', 'DESC')
@@ -207,6 +211,10 @@ class NotificationController extends Controller
             ->findOrFail($id);
 
         $user = Auth::user();
+        if ($notification->isSystemError() && !\App\Services\AccessMatrixService::canViewSystemErrors($user)) {
+            abort(403, 'Las alertas técnicas de errores de sistemas solo están disponibles para Ingenieros de Sistemas, Administradores y Gerentes.');
+        }
+
         $canManage = $this->canManageNotifications($user);
         $myRecipient = $notification->recipients->firstWhere('user_id', $user->id);
 

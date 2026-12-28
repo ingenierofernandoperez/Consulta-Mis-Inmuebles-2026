@@ -469,6 +469,35 @@
         }
         @media (max-width: 992px) {
             .cmi-agents-grid { grid-template-columns: 1fr; }
+            .cmi-role-tables-grid { grid-template-columns: 1fr !important; }
+        }
+        .cmi-radar-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 1280px) {
+            .cmi-radar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .cmi-radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .cmi-radar-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 13px 14px;
+            text-decoration: none !important;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .cmi-radar-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, .08);
         }
         .cmi-agent-card {
             display: flex;
@@ -492,55 +521,100 @@
 
 @section('content')
 @php
-    $isAdmin = auth()->check() && auth()->user()->has_role(config('app.administrador_role'));
-    $isManager = auth()->check() && auth()->user()->has_any_role([config('app.administrador_role'), config('app.secretario_role')]);
+    $dash = $roleDashboard ?? [];
+    $dashMode = $dash['dashboard_mode'] ?? 'executive';
+    $isExecutive = ($dashMode === 'executive');
+    $isSistemas = ($dashMode === 'sistemas');
+    $isAdmin = $isExecutive;
     $loggedUser = $userLogued ?? auth()->user();
-    $userRoleNames = $loggedUser && $loggedUser->roles ? $loggedUser->roles->pluck('name')->implode(', ') : 'Usuario';
+    $hero = $dash['hero'] ?? [];
+    $heroActions = $hero['actions'] ?? [];
+    $heroGrad = $hero['gradient'] ?? 'linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1b4332 100%)';
+    $activeRoleDisplay = $dash['role_name'] ?? (($loggedUser && $loggedUser->roles) ? $loggedUser->roles->pluck('name')->implode(', ') : 'Usuario');
 @endphp
 
 <div class="cmi-dashboard">
-    <!-- BANNER DE BIENVENIDA Y ACCIONES RÁPIDAS -->
-    <div class="cmi-hero-banner">
+    <!-- BANNER DE BIENVENIDA Y ACCIONES RÁPIDAS ESPECÍFICAS DEL ROL -->
+    <div class="cmi-hero-banner" style="background: {{ $heroGrad }};">
         <div>
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);color:#fef08a;font-size:11px;font-weight:800;letter-spacing:.03em;margin-bottom:8px;">
+                <i class="material-icons" style="font-size:14px;">{{ $dash['role_icon'] ?? 'dashboard' }}</i>
+                {{ $hero['badge'] ?? $activeRoleDisplay }}
+            </div>
             <h4 class="cmi-hero-title">
                 Bienvenid{{ ($loggedUser && (int) $loggedUser->gender_id === 1) ? 'a' : 'o' }}, {{ optional($loggedUser)->fullname ?: optional($loggedUser)->name }}
             </h4>
             <p class="cmi-hero-sub">
-                {{ optional($cmi)->name ?: 'Consulta Mis Inmuebles S.A.S.' }} · Rol: <strong>{{ $userRoleNames }}</strong> · {{ \Carbon\Carbon::now()->translatedFormat('l, d \d\e F \d\e Y') }}
+                {{ optional($cmi)->name ?: 'Consulta Mis Inmuebles S.A.S.' }} · Rol activo: <strong>{{ $activeRoleDisplay }}</strong> · {{ \Carbon\Carbon::now()->translatedFormat('l, d \d\e F \d\e Y') }}
             </p>
+            @if(!empty($hero['subtitle']))
+                <p style="margin:6px 0 0;font-size:12.4px;color:rgba(255,255,255,.82);max-width:740px;">{{ $hero['subtitle'] }}</p>
+            @endif
         </div>
         <div class="cmi-hero-actions">
-            <a href="{{ route('backoffice.agenda.index') }}" class="cmi-hero-btn cmi-hero-btn-primary">
-                <i class="material-icons">event</i> Agenda / Calendario
-            </a>
-            @if($isManager)
-                <a href="{{ route('backoffice.notification.create') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
-                    <i class="material-icons">add_alert</i> Nueva Notificación
+            @foreach($heroActions as $__act)
+                <a href="{{ $__act['url'] ?? '#' }}"
+                   @if(!empty($__act['target'])) target="{{ $__act['target'] }}" rel="noopener" @endif
+                   class="cmi-hero-btn {{ !empty($__act['primary']) ? 'cmi-hero-btn-primary' : 'cmi-hero-btn-ghost' }}">
+                    <i class="material-icons">{{ $__act['icon'] ?? 'arrow_forward' }}</i> {{ $__act['label'] ?? '' }}
                 </a>
-                <a href="{{ route('backoffice.notification.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
-                    <i class="material-icons">notifications</i> Notificaciones
-                </a>
-            @else
-                <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
-                    <i class="material-icons">inbox</i> Mis Notificaciones
-                </a>
-            @endif
-            <a href="{{ route('backoffice.property.index') }}" class="cmi-hero-btn cmi-hero-btn-ghost">
-                <i class="material-icons">domain</i> Inmuebles
-            </a>
+            @endforeach
             <a href="{{ url('/') }}" target="_blank" class="cmi-hero-btn cmi-hero-btn-ghost">
                 <i class="material-icons">public</i> Sitio Web
             </a>
         </div>
     </div>
 
-    <!-- CENTRO DE NOTIFICACIONES EN EL DASHBOARD (PARA TODOS LOS ROLES) -->
-    @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+    {{-- BARRA DE FILTROS POR PERÍODO Y AVISO DE PRIVACIDAD --}}
+    @include('theme.backoffice.pages.administracion.partials.period-filter-bar')
 
-    <!-- AGENDA DE VISITAS Y CITAS PRÓXIMAS EN EL DASHBOARD -->
-    @include('theme.backoffice.pages.administracion.partials.appointments-widget')
+    @if($isExecutive)
+        {{-- RADAR EJECUTIVO DE LAS 5 ÁREAS (EXCLUSIVO GERENCIA Y ADMINISTRACIÓN) --}}
+        @if(!empty($dash['executive_radar']))
+            <div class="cmi-radar-grid">
+                @foreach($dash['executive_radar'] as $__rad)
+                    <a href="{{ $__rad['url'] ?? '#' }}" class="cmi-radar-card" style="border-top:3px solid {{ $__rad['color'] ?? '#15803d' }};">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <span style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;">{{ $__rad['label'] }}</span>
+                            <span style="width:28px;height:28px;border-radius:8px;background:{{ $__rad['bg'] }};color:{{ $__rad['color'] }};display:inline-flex;align-items:center;justify-content:center;">
+                                <i class="material-icons" style="font-size:16px;">{{ $__rad['icon'] }}</i>
+                            </span>
+                        </div>
+                        <div style="font-size:21px;font-weight:900;color:#0f172a;line-height:1.1;">{{ $__rad['value'] }}</div>
+                        <div style="font-size:11px;color:#64748b;">{{ $__rad['sub'] }}</div>
+                    </a>
+                @endforeach
+            </div>
+        @endif
 
-    @if($isAdmin)
+        {{-- REPORTE GERENCIAL DE GESTIÓN CONSOLIDADA DE TODOS LOS USUARIOS (CON FILTROS DE PERÍODOS) --}}
+        @include('theme.backoffice.pages.administracion.partials.executive-management-report')
+
+        {{-- MONITOR DE ERRORES DE SISTEMAS (EXCLUSIVO SISTEMAS TI, ADMINISTRADORES Y GERENTES) --}}
+        @include('theme.backoffice.pages.administracion.partials.system-errors-widget')
+
+        {{-- CENTRO DE COMUNICADOS Y NOTIFICACIONES --}}
+        @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+
+        {{-- AGENDA DE VISITAS Y GOOGLE CALENDAR --}}
+        @include('theme.backoffice.pages.administracion.partials.appointments-widget')
+    @elseif($isSistemas)
+        {{-- DASHBOARD DEDICADO INGENIERÍA DE SISTEMAS / TI --}}
+        @include('theme.backoffice.pages.administracion.partials.system-errors-widget')
+        @include('theme.backoffice.pages.administracion.partials.role-specialized-dashboard')
+        @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+    @else
+        {{-- DASHBOARD ESPECÍFICO DEL ROL (SIN ERRORES DE SISTEMAS) --}}
+        @include('theme.backoffice.pages.administracion.partials.role-specialized-dashboard')
+
+        @if(!empty($dash['show_appointments']))
+            @include('theme.backoffice.pages.administracion.partials.appointments-widget')
+        @endif
+
+        @include('theme.backoffice.pages.administracion.partials.notifications-widget')
+    @endif
+
+    @if($isExecutive)
         <!-- 1. RESUMEN INMOBILIARIO Y OPERATIVO -->
         <div class="cmi-section-heading">
             <h5><i class="material-icons">location_city</i> Resumen Inmobiliario y Operativo</h5>
@@ -1016,58 +1090,20 @@
                 </div>
             </div>
         @endif
-    @else
-        <!-- PANEL PARA OTROS ROLES (Secretario, Agente, Cliente, Propietario, Visitante, etc.) -->
-        <div class="cmi-kpi-grid-4">
-            <a href="{{ route('backoffice.notification.inbox') }}" class="cmi-kpi-card" style="text-decoration: none;">
-                <div>
-                    <div class="cmi-kpi-val cmi-notif-unread-badge" style="color: #ef6c00;">{{ $unreadNotificationsCount ?? 0 }}</div>
-                    <div class="cmi-kpi-lbl">Notificaciones Pendientes</div>
-                    <div class="cmi-kpi-sub">Ir a mi bandeja</div>
-                </div>
-                <div class="cmi-kpi-icon" style="background: #fff3e0; color: #ef6c00;">
-                    <i class="material-icons">mail_outline</i>
-                </div>
-            </a>
-            <a href="{{ route('backoffice.property.index') }}" class="cmi-kpi-card" style="text-decoration: none;">
-                <div>
-                    <div class="cmi-kpi-val" style="color: #2e7d32;">{{ number_format($totalActiveProperties ?? 0) }}</div>
-                    <div class="cmi-kpi-lbl">Inmuebles Activos</div>
-                    <div class="cmi-kpi-sub">Gestionar inmuebles</div>
-                </div>
-                <div class="cmi-kpi-icon" style="background: #e8f5e9; color: #2e7d32;">
-                    <i class="material-icons">domain</i>
-                </div>
-            </a>
-            <a href="{{ route('backoffice.user.profile') }}" class="cmi-kpi-card" style="text-decoration: none;">
-                <div>
-                    <div class="cmi-kpi-val" style="color: #1565c0;"><i class="material-icons" style="font-size: 28px;">person</i></div>
-                    <div class="cmi-kpi-lbl">Mi Perfil</div>
-                    <div class="cmi-kpi-sub">Ver o actualizar datos</div>
-                </div>
-                <div class="cmi-kpi-icon" style="background: #e3f2fd; color: #1565c0;">
-                    <i class="material-icons">contact_mail</i>
-                </div>
-            </a>
-            @if($isManager)
-                <a href="{{ route('backoffice.notification.index') }}" class="cmi-kpi-card" style="text-decoration: none;">
-                    <div>
-                        <div class="cmi-kpi-val" style="color: #6d28d9;">{{ $notificationAdminStats['active'] ?? 0 }}</div>
-                        <div class="cmi-kpi-lbl">Gestionar Comunicados</div>
-                        <div class="cmi-kpi-sub">Crear o auditar lecturas</div>
-                    </div>
-                    <div class="cmi-kpi-icon" style="background: #ede9fe; color: #6d28d9;">
-                        <i class="material-icons">announcement</i>
-                    </div>
-                </a>
-            @endif
-        </div>
     @endif
 </div>
 @endsection
 
 @section('foot')
+    @php
+        $__rdFoot = $roleDashboard ?? [];
+        $__rdFootChart = $__rdFoot['chart'] ?? null;
+        $__rdNeedPropCharts = !empty($__rdFoot['show_property_charts']);
+        $__rdNeedGa4 = !empty($__rdFoot['show_ga4']);
+        $__rdIsExec = (($__rdFoot['dashboard_mode'] ?? 'executive') === 'executive');
+    @endphp
     <script type="text/javascript" src="{{ asset('assets/backoffice/vendors/chartjs/chart.min.js') }}"></script>
+    @if($__rdIsExec)
     <script type="text/javascript" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
     <script type="text/javascript" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
@@ -1076,6 +1112,7 @@
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
     <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+    @endif
 
     <script>
         $(document).ready(function () {
@@ -1110,14 +1147,47 @@
                 });
             });
 
-            @if($isAdmin)
-            // === GRÁFICAS CHART.JS ===
+            @if(!empty($__rdFootChart))
+            // === GRÁFICA DEDICADA DEL ROL (CONTADOR / ABOGADO) ===
+            var roleChartCfg = @json($__rdFootChart);
+            if (document.getElementById('roleCustomChart') && roleChartCfg) {
+                var rCtx = document.getElementById('roleCustomChart').getContext('2d');
+                var isDoughnut = roleChartCfg.type === 'doughnut';
+                new Chart(rCtx, {
+                    type: isDoughnut ? 'doughnut' : 'bar',
+                    data: {
+                        labels: roleChartCfg.labels || [],
+                        datasets: [{
+                            label: roleChartCfg.title || 'Registros',
+                            data: roleChartCfg.data || [],
+                            backgroundColor: roleChartCfg.colors || ['#15803d', '#0284c7', '#7c3aed', '#d97706', '#0f766e'],
+                            borderWidth: isDoughnut ? 2 : 1,
+                            borderColor: isDoughnut ? '#ffffff' : 'rgba(15, 23, 42, 0.15)'
+                        }]
+                    },
+                    options: isDoughnut ? {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutoutPercentage: 64,
+                        legend: { position: 'bottom' }
+                    } : {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        legend: { display: false },
+                        scales: {
+                            yAxes: [{ ticks: { beginAtZero: true, stepSize: 1 }, gridLines: { color: 'rgba(148, 163, 184, 0.18)' } }],
+                            xAxes: [{ gridLines: { display: false } }]
+                        }
+                    }
+                });
+            }
+            @endif
+
+            @if($__rdNeedPropCharts)
             var statusLabels = {!! $statusLabels !!};
             var statusData = {!! $statusData !!};
             var categoryLabels = {!! $categoryLabels !!};
             var categoryData = {!! $categoryData !!};
-            var gaDeviceLabels = {!! isset($gaDeviceLabels) ? $gaDeviceLabels : '[]' !!};
-            var gaDeviceData = {!! isset($gaDeviceData) ? $gaDeviceData : '[]' !!};
 
             if (document.getElementById('categoryChart')) {
                 var ctxCategory = document.getElementById('categoryChart').getContext('2d');
@@ -1138,13 +1208,8 @@
                         maintainAspectRatio: false,
                         legend: { display: false },
                         scales: {
-                            yAxes: [{
-                                ticks: { beginAtZero: true, stepSize: 1 },
-                                gridLines: { color: 'rgba(148, 163, 184, 0.18)' }
-                            }],
-                            xAxes: [{
-                                gridLines: { display: false }
-                            }]
+                            yAxes: [{ ticks: { beginAtZero: true, stepSize: 1 }, gridLines: { color: 'rgba(148, 163, 184, 0.18)' } }],
+                            xAxes: [{ gridLines: { display: false } }]
                         }
                     }
                 });
@@ -1171,7 +1236,11 @@
                     }
                 });
             }
+            @endif
 
+            @if($__rdNeedGa4)
+            var gaDeviceLabels = {!! isset($gaDeviceLabels) ? $gaDeviceLabels : '[]' !!};
+            var gaDeviceData = {!! isset($gaDeviceData) ? $gaDeviceData : '[]' !!};
             if (document.getElementById('gaDeviceChart') && gaDeviceLabels.length > 0) {
                 var ctxGaDevice = document.getElementById('gaDeviceChart').getContext('2d');
                 new Chart(ctxGaDevice, {
@@ -1193,7 +1262,39 @@
                     }
                 });
             } else if (document.getElementById('gaDeviceChart')) {
-                $('#gaDeviceChart').parent().html('<p class="center-align grey-text" style="padding-top: 90px;">Sin datos de dispositivos disponibles en GA4.</p>');
+                $('#gaDeviceChart').parent().html('<p class="center-align grey-text" style="padding-top: 80px;">Sin datos de dispositivos disponibles en GA4.</p>');
+            }
+            @endif
+
+            @if($__rdIsExec)
+            @php
+                $__execProdChart = $__rdFoot['executive_report']['top_chart'] ?? ['labels' => [], 'data' => []];
+            @endphp
+            var execProdChartCfg = @json($__execProdChart);
+            if (document.getElementById('execProductivityChart') && execProdChartCfg && (execProdChartCfg.labels || []).length > 0) {
+                var epCtx = document.getElementById('execProductivityChart').getContext('2d');
+                new Chart(epCtx, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: execProdChartCfg.labels,
+                        datasets: [{
+                            label: 'Gestiones Realizadas',
+                            data: execProdChartCfg.data,
+                            backgroundColor: 'rgba(21, 128, 61, 0.85)',
+                            borderColor: '#14532d',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        legend: { display: false },
+                        scales: {
+                            xAxes: [{ ticks: { beginAtZero: true, stepSize: 1 }, gridLines: { color: 'rgba(148, 163, 184, 0.18)' } }],
+                            yAxes: [{ gridLines: { display: false } }]
+                        }
+                    }
+                });
             }
 
             // === DATATABLES UNIFICADOS POR PESTAÑAS ===

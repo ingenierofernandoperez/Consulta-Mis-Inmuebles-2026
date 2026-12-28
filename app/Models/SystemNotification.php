@@ -129,6 +129,59 @@ class SystemNotification extends Model
             });
     }
 
+    /**
+     * Excluye alertas técnicas de errores de sistemas ([Error 500], [Error 404], bug_report, etc.)
+     * para usuarios que NO sean Ingenieros de Sistemas, Administradores o Gerentes.
+     */
+    public function scopeExcludingSystemErrors($query)
+    {
+        return $query->where(function ($q) {
+            $q->where(function ($sub) {
+                $sub->whereNull('title')
+                    ->orWhere(function ($t) {
+                        $t->where('title', 'NOT LIKE', '[Error %')
+                          ->where('title', 'NOT LIKE', '[Alerta %');
+                    });
+            })->where(function ($sub) {
+                $sub->whereNull('icon')
+                    ->orWhereNotIn('icon', ['bug_report', 'report_problem']);
+            })->where(function ($sub) {
+                $sub->whereNull('message')
+                    ->orWhere(function ($m) {
+                        $m->where('message', 'NOT LIKE', '%URL del error:%')
+                          ->where('message', 'NOT LIKE', '%Origen técnico:%');
+                    });
+            });
+        });
+    }
+
+    /**
+     * Filtra únicamente notificaciones técnicas de errores del sistema.
+     */
+    public function scopeOnlySystemErrors($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('title', 'LIKE', '[Error %')
+              ->orWhere('title', 'LIKE', '[Alerta %')
+              ->orWhereIn('icon', ['bug_report', 'report_problem'])
+              ->orWhere('message', 'LIKE', '%URL del error:%')
+              ->orWhere('message', 'LIKE', '%Origen técnico:%');
+        });
+    }
+
+    public function isSystemError(): bool
+    {
+        $title = (string) ($this->title ?? '');
+        $icon = (string) ($this->icon ?? '');
+        $msg = (string) ($this->message ?? '');
+
+        return str_starts_with($title, '[Error ')
+            || str_starts_with($title, '[Alerta ')
+            || in_array($icon, ['bug_report', 'report_problem'], true)
+            || str_contains($msg, 'URL del error:')
+            || str_contains($msg, 'Origen técnico:');
+    }
+
     // HELPERS DE PRESENTACIÓN
 
     public function typeMeta(): array
@@ -332,20 +385,69 @@ class SystemNotification extends Model
     }
 
     /**
-     * Obtiene las notificaciones recibidas por un usuario listas para mostrar.
+     * Obtiene las notificaciones recibidas por un usuario listas para mostrar en el Dashboard.
+     * Filtra automáticamente alertas de errores de sistemas si el usuario/rol no es TI, Admin o Gerente,
+     * o cuando $excludeSystemErrors es true (para separar comunicados de alertas técnicas TI).
      */
-    public static function forUserDashboard(User $user, int $limit = 8)
+    public static function forUserDashboard(User $user, int $limit = 8, bool $excludeSystemErrors = false)
     {
         if (!self::tablesReady()) {
             return collect();
         }
 
+        $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors($user);
+        $shouldExclude = $excludeSystemErrors || !$canSeeErrors;
+
         return SystemNotificationRecipient::with(['notification.sender'])
             ->where('user_id', $user->id)
-            ->whereHas('notification', function ($q) {
+            ->whereHas('notification', function ($q) use ($shouldExclude) {
                 $q->published()->where('show_on_dashboard', true);
+                if ($shouldExclude) {
+                    $q->excludingSystemErrors();
+                }
             })
             ->orderBy('is_read', 'ASC')
+            ->orderBy('created_at', 'DESC')
+            ->take($limit)
+            ->get();
+    }
+
+    /**
+     * Obtiene las notificaciones recientes para el dropdown de la barra superior.
+     */
+    public static function forUserDropdown(User $user, int $limit = 5)
+    {
+        if (!self::tablesReady()) {
+            return collect();
+        }
+
+        $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors($user);
+
+        return SystemNotificationRecipient::with('notification')
+            ->where('user_id', $user->id)
+            ->whereHas('notification', function ($q) use ($canSeeErrors) {
+                $q->published();
+                if (!$canSeeErrors) {
+                    $q->excludingSystemErrors();
+                }
+            })
+            ->orderBy('is_read', 'ASC')
+            ->orderBy('created_at', 'DESC')
+            ->take($limit)
+            ->get();
+    }
+
+    /**
+     * Alertas de errores técnicos recientes (exclusivo para Sistemas/TI, Administradores y Gerentes).
+     */
+    public static function recentSystemErrors(int $limit = 8)
+    {
+        if (!self::tablesReady()) {
+            return collect();
+        }
+
+        return self::published()
+            ->onlySystemErrors()
             ->orderBy('created_at', 'DESC')
             ->take($limit)
             ->get();
@@ -361,12 +463,16 @@ class SystemNotification extends Model
         }
 
         $justLoggedIn = session()->get('show_login_notifications_modal', false);
+        $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors($user);
 
         $query = SystemNotificationRecipient::with(['notification.sender'])
             ->where('user_id', $user->id)
             ->where('is_read', false)
-            ->whereHas('notification', function ($q) use ($justLoggedIn) {
+            ->whereHas('notification', function ($q) use ($justLoggedIn, $canSeeErrors) {
                 $q->published()->where('show_on_login_modal', true);
+                if (!$canSeeErrors) {
+                    $q->excludingSystemErrors();
+                }
                 if (!$justLoggedIn) {
                     // Si no acaba de iniciar sesión, solo recuerda las que exigen confirmación obligatoria
                     $q->where('require_read_confirmation', true);
@@ -389,10 +495,15 @@ class SystemNotification extends Model
             return 0;
         }
 
+        $canSeeErrors = \App\Services\AccessMatrixService::canViewSystemErrors($user);
+
         return SystemNotificationRecipient::where('user_id', $user->id)
             ->where('is_read', false)
-            ->whereHas('notification', function ($q) {
+            ->whereHas('notification', function ($q) use ($canSeeErrors) {
                 $q->published();
+                if (!$canSeeErrors) {
+                    $q->excludingSystemErrors();
+                }
             })
             ->count();
     }

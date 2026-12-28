@@ -137,7 +137,8 @@ class AdminErrorNotifier
     }
 
     /**
-     * Determina de forma segura si el usuario autenticado actual tiene rol Administrador.
+     * Determina de forma segura si el usuario autenticado actual puede ver diagnósticos
+     * técnicos de errores (SOLO Ingenieros de Sistemas / TI, Administradores y Gerentes).
      */
     public static function isCurrentUserAdmin(): bool
     {
@@ -149,34 +150,16 @@ class AdminErrorNotifier
             if (!$user) {
                 return false;
             }
-            $adminSlug = (string) config('app.administrador_role', 'administrador');
-            $adminSlugs = array_unique([$adminSlug, 'administrador', 'admin']);
-
-            // 1. Verificar relación roles si ya está cargada en memoria (cero consultas)
-            if (method_exists($user, 'relationLoaded') && $user->relationLoaded('roles')) {
-                foreach ($user->roles as $r) {
-                    if (in_array((string) ($r->slug ?? ''), $adminSlugs, true)) {
-                        return true;
-                    }
-                }
+            if (class_exists(AccessMatrixService::class)) {
+                return AccessMatrixService::canViewSystemErrors($user);
             }
-
-            // 2. Verificar por consulta segura en su propio try/catch (resiste fallos de BD)
-            if (method_exists($user, 'has_role')) {
-                try {
-                    foreach ($adminSlugs as $slug) {
-                        if ($user->has_role($slug)) {
-                            return true;
-                        }
-                    }
-                } catch (\Throwable $dbErr) {
-                    // Continuar al fallback por ID si la BD está caída
-                }
-            }
-
             return (int) $user->id === 1;
         } catch (\Throwable $e) {
-            return false;
+            try {
+                return Auth::check() && (int) Auth::id() === 1;
+            } catch (\Throwable $ignore) {
+                return false;
+            }
         }
     }
 
@@ -326,6 +309,11 @@ class AdminErrorNotifier
             return false;
         }
 
+        // Ignorar 403 generados durante pruebas de simulación de rol (Modo Prueba RBAC)
+        if ($status === 403 && class_exists(AccessMatrixService::class) && AccessMatrixService::isPreviewActive()) {
+            return false;
+        }
+
         // Para 404, ignorar ruido típico de bots y escáneres automáticos
         if ($status === 404) {
             $lowerPath = strtolower((string) ($report['path'] ?? ''));
@@ -355,7 +343,13 @@ class AdminErrorNotifier
         }
 
         $adminSlug = (string) config('app.administrador_role', 'administrador');
-        $adminRoles = Role::whereIn('slug', array_unique([$adminSlug, 'administrador', 'admin']))->pluck('id')->all();
+        $gerenteSlug = (string) config('app.gerente_role', 'gerente');
+        $sistemasSlug = (string) config('app.sistemas_role', 'sistemas');
+        $adminRoles = Role::whereIn('slug', array_unique([
+            $adminSlug, 'administrador', 'admin',
+            $gerenteSlug, 'gerente', 'ceo', 'director',
+            $sistemasSlug, 'sistemas',
+        ]))->pluck('id')->all();
 
         $adminUserIds = [];
         if (!empty($adminRoles)) {
@@ -434,11 +428,17 @@ class AdminErrorNotifier
             }
 
             $adminSlug = (string) config('app.administrador_role', 'administrador');
+            $gerenteSlug = (string) config('app.gerente_role', 'gerente');
+            $sistemasSlug = (string) config('app.sistemas_role', 'sistemas');
             $emails = User::where(function ($q) {
                     $q->where('active', 'Si')->orWhereNull('active');
                 })
-                ->whereHas('roles', function ($q) use ($adminSlug) {
-                    $q->whereIn('roles.slug', array_unique([$adminSlug, 'administrador', 'admin']));
+                ->whereHas('roles', function ($q) use ($adminSlug, $gerenteSlug, $sistemasSlug) {
+                    $q->whereIn('roles.slug', array_unique([
+                        $adminSlug, 'administrador', 'admin',
+                        $gerenteSlug, 'gerente', 'ceo', 'director',
+                        $sistemasSlug, 'sistemas',
+                    ]));
                 })
                 ->pluck('email')
                 ->filter(fn($em) => is_string($em) && filter_var($em, FILTER_VALIDATE_EMAIL))

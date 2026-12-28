@@ -781,6 +781,94 @@ class AccessMatrixService
     }
 
     /**
+     * True ÚNICAMENTE si el usuario (según su rol efectivo o simulado) es Ingeniero de Sistemas / TI,
+     * Administrador o Gerente — únicos perfiles autorizados para ver alertas y diagnósticos de errores de sistemas.
+     */
+    public static function canViewSystemErrors(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        $allowedSlugs = array_merge(self::SUPER_ADMIN_SLUGS, ['admin', 'sistemas', 'ingeniero-de-sistemas', 'soporte-ti']);
+        $slugs = self::effectiveRoleSlugs($user);
+        foreach ($slugs as $sl) {
+            if (in_array($sl, $allowedSlugs, true)) {
+                return true;
+            }
+        }
+
+        // Si está activo el Modo Prueba de Rol, respetar estrictamente el rol simulado (sin filtrar por cargo/especialidad real)
+        if (self::isPreviewActive($user)) {
+            return false;
+        }
+
+        // Si no está en modo prueba, también permitir si tiene cargo o especialidad de Ingeniería de Sistemas / TI
+        try {
+            if (method_exists($user, 'positions')) {
+                $positions = $user->relationLoaded('positions') ? $user->positions : $user->positions()->get(['name', 'area']);
+                foreach ($positions as $pos) {
+                    $txt = Str::lower(trim(($pos->name ?? '') . ' ' . ($pos->area ?? '')));
+                    if (str_contains($txt, 'ingeniero de sistemas') || str_contains($txt, 'soporte ti') || str_contains($txt, 'gerente')) {
+                        return true;
+                    }
+                }
+            }
+            if (method_exists($user, 'specialities')) {
+                $specs = $user->relationLoaded('specialities') ? $user->specialities : $user->specialities()->get(['name']);
+                foreach ($specs as $sp) {
+                    $txt = Str::lower(trim((string) ($sp->name ?? '')));
+                    if (str_contains($txt, 'sistemas') && (str_contains($txt, 'ingenier') || str_contains($txt, 'soporte'))) {
+                        return true;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
+        return false;
+    }
+
+    /**
+     * Devuelve el perfil de rol canónico principal del usuario efectivo (para seleccionar su Dashboard específico).
+     */
+    public static function primaryRoleSlug(?User $user): string
+    {
+        if (!$user) {
+            return 'visitante';
+        }
+        $preview = self::activePreviewRole($user);
+        if ($preview !== null) {
+            return self::canonicalRoleSlug($preview);
+        }
+
+        $slugs = array_map([self::class, 'canonicalRoleSlug'], self::effectiveRoleSlugs($user));
+        $priority = [
+            'administrador',
+            'gerente',
+            'sistemas',
+            'contador',
+            'abogado',
+            'secretario',
+            'avaluador',
+            'administrador-ph',
+            'agente',
+            'marketing',
+            'profesional',
+            'propietario',
+            'arrendatario',
+            'referente',
+            'visitante',
+        ];
+        foreach ($priority as $p) {
+            if (in_array($p, $slugs, true)) {
+                return $p;
+            }
+        }
+        return $slugs[0] ?? 'visitante';
+    }
+
+    /**
      * Devuelve todos los perfiles de rol combinando defaults + roles personalizados en BD + sobreescrituras guardadas.
      */
     public static function effectiveRoleProfiles(): array

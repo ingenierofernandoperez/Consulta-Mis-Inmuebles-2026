@@ -39,126 +39,161 @@ class AdminController extends Controller
 
     public function show(Request $request, Admin $admin, User $user)
     {
-        //$this->authorize('view', $admin);
         $user = Auth::user();
-        $recentAgents = User::select(
-            'users.id',
-            'users.code',
-            'users.name',
-            'users.last_name',
-            'users.fullname',
-            'users.slug',
-            'users.email',
-            'users.phone',
-            'users.photo',
-            'users.active',
-            'users.created_at',
-            'role_user.role_id',
-        )
-        ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-        ->leftJoin('roles', 'role_user.id', '=', 'roles.id')
-        ->where('users.active', '=', 'Si')
-        ->orWhere('role_user.role_id', '=', '3')
-        ->orderBy('users.created_at', 'DESC')
-        ->groupBy(
-            'users.id',
-            'users.code',
-            'users.name',
-            'users.last_name',
-            'users.fullname',
-            'users.slug',
-            'users.email',
-            'users.phone',
-            'users.photo',
-            'users.active',
-            'users.created_at',
-            'role_user.role_id',
-        )
-        ->get()
-        ->take(3);
+        $userLogued = $user;
         $cmi = Agency::where('active', 'Si')
-        ->orWhere('id', 1)
-        ->first();
-        $userLogued = Auth::user();
-        $activeUsers = User::where('active', 'Si')->get();
-        $allUsers = User::withTrashed();
-        $activeProperties = Property::where('active', 'Si')->get();
-        $allProperties = Property::withTrashed();
-        $activeProducts = Product::where('active', 'Si')->get();
-        $allProducts = Product::withTrashed();
-        $activeServices = Service::where('active', 'Si')->get();
-        $allServices = Service::withTrashed();
-        $activePosts = Post::where('active', 'Si')->get();
-        $allPosts = Post::withTrashed();
-        $activeSpecialities = Speciality::where('active', 'Si')->get();
-        $allSpecialities = Speciality::withTrashed();
+            ->orWhere('id', 1)
+            ->first();
 
-        // ESTADISTICAS DE INMUEBLES PARA GRAFICOS
+        // Dashboard específico según el rol activo (o simulado en Modo Prueba RBAC) y período seleccionado
+        $roleDashboard = \App\Services\RoleDashboardService::build($user, $request);
+        $isExecutive = ($roleDashboard['dashboard_mode'] ?? '') === 'executive';
+        $needsGa4 = !empty($roleDashboard['show_ga4']);
+        $needsPropertyCharts = !empty($roleDashboard['show_property_charts']);
+        $canViewSystemErrors = !empty($roleDashboard['can_view_system_errors']);
+
+        // KPIs base de inmuebles (livianos)
         $totalProperties = Property::count();
         $totalActiveProperties = Property::where('active', 'Si')->count();
         $totalArriendo = Property::forRental()->count();
         $totalVenta = Property::forSale()->count();
         $totalDual = Property::forDual()->count();
 
-        // Google Analytics Stats
-        $gaStats = \Cache::remember('admin_ga_stats', 43200, function () {
-            $gaService = new \App\Services\GoogleAnalyticsService();
-            return $gaService->getDashboardStats();
-        });
+        // Datos pesados solo cuando el dashboard del rol los necesita
+        $recentAgents = collect();
+        $dashboardUsers = collect();
+        $propertiesList = collect();
+        $activeUsers = collect();
+        $activeProperties = collect();
+        $activeProducts = collect();
+        $activeServices = collect();
+        $activePosts = collect();
+        $activeSpecialities = collect();
 
-        $gaTopPages = \Cache::remember('admin_ga_top_pages', 43200, function () {
-            $gaService = new \App\Services\GoogleAnalyticsService();
-            return $gaService->getTopPages(1000);
-        });
+        if ($isExecutive) {
+            $recentAgents = User::select(
+                'users.id',
+                'users.code',
+                'users.name',
+                'users.last_name',
+                'users.fullname',
+                'users.slug',
+                'users.email',
+                'users.phone',
+                'users.photo',
+                'users.active',
+                'users.created_at',
+                'role_user.role_id'
+            )
+            ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
+            ->leftJoin('roles', 'role_user.id', '=', 'roles.id')
+            ->where('users.active', '=', 'Si')
+            ->orWhere('role_user.role_id', '=', '3')
+            ->orderBy('users.created_at', 'DESC')
+            ->groupBy(
+                'users.id',
+                'users.code',
+                'users.name',
+                'users.last_name',
+                'users.fullname',
+                'users.slug',
+                'users.email',
+                'users.phone',
+                'users.photo',
+                'users.active',
+                'users.created_at',
+                'role_user.role_id'
+            )
+            ->get()
+            ->take(3);
 
-        $gaTopCountries = \Cache::remember('admin_ga_top_countries', 43200, function () {
-            $gaService = new \App\Services\GoogleAnalyticsService();
-            return $gaService->getTopCountries(5);
-        });
+            $activeUsers = User::where('active', 'Si')->get(['id']);
+            $activeProperties = Property::where('active', 'Si')->get(['id']);
+            $activeProducts = Product::where('active', 'Si')->get(['id']);
+            $activeServices = Service::where('active', 'Si')->get(['id']);
+            $activePosts = Post::where('active', 'Si')->get(['id']);
+            $activeSpecialities = Speciality::where('active', 'Si')->get(['id']);
 
-        $gaTrafficSources = \Cache::remember('admin_ga_traffic_sources', 43200, function () {
-            $gaService = new \App\Services\GoogleAnalyticsService();
-            return $gaService->getTrafficSources(5);
-        });
+            $dashboardUsers = $user->visible_users();
+            if ($dashboardUsers instanceof \Illuminate\Database\Eloquent\Collection) {
+                $dashboardUsers->loadMissing(['country', 'state', 'city', 'neighborhood']);
+            }
 
-        $gaDeviceCategories = \Cache::remember('admin_ga_device_categories', 43200, function () {
-            $gaService = new \App\Services\GoogleAnalyticsService();
-            return $gaService->getDeviceCategories();
-        });
+            $propertiesList = Property::withTrashed()
+                ->with(['status', 'category', 'stratum', 'zone', 'country', 'state', 'city', 'neighborhood'])
+                ->orderBy('created_at', 'DESC')
+                ->get();
+        }
 
-        // Prepare GA Device data for Chart.js
+        // Google Analytics 4 (solo para Dirección/Gerencia/Admin y Marketing)
+        $gaStats = [];
+        $gaTopPages = [];
+        $gaTopCountries = [];
+        $gaTrafficSources = [];
         $gaDeviceLabels = [];
         $gaDeviceData = [];
-        foreach ($gaDeviceCategories as $device) {
-            $gaDeviceLabels[] = $device['device'];
-            $gaDeviceData[] = $device['sessions'];
+        $visitors = 0;
+
+        if ($needsGa4) {
+            try {
+                $gaStats = \Cache::remember('admin_ga_stats', 43200, function () {
+                    $gaService = new \App\Services\GoogleAnalyticsService();
+                    return $gaService->getDashboardStats();
+                });
+
+                $gaTopPages = \Cache::remember('admin_ga_top_pages', 43200, function () {
+                    $gaService = new \App\Services\GoogleAnalyticsService();
+                    return $gaService->getTopPages(1000);
+                });
+
+                $gaTopCountries = \Cache::remember('admin_ga_top_countries', 43200, function () {
+                    $gaService = new \App\Services\GoogleAnalyticsService();
+                    return $gaService->getTopCountries(5);
+                });
+
+                $gaTrafficSources = \Cache::remember('admin_ga_traffic_sources', 43200, function () {
+                    $gaService = new \App\Services\GoogleAnalyticsService();
+                    return $gaService->getTrafficSources(5);
+                });
+
+                $gaDeviceCategories = \Cache::remember('admin_ga_device_categories', 43200, function () {
+                    $gaService = new \App\Services\GoogleAnalyticsService();
+                    return $gaService->getDeviceCategories();
+                });
+
+                foreach ($gaDeviceCategories as $device) {
+                    $gaDeviceLabels[] = $device['device'];
+                    $gaDeviceData[] = $device['sessions'];
+                }
+                $visitors = $gaStats['activeUsers'] ?? 0;
+            } catch (\Throwable $e) {
+            }
         }
 
-        $visitors = $gaStats['activeUsers'] ?? 0;
-
-        // Datos para Grafico de Dona (Por Estado)
+        // Gráficas de Inmuebles (para Dirección/Gerencia/Admin y Agente)
         $statusLabels = [];
         $statusData = [];
-        foreach (Status::all() as $status) {
-            $count = Property::where('status_id', $status->id)->count();
-            if ($count > 0) {
-                $statusLabels[] = $status->name;
-                $statusData[] = $count;
-            }
-        }
-
-        // Datos para Grafico de Barras o Torta (Por Categoria)
         $categoryLabels = [];
         $categoryData = [];
-        foreach (Category::all() as $cat) {
-            $count = Property::where('category_id', $cat->id)->count();
-            if ($count > 0) {
-                $categoryLabels[] = $cat->name;
-                $categoryData[] = $count;
+
+        if ($needsPropertyCharts) {
+            foreach (Status::all() as $status) {
+                $count = Property::where('status_id', $status->id)->count();
+                if ($count > 0) {
+                    $statusLabels[] = $status->name;
+                    $statusData[] = $count;
+                }
+            }
+            foreach (Category::all() as $cat) {
+                $count = Property::where('category_id', $cat->id)->count();
+                if ($count > 0) {
+                    $categoryLabels[] = $cat->name;
+                    $categoryData[] = $count;
+                }
             }
         }
 
-        // Notificaciones del sistema para el Dashboard
+        // Notificaciones del sistema para el Dashboard (comunicados; los errores técnicos TI van en su panel exclusivo)
         $dashboardNotifications = collect();
         $unreadNotificationsCount = 0;
         $notificationAdminStats = [
@@ -171,14 +206,28 @@ class AdminController extends Controller
 
         if (SystemNotification::tablesReady()) {
             SystemNotification::syncForUser($user);
-            $dashboardNotifications = SystemNotification::forUserDashboard($user, 8);
+            // Excluir alertas técnicas de errores de la bandeja de comunicados generales
+            // (los roles TI/Admin/Gerente las ven organizadas en el Monitor de Errores de Sistemas; los demás roles NUNCA las ven)
+            $dashboardNotifications = SystemNotification::forUserDashboard($user, 8, true);
             $unreadNotificationsCount = SystemNotification::unreadCountForUser($user);
 
-            if ($user->has_any_role([config('app.administrador_role'), config('app.secretario_role')])) {
-                $totalNotif = SystemNotification::count();
-                $activeNotif = SystemNotification::published()->count();
-                $deliveriesNotif = SystemNotificationRecipient::whereHas('notification')->count();
-                $readNotif = SystemNotificationRecipient::whereHas('notification')->where('is_read', true)->count();
+            if (\App\Services\AccessMatrixService::canPerformAction($user, 'crm_pqrsf', 'create')) {
+                $baseNotifQ = SystemNotification::query();
+                if (!$canViewSystemErrors) {
+                    $baseNotifQ->excludingSystemErrors();
+                }
+                $totalNotif = (clone $baseNotifQ)->count();
+                $activeNotif = (clone $baseNotifQ)->published()->count();
+                $deliveriesNotif = SystemNotificationRecipient::whereHas('notification', function ($q) use ($canViewSystemErrors) {
+                    if (!$canViewSystemErrors) {
+                        $q->excludingSystemErrors();
+                    }
+                })->count();
+                $readNotif = SystemNotificationRecipient::where('is_read', true)->whereHas('notification', function ($q) use ($canViewSystemErrors) {
+                    if (!$canViewSystemErrors) {
+                        $q->excludingSystemErrors();
+                    }
+                })->count();
                 $notificationAdminStats = [
                     'total' => $totalNotif,
                     'active' => $activeNotif,
@@ -189,43 +238,21 @@ class AdminController extends Controller
             }
         }
 
-        $dashboardUsers = $user->visible_users();
-        if ($dashboardUsers instanceof \Illuminate\Database\Eloquent\Collection) {
-            $dashboardUsers->loadMissing(['country', 'state', 'city', 'neighborhood']);
-        }
-
         return view('theme.backoffice.pages.administracion.show', [
+            'roleDashboard' => $roleDashboard,
             'visitors' => $visitors,
             'user' => $user,
             'recentAgents' => $recentAgents,
             'cmi' => $cmi,
             'userLogued' => $userLogued,
             'users' => $dashboardUsers,
-            'categories' => Category::all(),
-            'agencies' => Agency::all(),
-            'countries' => Country::all(),
-            'states' => State::all(),
-            'cities' => City::all(),
-            'genders' => Gender::all(),
-            'properties' => Property::withTrashed()
-                ->with(['status', 'category', 'stratum', 'zone', 'country', 'state', 'city', 'neighborhood'])
-                ->orderBy('created_at', 'DESC')
-                ->get(),
-            'type_documents' => TypeDocument::all(),
-            'type_peoples' => TypePeople::all(),
-            'services' => Service::all(),
+            'properties' => $propertiesList,
             'activeUsers' => $activeUsers,
-            'allUsers' => $allUsers,
             'activeProperties' => $activeProperties,
-            'allProperties' => $allProperties,
             'activeProducts' => $activeProducts,
-            'allProducts' => $allProducts,
             'activeServices' => $activeServices,
-            'allServices' => $allServices,
             'activePosts' => $activePosts,
-            'allPosts' => $allPosts,
             'activeSpecialities' => $activeSpecialities,
-            'allSpecialities' => $allSpecialities,
             'totalProperties' => $totalProperties,
             'totalActiveProperties' => $totalActiveProperties,
             'totalArriendo' => $totalArriendo,
@@ -245,5 +272,80 @@ class AdminController extends Controller
             'unreadNotificationsCount' => $unreadNotificationsCount,
             'notificationAdminStats' => $notificationAdminStats,
         ]);
+    }
+
+    /**
+     * Exporta en CSV (compatible con Excel) el Reporte Gerencial de Gestión por Usuario y Período.
+     * Exclusivo para Gerente y Administrador.
+     */
+    public function exportManagementReportCsv(Request $request)
+    {
+        $user = Auth::user();
+        if (!\App\Services\AccessMatrixService::isFullAccess($user)) {
+            abort(403, 'Solo Gerente y Administrador pueden exportar el reporte gerencial consolidado.');
+        }
+
+        $period = \App\Services\RoleDashboardService::resolvePeriod($request);
+        $filterUserId = $request->filled('filter_user_id') ? (int) $request->input('filter_user_id') : null;
+        $report = \App\Services\RoleDashboardService::collectExecutiveManagementReport($period, $filterUserId);
+
+        $filename = 'reporte_gestion_cmi_' . ($period['key'] ?? 'todo') . '_' . date('Ymd_Hi') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        return response()->stream(function () use ($report) {
+            $out = fopen('php://output', 'w');
+            // BOM UTF-8 para tildes en Excel
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['REPORTE GERENCIAL DE GESTION POR USUARIO - CONSULTA MIS INMUEBLES S.A.S.']);
+            fputcsv($out, ['Periodo:', $report['period_label'] ?? 'Historico completo', 'Generado:', now()->format('d/m/Y H:i')]);
+            fputcsv($out, []);
+            fputcsv($out, [
+                'Usuario',
+                'Correo',
+                'Rol',
+                'Inmuebles',
+                'Visitas y Citas',
+                'Contratos',
+                'Constancias QR',
+                'Novedades',
+                'Contab. y Nomina',
+                'Otras Gestiones',
+                'Total Gestiones',
+            ]);
+            foreach (($report['rows'] ?? []) as $row) {
+                fputcsv($out, [
+                    $row['name'],
+                    $row['email'],
+                    $row['role'],
+                    $row['properties'],
+                    $row['appointments'],
+                    $row['contracts'],
+                    $row['certificates'],
+                    $row['novelties'],
+                    $row['finance_hr'],
+                    $row['other_ops'],
+                    $row['total'],
+                ]);
+            }
+            $t = $report['totals'] ?? [];
+            fputcsv($out, []);
+            fputcsv($out, [
+                'TOTAL CONSOLIDADO',
+                '',
+                ($t['active_contributors'] ?? 0) . ' colaborador(es)',
+                $t['properties'] ?? 0,
+                $t['appointments'] ?? 0,
+                $t['contracts'] ?? 0,
+                $t['certificates'] ?? 0,
+                $t['novelties'] ?? 0,
+                $t['finance_hr'] ?? 0,
+                $t['other_ops'] ?? 0,
+                $t['grand_total'] ?? 0,
+            ]);
+            fclose($out);
+        }, 200, $headers);
     }
 }

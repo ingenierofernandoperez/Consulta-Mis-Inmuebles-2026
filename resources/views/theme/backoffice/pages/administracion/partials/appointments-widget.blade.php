@@ -1,12 +1,27 @@
 @php
     $dashAppointments = collect();
     $dashTodayCount = 0;
+    $__apptPrivate = !empty($roleDashboard['appointments_private']);
+    $__apptUser = auth()->user();
     try {
         \App\Models\AgendaAppointment::ensureSchemaReady();
         $todayStr = \Carbon\Carbon::today()->format('Y-m-d');
-        $dashAppointments = \App\Models\AgendaAppointment::with(['property', 'service', 'agent'])
+        $apptQuery = \App\Models\AgendaAppointment::with(['property', 'service', 'agent'])
             ->whereDate('appointment_date', '>=', $todayStr)
-            ->whereNotIn('status', ['cancelada', 'realizada'])
+            ->whereNotIn('status', ['cancelada', 'realizada']);
+
+        if ($__apptPrivate && $__apptUser) {
+            $__auId = (int) $__apptUser->id;
+            $__auEmail = trim((string) ($__apptUser->email ?? ''));
+            $apptQuery->where(function ($w) use ($__auId, $__auEmail) {
+                $w->where('agent_id', $__auId)->orWhere('created_by', $__auId);
+                if ($__auEmail !== '') {
+                    $w->orWhere('client_email', $__auEmail);
+                }
+            });
+        }
+
+        $dashAppointments = $apptQuery
             ->orderBy('appointment_date', 'ASC')
             ->orderBy('start_time', 'ASC')
             ->limit(9)
@@ -37,7 +52,7 @@
     ];
     $gcalInitialUrl = $gcalUrls['all'][$gcalMode] ?? $gcalUrls['all']['MONTH'];
     $hasIcsConnected = \App\Support\GoogleCalendarConfig::getIcsUrl() !== '';
-    $canConfigGcal = auth()->check() && auth()->user()->has_any_role([config('app.administrador_role'), config('app.secretario_role')]);
+    $canConfigGcal = auth()->check() && \App\Services\AccessMatrixService::canPerformAction(auth()->user(), 'agenda', 'manage');
     $quickGcalEventUrl = 'https://calendar.google.com/calendar/render?' . http_build_query([
         'action' => 'TEMPLATE',
         'text' => 'Visita / Cita — Consulta Mis Inmuebles S.A.S.',
@@ -296,12 +311,21 @@
         <div class="cmi-gcal-head-left">
             <span class="cmi-gcal-ico"><i class="material-icons" style="font-size:24px;">event</i></span>
             <div>
-                <h5>Google Calendar &amp; Agenda de Visitas</h5>
+                <h5>
+                    {{ $__apptPrivate ? 'Mi Agenda Privada de Visitas y Citas' : 'Google Calendar & Agenda de Visitas' }}
+                    @if($__apptPrivate)
+                        <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(254,240,138,.2);border:1px solid rgba(254,240,138,.45);color:#fef08a;font-size:10.5px;font-weight:800;vertical-align:middle;">Privado · Solo tus citas</span>
+                    @endif
+                </h5>
                 <small>
-                    {{ $dashTodayCount }} {{ $dashTodayCount === 1 ? 'cita para hoy' : 'citas para hoy' }} ·
-                    Calendarios: <strong>{{ $gcalCfg['primary_calendar_id'] }}</strong>
-                    @if(!empty($gcalCfg['include_appraisal_in_embed']) && !empty($gcalCfg['appraisal_calendar_id']))
-                        + <strong>{{ $gcalCfg['appraisal_calendar_id'] }}</strong>
+                    {{ $dashTodayCount }} {{ $dashTodayCount === 1 ? 'cita para hoy' : 'citas para hoy' }}
+                    @if(!$__apptPrivate)
+                        · Calendarios: <strong>{{ $gcalCfg['primary_calendar_id'] }}</strong>
+                        @if(!empty($gcalCfg['include_appraisal_in_embed']) && !empty($gcalCfg['appraisal_calendar_id']))
+                            + <strong>{{ $gcalCfg['appraisal_calendar_id'] }}</strong>
+                        @endif
+                    @else
+                        · Mostrando exclusivamente las visitas y citas vinculadas a tu usuario
                     @endif
                 </small>
             </div>

@@ -23,6 +23,7 @@ header("Pragma: no-cache");
             <div class="content-wrapper-before blue-grey lighten-5"></div>
             <div class="col s12">
                 <div class="container">
+                    @include('theme.backoffice.layouts.includes.role-preview-bar')
                     @yield('content')
                     @include('theme.backoffice.layouts.includes.right-sidebar-nav')
                 </div>
