@@ -1559,6 +1559,26 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('cities/{state_id}', [PropertyController::class, 'cities'])->name('property.cities');
     Route::get('neighborhoods/{city_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
 
+// NOVEDADES EN INMUEBLES (FORMULARIO POR FECHA/HORA, EVIDENCIAS, ENVÍO MANUAL Y REPORTES DÍA/SEMANA/MES/AÑO)
+    Route::prefix('novedades')->as('novedades.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PropertyNoveltyController::class, 'index'])->name('index');
+        Route::get('crear', [\App\Http\Controllers\PropertyNoveltyController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\PropertyNoveltyController::class, 'store'])->name('store');
+        Route::get('propietarios-inmueble/{propertyId}', [\App\Http\Controllers\PropertyNoveltyController::class, 'propertyOwners'])->name('property_owners');
+        Route::get('reportes', [\App\Http\Controllers\PropertyNoveltyController::class, 'reports'])->name('reports');
+        Route::get('reportes/imprimir', [\App\Http\Controllers\PropertyNoveltyController::class, 'printReports'])->name('reports.print');
+        Route::get('reportes/csv', [\App\Http\Controllers\PropertyNoveltyController::class, 'exportReportsCsv'])->name('reports.csv');
+        Route::get('{id}', [\App\Http\Controllers\PropertyNoveltyController::class, 'show'])->where('id', '[0-9]+')->name('show');
+        Route::get('{id}/editar', [\App\Http\Controllers\PropertyNoveltyController::class, 'edit'])->where('id', '[0-9]+')->name('edit');
+        Route::put('{id}', [\App\Http\Controllers\PropertyNoveltyController::class, 'update'])->where('id', '[0-9]+')->name('update');
+        Route::post('{id}/evidencias', [\App\Http\Controllers\PropertyNoveltyController::class, 'addEvidences'])->where('id', '[0-9]+')->name('evidences.store');
+        Route::delete('{id}/evidencias/{evId}', [\App\Http\Controllers\PropertyNoveltyController::class, 'destroyEvidence'])->where(['id' => '[0-9]+', 'evId' => '[0-9]+'])->name('evidences.destroy');
+        Route::post('{id}/enviar-manual', [\App\Http\Controllers\PropertyNoveltyController::class, 'sendManual'])->where('id', '[0-9]+')->name('send_manual');
+        Route::post('{id}/estado', [\App\Http\Controllers\PropertyNoveltyController::class, 'updateStatus'])->where('id', '[0-9]+')->name('status');
+        Route::get('{id}/imprimir', [\App\Http\Controllers\PropertyNoveltyController::class, 'printSingle'])->where('id', '[0-9]+')->name('print');
+        Route::delete('{id}', [\App\Http\Controllers\PropertyNoveltyController::class, 'destroy'])->where('id', '[0-9]+')->name('destroy');
+    });
+
 // RECURSOS HUMANOS (CARTILLA DEL TRABAJO 2026 · LEY 2466 DE 2025)
     Route::prefix('rrhh')->as('rrhh.')->group(function () {
         Route::get('/', [\App\Http\Controllers\HrModuleController::class, 'index'])->name('index');

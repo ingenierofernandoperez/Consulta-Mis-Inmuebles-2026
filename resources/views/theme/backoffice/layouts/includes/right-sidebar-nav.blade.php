@@ -22,6 +22,12 @@
                     </span>
                     <span class="cmi-rs-tile-txt">Nuevo Inmueble</span>
                 </a>
+                <a href="{{ route('backoffice.novedades.create') }}" class="cmi-rs-tile">
+                    <span class="cmi-rs-tile-ico" style="background:#ffedd5;color:#c2410c;">
+                        <i class="material-icons" style="color:#c2410c !important;">assignment_late</i>
+                    </span>
+                    <span class="cmi-rs-tile-txt">Nueva Novedad</span>
+                </a>
                 <a href="{{ route('backoffice.juridica.contrataciones.create') }}" class="cmi-rs-tile">
                     <span class="cmi-rs-tile-ico" style="background:#fef3c7;color:#b45309;">
                         <i class="material-icons" style="color:#b45309 !important;">gavel</i>

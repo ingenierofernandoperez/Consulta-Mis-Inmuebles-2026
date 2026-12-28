@@ -284,6 +284,9 @@
                     <i class="material-icons">edit</i> Editar
                 </a>
             @endcan
+            <a href="{{ route('backoffice.novedades.create', ['property_id' => $property->id]) }}" class="pshow-btn pshow-btn-ghost" style="background:rgba(234,179,8,0.22);border-color:rgba(254,240,138,0.55);">
+                <i class="material-icons">assignment_late</i> + Novedad
+            </a>
             <a href="{{ route('backoffice.property.catalog', $property) }}" target="_blank" class="pshow-btn pshow-btn-ghost">
                 <i class="material-icons">picture_as_pdf</i> Ficha PDF
             </a>
@@ -729,6 +732,88 @@
                     @endif
                 </div>
             </div>
+        </div>
+    </div>
+
+    {{-- BITÁCORA DE NOVEDADES DEL INMUEBLE --}}
+    @php
+        $propNovelties = collect();
+        try {
+            \App\Services\PropertyNoveltyService::ensureSchemaReady();
+            $propNovelties = \App\Models\PropertyNovelty::with(['evidences'])
+                ->where('property_id', $property->id)
+                ->orderByDesc('occurred_at')
+                ->limit(10)
+                ->get();
+        } catch (\Throwable $e) {
+            $propNovelties = collect();
+        }
+        $novCats = \App\Services\PropertyNoveltyService::CATEGORIES;
+        $novSts = \App\Services\PropertyNoveltyService::STATUSES;
+    @endphp
+    <div class="pshow-card">
+        <div class="pshow-card-head" style="flex-wrap:wrap;">
+            <h6><i class="material-icons">assignment_late</i> Novedades y Evidencias del Inmueble ({{ $propNovelties->count() }})</h6>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <a href="{{ route('backoffice.novedades.create', ['property_id' => $property->id]) }}" class="pshow-btn pshow-btn-success" style="padding:6px 12px;font-size:0.78rem;">
+                    <i class="material-icons">add_circle</i> Registrar Novedad
+                </a>
+                <a href="{{ route('backoffice.novedades.reports', ['property_id' => $property->id, 'group_by' => 'month']) }}" class="pshow-btn" style="padding:6px 12px;font-size:0.78rem;background:#1d4ed8;color:#ffffff !important;">
+                    <i class="material-icons">assessment</i> Reportes (Día/Sem/Mes/Año)
+                </a>
+                <a href="{{ route('backoffice.novedades.index', ['property_id' => $property->id]) }}" class="pshow-btn" style="padding:6px 12px;font-size:0.78rem;background:#334155;color:#ffffff !important;">
+                    <i class="material-icons">list</i> Ver Todas
+                </a>
+            </div>
+        </div>
+        <div class="pshow-card-body">
+            @if($propNovelties->isNotEmpty())
+                <div style="overflow-x:auto;">
+                    <table class="striped" style="width:100%;font-size:0.84rem;">
+                        <thead>
+                            <tr>
+                                <th>Código / Fecha</th>
+                                <th>Asunto y Categoría</th>
+                                <th>Propietario</th>
+                                <th>Evidencias</th>
+                                <th>Estado</th>
+                                <th>Envío Manual</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($propNovelties as $pn)
+                                <tr>
+                                    <td style="white-space:nowrap;">
+                                        <a href="{{ route('backoffice.novedades.show', $pn->id) }}" style="font-family:monospace;font-weight:800;color:#14532d;">{{ $pn->code }}</a>
+                                        <div style="font-size:0.75rem;color:#64748b;">{{ optional($pn->event_date)->format('d/m/Y') }} {{ $pn->event_time }}</div>
+                                    </td>
+                                    <td>
+                                        <strong>{{ $pn->title }}</strong>
+                                        <div style="font-size:0.74rem;color:#475569;">{{ $novCats[$pn->category]['label'] ?? $pn->category }}</div>
+                                    </td>
+                                    <td>{{ $pn->owner_name ?: '—' }}</td>
+                                    <td>{{ $pn->evidences->count() }} archivo(s)</td>
+                                    <td>{{ $novSts[$pn->status]['label'] ?? $pn->status }}</td>
+                                    <td style="font-size:0.75rem;">
+                                        Inmob: <strong>{{ $pn->agency_sent_at ? 'Enviado' : 'Pendiente' }}</strong> ·
+                                        Prop: <strong>{{ $pn->owner_sent_at ? 'Enviado' : 'Pendiente' }}</strong>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('backoffice.novedades.show', $pn->id) }}" class="pshow-btn pshow-btn-success" style="padding:5px 10px;font-size:0.76rem;">
+                                            Abrir / Enviar
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div style="text-align:center;padding:18px;color:#64748b;">
+                    No hay novedades registradas aún para este inmueble. Haz clic en <strong>Registrar Novedad</strong> para cargar fotos, documentos, evidencias o chats.
+                </div>
+            @endif
         </div>
     </div>
 </div>

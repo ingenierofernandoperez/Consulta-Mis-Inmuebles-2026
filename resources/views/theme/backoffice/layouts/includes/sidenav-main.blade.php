@@ -120,6 +120,21 @@
                     <span class="menu-title">Inmuebles (Propiedades)</span>
                 </a>
             </li>
+            @php $__novActive = $__r('backoffice.novedades.*'); @endphp
+            <li class="bold {{ $__novActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">assignment_late</i>
+                    <span class="menu-title">Novedades de Inmuebles</span>
+                    <span class="cmi-nav-badge">NEW</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r('backoffice.novedades.index') ? 'active' : '' }}"><a href="{{ route('backoffice.novedades.index') }}"><i class="material-icons">list_alt</i><span>Listado de Novedades</span></a></li>
+                        <li class="{{ $__r('backoffice.novedades.create') ? 'active' : '' }}"><a href="{{ route('backoffice.novedades.create') }}"><i class="material-icons">add_circle</i><span>Registrar Novedad</span></a></li>
+                        <li class="{{ $__r('backoffice.novedades.reports*') ? 'active' : '' }}"><a href="{{ route('backoffice.novedades.reports', ['group_by' => 'month']) }}"><i class="material-icons">assessment</i><span>Reportes (Día/Sem/Mes/Año)</span></a></li>
+                    </ul>
+                </div>
+            </li>
             @php $__propCatActive = $__r(['backoffice.category.*', 'backoffice.status.*', 'backoffice.condition.*', 'backoffice.stratum.*', 'backoffice.zone.*', 'backoffice.typearea.*', 'backoffice.tag.*']); @endphp
             <li class="bold {{ $__propCatActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
@@ -411,6 +426,7 @@
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">inbox</i><span>Mis Notificaciones</span></a></li>
             <li class="cmi-nav-header">2 · Administración</li>
             <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Inmuebles</span></a></li>
+            <li class="bold {{ $__r('backoffice.novedades.*') ? 'active' : '' }}"><a href="{{ route('backoffice.novedades.index') }}"><i class="material-icons">assignment_late</i><span>Novedades de Inmuebles</span></a></li>
             <li class="bold {{ $__r('backoffice.review.*') ? 'active' : '' }}"><a href="{{ route('backoffice.review.index') }}"><i class="material-icons">star_rate</i><span>Reseñas y Testimonios</span></a></li>
             <li class="bold {{ $__r('backoffice.notification.index') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.index') }}"><i class="material-icons">notifications_active</i><span>Gestionar Notificaciones</span></a></li>
             <li class="bold {{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente</span></a></li>
@@ -431,6 +447,7 @@
             <li class="bold {{ $__r('backoffice.notification.inbox') ? 'active' : '' }}"><a href="{{ route('backoffice.notification.inbox') }}"><i class="material-icons">notifications_active</i><span>Mis Notificaciones</span></a></li>
             <li class="cmi-nav-header">2 · Administración</li>
             <li class="bold {{ $__r('backoffice.property.*') ? 'active' : '' }}"><a href="{{ route('backoffice.property.index') }}"><i class="material-icons">location_city</i><span>Mis Inmuebles</span></a></li>
+            <li class="bold {{ $__r('backoffice.novedades.*') ? 'active' : '' }}"><a href="{{ route('backoffice.novedades.index') }}"><i class="material-icons">assignment_late</i><span>Novedades de Inmuebles</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.arriendos') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Arriendos</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.ventas') }}" target="_blank"><i class="material-icons">import_contacts</i><span>Revista 3D Ventas</span></a></li>
             <li class="bold"><a href="{{ route('frontoffice.catalogo.entidades') }}#page/1" target="_blank"><i class="material-icons">account_balance</i><span>Catálogo 3D Entidades</span></a></li>

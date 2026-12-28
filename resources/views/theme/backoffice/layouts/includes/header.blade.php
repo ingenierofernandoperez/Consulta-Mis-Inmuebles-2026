@@ -16,6 +16,9 @@
         // 2. ADMINISTRACIÓN
         ['title' => 'Inmuebles (Propiedades)', 'cat' => '2 · Administración', 'icon' => 'location_city', 'url' => route('backoffice.property.index')],
         ['title' => 'Ingresar Nuevo Inmueble', 'cat' => '2 · Administración', 'icon' => 'add_circle', 'url' => route('backoffice.property.create')],
+        ['title' => 'Novedades en Inmuebles (Evidencias y Envío Manual)', 'cat' => '2 · Administración', 'icon' => 'assignment_late', 'url' => route('backoffice.novedades.index')],
+        ['title' => 'Registrar Nueva Novedad de Inmueble', 'cat' => '2 · Administración', 'icon' => 'add_a_photo', 'url' => route('backoffice.novedades.create')],
+        ['title' => 'Reportes de Novedades (Día, Semana, Mes y Año)', 'cat' => '2 · Administración', 'icon' => 'assessment', 'url' => route('backoffice.novedades.reports', ['group_by' => 'month'])],
         ['title' => 'Categorías y Estados de Inmuebles', 'cat' => '2 · Administración', 'icon' => 'label', 'url' => route('backoffice.category.index')],
         ['title' => 'Atributos Internos / Externos / Sector', 'cat' => '2 · Administración', 'icon' => 'playlist_add_check', 'url' => route('backoffice.internalattribute.index')],
         ['title' => 'Entidades Cercanas y Conjuntos', 'cat' => '2 · Administración', 'icon' => 'place', 'url' => route('backoffice.entity.index')],
