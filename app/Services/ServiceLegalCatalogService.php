@@ -6,6 +6,7 @@ use App\Models\Service;
 use App\Models\TypePeriod;
 use App\Models\TypeService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -1354,6 +1355,13 @@ class ServiceLegalCatalogService
                 }
             } catch (\Throwable $ignore) {}
 
+            // Tomar una fila existente como referencia segura para llaves foráneas y columnas legacy NOT NULL
+            $sampleRow = null;
+            try {
+                $sampleRow = DB::table('services')->orderBy('id', 'ASC')->first();
+            } catch (\Throwable $ignore) {}
+            $sampleArr = $sampleRow ? (array) $sampleRow : [];
+
             foreach ($builtins as $spec) {
                 $existing = Service::withTrashed()->where('slug', $spec['slug'])->first();
                 if ($existing) {
@@ -1377,14 +1385,18 @@ class ServiceLegalCatalogService
                     if (!$ts) {
                         try {
                             $tsCols = array_flip(Schema::getColumnListing('type_services'));
-                            $tsData = array_intersect_key([
+                            $tsSample = DB::table('type_services')->orderBy('id', 'ASC')->first();
+                            $tsBase = $tsSample ? (array) $tsSample : [];
+                            unset($tsBase['id'], $tsBase['created_at'], $tsBase['updated_at'], $tsBase['deleted_at']);
+                            $tsOverrides = [
                                 'name' => $spec['type_service_name'],
                                 'slug' => Str::slug($spec['type_service_name'], '-'),
                                 'description' => 'Servicios técnicos de pintura profesional, mantenimiento locativo, acabados y adecuación de inmuebles.',
                                 'icon' => 'format_paint',
                                 'active' => 'Si',
                                 'creator_id' => (int) (DB::table('users')->orderBy('id', 'ASC')->value('id') ?: 1),
-                            ], $tsCols);
+                            ];
+                            $tsData = array_intersect_key(array_merge($tsBase, $tsOverrides), $tsCols);
                             $ts = new TypeService();
                             foreach ($tsData as $tk => $tv) {
                                 $ts->setAttribute($tk, $tv);
@@ -1397,7 +1409,7 @@ class ServiceLegalCatalogService
                     } elseif ($ts->trashed()) {
                         $ts->restore();
                     }
-                    $typeServiceId = $ts ? (int) $ts->id : null;
+                    $typeServiceId = $ts ? (int) $ts->id : ($sampleArr['type_service_id'] ?? null);
                 }
 
                 // Resolver período si existe
@@ -1405,7 +1417,7 @@ class ServiceLegalCatalogService
                 if (isset($serviceColMap['type_period_id']) && Schema::hasTable('type_periods')) {
                     $tp = TypePeriod::where('active', 'Si')->orderBy('id', 'ASC')->first()
                         ?: TypePeriod::orderBy('id', 'ASC')->first();
-                    $typePeriodId = $tp ? (int) $tp->id : null;
+                    $typePeriodId = $tp ? (int) $tp->id : ($sampleArr['type_period_id'] ?? null);
                 }
 
                 $actorId = null;
@@ -1415,7 +1427,19 @@ class ServiceLegalCatalogService
                 $actorId = $actorId ? (int) $actorId : 1;
 
                 $tpl = self::catalog()[$spec['slug']] ?? [];
-                $payload = [
+                // Partir de los valores legacy seguros de un servicio existente (sin campos únicos/específicos)
+                $baseFromSample = $sampleArr;
+                foreach ([
+                    'id', 'name', 'slug', 'code', 'image', 'file', 'barcode', 'qrcode',
+                    'description', 'subtitle', 'badge', 'legal_framework', 'deliverables',
+                    'requirements', 'process_steps', 'faqs', 'coverage', 'estimated_time',
+                    'target_audience', 'price_note', 'cta_text', 'legal_updated_at',
+                    'image_style', 'image_caption', 'created_at', 'updated_at', 'deleted_at',
+                ] as $stripKey) {
+                    unset($baseFromSample[$stripKey]);
+                }
+
+                $payload = array_merge($baseFromSample, [
                     'name' => $spec['name'],
                     'slug' => $spec['slug'],
                     'code' => 'CMI-SRV-PINT',
@@ -1440,17 +1464,21 @@ class ServiceLegalCatalogService
                     'legal_updated_at' => $tpl['legal_updated_at'] ?? date('Y-m-d'),
                     'image_style' => $tpl['image_style'] ?? 'editorial-emerald',
                     'image_caption' => $tpl['image_caption'] ?? null,
-                    'accepted' => 'Si',
+                    'accepted' => $sampleArr['accepted'] ?? 'Si',
                     'active' => 'Si',
                     'views' => 0,
                     'creator_id' => $actorId,
-                ];
+                ]);
 
                 $payload = array_intersect_key($payload, $serviceColMap);
 
                 // Completar cualquier otra columna legacy NOT NULL sin valor por defecto
                 foreach ($requiredLegacy as $colName => $colMeta) {
                     if (array_key_exists($colName, $payload) && $payload[$colName] !== null) {
+                        continue;
+                    }
+                    if (array_key_exists($colName, $sampleArr) && $sampleArr[$colName] !== null) {
+                        $payload[$colName] = $sampleArr[$colName];
                         continue;
                     }
                     $dt = strtolower((string) ($colMeta->DATA_TYPE ?? ''));
@@ -1481,7 +1509,9 @@ class ServiceLegalCatalogService
                 $created->save();
             }
         } catch (\Throwable $e) {
-            // Silencioso en entornos sin BD activa
+            try {
+                Log::warning('ServiceLegalCatalogService::ensureBuiltinServicesExist error: ' . $e->getMessage());
+            } catch (\Throwable $ignore) {}
         }
     }
 

@@ -2475,6 +2475,7 @@ class IndexController extends Controller
 
     public function services(Request $request)
     {
+        Service::ensureSchemaReady();
         $properties = Property::where('active', 'Si')
         ->orderBy(DB::raw('RAND()'))
         ->get();
