@@ -25,6 +25,7 @@ use App\Models\TypeDirection;
 use App\Models\TypeDocument;
 use App\Models\TypePeople;
 use App\Models\User;
+use App\Services\UserActivityService;
 use App\Services\UserCarnetService;
 use DataTables;
 use Illuminate\Http\Request;
@@ -268,19 +269,32 @@ class UserController extends Controller
             ])
             ->findOrFail($user->id);
 
-        $propertiesCount = 0;
-        $activePropertiesCount = 0;
+        $userActivity = [
+            'grand_total' => 0,
+            'active_modules_count' => 0,
+            'total_modules_count' => 23,
+            'properties_total' => 0,
+            'properties_active' => 0,
+            'juridica_total' => 0,
+            'contenidos_crm_total' => 0,
+            'tabs' => [],
+            'breakdown' => [],
+            'recent_timeline' => [],
+        ];
         try {
-            $propertiesCount = Property::where('agent_id', $loadedUser->id)->count();
-            $activePropertiesCount = Property::where('agent_id', $loadedUser->id)->where('active', 'Si')->count();
+            $userActivity = (new UserActivityService())->buildForUser($loadedUser);
         } catch (\Throwable $e) {
-            // Safe fallback if properties table is absent in isolated unit tests
+            Log::warning('UserActivityService warning for user #' . $loadedUser->id . ': ' . $e->getMessage());
         }
+
+        $propertiesCount = (int) ($userActivity['properties_total'] ?? 0);
+        $activePropertiesCount = (int) ($userActivity['properties_active'] ?? 0);
 
         return view($loadedUser->user_show($view), [
             'user' => $loadedUser,
             'propertiesCount' => $propertiesCount,
             'activePropertiesCount' => $activePropertiesCount,
+            'userActivity' => $userActivity,
             'roles' => Role::orderBy('name', 'ASC')->get(),
             'positions' => Auth::user()->visible_positions(),
         ]);

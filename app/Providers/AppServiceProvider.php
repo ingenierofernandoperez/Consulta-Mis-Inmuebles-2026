@@ -48,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
         setlocale(LC_TIME, 'es_CO.utf8');
         Carbon::setLocale('es');
 
+        // Rastreador automático 360° de actividad de usuarios en todos los módulos
+        \App\Services\UserActivityTracker::registerListeners();
+
         // Validador global de imágenes (soporta JPG, PNG, WEBP, GIF, SVG, HEIC, AVIF, TIFF y RAW .DNG)
         Validator::extend('cmi_image', function ($attribute, $value, $parameters, $validator) {
             return \App\Support\ImageUploadHelper::isValidUploadedFile($value, $parameters ?: []);
