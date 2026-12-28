@@ -272,7 +272,7 @@
 }
 
 .cmi-sim-input,
-.cmi-sim-select {
+select.cmi-sim-select {
     width: 100% !important;
     height: 44px !important;
     border: 1.5px solid #cbd5e1 !important;
@@ -281,14 +281,80 @@
     font-size: 14.5px !important;
     font-weight: 700 !important;
     color: #0f172a !important;
-    background: #ffffff !important;
+    background-color: #ffffff !important;
     box-shadow: none !important;
     box-sizing: border-box;
+    opacity: 1 !important;
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
+select.cmi-sim-select {
+    display: block !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    padding-right: 36px !important;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2314532d'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 11px center !important;
+    background-size: 18px 18px !important;
+    text-overflow: ellipsis;
+}
+
+select.cmi-sim-select option {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    font-weight: 600;
+}
+
+/* Protección defensiva si bootstrap-select llegara a envolver un select del simulador */
+.bootstrap-select.cmi-sim-select {
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.bootstrap-select.cmi-sim-select > button.dropdown-toggle {
+    width: 100% !important;
+    height: 44px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 0 34px 0 12px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+.bootstrap-select.cmi-sim-select > button.dropdown-toggle .filter-option,
+.bootstrap-select.cmi-sim-select > button.dropdown-toggle .bs-caret,
+.bootstrap-select.cmi-sim-select > button.dropdown-toggle .caret {
+    color: #0f172a !important;
+    opacity: 1 !important;
+}
+.bootstrap-select.cmi-sim-select .dropdown-menu {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14) !important;
+}
+.bootstrap-select.cmi-sim-select .dropdown-menu li a {
+    color: #0f172a !important;
+    font-weight: 600 !important;
+    padding: 8px 12px !important;
+}
+.bootstrap-select.cmi-sim-select .dropdown-menu li.selected a,
+.bootstrap-select.cmi-sim-select .dropdown-menu li a:hover {
+    background: #1b5e20 !important;
+    color: #ffffff !important;
+}
+
 .cmi-sim-input:focus,
-.cmi-sim-select:focus {
+select.cmi-sim-select:focus {
     outline: none !important;
     border-color: #1b5e20 !important;
     box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.14) !important;
@@ -491,7 +557,7 @@
     padding: 12px 14px;
 }
 
-.cmi-res-kpi span {
+.cmi-res-kpi > span {
     display: block;
     font-size: 11.5px;
     font-weight: 700;
@@ -504,6 +570,15 @@
     font-size: 16.5px;
     font-weight: 800;
     color: #0f172a;
+    line-height: 1.25;
+}
+
+.cmi-res-kpi strong span {
+    display: inline !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    margin: 0 !important;
 }
 
 .cmi-res-kpi.is-green {

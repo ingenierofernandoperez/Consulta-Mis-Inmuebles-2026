@@ -195,4 +195,27 @@ window.CMI_SIM = {
         setTimeout(applyPropContext, 60);
     }
 })();
+
+// Garantizar listas <select> nativas legibles (evita que bootstrap-select oculte o doble-bordee los selectores)
+(function () {
+    function unwrapSimSelects() {
+        try {
+            if (window.jQuery && jQuery.fn && typeof jQuery.fn.selectpicker === 'function') {
+                jQuery('.cmi-sim-select, .cmi-psim-select').each(function () {
+                    var $el = jQuery(this);
+                    if ($el.is('select') && ($el.data('selectpicker') || $el.parent().hasClass('bootstrap-select'))) {
+                        $el.selectpicker('destroy');
+                        $el.show();
+                    }
+                });
+            }
+        } catch (e) {}
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(unwrapSimSelects, 50); });
+    } else {
+        setTimeout(unwrapSimSelects, 50);
+    }
+    window.addEventListener('load', function () { setTimeout(unwrapSimSelects, 80); });
+})();
 </script>

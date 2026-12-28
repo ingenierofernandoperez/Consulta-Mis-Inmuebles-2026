@@ -234,22 +234,48 @@
         white-space: nowrap;
     }
     .cmi-psim-input,
-    .cmi-psim-select {
-        width: 100%;
-        height: 38px;
-        padding: 6px 11px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        background: #ffffff;
-        color: #0f172a;
-        font-size: 13.5px;
-        font-weight: 700;
+    select.cmi-psim-select {
+        width: 100% !important;
+        height: 40px !important;
+        padding: 6px 11px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+        box-sizing: border-box;
     }
+    select.cmi-psim-select {
+        display: block !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        padding-right: 34px !important;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2314532d'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 10px center !important;
+        background-size: 16px 16px !important;
+    }
+    select.cmi-psim-select option {
+        color: #0f172a !important;
+        background: #ffffff !important;
+    }
+    .bootstrap-select.cmi-psim-select {
+        width: 100% !important; border: none !important; padding: 0 !important; background: transparent !important; box-shadow: none !important;
+    }
+    .bootstrap-select.cmi-psim-select > button.dropdown-toggle {
+        width: 100% !important; height: 40px !important; background: #ffffff !important; color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important; border-radius: 8px !important; font-weight: 700 !important; box-shadow: none !important;
+    }
+    .bootstrap-select.cmi-psim-select > button.dropdown-toggle .filter-option { color: #0f172a !important; opacity: 1 !important; }
     .cmi-psim-input:focus,
-    .cmi-psim-select:focus {
-        outline: none;
-        border-color: #1b5e20;
-        box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12);
+    select.cmi-psim-select:focus {
+        outline: none !important;
+        border-color: #1b5e20 !important;
+        box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12) !important;
     }
     .cmi-psim-range {
         width: 100%;
