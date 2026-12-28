@@ -2030,9 +2030,12 @@
                                 </div>
                             @endif
 
-                            @if(!empty($agentBarcode) && is_file(public_path('images/users/barcodes/' . $agentBarcode)))
-                                <div style="margin-top:10px;">
-                                    <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" onerror="this.parentNode.style.display='none';" style="max-width:220px;height:38px;" alt="{{ $agentFullname }}" loading="lazy" />
+                            @php
+                                $agentBarcodeData = \App\Support\BarcodeService::resolveForUser($agent instanceof \App\Models\User ? $agent : null);
+                            @endphp
+                            @if(!empty($agentBarcodeData['src']))
+                                <div style="margin-top:10px;display:inline-block;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;">
+                                    <img src="{{ $agentBarcodeData['src'] }}" style="max-width:230px;height:auto;display:block;" alt="Código de barras {{ $agentFullname }} ({{ $agentBarcodeData['code'] }})" loading="lazy" />
                                 </div>
                             @endif
                         </div>

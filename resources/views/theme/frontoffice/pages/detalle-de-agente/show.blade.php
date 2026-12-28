@@ -425,9 +425,12 @@
                                     <a href="https://tiktok.com/@consultamisinmuebles" target="_blank" rel="noopener" class="cmi-act-btn" title="TikTok">@consultamisinmuebles</a>
                                 </div>
 
-                                @if(!empty($agentBarcode))
-                                    <div style="margin-top:8px;">
-                                        <img src="{{ asset('images/users/barcodes/' . $agentBarcode) }}" style="max-width:240px;height:42px;" alt="Código de barras {{ $agentFullname }}">
+                                @php
+                                    $agentBarcodeData = \App\Support\BarcodeService::resolveForUser($agentObj instanceof \App\Models\User ? $agentObj : null);
+                                @endphp
+                                @if(!empty($agentBarcodeData['src']))
+                                    <div style="margin-top:10px;display:inline-block;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;">
+                                        <img src="{{ $agentBarcodeData['src'] }}" style="max-width:250px;height:auto;display:block;" alt="Código de barras {{ $agentFullname }} ({{ $agentBarcodeData['code'] }})">
                                     </div>
                                 @endif
                             </div>

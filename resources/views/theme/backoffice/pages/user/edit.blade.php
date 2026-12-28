@@ -356,8 +356,17 @@
                     @error('photo')<span class="cmi-err">{{ $message }}</span>@enderror
                     <div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap;">
                         <img id="photoPreview" src="{{ $photoUrl }}" onerror="this.onerror=null;this.src='{{ $fallbackPhoto }}';" alt="{{ $user->fullname }}" class="cmi-avatar-lg">
-                        @if(!empty($user->qrcode) && file_exists(public_path('images/users/qrcodes/' . $user->qrcode)))
-                            <img src="{{ url('images/users/qrcodes/' . $user->qrcode) }}" alt="QR" style="width:76px;height:76px;border-radius:8px;border:1px solid #e2e8f0;padding:3px;">
+                        @php
+                            $editQrSrc = (!empty($user->qrcode) && is_file(public_path('images/users/qrcodes/' . $user->qrcode)))
+                                ? url('images/users/qrcodes/' . $user->qrcode)
+                                : \App\Support\BarcodeService::makeQrDataUri(url('detalle-de-agente/' . ($user->slug ?: $user->id)), 140);
+                            $editBarcodeData = \App\Support\BarcodeService::resolveForUser($user);
+                        @endphp
+                        @if($editQrSrc)
+                            <img src="{{ $editQrSrc }}" alt="QR" style="width:76px;height:76px;border-radius:8px;border:1px solid #e2e8f0;padding:3px;background:#fff;">
+                        @endif
+                        @if(!empty($editBarcodeData['src']))
+                            <img src="{{ $editBarcodeData['src'] }}" alt="Código de barras {{ $editBarcodeData['code'] }}" style="max-width:210px;height:auto;border-radius:8px;border:1px solid #e2e8f0;padding:4px;background:#fff;">
                         @endif
                     </div>
                 </div>

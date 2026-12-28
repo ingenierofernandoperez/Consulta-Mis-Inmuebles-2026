@@ -153,6 +153,31 @@
                     </a>
                 </div>
             @endif
+
+            @php
+                $srvBarcodeData = \App\Support\BarcodeService::resolveForService($service);
+                $srvQrDataUri = \App\Support\BarcodeService::makeQrDataUri(url('detalle-de-servicio/' . ($service->slug ?: $service->id)), 150);
+            @endphp
+            <div class="srv-card" style="text-align:center;">
+                <h6><i class="material-icons">qr_code_2</i> Identificación Digital (QR y Código de Barras)</h6>
+                @if(!empty($srvQrDataUri))
+                    <div style="margin-bottom:12px;">
+                        <img src="{{ $srvQrDataUri }}" alt="QR {{ $service->name }}" style="width:130px;height:130px;border:1px solid #e2e8f0;border-radius:10px;padding:5px;background:#fff;">
+                    </div>
+                @endif
+                @if(!empty($srvBarcodeData['src']))
+                    <div style="display:inline-block;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;max-width:100%;">
+                        <img src="{{ $srvBarcodeData['src'] }}" alt="Código de barras {{ $srvBarcodeData['code'] }}" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                    </div>
+                    @if(!empty($srvBarcodeData['url']))
+                        <div style="margin-top:8px;">
+                            <a href="{{ $srvBarcodeData['url'] }}" download="codigo-barras-{{ $srvBarcodeData['code'] }}.png" style="font-size:12px;font-weight:700;color:#15803d;text-decoration:none;">
+                                <i class="material-icons" style="font-size:14px;vertical-align:middle;">download</i> Descargar Código de Barras
+                            </a>
+                        </div>
+                    @endif
+                @endif
+            </div>
         </div>
     </div>
 </div>

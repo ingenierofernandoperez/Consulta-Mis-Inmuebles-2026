@@ -308,17 +308,11 @@ class UserCarnetService
     }
 
     /**
-     * Genera Código de Barras Code 128 en PNG Base64 vía Picqer + GD (nitidez perfecta en DomPDF).
+     * Genera Código de Barras Code 128 en PNG Base64 con zona silenciosa blanca (nitidez perfecta en DomPDF).
      */
     public static function makeBarcodeDataUri(string $value): string
     {
-        try {
-            $gen = new BarcodeGeneratorPNG();
-            $png = $gen->getBarcode($value, $gen::TYPE_CODE_128, 2, 46, [15, 23, 42]);
-            return 'data:image/png;base64,' . base64_encode($png);
-        } catch (\Throwable $e) {
-            return '';
-        }
+        return \App\Support\BarcodeService::toDataUri($value, 2, 46, false, 10, 4);
     }
 
     /**

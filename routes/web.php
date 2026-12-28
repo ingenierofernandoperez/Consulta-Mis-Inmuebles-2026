@@ -160,6 +160,24 @@ Route::get('/depurar', function() {
     return redirect()->back();
 });
 
+Route::middleware(['auth'])->get('/admin/barcodes/regenerate', function () {
+    if (!auth()->user() || !auth()->user()->has_role(config('app.administrador_role'))) {
+        abort(403, 'Acceso restringido a administradores.');
+    }
+    $stats = \App\Support\BarcodeService::regenerateAll();
+    if (request()->wantsJson() || request()->boolean('json')) {
+        return response()->json(['ok' => true, 'regenerated' => $stats]);
+    }
+    alert()->success(
+        'Códigos de Barras Regenerados',
+        sprintf(
+            'Usuarios: %d · Inmuebles: %d · Enseres: %d · Servicios: %d · Inventarios: %d · Agencias: %d',
+            $stats['users'], $stats['properties'], $stats['products'], $stats['services'], $stats['inventories'], $stats['agencies']
+        )
+    );
+    return redirect()->back();
+})->name('backoffice.barcodes.regenerate');
+
 // Rutas de autenticación en español
 Route::get('iniciar-sesion', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
 Route::post('iniciar-sesion', [App\Http\Controllers\Auth\LoginController::class, 'login']);

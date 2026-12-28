@@ -103,6 +103,10 @@ class ProductController extends Controller
             $mainFile->move($routeImageFile, $nameFile);
             $product->file = $nameFile;
         }
+        if (empty($product->code)) {
+            $product->code = 'CMI-PRD-' . str_pad((string) $product->id, 5, '0', STR_PAD_LEFT);
+        }
+        \App\Support\BarcodeService::generateForProduct($product, false);
         $product->save();
         return redirect()->route('backoffice.product.show', $product);
     }
@@ -164,7 +168,10 @@ class ProductController extends Controller
             $mainFile->move($routeImageFile, $nameFile);
             $product->file = $nameFile;
         }
-        $product->code = 'cmi-'.$product->id;
+        if (empty($product->code)) {
+            $product->code = 'CMI-PRD-' . str_pad((string) $product->id, 5, '0', STR_PAD_LEFT);
+        }
+        \App\Support\BarcodeService::generateForProduct($product, false);
         $product->update();
         //$view = (isset($_GET['view'])) ? $_GET['view'] : null;
         return redirect()->route('backoffice.product.show',$product);

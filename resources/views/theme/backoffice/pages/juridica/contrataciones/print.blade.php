@@ -130,6 +130,10 @@
     @endforeach
 </div>
 
+@php
+    $ctrCodeVal = \App\Support\BarcodeService::sanitizeCode((string) ($contract->code ?: ('CTR-' . ($contract->id ?? '0'))));
+    $ctrBarcodeUri = \App\Support\BarcodeService::toDataUri($ctrCodeVal, 2, 34, true, 10, 5);
+@endphp
 <div class="cmi-seal-bar">
     <div style="flex:1;">
         <strong>Sello de Integridad Jurídica — {{ $agencyName }}</strong><br>
@@ -138,6 +142,11 @@
             Sobre de Firma Electrónica: <strong>{{ $latestEnvelope->code }}</strong> ({{ $latestEnvelope->statusMeta()['label'] }}) · Verificación: {{ route('frontoffice.firma.verify', $latestEnvelope->code) }}
         @elseif(!empty($template))
             Plantilla base: {{ $template->code }} (v{{ $template->version }}) · {{ $template->legal_basis }}
+        @endif
+        @if(!empty($ctrBarcodeUri))
+            <div style="margin-top:6px;">
+                <img src="{{ $ctrBarcodeUri }}" style="max-width:190px;height:auto;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" alt="Código de barras {{ $ctrCodeVal }}">
+            </div>
         @endif
     </div>
     @if(!empty($qrSvg))

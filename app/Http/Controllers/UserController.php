@@ -421,28 +421,21 @@ class UserController extends Controller
         $safeToken = preg_replace('/[^A-Za-z0-9_-]/', '', $user->id . '_' . ($user->document ?: $user->slug));
 
         try {
-            $barcodeDir = public_path('images/users/barcodes');
-            if (!File::isDirectory($barcodeDir)) {
-                File::makeDirectory($barcodeDir, 0755, true);
-            }
-            $barcodeGen = new BarcodeGeneratorPNG();
-            $rawBarcode = $barcodeGen->getBarcode($safeToken, $barcodeGen::TYPE_CODE_128);
-            \App\Support\BackofficeCrudHelper::safeResize($rawBarcode, null, 300);
-            $user->barcode = $safeToken . '.png';
+            \App\Support\BarcodeService::generateForUser($user, false);
         } catch (\Throwable $e) {
             Log::warning('No se pudo generar código de barras para usuario #' . $user->id . ': ' . $e->getMessage());
         }
 
         try {
-            $qrDir = public_path('images/users/qrcodes');
-            if (!File::isDirectory($qrDir)) {
-                File::makeDirectory($qrDir, 0755, true);
-            }
-            QrCode::size(200)->format('png')->generate(
+            $qrSaved = \App\Support\BarcodeService::saveQrFile(
                 url('detalle-de-agente/' . ($user->slug ?: $user->id)),
-                $qrDir . '/' . $safeToken . '.png'
+                'images/users/qrcodes',
+                $safeToken,
+                220
             );
-            $user->qrcode = $safeToken . '.png';
+            if ($qrSaved) {
+                $user->qrcode = $qrSaved;
+            }
         } catch (\Throwable $e) {
             Log::warning('No se pudo generar QR para usuario #' . $user->id . ': ' . $e->getMessage());
         }

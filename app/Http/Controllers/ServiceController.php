@@ -162,7 +162,8 @@ class ServiceController extends Controller
 
         $created = $service->store($request);
         $this->handleUploads($request, $created);
-        $created->code = 'cmi-' . $created->id;
+        $created->code = 'CMI-SRV-' . str_pad((string) $created->id, 4, '0', STR_PAD_LEFT);
+        \App\Support\BarcodeService::generateForService($created, false);
         $created->save();
 
         // Completar marco legal si quedó vacío
@@ -231,8 +232,9 @@ class ServiceController extends Controller
         $service->my_update($request);
         $this->handleUploads($request, $service);
         if (empty($service->code)) {
-            $service->code = 'cmi-' . $service->id;
+            $service->code = 'CMI-SRV-' . str_pad((string) $service->id, 4, '0', STR_PAD_LEFT);
         }
+        \App\Support\BarcodeService::generateForService($service, false);
         $service->save();
 
         alert()->success('Éxito', 'Servicio "' . $service->name . '" actualizado correctamente.');

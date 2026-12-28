@@ -1685,39 +1685,25 @@ class PropertyController extends Controller
     {
         $safeCode = preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $property->code) ?: ('prop-' . $property->id);
 
-        // Código de barras limpio, escaneable y corto (evita nombres de archivo >255 chars)
+        // Código de barras Code 128 nítido 1:1 con zona silenciosa blanca y etiqueta legible
         try {
-            $barcodePath = public_path('properties/codes/barcodes/');
-            if (!File::exists($barcodePath)) {
-                File::makeDirectory($barcodePath, 0755, true);
-            }
-
-            $barcodeValue = 'CMI-' . $safeCode;
-            $barcodeFile = 'barcode-' . $safeCode . '.png';
-            $generator = new BarcodeGeneratorPNG();
-            $rawPng = $generator->getBarcode($barcodeValue, $generator::TYPE_CODE_128, 3, 90);
-
-            $img = Image::make($rawPng)->resize(null, 180, function ($c) {
-                $c->aspectRatio();
-                $c->upsize();
-            });
-            $img->save($barcodePath . $barcodeFile);
-            $property->barcode = $barcodeFile;
+            \App\Support\BarcodeService::generateForProperty($property, false);
         } catch (\Throwable $e) {
             Log::warning('Error generando código de barras: ' . $e->getMessage(), ['property_code' => $property->code]);
         }
 
-        // Código QR apuntando a la ruta pública del inmueble en properties/codes/qrcodes/
+        // Código QR apuntando a la ruta pública del inmueble (PNG si existe Imagick, o SVG vectorial limpio)
         try {
-            $qrcodePath = public_path('properties/codes/qrcodes/');
-            if (!File::exists($qrcodePath)) {
-                File::makeDirectory($qrcodePath, 0755, true);
-            }
-
             $qrcodeUrl = route('frontoffice.detalle-de-inmueble.show', $property);
-            $qrcodeFile = 'qr-' . $safeCode . '.png';
-            QrCode::size(240)->format('png')->margin(1)->generate($qrcodeUrl, $qrcodePath . $qrcodeFile);
-            $property->qrcode = $qrcodeFile;
+            $qrSaved = \App\Support\BarcodeService::saveQrFile(
+                $qrcodeUrl,
+                'properties/codes/qrcodes',
+                'qr-' . $safeCode,
+                240
+            );
+            if ($qrSaved) {
+                $property->qrcode = $qrSaved;
+            }
         } catch (\Throwable $e) {
             Log::warning('Error generando código QR: ' . $e->getMessage(), ['property_code' => $property->code]);
         }

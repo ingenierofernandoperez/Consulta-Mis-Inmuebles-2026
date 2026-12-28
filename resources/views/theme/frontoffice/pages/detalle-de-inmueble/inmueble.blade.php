@@ -102,15 +102,24 @@
         $mainPhotoUri = $helper::toDomPdfCoverDataUri(public_path('properties/images/main_photo/image_default.png'), 520, 390, 80);
     }
 
-    // Código QR escaneable hacia la ficha web + simuladores
+    // Código QR escaneable hacia la ficha web + simuladores (PNG con respaldo SVG universal)
     $propertyUrl = preg_replace('/^http:\/\//i', 'https://', url('detalle-de-inmueble', $property->slug ?: $property->id));
     $qrBase64 = '';
     try {
-        $qrPng = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(220)->format('png')->margin(1)->generate($propertyUrl);
-        $qrBase64 = 'data:image/png;base64,' . base64_encode($qrPng);
+        if (extension_loaded('imagick')) {
+            $qrPng = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(220)->format('png')->margin(1)->generate($propertyUrl);
+            $qrBase64 = 'data:image/png;base64,' . base64_encode($qrPng);
+        }
     } catch (\Throwable $e) {
         $qrBase64 = '';
     }
+    if ($qrBase64 === '') {
+        $qrBase64 = \App\Support\BarcodeService::makeQrDataUri($propertyUrl, 200);
+    }
+
+    // Código de barras Code 128 nítido con zona silenciosa blanca
+    $propertyBarcodeCode = \App\Support\BarcodeService::propertyBarcodeValue($property);
+    $propertyBarcodeUri = \App\Support\BarcodeService::toDataUri($propertyBarcodeCode, 2, 36, true, 12, 6);
 
     // Textos enriquecidos sanitizados (cero "?" ni basura de Word)
     $cleanDescription = $helper::sanitizeForDomPdf($property->description ?? '', true);
@@ -1109,6 +1118,11 @@
                     <div style="font-size:6.8pt;color:#64748b;margin-top:4px;">
                         <em>Informaci&oacute;n comercial sujeta a disponibilidad y verificaci&oacute;n final. Precios y condiciones pueden variar sin previo aviso.</em>
                     </div>
+                    @if(!empty($propertyBarcodeUri))
+                        <div style="margin-top:6px;">
+                            <img src="{{ $propertyBarcodeUri }}" style="max-width:190px;height:auto;border:1px solid #e2e8f0;border-radius:4px;background:#ffffff;" alt="Código de barras {{ $propertyBarcodeCode }}">
+                        </div>
+                    @endif
                 </td>
                 @if($qrBase64 !== '')
                     <td style="width:74px;text-align:right;">

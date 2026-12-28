@@ -509,6 +509,12 @@ class InventoryController extends Controller
 
         $inventory->refreshVerificationHash();
         $inventory->save();
+
+        try {
+            \App\Support\BarcodeService::generateForInventory($inventory, true);
+        } catch (\Throwable $e) {
+            Log::warning('Error generando código de barras de inventario #' . $inventory->id . ': ' . $e->getMessage());
+        }
     }
 
     protected function formLookups(): array

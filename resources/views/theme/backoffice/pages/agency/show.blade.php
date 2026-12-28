@@ -478,6 +478,25 @@
                         <tr><th>Eliminado</th><td>{{ $agency->deletedData() }}</td></tr>
                     @endif
                 </table>
+
+                @php
+                    $agencyBarcodeData = \App\Support\BarcodeService::resolveForAgency($agency);
+                @endphp
+                @if(!empty($agencyBarcodeData['src']))
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9;">
+                        <small class="cmi-muted" style="display:block;margin-bottom:8px;font-weight:700;">Código de Barras (Code 128)</small>
+                        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;display:inline-block;max-width:100%;">
+                            <img src="{{ $agencyBarcodeData['src'] }}" alt="Código de barras {{ $agencyBarcodeData['code'] }}" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                        </div>
+                        @if(!empty($agencyBarcodeData['url']))
+                            <div style="margin-top:6px;">
+                                <a href="{{ $agencyBarcodeData['url'] }}" download="codigo-barras-{{ $agencyBarcodeData['code'] }}.png" style="font-size:0.75rem;font-weight:700;color:#15803d;text-decoration:none;">
+                                    <i class="material-icons" style="font-size:14px;vertical-align:middle;">download</i> Descargar PNG
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 

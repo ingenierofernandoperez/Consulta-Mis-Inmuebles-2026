@@ -695,12 +695,37 @@
                     <tr><th>Nacimiento</th><td>{{ $user->happy() }} @if($user->dob) ({{ $user->age() }}) @endif</td></tr>
                 </table>
 
-                @if(!empty($user->qrcode) && file_exists(public_path('images/users/qrcodes/' . $user->qrcode)))
-                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9;">
-                        <small class="cmi-muted" style="display:block;margin-bottom:8px;font-weight:700;">Código QR del Perfil</small>
-                        <img src="{{ url('images/users/qrcodes/' . $user->qrcode) }}" alt="QR {{ $user->fullname }}" style="width:130px;height:130px;border-radius:8px;border:1px solid #e2e8f0;padding:4px;">
-                    </div>
-                @endif
+                @php
+                    $userQrFile = (!empty($user->qrcode) && is_file(public_path('images/users/qrcodes/' . $user->qrcode)))
+                        ? url('images/users/qrcodes/' . $user->qrcode)
+                        : \App\Support\BarcodeService::makeQrDataUri(url('detalle-de-agente/' . ($user->slug ?: $user->id)), 160);
+                    $userBarcodeData = \App\Support\BarcodeService::resolveForUser($user);
+                @endphp
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9;">
+                    @if($userQrFile)
+                        <div style="margin-bottom:14px;">
+                            <small class="cmi-muted" style="display:block;margin-bottom:8px;font-weight:700;">Código QR del Perfil</small>
+                            <img src="{{ $userQrFile }}" alt="QR {{ $user->fullname }}" style="width:130px;height:130px;border-radius:10px;border:1px solid #e2e8f0;padding:5px;background:#ffffff;">
+                        </div>
+                    @endif
+
+                    @if(!empty($userBarcodeData['src']))
+                        <div>
+                            <small class="cmi-muted" style="display:block;margin-bottom:8px;font-weight:700;">Código de Barras (Code 128)</small>
+                            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;display:inline-block;max-width:100%;">
+                                <img src="{{ $userBarcodeData['src'] }}" alt="Código de barras {{ $userBarcodeData['code'] }}" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                            </div>
+                            @if(!empty($userBarcodeData['url']))
+                                <div style="margin-top:6px;">
+                                    <a href="{{ $userBarcodeData['url'] }}" download="codigo-barras-{{ $userBarcodeData['code'] }}.png" style="font-size:0.75rem;font-weight:700;color:#15803d;text-decoration:none;">
+                                        <i class="material-icons" style="font-size:14px;vertical-align:middle;">download</i> Descargar PNG
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
 

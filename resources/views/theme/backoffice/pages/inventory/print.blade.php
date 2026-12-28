@@ -339,7 +339,10 @@
     </div>
 </div>
 
-{{-- SELLO DE INTEGRIDAD SHA-256 + QR --}}
+{{-- SELLO DE INTEGRIDAD SHA-256 + QR + CÓDIGO DE BARRAS --}}
+@php
+    $invPrintBarcodeUri = \App\Support\BarcodeService::toDataUri(\App\Support\BarcodeService::inventoryBarcodeValue($inventory), 2, 34, true, 10, 5);
+@endphp
 <div class="cmi-seal-bar">
     <div style="flex:1;">
         <strong>Sello de Integridad Digital — {{ $agName }}</strong><br>
@@ -348,6 +351,11 @@
             Sobre de Firma Electrónica: <strong>{{ $latestEnvelope->code }}</strong> ({{ $latestEnvelope->statusMeta()['label'] }}) · Verificación: {{ route('frontoffice.firma.verify', $latestEnvelope->code) }}
         @else
             Ley 820 de 2003 · Código Civil Arts. 1997–2005 · CGP Arts. 243, 244 y 422 · Ley 527 de 1999 · Decreto 2364 de 2012
+        @endif
+        @if(!empty($invPrintBarcodeUri))
+            <div style="margin-top:6px;">
+                <img src="{{ $invPrintBarcodeUri }}" style="max-width:190px;height:auto;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" alt="Código de barras {{ $inventory->code }}">
+            </div>
         @endif
     </div>
     @if(!empty($qrSvg))

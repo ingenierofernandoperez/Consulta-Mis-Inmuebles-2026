@@ -691,26 +691,41 @@
     </div>
 
     {{-- CÓDIGOS QR Y DE BARRAS --}}
+    @php
+        $propQrSrc = (!empty($property->qrcode) && is_file(public_path('properties/codes/qrcodes/' . $property->qrcode)))
+            ? asset('properties/codes/qrcodes/' . $property->qrcode)
+            : \App\Support\BarcodeService::makeQrDataUri(route('frontoffice.detalle-de-inmueble.show', $property), 200);
+        $propBarcodeData = \App\Support\BarcodeService::resolveForProperty($property);
+    @endphp
     <div class="pshow-card">
         <div class="pshow-card-head">
-            <h6><i class="material-icons">code</i> Códigos QR y de Barras</h6>
+            <h6><i class="material-icons">code</i> Códigos QR y de Barras (Code 128)</h6>
         </div>
         <div class="pshow-card-body">
             <div class="pshow-grid-2" style="align-items:center;text-align:center;">
                 <div>
                     <p style="margin:0 0 8px;font-weight:700;color:#166534;">Código QR (Enlace Directo)</p>
-                    @if(!empty($property->qrcode) && file_exists(public_path('properties/codes/qrcodes/' . $property->qrcode)))
-                        <img src="{{ asset('properties/codes/qrcodes/' . $property->qrcode) }}" style="width:180px;height:180px;border:1px solid #e2e8f0;border-radius:8px;padding:6px;" alt="QR" />
+                    @if(!empty($propQrSrc))
+                        <img src="{{ $propQrSrc }}" style="width:180px;height:180px;border:1px solid #e2e8f0;border-radius:10px;padding:6px;background:#fff;" alt="QR Inmueble {{ $property->code }}" />
                     @else
-                        <p class="pshow-empty">Código QR no generado aún (guarda el inmueble para regenerarlo).</p>
+                        <p class="pshow-empty">Código QR no disponible.</p>
                     @endif
                 </div>
                 <div>
-                    <p style="margin:0 0 8px;font-weight:700;color:#166534;">Código de Barras</p>
-                    @if(!empty($property->barcode) && file_exists(public_path('properties/codes/barcodes/' . $property->barcode)))
-                        <img src="{{ asset('properties/codes/barcodes/' . $property->barcode) }}" style="max-width:100%;max-height:110px;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;" alt="Código de barras" />
+                    <p style="margin:0 0 8px;font-weight:700;color:#166534;">Código de Barras ({{ $propBarcodeData['code'] }})</p>
+                    @if(!empty($propBarcodeData['src']))
+                        <div style="display:inline-block;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;max-width:100%;">
+                            <img src="{{ $propBarcodeData['src'] }}" style="max-width:100%;height:auto;display:block;margin:0 auto;" alt="Código de barras {{ $propBarcodeData['code'] }}" />
+                        </div>
+                        @if(!empty($propBarcodeData['url']))
+                            <div style="margin-top:8px;">
+                                <a href="{{ $propBarcodeData['url'] }}" download="codigo-barras-{{ $propBarcodeData['code'] }}.png" style="font-size:0.8rem;font-weight:700;color:#15803d;text-decoration:none;">
+                                    <i class="material-icons" style="font-size:15px;vertical-align:middle;">download</i> Descargar PNG HD
+                                </a>
+                            </div>
+                        @endif
                     @else
-                        <p class="pshow-empty">Código de barras no generado aún.</p>
+                        <p class="pshow-empty">Código de barras no disponible.</p>
                     @endif
                 </div>
             </div>

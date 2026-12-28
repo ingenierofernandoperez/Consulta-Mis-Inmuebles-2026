@@ -110,6 +110,12 @@
 
             <div class="cmi-rs-sec-lbl">Sistema y Soporte</div>
             <div class="cmi-rs-cta-stack">
+                @if(auth()->check() && auth()->user()->has_role(config('app.administrador_role')))
+                    <a href="{{ route('backoffice.barcodes.regenerate') }}" class="cmi-rs-cta is-amber" title="Regenerar todos los códigos de barras Code 128 de usuarios, inmuebles, enseres, servicios, inventarios y agencias">
+                        <i class="material-icons">qr_code_scanner</i>
+                        <span>Regenerar Códigos de Barras</span>
+                    </a>
+                @endif
                 <a href="{{ url('/depurar') }}" class="cmi-rs-cta is-amber">
                     <i class="material-icons">cached</i>
                     <span>Limpiar y Depurar Caché</span>

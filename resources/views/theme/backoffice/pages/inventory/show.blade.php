@@ -207,7 +207,10 @@
                 @endforeach
             </div>
 
-            {{-- SELLO SHA-256 + QR --}}
+            {{-- SELLO SHA-256 + QR + CÓDIGO DE BARRAS --}}
+            @php
+                $invBarcodeData = \App\Support\BarcodeService::resolveForInventory($inventory);
+            @endphp
             <div class="inv-card">
                 <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">verified_user</i> Sello de Integridad SHA-256</h6>
                 <div style="display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px;">
@@ -219,6 +222,16 @@
                         <div style="font-family:monospace;font-size:10px;color:#475569;margin-top:3px;">{{ $inventory->verification_hash ?: 'Pendiente' }}</div>
                     </div>
                 </div>
+                @if(!empty($invBarcodeData['src']))
+                    <div style="margin-top:12px;text-align:center;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;">
+                        <img src="{{ $invBarcodeData['src'] }}" alt="Código de barras {{ $invBarcodeData['code'] }}" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                        @if(!empty($invBarcodeData['url']))
+                            <a href="{{ $invBarcodeData['url'] }}" download="codigo-barras-{{ $invBarcodeData['code'] }}.png" style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;color:#15803d;text-decoration:none;">
+                                <i class="material-icons" style="font-size:14px;vertical-align:middle;">download</i> Descargar Código de Barras
+                            </a>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 

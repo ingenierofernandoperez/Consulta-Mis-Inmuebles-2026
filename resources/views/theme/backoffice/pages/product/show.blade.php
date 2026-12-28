@@ -135,23 +135,38 @@
                                     @endif
                                 </td>
                             </tr>
+                            @php
+                                $productBarcodeData = \App\Support\BarcodeService::resolveForProduct($product);
+                                $productQrSrc = (!empty($product->qrcode) && is_file(public_path('images/products/image/qrcode/' . $product->qrcode)))
+                                    ? url('images/products/image/qrcode/' . $product->qrcode)
+                                    : \App\Support\BarcodeService::makeQrDataUri(url('detalle-de-enser/' . ($product->slug ?: $product->id)), 180);
+                            @endphp
                             <tr>
-                                <td>Código de Barras:</td>
+                                <td>Código de Barras ({{ $productBarcodeData['code'] }}):</td>
                                 <td>
-                                    @if ($product->barcode != NULL)
-                                    <img src="{{ url('images/products/image/barcode/'.$product->barcode) }}" class="z-depth-2" style="width:auto; height:200px;" />
+                                    @if(!empty($productBarcodeData['src']))
+                                        <div style="display:inline-block;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;">
+                                            <img src="{{ $productBarcodeData['src'] }}" style="max-width:280px;height:auto;display:block;" alt="Código de barras {{ $productBarcodeData['code'] }}" />
+                                        </div>
+                                        @if(!empty($productBarcodeData['url']))
+                                            <div style="margin-top:6px;">
+                                                <a href="{{ $productBarcodeData['url'] }}" download="codigo-barras-{{ $productBarcodeData['code'] }}.png" style="font-weight:700;color:#15803d;">
+                                                    <i class="material-icons" style="font-size:15px;vertical-align:middle;">download</i> Descargar PNG
+                                                </a>
+                                            </div>
+                                        @endif
                                     @else
-                                    <img src="{{ url('images/products/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:200px;" />
+                                        <span class="grey-text">No disponible</span>
                                     @endif
                                 </td>
                             </tr>
                             <tr>
-                                <td>Código Qr:</td>
+                                <td>Código QR:</td>
                                 <td>
-                                    @if ($product->qrcode != NULL)
-                                    <img src="{{ url('images/products/image/qrcode/'.$product->qrcode) }}" class="z-depth-2" style="width:auto; height:200px;" />
+                                    @if(!empty($productQrSrc))
+                                        <img src="{{ $productQrSrc }}" style="width:160px;height:160px;border:1px solid #e2e8f0;border-radius:10px;padding:6px;background:#ffffff;" alt="QR {{ $product->name }}" />
                                     @else
-                                    <img src="{{ url('images/products/image/image_default.png') }}" class="z-depth-2" style="width:auto; height:200px;" />
+                                        <span class="grey-text">No disponible</span>
                                     @endif
                                 </td>
                             </tr>
