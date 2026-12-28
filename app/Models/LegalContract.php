@@ -21,6 +21,7 @@ class LegalContract extends Model
         'title',
         'template_id',
         'property_id',
+        'service_id',
         'agency_id',
         'agent_id',
         'primary_party_user_id',
@@ -94,6 +95,26 @@ class LegalContract extends Model
             'secondary_role' => 'Perito Avaluador R.A.A. / A.N.A.',
             'law' => 'Ley 1673 de 2013 · Decreto 556 de 2014 · Res. IGAC 620/2008',
         ],
+        'servicios_profesionales' => [
+            'label' => 'Servicios Profesionales',
+            'full_label' => 'Contratación de Prestación de Servicios Profesionales / Técnicos',
+            'prefix' => 'SRV',
+            'color' => '#0f766e',
+            'bg' => '#ccfbf1',
+            'icon' => 'work',
+            'primary_role' => 'Contratante / Cliente',
+            'secondary_role' => 'Contratista / Prestador del Servicio',
+            'law' => 'Código Civil Arts. 2063–2069 · Cód. Comercio · Ley 1480/2011 · CST Art. 23',
+        ],
+    ];
+
+    public const SERVICE_MODALITIES = [
+        'Honorarios fijos por entregable / obra',
+        'Honorarios mensuales / iguala profesional',
+        'Tarifa por hora / sesión / inspección',
+        'Porcentaje sobre resultado / gestión',
+        'Llave en mano (mano de obra + materiales)',
+        'Solo mano de obra calificada (materiales a cargo del contratante)',
     ];
 
     public const APPRAISAL_CATEGORIES = [
@@ -139,6 +160,7 @@ class LegalContract extends Model
                     $table->string('title', 255);
                     $table->unsignedBigInteger('template_id')->nullable()->index();
                     $table->unsignedBigInteger('property_id')->nullable()->index();
+                    $table->unsignedBigInteger('service_id')->nullable()->index();
                     $table->unsignedBigInteger('agency_id')->nullable()->index();
                     $table->unsignedBigInteger('agent_id')->nullable()->index();
                     $table->unsignedBigInteger('primary_party_user_id')->nullable()->index();
@@ -162,6 +184,10 @@ class LegalContract extends Model
                     $table->softDeletes();
                     $table->timestamps();
                 });
+            } elseif (!Schema::hasColumn('legal_contracts', 'service_id')) {
+                Schema::table('legal_contracts', function (Blueprint $table) {
+                    $table->unsignedBigInteger('service_id')->nullable()->index()->after('property_id');
+                });
             }
         } catch (\Throwable $e) {
             // Silently ignore if DDL restricted
@@ -183,6 +209,11 @@ class LegalContract extends Model
     public function property()
     {
         return $this->belongsTo(Property::class, 'property_id');
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class, 'service_id');
     }
 
     public function agency()

@@ -19,7 +19,8 @@ class LegalDocumentCatalogSeeder
 
         $existingCount = LegalDocumentTemplate::withTrashed()->count();
         if (!$force && $existingCount >= 400) {
-            return ['created' => 0, 'total' => $existingCount, 'skipped' => true];
+            self::attachDefaultContractingTemplates();
+            return ['created' => 0, 'total' => LegalDocumentTemplate::withTrashed()->count(), 'skipped' => true];
         }
 
         $entries = require database_path('data/legal_index_catalog.php');
@@ -163,12 +164,28 @@ class LegalDocumentCatalogSeeder
                     . '<p><strong>CUARTA. PLAZO DE ENTREGA Y CONFIDENCIALIDAD:</strong> El dictamen firmado se entregará dentro de los <strong>{{contrato.plazo_entrega}} días hábiles</strong> siguientes a la inspección física y recepción completa de documentos. EL AVALUADOR garantiza independencia, imparcialidad, reserva profesional y protección de datos (Ley 1581 de 2012).</p>'
                     . '<p>Firmado en {{agencia.ciudad}}, {{fecha.hoy_letras}}.</p>',
             ],
+
+            // SERVICIOS_PROFESIONALES_STARTER: Prestación de Servicios Profesionales y Técnicos Independientes
+            'SERVICIOS_PROFESIONALES_STARTER' => [
+                'legal_basis' => 'Código Civil Arts. 2063–2069 y 1592 · Código de Comercio · Ley 1480 de 2011 · Ley 1581 de 2012 · CST Art. 23 · Ley 1955 de 2019 (PILA)',
+                'body_html' => '<h2 style="text-align:center;">CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES Y/O TÉCNICOS INDEPENDIENTES</h2>'
+                    . '<p style="text-align:center;"><strong>Radicado: {{contrato.codigo}} · Servicio: {{contrato.servicio_nombre}}</strong></p>'
+                    . '<p>Entre los suscritos a saber: <strong>{{parte1.nombre}}</strong>, mayor de edad, identificado(a) con {{parte1.tipo_documento}} No. <strong>{{parte1.documento}}</strong> expedida en {{parte1.expedicion}}, domiciliado(a) en {{parte1.direccion}}, celular {{parte1.telefono}}, correo electrónico {{parte1.email}}, quien en adelante se denominará <strong>EL CONTRATANTE</strong>; y por otra parte, <strong>{{parte2.nombre}}</strong>, identificado(a) con {{parte2.tipo_documento}} No. <strong>{{parte2.documento}}</strong>, domiciliado(a) en {{parte2.direccion}}, celular {{parte2.telefono}}, correo electrónico {{parte2.email}}, actuando con autonomía técnica y administrativa (en coordinación con <strong>{{agencia.nombre}}</strong>, NIT {{agencia.nit}}), quien en adelante se denominará <strong>EL CONTRATISTA</strong>, hemos convenido celebrar el presente <strong>CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES</strong>, regido por la legislación civil y comercial colombiana y en especial por las siguientes cláusulas:</p>'
+                    . '<p><strong>PRIMERA. OBJETO Y ALCANCE DEL SERVICIO:</strong> EL CONTRATISTA se obliga de manera independiente, con plena autonomía técnica y administrativa, a prestar a favor de EL CONTRATANTE el servicio de <strong>{{contrato.servicio_nombre}}</strong> (categoría: {{contrato.servicio_categoria}}), bajo la modalidad de <strong>{{contrato.servicio_modalidad}}</strong>. <em>Alcance técnico detallado:</em> {{contrato.servicio_alcance}}.</p>'
+                    . '<p><strong>SEGUNDA. LUGAR DE EJECUCIÓN Y BIEN INTERVENIDO:</strong> El servicio se prestará en <strong>{{contrato.servicio_lugar}}</strong> (Inmueble / Dirección de referencia: <strong>{{inmueble.direccion}}</strong>, barrio {{inmueble.barrio}}, {{inmueble.ciudad}}, {{inmueble.departamento}}, código {{inmueble.codigo}}).</p>'
+                    . '<p><strong>TERCERA. ENTREGABLES Y PLAZO DE EJECUCIÓN:</strong> EL CONTRATISTA entregará a entera satisfacción los siguientes productos y/o actividades: <strong>{{contrato.servicio_entregables}}</strong>. El plazo de ejecución inicia el <strong>{{contrato.fecha_inicio}}</strong> y finaliza el <strong>{{contrato.fecha_fin}}</strong> (plazo estimado: <strong>{{contrato.plazo_entrega}}</strong>), prorrogable únicamente mediante otrosí suscrito por las partes.</p>'
+                    . '<p><strong>CUARTA. VALOR, HONORARIOS Y FORMA DE PAGO:</strong> El valor total pactado por la prestación del servicio es la suma de <strong>{{contrato.valor_letras}}</strong> (<strong>{{contrato.valor}}</strong>), que EL CONTRATANTE pagará así: un anticipo del <strong>{{contrato.anticipo_pct}}</strong> al inicio de la ejecución y el saldo mediante <strong>{{contrato.forma_pago}}</strong> contra recibo a satisfacción, en la cuenta {{agencia.tipo_cuenta}} No. <strong>{{agencia.numero_cuenta}}</strong> del banco <strong>{{agencia.banco}}</strong> (o cuenta certificada del contratista), previa presentación de factura electrónica DIAN o cuenta de cobro con RUT actualizado y soporte de seguridad social cuando corresponda. Honorarios de coordinación/intermediación (si aplica): <strong>{{contrato.comision}}</strong>.</p>'
+                    . '<p><strong>QUINTA. INDEPENDENCIA, AUSENCIA DE VÍNCULO LABORAL Y SEGURIDAD SOCIAL:</strong> Las partes declaran expresamente que este contrato es de naturaleza estrictamente civil/comercial y NO genera relación laboral ni subordinación alguna conforme al artículo 23 del Código Sustantivo del Trabajo. EL CONTRATISTA asume directamente sus obligaciones tributarias, herramientas, equipo de protección personal (incluyendo certificación en trabajo en alturas Res. 4272/2021 si aplica) y aportes al Sistema Integral de Seguridad Social (Salud, Pensión y ARL · PILA): <strong>{{contrato.servicio_seguridad_social}}</strong>.</p>'
+                    . '<p><strong>SEXTA. GARANTÍA DE CALIDAD Y RESPONSABILIDAD:</strong> EL CONTRATISTA garantiza la idoneidad profesional, calidad técnica y cumplimiento de las normas vigentes (Ley 1480 de 2011), otorgando una garantía de <strong>{{contrato.servicio_garantia}}</strong> sobre el servicio prestado, obligándose a subsanar sin costo adicional cualquier defecto atribuible a su ejecución.</p>'
+                    . '<p><strong>SÉPTIMA. CONFIDENCIALIDAD, HABEAS DATA Y CLÁUSULA PENAL:</strong> Las partes guardarán estricta reserva sobre la información y documentos conocidos con ocasión del servicio y autorizan el tratamiento de datos personales exclusivamente para la ejecución contractual (Ley 1581 de 2012). En caso de incumplimiento grave, la parte incumplida reconocerá a la cumplida una cláusula penal pecuniaria equivalente al <strong>{{contrato.servicio_clausula_penal}}</strong> del valor total del contrato (Art. 1592 C.C.). El presente documento presta mérito ejecutivo (Art. 422 CGP).</p>'
+                    . '<p>En señal de conformidad se firma en la ciudad de {{agencia.ciudad}}, {{fecha.hoy_letras}}.</p>',
+            ],
         ];
     }
 
     /**
-     * Aplica las plantillas dinámicas iniciales a los registros clave de Corretaje y Avalúo
-     * después de insertar el índice (identificándolos por título exacto independientemente de su número de orden).
+     * Aplica las plantillas dinámicas iniciales a los registros clave de Corretaje, Avalúo
+     * y Servicios Profesionales de forma idempotente (sin sobrescribir ediciones del usuario).
      */
     public static function attachDefaultContractingTemplates(): void
     {
@@ -190,6 +207,52 @@ class LegalDocumentCatalogSeeder
                 $tpl->status = 'publicado';
                 $tpl->notes = 'Plantilla dinámica base lista para usar en Contrataciones (editable/reemplazable en cualquier momento).';
                 $tpl->save();
+            }
+        }
+
+        // Asegurar plantilla dinámica lista para Prestación de Servicios Profesionales / Técnicos
+        $srvCfg = $starters['SERVICIOS_PROFESIONALES_STARTER'] ?? null;
+        if ($srvCfg) {
+            $existingSrv = LegalDocumentTemplate::withTrashed()
+                ->where('contracting_category', 'servicios_profesionales')
+                ->first();
+
+            if (!$existingSrv) {
+                $srvTitle = 'Modelo de contrato de prestación de servicios profesionales y técnicos independientes';
+                LegalDocumentTemplate::create([
+                    'code' => 'JUR-SRV-001',
+                    'title' => $srvTitle,
+                    'slug' => LegalDocumentTemplate::generateUniqueSlug($srvTitle),
+                    'part_number' => 12,
+                    'part_name' => LegalDocumentTemplate::PARTS[12] ?? 'Anexo Inmobiliario · Avalúos R.A.A. y Gestión Especial',
+                    'title_section' => 'Prestación de Servicios Profesionales y Técnicos',
+                    'sub_section' => 'Servicios Inmobiliarios, Mantenimiento, Jurídicos y Consultoría',
+                    'item_number' => 'SP.1',
+                    'source_page' => null,
+                    'area_tag' => 'Civil / Comercial / Servicios',
+                    'contracting_category' => 'servicios_profesionales',
+                    'is_real_estate_core' => true,
+                    'status' => 'publicado',
+                    'legal_basis' => $srvCfg['legal_basis'],
+                    'body_html' => $srvCfg['body_html'],
+                    'variables_schema' => json_encode(
+                        LegalTemplateEngine::extractVariables($srvCfg['body_html']),
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    ),
+                    'notes' => 'Plantilla dinámica oficial lista para contratar servicios del portafolio (Pintor Profesional, Asesoría Jurídica, Administración P.H., Estudio Fotográfico, Consultoría, etc.).',
+                    'version' => 1,
+                    'usage_count' => 0,
+                    'active' => 'Si',
+                ]);
+            } elseif (empty($existingSrv->body_html)) {
+                $existingSrv->body_html = $srvCfg['body_html'];
+                $existingSrv->legal_basis = $srvCfg['legal_basis'];
+                $existingSrv->variables_schema = json_encode(
+                    LegalTemplateEngine::extractVariables($srvCfg['body_html']),
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+                $existingSrv->status = 'publicado';
+                $existingSrv->save();
             }
         }
     }

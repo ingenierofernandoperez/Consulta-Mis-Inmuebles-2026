@@ -62,6 +62,8 @@
         return ($cand && $cand->status === 'firmado') ? $cand : null;
     };
 
+    $isAgencyFallback = in_array($contract->contract_type, ['corretaje', 'avaluo', 'servicios_profesionales'], true);
+    $p2HasName = trim((string) ($p2['name'] ?? '')) !== '';
     $sigBlocks = [
         [
             'name' => $p1['name'] ?? '____________________________________',
@@ -70,10 +72,10 @@
             'signer' => $getSigned(0, $p1['name'] ?? null),
         ],
         [
-            'name' => $p2['name'] ?? (in_array($contract->contract_type, ['corretaje', 'avaluo']) ? $agencyName : '____________________________________'),
-            'doc' => ($p2['doc_type'] ?? (in_array($contract->contract_type, ['corretaje', 'avaluo']) ? 'NIT' : 'C.C.')) . ' No. ' . ($p2['doc_number'] ?? (in_array($contract->contract_type, ['corretaje', 'avaluo']) ? $agencyNit : '________________________')),
+            'name' => $p2HasName ? $p2['name'] : ($isAgencyFallback ? $agencyName : '____________________________________'),
+            'doc' => ($p2['doc_type'] ?? ($isAgencyFallback && !$p2HasName ? 'NIT' : 'C.C.')) . ' No. ' . (trim((string) ($p2['doc_number'] ?? '')) !== '' ? $p2['doc_number'] : ($isAgencyFallback && !$p2HasName ? $agencyNit : '________________________')),
             'role' => $p2['role'] ?? $tMeta['secondary_role'],
-            'signer' => $getSigned(1, $p2['name'] ?? null),
+            'signer' => $getSigned(1, $p2HasName ? $p2['name'] : ($isAgencyFallback ? $agencyName : null)),
         ],
     ];
 
@@ -86,11 +88,11 @@
         ];
     }
 
-    if (in_array($contract->contract_type, ['venta', 'arriendo'])) {
+    if (in_array($contract->contract_type, ['venta', 'arriendo'], true) || ($contract->contract_type === 'servicios_profesionales' && $p2HasName)) {
         $sigBlocks[] = [
             'name' => $agencyName,
-            'doc' => 'NIT ' . $agencyNit . ' · Intermediación / Administración',
-            'role' => 'Testigo / Agencia Inmobiliaria',
+            'doc' => 'NIT ' . $agencyNit . ' · ' . ($contract->contract_type === 'servicios_profesionales' ? 'Coordinación / Gestión' : 'Intermediación / Administración'),
+            'role' => $contract->contract_type === 'servicios_profesionales' ? 'Agencia Coordinadora / Testigo' : 'Testigo / Agencia Inmobiliaria',
             'signer' => $getSigned(count($sigBlocks), $agencyName),
         ];
     }

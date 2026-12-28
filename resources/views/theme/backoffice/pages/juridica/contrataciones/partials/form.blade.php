@@ -11,8 +11,9 @@
 <style>
     .ctr-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(15,23,42,.03); }
     .ctr-sec-h { font-size: 15px; font-weight: 800; color: #0f291e; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
-    .ctr-type-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 991px) { .ctr-type-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ctr-type-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; margin-bottom: 16px; }
+    @media (max-width: 1280px) { .ctr-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 860px) { .ctr-type-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 575px) { .ctr-type-grid { grid-template-columns: 1fr; } }
     .ctr-type-opt { border: 2px solid #e2e8f0; border-radius: 14px; padding: 13px 14px; cursor: pointer; transition: all .15s; background: #fff; }
     .ctr-type-opt:hover { border-color: #94a3b8; }
@@ -361,6 +362,84 @@
             <div class="ctr-f"><label>Fecha Inspección Técnica</label><input type="date" name="financial[inspection_date]" value="{{ $fin['inspection_date'] ?? date('Y-m-d') }}"></div>
         </div>
     </div>
+
+    {{-- ESPECÍFICOS SERVICIOS PROFESIONALES --}}
+    <div class="ctr-specific-pane {{ $currentType === 'servicios_profesionales' ? 'active' : '' }}" data-pane="servicios_profesionales">
+        <div style="font-size:12.5px;font-weight:800;color:#0f766e;margin-bottom:10px;">
+            Parámetros de Prestación de Servicios Profesionales / Técnicos (Código Civil Arts. 2063–2069 · CST Art. 23 · Ley 1480/2011)
+        </div>
+        <div class="ctr-g3" style="margin-bottom:12px;">
+            <div class="ctr-f" style="grid-column: span 2;">
+                <label for="ctr_service_id">Servicio del Portafolio CMI (Auto-rellena objeto, alcance, entregables y tarifa)</label>
+                <select id="ctr_service_id" name="service_id" class="browser-default">
+                    <option value="">-- Servicio profesional personalizado (diligenciar abajo) --</option>
+                    @foreach($services ?? [] as $srv)
+                        <option value="{{ $srv->id }}" {{ (int) old('service_id', $contract->service_id ?: ($fin['service_id'] ?? 0)) === (int) $srv->id ? 'selected' : '' }}>
+                            {{ $srv->name }} {{ optional($srv->type_service)->name ? '· ' . optional($srv->type_service)->name : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="ctr-f">
+                <label for="fin_service_modality">Modalidad de Ejecución y Cobro</label>
+                <select id="fin_service_modality" name="financial[service_modality]" class="browser-default">
+                    @foreach($serviceModalities ?? \App\Models\LegalContract::SERVICE_MODALITIES as $sMod)
+                        <option value="{{ $sMod }}" {{ ($fin['service_modality'] ?? '') === $sMod ? 'selected' : '' }}>{{ $sMod }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="ctr-g4" style="margin-bottom:12px;">
+            <div class="ctr-f">
+                <label for="fin_service_name">Nombre del Servicio Contratado</label>
+                <input type="text" id="fin_service_name" name="financial[service_name]" value="{{ $fin['service_name'] ?? '' }}" placeholder="Ej: Pintor Profesional / Asesoría Jurídica">
+            </div>
+            <div class="ctr-f">
+                <label for="fin_service_category">Especialidad / Categoría</label>
+                <input type="text" id="fin_service_category" name="financial[service_category]" value="{{ $fin['service_category'] ?? '' }}" placeholder="Ej: Mantenimiento / Legal / Propiedad Horizontal">
+            </div>
+            <div class="ctr-f">
+                <label for="fin_service_location">Lugar de Prestación del Servicio</label>
+                <input type="text" id="fin_service_location" name="financial[service_location]" value="{{ $fin['service_location'] ?? '' }}" placeholder="Ej: Inmueble relacionado / Ibagué / Virtual">
+            </div>
+            <div class="ctr-f">
+                <label for="fin_service_delivery">Plazo de Ejecución / Entrega</label>
+                <input type="text" id="fin_service_delivery" name="financial[delivery_days]" value="{{ $fin['delivery_days'] ?? '5 días hábiles' }}" placeholder="Ej: 10 días calendario / Mensual">
+            </div>
+        </div>
+        <div class="ctr-g4" style="margin-bottom:12px;">
+            <div class="ctr-f">
+                <label>Forma de Pago</label>
+                <input type="text" id="fin_service_payment_method" name="financial[payment_method]" value="{{ $fin['payment_method'] ?? 'Transferencia bancaria / PSE contra entrega a satisfacción' }}">
+            </div>
+            <div class="ctr-f">
+                <label>% Anticipo Inicial</label>
+                <input type="number" min="0" max="100" name="financial[advance_pct]" value="{{ $fin['advance_pct'] ?? 50 }}">
+            </div>
+            <div class="ctr-f">
+                <label>Garantía de Calidad</label>
+                <input type="text" id="fin_service_warranty" name="financial[service_warranty]" value="{{ $fin['service_warranty'] ?? 'Seis (6) meses calendario sobre calidad de ejecución' }}">
+            </div>
+            <div class="ctr-f">
+                <label>% Cláusula Penal (Art. 1592 C.C.)</label>
+                <input type="number" min="0" max="100" name="financial[service_penalty_pct]" value="{{ $fin['service_penalty_pct'] ?? 20 }}">
+            </div>
+        </div>
+        <div class="ctr-g2">
+            <div class="ctr-f">
+                <label for="fin_service_scope">Alcance Técnico y Actividades Cubiertas</label>
+                <textarea id="fin_service_scope" name="financial[service_scope]" rows="2" placeholder="Detalle técnico del servicio profesional, especificaciones, insumos, normatividad aplicable...">{{ $fin['service_scope'] ?? '' }}</textarea>
+            </div>
+            <div class="ctr-f">
+                <label for="fin_service_deliverables">Entregables y Criterios de Aceptación</label>
+                <textarea id="fin_service_deliverables" name="financial[service_deliverables]" rows="2" placeholder="Ej: Obra finalizada y entregada limpia, informe fotográfico antes/después, acta de recibo a satisfacción...">{{ $fin['service_deliverables'] ?? '' }}</textarea>
+            </div>
+        </div>
+        <div class="ctr-f" style="margin-top:10px;">
+            <label>Seguridad Social (PILA / ARL) y Normas de Seguridad Aplicables</label>
+            <input type="text" name="financial[service_social_security]" value="{{ $fin['service_social_security'] ?? 'Aportes vigentes a Salud, Pensión y ARL a cargo exclusivo del contratista independiente (Planilla PILA · Ley 1955/2019 · Res. 4272/2021 si aplica alturas).' }}">
+        </div>
+    </div>
 </div>
 
 {{-- SECCIÓN 5: COMPILACIÓN Y EDICIÓN DEL CONTRATO --}}
@@ -401,6 +480,7 @@
 <script>
 (function () {
     var propertiesMap = @json($propertiesPayload);
+    var servicesMap = @json($servicesPayload ?? []);
     var usersMap = @json($usersPayload);
     var typesMeta = @json($contractTypes);
 
@@ -432,9 +512,18 @@
             venta: 'Precio de Compraventa ($ COP)',
             arriendo: 'Canon Mensual ($ COP)',
             corretaje: 'Valor Comercial del Inmueble ($ COP)',
-            avaluo: 'Honorarios del Avalúo ($ COP)'
+            avaluo: 'Honorarios del Avalúo ($ COP)',
+            servicios_profesionales: 'Honorarios / Valor del Servicio ($ COP)'
         };
         document.getElementById('lblAmount').textContent = amountLabels[type] || 'Valor Principal ($ COP)';
+
+        // Evitar envío duplicado de campos con el mismo nombre entre paneles ocultos y activos
+        document.querySelectorAll('.ctr-specific-pane').forEach(function (pane) {
+            var isActive = pane.getAttribute('data-pane') === type;
+            pane.querySelectorAll('input, select, textarea').forEach(function (ctrl) {
+                ctrl.disabled = !isActive;
+            });
+        });
 
         // Auto-seleccionar plantilla publicada correspondiente si no tiene cuerpo compilado aún
         var tplSelect = document.getElementById('ctr_template_id');
@@ -568,6 +657,36 @@
             btn.disabled = false;
         });
     });
+
+    var srvSelect = document.getElementById('ctr_service_id');
+    if (srvSelect) {
+        srvSelect.addEventListener('change', function () {
+            var s = servicesMap[this.value];
+            if (!s) return;
+            var setIf = function (id, val) {
+                var el = document.getElementById(id);
+                if (el && val) el.value = val;
+            };
+            setIf('fin_service_name', s.name);
+            setIf('fin_service_category', s.category);
+            setIf('fin_service_scope', s.scope);
+            setIf('fin_service_deliverables', s.deliverables);
+            setIf('fin_service_delivery', s.sla);
+            if (s.price > 0) {
+                var amtEl = document.getElementById('ctr_amount');
+                if (amtEl && (!amtEl.value || parseFloat(amtEl.value) <= 0)) {
+                    amtEl.value = s.price;
+                }
+            }
+            var titleInput = document.getElementById('ctr_title');
+            if (titleInput && (!titleInput.value.trim() || titleInput.value.indexOf('Contrato de Prestación de Servicio') === 0)) {
+                titleInput.value = 'Contrato de Prestación de Servicio · ' + s.name;
+            }
+        });
+    }
+
+    // Inicializar estado de paneles al cargar
+    switchContractType(@json($currentType));
 
     var formEl = visual.closest('form');
     if (formEl) {

@@ -230,6 +230,15 @@ class DynamicVariableService
             ['contrato.plazo_entrega', 'Plazo entrega (días hábiles)', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'number', '5', ['todos'], 'Días hábiles para entrega.', 125],
             ['contrato.fecha_inspeccion', 'Fecha visita técnica', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'date', '', ['todos'], 'Fecha de inspección ocular.', 126],
             ['contrato.raa_numero', 'Registro R.A.A. / A.N.A.', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', 'AVAL-R.A.A. / A.N.A. Vigente (Lonja Colombiana)', ['todos'], 'Acreditación oficial de avaluador.', 127],
+            ['contrato.servicio_nombre', 'Nombre del servicio profesional', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', '', ['todos'], 'Nombre del servicio profesional/técnico contratado.', 128],
+            ['contrato.servicio_categoria', 'Categoría del servicio profesional', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', '', ['todos'], 'Línea o especialidad del servicio.', 129],
+            ['contrato.servicio_modalidad', 'Modalidad del servicio profesional', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', 'Honorarios fijos por entregable / obra', ['todos'], 'Esquema de ejecución y cobro del servicio.', 130],
+            ['contrato.servicio_alcance', 'Alcance técnico del servicio', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', '', ['todos'], 'Descripción técnica y actividades cubiertas.', 131],
+            ['contrato.servicio_entregables', 'Entregables del servicio', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', '', ['todos'], 'Productos o informes a entregar por el contratista.', 132],
+            ['contrato.servicio_lugar', 'Lugar de prestación del servicio', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', '', ['todos'], 'Sede, inmueble o modalidad remota de ejecución.', 133],
+            ['contrato.servicio_garantia', 'Garantía de calidad del servicio', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', 'Seis (6) meses', ['todos'], 'Término y alcance de la garantía post-entrega.', 134],
+            ['contrato.servicio_seguridad_social', 'Seguridad social / PILA / ARL', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'text', 'Aportes PILA vigentes a cargo del contratista', ['todos'], 'Cláusula de seguridad social y trabajo seguro.', 135],
+            ['contrato.servicio_clausula_penal', '% Cláusula penal servicio', 'juridica', 'Condiciones Económicas y Términos (Jurídica)', null, null, 'percent', '20%', ['todos'], 'Porcentaje de cláusula penal por incumplimiento.', 136],
 
             // 5. NÓMINA Y RRHH 2026 (CARTILLA DEL TRABAJO · LEY 2466/2025)
             ['rrhh.contrato_codigo', 'Código contrato laboral', 'rrhh', 'Nómina y RRHH 2026 (Ley 2466/2025)', 'hr_contracts', 'code', 'text', '', ['todos'], 'Consecutivo del contrato laboral.', 140],

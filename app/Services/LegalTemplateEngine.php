@@ -107,6 +107,15 @@ class LegalTemplateEngine
                 ['key' => 'contrato.plazo_entrega', 'label' => 'Plazo entrega (días hábiles)'],
                 ['key' => 'contrato.fecha_inspeccion', 'label' => 'Fecha visita técnica'],
                 ['key' => 'contrato.raa_numero', 'label' => 'Registro R.A.A. / A.N.A.'],
+                ['key' => 'contrato.servicio_nombre', 'label' => 'Nombre del servicio profesional'],
+                ['key' => 'contrato.servicio_categoria', 'label' => 'Categoría del servicio'],
+                ['key' => 'contrato.servicio_modalidad', 'label' => 'Modalidad de ejecución del servicio'],
+                ['key' => 'contrato.servicio_alcance', 'label' => 'Alcance técnico del servicio'],
+                ['key' => 'contrato.servicio_entregables', 'label' => 'Entregables / productos pactados'],
+                ['key' => 'contrato.servicio_lugar', 'label' => 'Lugar de prestación del servicio'],
+                ['key' => 'contrato.servicio_garantia', 'label' => 'Garantía de calidad del servicio'],
+                ['key' => 'contrato.servicio_seguridad_social', 'label' => 'Seguridad social / PILA / ARL'],
+                ['key' => 'contrato.servicio_clausula_penal', 'label' => '% Cláusula penal servicio'],
             ],
             'Fechas del Sistema' => [
                 ['key' => 'fecha.hoy', 'label' => 'Fecha actual (dd/mm/aaaa)'],
@@ -175,8 +184,15 @@ class LegalTemplateEngine
 
         $agency = $agency ?: $safe(fn() => $contract->agency, null) ?: $safe(fn() => Agency::where('active', 'Si')->orWhere('id', 1)->first(), null);
         $property = $property ?: $safe(fn() => $contract->property, null);
+        $service = $safe(fn() => $contract->service, null);
+        if (!$service && !empty($contract->service_id)) {
+            $service = $safe(fn() => \App\Models\Service::with('type_service')->find($contract->service_id), null);
+        }
         $parties = $contract->partiesArray();
         $fin = $contract->financialArray();
+        if (!$service && !empty($fin['service_id'])) {
+            $service = $safe(fn() => \App\Models\Service::with('type_service')->find((int) $fin['service_id']), null);
+        }
         $custom = $contract->variablesArray();
 
         $baseUniversal = [];
@@ -289,6 +305,15 @@ class LegalTemplateEngine
             'contrato.plazo_entrega' => (string) ($fin['delivery_days'] ?? '5'),
             'contrato.fecha_inspeccion' => self::formatDateEs($fin['inspection_date'] ?? $contract->start_date),
             'contrato.raa_numero' => $fin['raa_number'] ?? 'AVAL-R.A.A. / A.N.A. Vigente (Lonja Colombiana)',
+            'contrato.servicio_nombre' => ($fin['service_name'] ?? '') !== '' ? $fin['service_name'] : $safe(fn() => optional($service)->name, $contract->title ?: 'Servicio Profesional'),
+            'contrato.servicio_categoria' => ($fin['service_category'] ?? '') !== '' ? $fin['service_category'] : $safe(fn() => optional(optional($service)->type_service)->name, 'Servicios Profesionales'),
+            'contrato.servicio_modalidad' => $fin['service_modality'] ?? 'Honorarios fijos por entregable / obra',
+            'contrato.servicio_alcance' => ($fin['service_scope'] ?? '') !== '' ? $fin['service_scope'] : 'Ejecución integral del servicio contratado según propuesta técnica aprobada y estándares profesionales vigentes.',
+            'contrato.servicio_entregables' => ($fin['service_deliverables'] ?? '') !== '' ? $fin['service_deliverables'] : 'Informe técnico / obra ejecutada a satisfacción y acta final de entrega.',
+            'contrato.servicio_lugar' => ($fin['service_location'] ?? '') !== '' ? $fin['service_location'] : (($fin['property_address'] ?? '') !== '' ? $fin['property_address'] : ('Ciudad de ' . $cityName . ' / Modalidad acordada')),
+            'contrato.servicio_garantia' => ($fin['service_warranty'] ?? '') !== '' ? $fin['service_warranty'] : 'Seis (6) meses calendario sobre calidad de mano de obra y/o soporte técnico',
+            'contrato.servicio_seguridad_social' => ($fin['service_social_security'] ?? '') !== '' ? $fin['service_social_security'] : 'Aportes vigentes a Salud, Pensión y ARL a cargo exclusivo del contratista (Planilla PILA · Ley 1955 de 2019)',
+            'contrato.servicio_clausula_penal' => (string) ($fin['service_penalty_pct'] ?? '20') . '%',
 
             // Fechas
             'fecha.hoy' => $now->format('d/m/Y'),

@@ -7,12 +7,14 @@ use App\Models\LegalContract;
 use App\Models\LegalDocumentTemplate;
 use App\Models\Neighborhood;
 use App\Models\Property;
+use App\Models\Service;
 use App\Models\SignatureEnvelope;
 use App\Models\User;
 use App\Services\LegalDocumentCatalogSeeder;
 use App\Services\LegalTemplateEngine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -43,7 +45,7 @@ class LegalContractController extends Controller
         if ($request->ajax()) {
             $showTrashed = $request->get('trashed') === '1';
             $query = ($showTrashed ? LegalContract::onlyTrashed() : LegalContract::query())
-                ->with(['template', 'property', 'agent']);
+                ->with(['template', 'property', 'service', 'agent']);
 
             if ($request->filled('contract_type') && $request->get('contract_type') !== 'all') {
                 $query->where('contract_type', $request->get('contract_type'));
@@ -82,10 +84,15 @@ class LegalContractController extends Controller
                     if ($row->property) {
                         $propLine = '<div style="font-size:11.5px;color:#15803d;font-weight:700;margin-top:3px;">Inmueble ' . e($row->property->code) . ' · ' . e(Str::limit($row->property->address ?: $row->property->title, 52)) . '</div>';
                     }
+                    $finArr = $row->financialArray();
+                    $srvLabel = optional($row->service)->name ?: ($finArr['service_name'] ?? '');
+                    $srvLine = $srvLabel !== ''
+                        ? '<div style="font-size:11.5px;color:#0f766e;font-weight:700;margin-top:3px;">Servicio: ' . e(Str::limit($srvLabel, 58)) . '</div>'
+                        : '';
                     $tplLine = $row->template
                         ? '<div style="font-size:11px;color:#64748b;margin-top:2px;">Plantilla: ' . e($row->template->code) . ' — ' . e(Str::limit($row->template->title, 48)) . '</div>'
                         : '';
-                    return '<a href="' . $showUrl . '" style="font-weight:700;color:#0f172a;font-size:13.5px;">' . e($row->title) . '</a>' . $propLine . $tplLine;
+                    return '<a href="' . $showUrl . '" style="font-weight:700;color:#0f172a;font-size:13.5px;">' . e($row->title) . '</a>' . $srvLine . $propLine . $tplLine;
                 })
                 ->addColumn('parties_col', function (LegalContract $row) {
                     $p = $row->partiesArray();
@@ -158,7 +165,7 @@ class LegalContractController extends Controller
         LegalDocumentTemplate::ensureSchemaReady();
         LegalDocumentCatalogSeeder::syncFullIndex(false);
 
-        $type = $request->get('type', 'venta');
+        $type = $request->get('type', $request->filled('service_id') ? 'servicios_profesionales' : 'venta');
         if (!array_key_exists($type, LegalContract::CONTRACT_TYPES)) {
             $type = 'venta';
         }
@@ -172,10 +179,36 @@ class LegalContractController extends Controller
             $templateId = optional($defaultTpl)->id;
         }
 
+        $prefillTitle = null;
+        $prefillAmount = 0;
+        $prefillFinancial = [];
+        $serviceId = $request->filled('service_id') ? (int) $request->get('service_id') : null;
+        if ($serviceId) {
+            $srv = Service::with('type_service')->find($serviceId);
+            if ($srv) {
+                $prof = method_exists($srv, 'legalProfile') ? $srv->legalProfile() : [];
+                $prefillTitle = 'Contrato de Prestación de Servicio · ' . $srv->name;
+                $prefillAmount = is_numeric($srv->price) ? (float) $srv->price : 0;
+                $delivArr = is_array($prof['deliverables'] ?? null) ? $prof['deliverables'] : [];
+                $prefillFinancial = [
+                    'service_id' => $srv->id,
+                    'service_name' => $srv->name,
+                    'service_category' => optional($srv->type_service)->name ?: 'Servicios Profesionales',
+                    'service_scope' => trim(strip_tags((string) ($prof['subtitle'] ?? $srv->short_description ?? $srv->description ?? ''))),
+                    'service_deliverables' => !empty($delivArr) ? implode('; ', $delivArr) : '',
+                    'delivery_days' => $prof['sla'] ?? '5 días hábiles',
+                ];
+            }
+        }
+
         $contract = new LegalContract([
             'contract_type' => $type,
+            'title' => $prefillTitle,
             'template_id' => $templateId,
             'property_id' => $request->get('property_id'),
+            'service_id' => $serviceId,
+            'amount' => $prefillAmount,
+            'financial_json' => !empty($prefillFinancial) ? json_encode($prefillFinancial, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
             'status' => 'borrador',
             'start_date' => date('Y-m-d'),
             'agent_id' => auth()->id(),
@@ -220,7 +253,7 @@ class LegalContractController extends Controller
         $this->ensureTables();
 
         $contract = LegalContract::withTrashed()
-            ->with(['template', 'property', 'agency', 'agent', 'primaryPartyUser', 'secondaryPartyUser', 'guarantorUser'])
+            ->with(['template', 'property', 'service', 'agency', 'agent', 'primaryPartyUser', 'secondaryPartyUser', 'guarantorUser'])
             ->findOrFail($id);
 
         $qrSvg = $this->generateVerificationQr($contract);
@@ -302,6 +335,7 @@ class LegalContractController extends Controller
             'title' => $request->input('title') ?: $template->title,
             'template_id' => $template->id,
             'property_id' => $request->input('property_id') ?: null,
+            'service_id' => $request->input('service_id') ?: null,
             'agency_id' => $request->input('agency_id') ?: null,
             'amount' => $amount,
             'commission_amount' => $comm,
@@ -374,7 +408,7 @@ class LegalContractController extends Controller
         $this->ensureTables();
 
         $contract = LegalContract::withTrashed()
-            ->with(['template', 'property', 'agency', 'agent'])
+            ->with(['template', 'property', 'service', 'agency', 'agent'])
             ->findOrFail($id);
 
         $agency = $contract->agency ?: Agency::where('active', 'Si')->orWhere('id', 1)->first();
@@ -422,6 +456,9 @@ class LegalContractController extends Controller
         // Limpiar badges de variables faltantes para impresión limpia en Word
         $body = preg_replace('/<span class="jur-var-missing"[^>]*>\[[^\]]+\]<\/span>/', '_______________________', $body);
 
+        $isAgencyProvider = in_array($contract->contract_type, ['corretaje', 'avaluo', 'servicios_profesionales'], true);
+        $p2Name = trim((string) ($p2['name'] ?? ''));
+        $p2Doc = trim((string) ($p2['doc_number'] ?? ''));
         $sigRows = '<tr>'
             . '<td style="width:50%;padding:28px 16px 8px 0;vertical-align:top;">'
             . '<div style="border-top:1px solid #111;padding-top:6px;">'
@@ -431,8 +468,8 @@ class LegalContractController extends Controller
             . '</div></td>'
             . '<td style="width:50%;padding:28px 0 8px 16px;vertical-align:top;">'
             . '<div style="border-top:1px solid #111;padding-top:6px;">'
-            . '<strong>' . e($p2['name'] ?? ($contract->contract_type === 'corretaje' || $contract->contract_type === 'avaluo' ? $agencyName : '____________________________')) . '</strong><br>'
-            . e(($p2['doc_type'] ?? 'C.C. / NIT') . ' ' . ($p2['doc_number'] ?? ($contract->contract_type === 'corretaje' || $contract->contract_type === 'avaluo' ? $agencyNit : '________________'))) . '<br>'
+            . '<strong>' . e($p2Name !== '' ? $p2Name : ($isAgencyProvider ? $agencyName : '____________________________')) . '</strong><br>'
+            . e(($p2['doc_type'] ?? ($isAgencyProvider && $p2Name === '' ? 'NIT' : 'C.C. / NIT')) . ' ' . ($p2Doc !== '' ? $p2Doc : ($isAgencyProvider && $p2Name === '' ? $agencyNit : '________________'))) . '<br>'
             . '<em>' . e($p2['role'] ?? $tMeta['secondary_role']) . '</em>'
             . '</div></td></tr>';
 
@@ -495,10 +532,11 @@ class LegalContractController extends Controller
     protected function validateContract(Request $request): array
     {
         return $request->validate([
-            'contract_type' => 'required|in:venta,arriendo,corretaje,avaluo',
+            'contract_type' => 'required|in:venta,arriendo,corretaje,avaluo,servicios_profesionales',
             'title' => 'required|string|max:250',
             'template_id' => 'nullable|integer',
             'property_id' => 'nullable|integer',
+            'service_id' => 'nullable|integer',
             'agency_id' => 'nullable|integer',
             'agent_id' => 'nullable|integer',
             'primary_party_user_id' => 'nullable|integer',
@@ -535,7 +573,18 @@ class LegalContractController extends Controller
             $financial['admin_fee'] = $this->parseMoney($financial['admin_fee']);
         }
 
-        $contract->fill([
+        $serviceId = !empty($validated['service_id']) ? (int) $validated['service_id'] : null;
+        if ($serviceId) {
+            $financial['service_id'] = $serviceId;
+            if (empty($financial['service_name'])) {
+                $srvObj = Service::find($serviceId);
+                if ($srvObj) {
+                    $financial['service_name'] = $srvObj->name;
+                }
+            }
+        }
+
+        $fillData = [
             'contract_type' => $validated['contract_type'],
             'title' => trim($validated['title']),
             'template_id' => $validated['template_id'] ?: null,
@@ -555,7 +604,11 @@ class LegalContractController extends Controller
             'status' => $validated['status'],
             'observations' => $validated['observations'] ?? null,
             'updated_by' => auth()->id(),
-        ]);
+        ];
+        if (Schema::hasColumn('legal_contracts', 'service_id')) {
+            $fillData['service_id'] = $serviceId;
+        }
+        $contract->fill($fillData);
 
         // Compilar automáticamente si no enviaron HTML editado pero sí eligieron una plantilla con cuerpo
         $rendered = trim((string) ($validated['rendered_html'] ?? ''));
@@ -665,10 +718,46 @@ class LegalContractController extends Controller
 
         $agencies = Agency::orderBy('id')->get();
 
+        $services = collect();
+        $servicesPayload = [];
+        try {
+            $services = Service::with('type_service')
+                ->where(function ($q) {
+                    $q->where('active', 'Si')->orWhereNull('active');
+                })
+                ->orderBy('name', 'ASC')
+                ->get();
+
+            foreach ($services as $srv) {
+                $prof = method_exists($srv, 'legalProfile') ? $srv->legalProfile() : [];
+                $deliv = is_array($prof['deliverables'] ?? null) ? $prof['deliverables'] : [];
+                $scopeRaw = trim(strip_tags((string) ($prof['subtitle'] ?? $srv->short_description ?? '')));
+                if ($scopeRaw === '') {
+                    $scopeRaw = Str::limit(trim(strip_tags((string) ($srv->description ?? ''))), 280);
+                }
+                $servicesPayload[$srv->id] = [
+                    'id' => $srv->id,
+                    'name' => (string) $srv->name,
+                    'category' => (string) (optional($srv->type_service)->name ?: 'Servicios Profesionales'),
+                    'price' => is_numeric($srv->price) ? (float) $srv->price : 0,
+                    'price_note' => (string) ($prof['price_note'] ?? ''),
+                    'scope' => $scopeRaw,
+                    'deliverables' => !empty($deliv) ? implode('; ', $deliv) : '',
+                    'sla' => (string) ($prof['sla'] ?? '5 días hábiles'),
+                ];
+            }
+        } catch (\Throwable $e) {
+            $services = collect();
+            $servicesPayload = [];
+        }
+
         return [
             'templates' => $templates,
             'properties' => $properties,
             'propertiesPayload' => $propertiesPayload,
+            'services' => $services,
+            'servicesPayload' => $servicesPayload,
+            'serviceModalities' => LegalContract::SERVICE_MODALITIES,
             'users' => $users,
             'usersPayload' => $usersPayload,
             'agencies' => $agencies,
@@ -685,6 +774,7 @@ class LegalContractController extends Controller
         $arriendo = LegalContract::where('contract_type', 'arriendo')->count();
         $corretaje = LegalContract::where('contract_type', 'corretaje')->count();
         $avaluo = LegalContract::where('contract_type', 'avaluo')->count();
+        $serviciosProf = LegalContract::where('contract_type', 'servicios_profesionales')->count();
         $vigentes = LegalContract::where('status', 'vigente')->count();
         $enFirma = LegalContract::whereIn('status', ['en_revision', 'enviado_firma'])->count();
         $totalAmount = (float) LegalContract::where('status', '!=', 'anulado')->sum('amount');
@@ -697,6 +787,7 @@ class LegalContractController extends Controller
             'arriendo' => $arriendo,
             'corretaje' => $corretaje,
             'avaluo' => $avaluo,
+            'servicios_profesionales' => $serviciosProf,
             'vigentes' => $vigentes,
             'en_firma' => $enFirma,
             'total_amount' => $totalAmount,

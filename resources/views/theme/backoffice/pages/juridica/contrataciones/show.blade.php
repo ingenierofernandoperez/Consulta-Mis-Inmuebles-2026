@@ -148,6 +148,27 @@
                 @endif
             </div>
 
+            {{-- SERVICIO PROFESIONAL RELACIONADO --}}
+            @if($contract->contract_type === 'servicios_profesionales' || $contract->service || !empty($fin['service_name']))
+                <div class="exp-card" style="border-color:#99f6e4;background:linear-gradient(180deg,#f0fdfa,#ffffff);">
+                    <h6><i class="material-icons teal-text text-darken-2" style="font-size:18px;">work</i> Servicio Profesional Contratado</h6>
+                    @if($contract->service)
+                        <div class="exp-kv"><span>Catálogo CMI</span><span><a href="{{ route('backoffice.service.show', $contract->service) }}" style="color:#0f766e;">{{ $contract->service->name }}</a></span></div>
+                    @elseif(!empty($fin['service_name']))
+                        <div class="exp-kv"><span>Servicio</span><span>{{ $fin['service_name'] }}</span></div>
+                    @endif
+                    @if(!empty($fin['service_category']))
+                        <div class="exp-kv"><span>Especialidad</span><span>{{ $fin['service_category'] }}</span></div>
+                    @endif
+                    @if(!empty($fin['service_modality']))
+                        <div class="exp-kv"><span>Modalidad</span><span>{{ $fin['service_modality'] }}</span></div>
+                    @endif
+                    @if(!empty($fin['service_warranty']))
+                        <div class="exp-kv"><span>Garantía</span><span>{{ $fin['service_warranty'] }}</span></div>
+                    @endif
+                </div>
+            @endif
+
             {{-- INMUEBLE Y PLANTILLA --}}
             <div class="exp-card">
                 <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">location_city</i> Inmueble y Plantilla</h6>

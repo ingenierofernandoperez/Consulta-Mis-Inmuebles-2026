@@ -198,7 +198,8 @@ class DigitalSignatureController extends Controller
                     'email' => $p1['email'] ?? '',
                     'phone' => $p1['phone'] ?? '',
                 ];
-                if (!empty($p2['name']) || in_array($c->contract_type, ['venta', 'arriendo'], true)) {
+                $hasSecondaryParty = !empty($p2['name']);
+                if ($hasSecondaryParty || in_array($c->contract_type, ['venta', 'arriendo'], true)) {
                     $prefill['signers'][] = [
                         'role_label' => $p2['role'] ?? $tMeta['secondary_role'],
                         'name' => $p2['name'] ?? '',
@@ -218,8 +219,11 @@ class DigitalSignatureController extends Controller
                         'phone' => $gu['phone'] ?? '',
                     ];
                 }
+                $agencyRoleLabel = (in_array($c->contract_type, ['corretaje', 'avaluo'], true) || ($c->contract_type === 'servicios_profesionales' && !$hasSecondaryParty))
+                    ? $tMeta['secondary_role']
+                    : 'Agencia Inmobiliaria / Coordinación';
                 $prefill['signers'][] = [
-                    'role_label' => in_array($c->contract_type, ['corretaje', 'avaluo'], true) ? $tMeta['secondary_role'] : 'Agencia Inmobiliaria / Testigo',
+                    'role_label' => $agencyRoleLabel,
                     'name' => $agRep . ' (' . $agName . ')',
                     'doc_type' => 'NIT',
                     'doc_number' => optional($agency)->nit ?: '901.575.056-8',

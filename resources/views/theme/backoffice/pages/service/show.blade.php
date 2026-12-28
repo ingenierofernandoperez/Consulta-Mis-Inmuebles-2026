@@ -32,6 +32,7 @@
         'subtitle' => $p['subtitle'] ?: 'Ficha administrativa completa del servicio con respaldo legal y multimedia.',
         'actions' => [
             ['label' => 'Editar Servicio', 'url' => route('backoffice.service.edit', $service), 'icon' => 'edit', 'primary' => true],
+            ['label' => 'Crear Contrato de Servicio', 'url' => route('backoffice.juridica.contrataciones.create', ['type' => 'servicios_profesionales', 'service_id' => $service->id]), 'icon' => 'gavel'],
             ['label' => 'Ver en Web', 'url' => url('detalle-de-servicio/' . $service->slug), 'icon' => 'public', 'blank' => true],
             ['label' => 'Brochure 3D', 'url' => route('frontoffice.catalogo.servicio', $service->slug ?: $service->id) . '#page/1', 'icon' => 'import_contacts', 'blank' => true],
             ['label' => 'Volver al Listado', 'url' => route('backoffice.service.index'), 'icon' => 'arrow_back'],

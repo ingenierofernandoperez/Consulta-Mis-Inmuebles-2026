@@ -1,6 +1,6 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Jurídica · Contrataciones (Venta, Arriendo, Corretaje y Avalúos)')
+@section('title', 'Jurídica · Contrataciones (Venta, Arriendo, Corretaje, Avalúos y Servicios Profesionales)')
 
 @section('head')
     @include('theme.backoffice.layouts.includes.module-modern-styles')
@@ -8,8 +8,9 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
     <style>
-        .ctr-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-        @media (max-width: 1100px) { .ctr-pillars { grid-template-columns: repeat(2, 1fr); } }
+        .ctr-pillars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+        @media (max-width: 1320px) { .ctr-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 860px) { .ctr-pillars { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 575px) { .ctr-pillars { grid-template-columns: 1fr; } }
         .ctr-pillar-card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; box-shadow: 0 6px 16px rgba(15,23,42,.04); transition: all .18s ease; display: flex; flex-direction: column; justify-content: space-between; }
         .ctr-pillar-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,.08); }
@@ -46,7 +47,7 @@
     @include('theme.backoffice.layouts.includes.module-hero', [
         'icon' => 'assignment_turned_in',
         'title' => 'Jurídica · Central de Contrataciones',
-        'subtitle' => 'Genera, compila y controla contratos dinámicos de Venta/Promesa, Arrendamiento, Corretaje y Avalúos Certificados R.A.A. con sello criptográfico SHA-256 y exportación Word / PDF.',
+        'subtitle' => 'Genera, compila y controla contratos dinámicos de Venta/Promesa, Arrendamiento, Corretaje, Avalúos R.A.A. y Prestación de Servicios Profesionales con sello SHA-256 y exportación Word / PDF.',
         'actions' => [
             ['label' => 'Nueva Contratación', 'url' => route('backoffice.juridica.contrataciones.create'), 'icon' => 'add_circle_outline', 'primary' => true],
             ['label' => 'Biblioteca de Modelos Dinámicos', 'url' => route('backoffice.juridica.documentos.index'), 'icon' => 'import_contacts'],
