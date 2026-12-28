@@ -390,11 +390,13 @@ class IndexController extends Controller
         $industry_attributes = IndustryAttribute::all();
         $entities = Entity::all();
 
+        $isBackofficePdf = false;
         $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
             'property',
             'user',
             'cmi',
             'index',
+            'isBackofficePdf',
             'internal_attributes',
             'external_attributes',
             'industry_attributes',
@@ -1649,7 +1651,17 @@ class IndexController extends Controller
     {
         $agente = $this->resolvePublicAgent($agent);
 
-        $agentProperties = Property::where('agent_id', $agente->id)
+        $agentId = (int) $agente->id;
+        $agentProperties = Property::where(function ($q) use ($agentId) {
+                $q->where('agent_id', $agentId);
+                if (\Illuminate\Support\Facades\Schema::hasColumn('properties', 'agents_ids')) {
+                    $q->orWhere('agents_ids', 'LIKE', '[' . $agentId . ']')
+                      ->orWhere('agents_ids', 'LIKE', '[' . $agentId . ',%')
+                      ->orWhere('agents_ids', 'LIKE', '%,' . $agentId . ',%')
+                      ->orWhere('agents_ids', 'LIKE', '%,' . $agentId . ']')
+                      ->orWhere('agents_ids', 'LIKE', '%"' . $agentId . '"%');
+                }
+            })
             ->where('active', 'Si')
             ->with(['status', 'category', 'city', 'state', 'country', 'neighborhoodByCode', 'type_area', 'currency'])
             ->orderBy('id', 'DESC')

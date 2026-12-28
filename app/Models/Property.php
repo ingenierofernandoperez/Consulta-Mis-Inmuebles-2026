@@ -372,6 +372,11 @@ class Property extends Model
       }
 
       $ids = [];
+      $scalarVal = $this->getAttribute($map[$role]['scalar']);
+      if (is_numeric($scalarVal) && (int) $scalarVal > 0) {
+        $ids[] = (int) $scalarVal;
+      }
+
       $arrVal = $this->getAttribute($map[$role]['array']);
       if (is_string($arrVal)) {
         $decoded = json_decode($arrVal, true);
@@ -379,41 +384,100 @@ class Property extends Model
       }
       if (is_array($arrVal)) {
         foreach ($arrVal as $v) {
-          if (is_numeric($v) && (int) $v > 0) {
+          if (is_numeric($v) && (int) $v > 0 && !in_array((int) $v, $ids, true)) {
             $ids[] = (int) $v;
           }
         }
       }
 
-      $scalarVal = $this->getAttribute($map[$role]['scalar']);
-      if (is_numeric($scalarVal) && (int) $scalarVal > 0 && !in_array((int) $scalarVal, $ids, true)) {
-        array_unshift($ids, (int) $scalarVal);
-      }
-
-      return array_values(array_unique($ids));
+      return array_values($ids);
     }
 
+    protected array $resolvedPeopleCache = [];
+
     /**
-     * Devuelve la colección ordenada de usuarios asociados a un rol de persona del inmueble.
+     * Devuelve la colección ordenada de usuarios asociados a un rol de persona del inmueble
+     * ('agent', 'owner', 'referer', 'tenant', 'debtor') con caché en memoria por instancia.
      */
     public function resolvedPeople(string $role)
     {
+      if (array_key_exists($role, $this->resolvedPeopleCache)) {
+        return $this->resolvedPeopleCache[$role];
+      }
+
       $ids = $this->resolvedPersonIds($role);
       if (empty($ids)) {
-        return collect();
-      }
-      $users = User::withTrashed()
-        ->whereIn('id', $ids)
-        ->get(['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo'])
-        ->keyBy('id');
-
-      $ordered = collect();
-      foreach ($ids as $id) {
-        if ($users->has($id)) {
-          $ordered->push($users->get($id));
+        $fallback = collect();
+        if ($role === 'agent' && $this->relationLoaded('agent') && $this->agent) {
+          $fallback->push($this->agent);
         }
+        return $this->resolvedPeopleCache[$role] = $fallback;
       }
-      return $ordered;
+
+      try {
+        $cols = ['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo'];
+        foreach (['slug', 'code', 'phone_two', 'email_two', 'description'] as $optCol) {
+          if (Schema::hasColumn('users', $optCol)) {
+            $cols[] = $optCol;
+          }
+        }
+        $users = User::withTrashed()
+          ->whereIn('id', $ids)
+          ->get($cols)
+          ->keyBy('id');
+
+        $ordered = collect();
+        foreach ($ids as $id) {
+          if ($users->has($id)) {
+            $ordered->push($users->get($id));
+          }
+        }
+        return $this->resolvedPeopleCache[$role] = $ordered;
+      } catch (\Throwable $e) {
+        return $this->resolvedPeopleCache[$role] = collect();
+      }
+    }
+
+    public function resolvedAgents()
+    {
+      return $this->resolvedPeople('agent');
+    }
+
+    public function resolvedOwners()
+    {
+      return $this->resolvedPeople('owner');
+    }
+
+    public function resolvedTenants()
+    {
+      return $this->resolvedPeople('tenant');
+    }
+
+    public function resolvedDebtors()
+    {
+      return $this->resolvedPeople('debtor');
+    }
+
+    public function resolvedReferers()
+    {
+      return $this->resolvedPeople('referer');
+    }
+
+    public function hasMultipleAgents(): bool
+    {
+      return count($this->resolvedPersonIds('agent')) > 1;
+    }
+
+    public function resolvedAgentNames(string $separator = ', '): string
+    {
+      $agents = $this->resolvedAgents();
+      if ($agents->isEmpty()) {
+        return optional($this->agent)->fullname ?: optional($this->agent)->name ?: 'Sin asignar';
+      }
+      return $agents
+        ->map(fn($u) => trim((string) ($u->fullname ?: trim(($u->name ?? '') . ' ' . ($u->last_name ?? '')))))
+        ->filter()
+        ->implode($separator);
     }
 
     public static function extendedCommercialColumns(): array

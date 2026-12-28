@@ -419,9 +419,20 @@
                 @if($property->exclusive === 'Si') <span class="pshow-badge">Exclusivo</span> @endif
                 @if($property->featured === 'Si') <span class="pshow-badge">Destacado</span> @endif
             </div>
+            @php
+                $heroAgents = $property->resolvedAgents();
+            @endphp
             <h5>{{ $property->title }}</h5>
             <div class="pshow-hero-link">
-                <strong>Agente:</strong> {{ optional($property->agent)->fullname ?? 'Sin asignar' }}<br>
+                <strong>{{ $heroAgents->count() > 1 ? 'Agentes a Cargo (' . $heroAgents->count() . '):' : 'Agente:' }}</strong>
+                @if($heroAgents->isNotEmpty())
+                    @foreach($heroAgents as $haIdx => $ha)
+                        <a href="{{ route('backoffice.user.show', $ha) }}" style="color:#ffffff;font-weight:700;">{{ $ha->fullname ?: $ha->name }}</a>@if($haIdx < $heroAgents->count() - 1)<span style="opacity:.8;"> · </span>@endif
+                    @endforeach
+                @else
+                    {{ optional($property->agent)->fullname ?? 'Sin asignar' }}
+                @endif
+                <br>
                 <strong>URL Pública:</strong>
                 <a href="{{ $publicUrl }}" target="_blank" rel="noopener">{{ $publicUrl }}</a>
                 <button type="button" id="btnCopyPublicUrl" data-copy="{{ $publicUrl }}" style="margin-left:6px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:5px;padding:2px 8px;font-size:0.75rem;cursor:pointer;">Copiar</button>
@@ -574,22 +585,28 @@
 
         <div class="pshow-card">
             <div class="pshow-card-head">
-                <h6><i class="material-icons">people</i> Personas y Auditoría</h6>
+                <h6><i class="material-icons">people</i> Agentes y Partes Vinculadas</h6>
+                <span style="font-size:0.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Propietarios · Arrendatarios · Deudores (Solo Backend)</span>
             </div>
             <div class="pshow-card-body">
                 @php
                     $peopleRolesShow = [
-                        ['label' => 'Agente(s):', 'people' => $property->resolvedPeople('agent')],
-                        ['label' => 'Propietario(s):', 'people' => $property->resolvedPeople('owner')],
-                        ['label' => 'Referente(s):', 'people' => $property->resolvedPeople('referer')],
-                        ['label' => 'Arrendatario(s):', 'people' => $property->resolvedPeople('tenant')],
-                        ['label' => 'Deudor(es):', 'people' => $property->resolvedPeople('debtor')],
+                        ['key' => 'agent', 'label' => 'Agente(s) a Cargo:', 'people' => $property->resolvedPeople('agent'), 'public' => true],
+                        ['key' => 'owner', 'label' => 'Propietario(s):', 'people' => $property->resolvedPeople('owner'), 'public' => false],
+                        ['key' => 'tenant', 'label' => 'Arrendatario(s):', 'people' => $property->resolvedPeople('tenant'), 'public' => false],
+                        ['key' => 'debtor', 'label' => 'Deudor(es) / Codeudor(es):', 'people' => $property->resolvedPeople('debtor'), 'public' => false],
+                        ['key' => 'referer', 'label' => 'Referente(s):', 'people' => $property->resolvedPeople('referer'), 'public' => false],
                     ];
                 @endphp
                 <table class="pshow-kv-table">
                     @foreach($peopleRolesShow as $pr)
                         <tr>
-                            <td>{{ $pr['label'] }}</td>
+                            <td>
+                                {{ $pr['label'] }}
+                                @if(!$pr['public'])
+                                    <div style="font-size:0.68rem;font-weight:600;color:#92400e;">Confidencial</div>
+                                @endif
+                            </td>
                             <td>
                                 @if($pr['people']->isNotEmpty())
                                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -597,21 +614,29 @@
                                             @php
                                                 $pName = $person->fullname ?: trim(($person->name ?? '') . ' ' . ($person->last_name ?? ''));
                                                 $pPhoto = !empty($person->photo) ? asset('images/users/photos/' . $person->photo) : '';
+                                                $pPhone = $person->phone_two ?: ($person->phone ?? '');
+                                                $pEmail = $person->email_two ?: ($person->email ?? '');
                                             @endphp
-                                            <span style="display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px 3px 4px;font-size:0.8rem;">
+                                            <a href="{{ route('backoffice.user.show', $person) }}" title="Ver perfil de {{ $pName }}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:{{ $pr['public'] ? '#f0fdf4' : '#f8fafc' }};border:1px solid {{ $pr['public'] ? '#86efac' : '#cbd5e1' }};border-radius:10px;padding:4px 10px 4px 5px;font-size:0.8rem;color:#0f172a !important;">
                                                 @if($pPhoto)
-                                                    <img src="{{ $pPhoto }}" onerror="this.style.display='none';" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid #86efac;" alt="{{ $pName }}">
+                                                    <img src="{{ $pPhoto }}" onerror="this.style.display='none';" style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #86efac;" alt="{{ $pName }}">
                                                 @else
-                                                    <span style="width:22px;height:22px;border-radius:50%;background:#1b5e20;color:#fff;font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">{{ mb_strtoupper(mb_substr($pName, 0, 2, 'UTF-8'), 'UTF-8') }}</span>
+                                                    <span style="width:24px;height:24px;border-radius:50%;background:{{ $pr['public'] ? '#1b5e20' : '#475569' }};color:#fff;font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">{{ mb_strtoupper(mb_substr($pName, 0, 2, 'UTF-8'), 'UTF-8') }}</span>
                                                 @endif
-                                                <strong>{{ $pName }}</strong>
-                                                @if(!empty($person->document))
-                                                    <span style="color:#475569;font-size:0.74rem;">(Doc: {{ $person->document }})</span>
-                                                @endif
-                                                @if($pIdx === 0 && $pr['people']->count() > 1)
-                                                    <span style="background:#dcfce7;color:#166534;font-size:0.68rem;font-weight:700;padding:1px 6px;border-radius:999px;">Principal</span>
-                                                @endif
-                                            </span>
+                                                <span style="line-height:1.25;">
+                                                    <strong>{{ $pName }}</strong>
+                                                    @if($pIdx === 0 && $pr['people']->count() > 1)
+                                                        <span style="background:#dcfce7;color:#166534;font-size:0.66rem;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:3px;">Principal</span>
+                                                    @elseif($pIdx > 0 && $pr['key'] === 'agent')
+                                                        <span style="background:#e0f2fe;color:#0369a1;font-size:0.66rem;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:3px;">Co-Agente</span>
+                                                    @endif
+                                                    <span style="display:block;font-size:0.71rem;color:#475569;">
+                                                        @if(!empty($person->document))Doc: {{ $person->document }}@endif
+                                                        @if($pPhone) · Tel: {{ $pPhone }}@endif
+                                                        @if($pEmail) · {{ $pEmail }}@endif
+                                                    </span>
+                                                </span>
+                                            </a>
                                         @endforeach
                                     </div>
                                 @else

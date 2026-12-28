@@ -173,11 +173,12 @@ class PropertyController extends Controller
         if ($request->ajax()) {
             $properties = $isAdmin ? Property::withTrashed() : Property::query();
 
-            $properties->select(
+            $selectCols = [
                 'properties.id',
                 'properties.slug',
                 'properties.code',
                 'properties.main_photo',
+                'properties.agent_id',
                 'status.name AS statusName',
                 'status.slug AS status',
                 'categories.name AS categoryName',
@@ -210,8 +211,13 @@ class PropertyController extends Controller
                 'properties.active',
                 'properties.created_at',
                 'properties.updated_at',
-                'properties.deleted_at'
-            )
+                'properties.deleted_at',
+            ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('properties', 'agents_ids')) {
+                $selectCols[] = 'properties.agents_ids';
+            }
+
+            $properties->select($selectCols)
                 ->leftJoin('status', 'properties.status_id', '=', 'status.id')
                 ->leftJoin('categories', 'properties.category_id', '=', 'categories.id')
                 ->leftJoin('conditions', 'properties.condition_id', '=', 'conditions.id')
@@ -229,11 +235,23 @@ class PropertyController extends Controller
                 ->leftJoin('neighborhoods', 'properties.neighborhood_code', '=', 'neighborhoods.neighborhood_code');
 
             if (!$isAdmin) {
-                $properties->where(function ($q) use ($auth) {
-                    $q->where('properties.creator_id', $auth->id)
-                        ->orWhere('properties.agent_id', $auth->id)
-                        ->orWhere('properties.owner_id', $auth->id)
-                        ->orWhere('properties.referer_id', $auth->id);
+                $uid = (int) $auth->id;
+                $properties->where(function ($q) use ($uid) {
+                    $q->where('properties.creator_id', $uid)
+                        ->orWhere('properties.agent_id', $uid)
+                        ->orWhere('properties.owner_id', $uid)
+                        ->orWhere('properties.referer_id', $uid)
+                        ->orWhere('properties.tenant_id', $uid)
+                        ->orWhere('properties.debtor_id', $uid);
+                    foreach (['agents_ids', 'owners_ids', 'referers_ids', 'tenants_ids', 'debtors_ids'] as $jsonCol) {
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('properties', $jsonCol)) {
+                            $q->orWhere('properties.' . $jsonCol, 'LIKE', '[' . $uid . ']')
+                              ->orWhere('properties.' . $jsonCol, 'LIKE', '[' . $uid . ',%')
+                              ->orWhere('properties.' . $jsonCol, 'LIKE', '%,' . $uid . ',%')
+                              ->orWhere('properties.' . $jsonCol, 'LIKE', '%,' . $uid . ']')
+                              ->orWhere('properties.' . $jsonCol, 'LIKE', '%"' . $uid . '"%');
+                        }
+                    }
                 });
             }
 
@@ -281,7 +299,31 @@ class PropertyController extends Controller
                     $query->where('stratums.name', 'like', "%{$keyword}%");
                 })
                 ->filterColumn('agent', function ($query, $keyword) {
-                    $query->where('agents.fullname', 'like', "%{$keyword}%");
+                    $query->where(function ($sub) use ($keyword) {
+                        $sub->where('agents.fullname', 'like', "%{$keyword}%");
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('properties', 'agents_ids')) {
+                            $matchedIds = User::where('fullname', 'like', "%{$keyword}%")->pluck('id')->all();
+                            foreach ($matchedIds as $mid) {
+                                $mid = (int) $mid;
+                                $sub->orWhere('properties.agents_ids', 'LIKE', '[' . $mid . ']')
+                                    ->orWhere('properties.agents_ids', 'LIKE', '[' . $mid . ',%')
+                                    ->orWhere('properties.agents_ids', 'LIKE', '%,' . $mid . ',%')
+                                    ->orWhere('properties.agents_ids', 'LIKE', '%,' . $mid . ']')
+                                    ->orWhere('properties.agents_ids', 'LIKE', '%"' . $mid . '"%');
+                            }
+                        }
+                    });
+                })
+                ->editColumn('agent', function ($row) {
+                    $rawIds = $row->agents_ids ?? null;
+                    $hasMulti = is_array($rawIds) ? count($rawIds) > 1 : (!empty($rawIds) && str_contains((string) $rawIds, ','));
+                    if ($hasMulti && method_exists($row, 'resolvedAgentNames')) {
+                        $all = $row->resolvedAgentNames(', ');
+                        if ($all !== '') {
+                            return $all;
+                        }
+                    }
+                    return $row->agent ?: 'Sin asignar';
                 })
                 ->filterColumn('neighborhoodName', function ($query, $keyword) {
                     $query->where('neighborhoods.neighborhood_name', 'like', "%{$keyword}%");
@@ -330,10 +372,22 @@ class PropertyController extends Controller
 
         // Resumen rápido para tarjetas KPI y filtros
         $baseScope = $isAdmin ? Property::withTrashed() : Property::where(function ($q) use ($auth) {
-            $q->where('creator_id', $auth->id)
-                ->orWhere('agent_id', $auth->id)
-                ->orWhere('owner_id', $auth->id)
-                ->orWhere('referer_id', $auth->id);
+            $uid = (int) $auth->id;
+            $q->where('creator_id', $uid)
+                ->orWhere('agent_id', $uid)
+                ->orWhere('owner_id', $uid)
+                ->orWhere('referer_id', $uid)
+                ->orWhere('tenant_id', $uid)
+                ->orWhere('debtor_id', $uid);
+            foreach (['agents_ids', 'owners_ids', 'referers_ids', 'tenants_ids', 'debtors_ids'] as $jsonCol) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('properties', $jsonCol)) {
+                    $q->orWhere($jsonCol, 'LIKE', '[' . $uid . ']')
+                      ->orWhere($jsonCol, 'LIKE', '[' . $uid . ',%')
+                      ->orWhere($jsonCol, 'LIKE', '%,' . $uid . ',%')
+                      ->orWhere($jsonCol, 'LIKE', '%,' . $uid . ']')
+                      ->orWhere($jsonCol, 'LIKE', '%"' . $uid . '"%');
+                }
+            }
         });
 
         $stats = [
@@ -1005,8 +1059,9 @@ class PropertyController extends Controller
         $industry_attributes = IndustryAttribute::all();
         $entities = Entity::all();
 
+        $isBackofficePdf = true;
         $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
-            'property', 'user', 'cmi', 'index',
+            'property', 'user', 'cmi', 'index', 'isBackofficePdf',
             'internal_attributes', 'external_attributes', 'industry_attributes', 'entities',
         ]))
             ->setPaper('letter', 'portrait')
@@ -1034,8 +1089,9 @@ class PropertyController extends Controller
         $industry_attributes = IndustryAttribute::all();
         $entities = Entity::all();
 
+        $isBackofficePdf = true;
         $pdf = Pdf::loadView('theme.frontoffice.pages.detalle-de-inmueble.inmueble', compact([
-            'property', 'user', 'cmi', 'index',
+            'property', 'user', 'cmi', 'index', 'isBackofficePdf',
             'internal_attributes', 'external_attributes', 'industry_attributes', 'entities',
         ]))
             ->setPaper('letter', 'portrait')

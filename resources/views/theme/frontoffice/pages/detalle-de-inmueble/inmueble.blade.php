@@ -36,14 +36,63 @@
     $locationParts = array_filter([$pdfNeighborhood, $pdfCityName !== '-' ? $pdfCityName : null, $pdfStateName !== '-' ? $pdfStateName : null, $pdfCountryName]);
     $pdfLocationSummary = implode(', ', $locationParts) ?: 'Ibagué, Tolima, Colombia';
 
-    // Agente responsable
-    $agent = $property->agent;
+    // Agente(s) responsable(s) — principal + co-agentes en agents_ids
+    $pdfAgents = method_exists($property, 'resolvedAgents')
+        ? $property->resolvedAgents()
+        : collect([$property->agent])->filter();
+    $agent = $pdfAgents->first() ?: $property->agent;
+    $pdfCoAgents = $pdfAgents->slice(1)->values();
+    $pdfAgentsCount = $pdfAgents->count();
+
     $pdfAgentName = optional($agent)->fullname ?? 'Asesor Consulta Mis Inmuebles';
     $pdfAgentCode = optional($agent)->code ?? '';
     $pdfAgentPhone = optional($agent)->phone_two ?: (optional($agent)->phone ?? '320 305 2255');
     $pdfAgentEmail = optional($agent)->email_two ?: (optional($agent)->email ?? 'info@consultamisinmuebles.com');
     $agentPhotoRel = !empty(optional($agent)->photo) ? public_path('images/users/photos/' . $agent->photo) : null;
     $agentPhotoUri = $agentPhotoRel ? $helper::toDomPdfCoverDataUri($agentPhotoRel, 160, 160, 80) : null;
+
+    $pdfCoAgentsData = [];
+    foreach ($pdfCoAgents as $coAg) {
+        $coPhotoRel = !empty($coAg->photo) ? public_path('images/users/photos/' . $coAg->photo) : null;
+        $pdfCoAgentsData[] = [
+            'name'  => $helper::sanitizeForDomPdf((string) ($coAg->fullname ?? 'Agente'), false),
+            'code'  => (string) ($coAg->code ?? ''),
+            'phone' => (string) ($coAg->phone_two ?: ($coAg->phone ?: '320 305 2255')),
+            'email' => (string) ($coAg->email_two ?: ($coAg->email ?: 'info@consultamisinmuebles.com')),
+            'photo' => $coPhotoRel ? $helper::toDomPdfCoverDataUri($coPhotoRel, 110, 110, 78) : null,
+        ];
+    }
+
+    // Partes confidenciales (Propietarios, Arrendatarios, Deudores, Referentes): EXCLUSIVO BACKOFFICE
+    $isBackofficePdfMode = !empty($isBackofficePdf);
+    $pdfPrivatePartyGroups = [];
+    if ($isBackofficePdfMode) {
+        $partyDefs = [
+            ['label' => 'Propietario(s)', 'color' => '#92400e', 'bg' => '#fef3c7', 'items' => method_exists($property, 'resolvedOwners') ? $property->resolvedOwners() : collect()],
+            ['label' => 'Arrendatario(s)', 'color' => '#075985', 'bg' => '#e0f2fe', 'items' => method_exists($property, 'resolvedTenants') ? $property->resolvedTenants() : collect()],
+            ['label' => 'Deudor(es) / Codeudor(es)', 'color' => '#991b1b', 'bg' => '#fee2e2', 'items' => method_exists($property, 'resolvedDebtors') ? $property->resolvedDebtors() : collect()],
+            ['label' => 'Referente(s)', 'color' => '#5b21b6', 'bg' => '#ede9fe', 'items' => method_exists($property, 'resolvedReferers') ? $property->resolvedReferers() : collect()],
+        ];
+        foreach ($partyDefs as $pd) {
+            if ($pd['items'] instanceof \Illuminate\Support\Collection && $pd['items']->isNotEmpty()) {
+                $rows = [];
+                foreach ($pd['items'] as $pItem) {
+                    $rows[] = [
+                        'name'     => $helper::sanitizeForDomPdf((string) ($pItem->fullname ?? 'Sin nombre'), false),
+                        'document' => (string) ($pItem->document ?? ''),
+                        'phone'    => (string) ($pItem->phone ?: ($pItem->phone_two ?: '')),
+                        'email'    => (string) ($pItem->email ?: ($pItem->email_two ?: '')),
+                    ];
+                }
+                $pdfPrivatePartyGroups[] = [
+                    'label' => $pd['label'],
+                    'color' => $pd['color'],
+                    'bg'    => $pd['bg'],
+                    'rows'  => $rows,
+                ];
+            }
+        }
+    }
 
     // Logos corporativos y marca de agua (Data-URIs seguros para DomPDF)
     $logoPath = !empty(optional($cmi)->long_logo)
@@ -1097,7 +1146,7 @@
         @endif
     @endif
 
-    {{-- ==================== 11. TARJETA DE CIERRE — AGENTE Y CONTACTO OFICIAL ==================== --}}
+    {{-- ==================== 11. TARJETA DE CIERRE — AGENTE(S) Y CONTACTO OFICIAL ==================== --}}
     <div class="cmi-agent-card">
         <table class="cmi-agent-tbl">
             <tr>
@@ -1107,7 +1156,9 @@
                     </td>
                 @endif
                 <td style="width:66%;">
-                    <div style="font-size:7pt;font-weight:bold;color:#15803d;text-transform:uppercase;letter-spacing:0.4px;">Agente Inmobiliario Responsable</div>
+                    <div style="font-size:7pt;font-weight:bold;color:#15803d;text-transform:uppercase;letter-spacing:0.4px;">
+                        {{ $pdfAgentsCount > 1 ? 'Agente Inmobiliario Principal · Equipo (' . $pdfAgentsCount . ' Agentes a Cargo)' : 'Agente Inmobiliario Responsable' }}
+                    </div>
                     <div style="font-size:10.5pt;font-weight:bold;color:#0f172a;margin:2px 0;">
                         {{ $pdfAgentName }} @if($pdfAgentCode !== '')<span style="font-size:7.5pt;color:#475569;">(C&oacute;d. {{ $pdfAgentCode }})</span>@endif
                     </div>
@@ -1132,7 +1183,94 @@
                 @endif
             </tr>
         </table>
+
+        @if(!empty($pdfCoAgentsData))
+            <div style="margin-top:9px;padding-top:8px;border-top:1px dashed #bbf7d0;">
+                <div style="font-size:7pt;font-weight:bold;color:#14532d;text-transform:uppercase;letter-spacing:0.35px;margin-bottom:5px;">
+                    Co-Agentes Inmobiliarios Asociados a este Inmueble ({{ count($pdfCoAgentsData) }})
+                </div>
+                <table style="width:100%;border-collapse:collapse;">
+                    @foreach(array_chunk($pdfCoAgentsData, 2) as $coRow)
+                        <tr>
+                            @foreach($coRow as $coItem)
+                                <td style="width:50%;padding:4px 6px 4px 0;vertical-align:top;border:none;">
+                                    <table style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d1fae5;border-radius:4px;">
+                                        <tr>
+                                            @if(!empty($coItem['photo']))
+                                                <td style="width:36px;padding:5px 0 5px 6px;vertical-align:middle;border:none;">
+                                                    <img src="{{ $coItem['photo'] }}" style="width:30px;height:30px;border-radius:50%;border:1px solid #6EB04F;" alt="{{ $coItem['name'] }}">
+                                                </td>
+                                            @endif
+                                            <td style="padding:5px 7px;vertical-align:middle;border:none;">
+                                                <div style="font-size:8.2pt;font-weight:bold;color:#0f172a;">
+                                                    {{ $coItem['name'] }}
+                                                    @if($coItem['code'] !== '')
+                                                        <span style="font-size:6.8pt;color:#475569;font-weight:normal;">(C&oacute;d. {{ $coItem['code'] }})</span>
+                                                    @endif
+                                                </div>
+                                                <div style="font-size:7.1pt;color:#334155;">
+                                                    Tel: {{ $coItem['phone'] }} &middot; {{ $coItem['email'] }}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            @endforeach
+                            @if(count($coRow) === 1)
+                                <td style="width:50%;border:none;"></td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </table>
+            </div>
+        @endif
     </div>
+
+    {{-- ==================== 12. PARTES VINCULADAS CONFIDENCIALES (EXCLUSIVO BACKOFFICE) ==================== --}}
+    @if($isBackofficePdfMode && !empty($pdfPrivatePartyGroups))
+        <div style="margin-top:10px;border:1px solid #fed7aa;border-left:4px solid #c2410c;border-radius:5px;background:#fff7ed;padding:8px 10px;page-break-inside:avoid;">
+            <div style="font-size:7.4pt;font-weight:bold;color:#9a3412;text-transform:uppercase;letter-spacing:0.35px;margin-bottom:6px;">
+                Partes Vinculadas al Inmueble &middot; Informaci&oacute;n Confidencial (Uso Exclusivo Backoffice &mdash; Ley 1581/2012)
+            </div>
+            <table style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #fed7aa;">
+                <thead>
+                    <tr style="background:#ffedd5;">
+                        <th style="width:22%;text-align:left;padding:4px 6px;font-size:7.2pt;color:#9a3412;border-bottom:1px solid #fdba74;">Rol</th>
+                        <th style="width:30%;text-align:left;padding:4px 6px;font-size:7.2pt;color:#9a3412;border-bottom:1px solid #fdba74;">Nombre Completo</th>
+                        <th style="width:16%;text-align:left;padding:4px 6px;font-size:7.2pt;color:#9a3412;border-bottom:1px solid #fdba74;">Documento</th>
+                        <th style="width:32%;text-align:left;padding:4px 6px;font-size:7.2pt;color:#9a3412;border-bottom:1px solid #fdba74;">Contacto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($pdfPrivatePartyGroups as $pg)
+                        @foreach($pg['rows'] as $rIdx => $pRow)
+                            <tr>
+                                <td style="padding:4px 6px;font-size:7.2pt;font-weight:bold;color:{{ $pg['color'] }};background:{{ $pg['bg'] }};border-bottom:1px solid #f1f5f9;">
+                                    {{ $pg['label'] }}{{ ($rIdx === 0 && count($pg['rows']) > 1) ? ' (Principal)' : '' }}
+                                </td>
+                                <td style="padding:4px 6px;font-size:7.5pt;font-weight:bold;color:#0f172a;border-bottom:1px solid #f1f5f9;">{{ $pRow['name'] }}</td>
+                                <td style="padding:4px 6px;font-size:7.2pt;color:#334155;border-bottom:1px solid #f1f5f9;">{{ $pRow['document'] ?: 'N/D' }}</td>
+                                <td style="padding:4px 6px;font-size:7.1pt;color:#334155;border-bottom:1px solid #f1f5f9;">
+                                    @if($pRow['phone'] !== '')
+                                        Tel: {{ $pRow['phone'] }}
+                                    @endif
+                                    @if($pRow['phone'] !== '' && $pRow['email'] !== '')
+                                        &middot;
+                                    @endif
+                                    @if($pRow['email'] !== '')
+                                        {{ $pRow['email'] }}
+                                    @endif
+                                    @if($pRow['phone'] === '' && $pRow['email'] === '')
+                                        Sin contacto registrado
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 
     {{-- PAGINACIÓN AUTOMÁTICA ALINEADA AL PIE DE PÁGINA EN TODAS LAS HOJAS --}}
     <script type="text/php">

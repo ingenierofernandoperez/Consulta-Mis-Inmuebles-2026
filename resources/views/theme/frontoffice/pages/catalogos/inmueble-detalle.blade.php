@@ -133,8 +133,12 @@
         ? ('https://www.google.com/maps/search/?api=1&query=' . $propLat . ',' . $propLng)
         : (!empty($inmueble->map_link) ? $inmueble->map_link : null);
 
-    // Agente responsable
-    $agent = $inmueble->agent;
+    // Agente(s) responsable(s) — principal + co-agentes en agents_ids
+    $inmuebleAgents = method_exists($inmueble, 'resolvedAgents')
+        ? $inmueble->resolvedAgents()
+        : collect([$inmueble->agent])->filter();
+    $agent = $inmuebleAgents->first() ?: $inmueble->agent;
+    $coBrochureAgents = $inmuebleAgents->slice(1)->values();
     $agentFullname = trim((string) (optional($agent)->fullname ?: (is_object($agent) && method_exists($agent, 'getRawOriginal') ? $agent->getRawOriginal('fullname') : '')))
         ?: 'Asesor Consulta Mis Inmuebles';
     $agentEmail = optional($agent)->email_two ?: (optional($agent)->email ?: 'info@consultamisinmuebles.com');
@@ -657,7 +661,9 @@
                 <img src="{{ $agentPhotoUrl }}" alt="{{ $agentFullname }}"
                     onerror="this.onerror=null;this.src='{{ asset('favicon.png') }}';">
                 <div style="min-width:0;">
-                    <span style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.06em;color:#fde047;font-weight:800;">Agente Responsable</span>
+                    <span style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.06em;color:#fde047;font-weight:800;">
+                        {{ $coBrochureAgents->isNotEmpty() ? 'Agente Principal · Equipo (' . $inmuebleAgents->count() . ')' : 'Agente Responsable' }}
+                    </span>
                     <strong>{{ $agentFullname }}</strong>
                     <span><i class="fa fa-envelope-o"></i> {{ $agentEmail }}</span>
                     @if($agentProfileUrl)
@@ -668,6 +674,35 @@
                     @endif
                 </div>
             </div>
+
+            @if($coBrochureAgents->isNotEmpty())
+                <div style="width:100%;max-width:340px;margin:-4px auto 8px;display:flex;flex-direction:column;gap:5px;text-align:left;">
+                    <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.06em;color:#fde047;font-weight:800;text-align:center;">
+                        Co-Agentes a Cargo ({{ $coBrochureAgents->count() }})
+                    </div>
+                    @foreach($coBrochureAgents->take(3) as $coB)
+                        @php
+                            $coBKey = $coB->slug ?: $coB->id;
+                            $coBUrl = $coBKey ? url('detalle-de-agente', $coBKey) : null;
+                            $coBPhoto = !empty($coB->photo) ? asset('images/users/photos/' . $coB->photo) : asset('favicon.png');
+                            $coBEmail = $coB->email_two ?: ($coB->email ?: 'info@consultamisinmuebles.com');
+                        @endphp
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);">
+                            <img src="{{ $coBPhoto }}" alt="{{ $coB->fullname }}"
+                                style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #86efac;flex-shrink:0;"
+                                onerror="this.onerror=null;this.src='{{ asset('favicon.png') }}';">
+                            <div style="min-width:0;flex:1;line-height:1.25;">
+                                <div style="font-size:11px;font-weight:800;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $coB->fullname }}</div>
+                                <div style="font-size:9.5px;color:#d1fae5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $coBEmail }}</div>
+                            </div>
+                            @if($coBUrl)
+                                <a href="{{ $coBUrl }}" target="_blank" rel="noopener noreferrer"
+                                    style="font-size:9.5px;color:#fde047;font-weight:800;text-decoration:underline;flex-shrink:0;" data-no-flip>Perfil →</a>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
 
             @if(!empty($qrSvg))
                 <div class="fb-qr-box">

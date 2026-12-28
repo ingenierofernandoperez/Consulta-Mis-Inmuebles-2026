@@ -294,6 +294,9 @@
                                 $webLink = url('detalle-de-inmueble', $prop);
                                 $areaUnit = optional($prop->type_area)->symbol ?: 'm²';
                                 $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $prop->description))));
+                                $propAgents = method_exists($prop, 'resolvedAgents')
+                                    ? $prop->resolvedAgents()
+                                    : collect([$prop->agent])->filter();
                                 $waPropMsg = 'Hola ' . $agencyName . ', vi en el ' . $catalogShortTitle . ' 3D el inmueble código ' . ($prop->code ?: ('#' . $prop->id)) . ' (' . $pTitleText . '). Enlace: ' . $webLink . ' — Quisiera agendar visita o recibir más información.';
                             @endphp
                             <article class="fb-prop-card {{ $isSolo ? 'is-solo' : '' }}">
@@ -354,6 +357,21 @@
 
                                     @if($excerpt !== '')
                                         <p class="fb-prop-excerpt">{{ \Illuminate\Support\Str::limit($excerpt, $isSolo ? 240 : 105) }}</p>
+                                    @endif
+
+                                    @if($propAgents->isNotEmpty())
+                                        <div style="font-size:10px;color:#14532d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:3px 7px;margin-bottom:6px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                            <i class="fa fa-user-circle" style="color:#15803d;"></i>
+                                            <strong>{{ $propAgents->count() > 1 ? 'Agentes (' . $propAgents->count() . '):' : 'Agente:' }}</strong>
+                                            @foreach($propAgents as $agIdx => $pAg)
+                                                @php $pAgKey = $pAg->slug ?: $pAg->id; @endphp
+                                                @if($pAgKey)
+                                                    <a href="{{ url('detalle-de-agente', $pAgKey) }}" target="_blank" rel="noopener noreferrer" style="color:#14532d;font-weight:700;text-decoration:underline;" data-no-flip>{{ $pAg->fullname }}</a>@if($agIdx < $propAgents->count() - 1)<span> · </span>@endif
+                                                @else
+                                                    <span>{{ $pAg->fullname }}</span>@if($agIdx < $propAgents->count() - 1)<span> · </span>@endif
+                                                @endif
+                                            @endforeach
+                                        </div>
                                     @endif
 
                                     <div class="fb-prop-btns">

@@ -18,9 +18,18 @@
     $areaSymbol = optional($inmueble->type_area)->symbol ?? 'm²';
     $areaUnitName = optional($inmueble->type_area)->name ?? 'Metros Cuadrados';
 
-    $agent = $inmueble->agent;
+    $propertyAgents = method_exists($inmueble, 'resolvedAgents')
+        ? $inmueble->resolvedAgents()
+        : collect([$inmueble->agent])->filter();
+    $agent = $propertyAgents->first() ?: $inmueble->agent;
+    $coAgents = $propertyAgents->slice(1)->values();
+    $agentsCount = $propertyAgents->count();
+
     $agentId = optional($agent)->id ?? 1;
     $agentFullname = optional($agent)->fullname ?? 'Asesor Consulta Mis Inmuebles';
+    $allAgentNamesStr = (method_exists($inmueble, 'resolvedAgentNames') && $inmueble->resolvedAgentNames(', ') !== '')
+        ? $inmueble->resolvedAgentNames(', ')
+        : $agentFullname;
     $agentFirstName = explode(' ', trim($agentFullname))[0] ?: 'Asesor';
     $agentSlug = optional($agent)->slug ?? '';
     $agentPhone = optional($agent)->phone ?? '3157274378';
@@ -249,7 +258,7 @@
         "• Ubicación: " . ($locationSummary ?: 'Consultar'),
         "• Precio: {$primaryPriceDisplay}",
         "• Área Total: " . ($inmueble->total_area ?? '-') . " {$areaSymbol} | Alcobas: " . ($inmueble->bedrooms ?? 0) . " | Baños: " . ($inmueble->bathrooms ?? 0),
-        "• Agente: {$agentFullname}",
+        "• " . ($agentsCount > 1 ? "Agentes" : "Agente") . ": {$allAgentNamesStr}",
         "",
         "Ver fotos y ficha completa aquí: {$propertyUrl}?shared=whatsapp",
     ];
@@ -305,7 +314,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="article:author" content="{{ $agentFullname }}" />
+    <meta property="article:author" content="{{ $allAgentNamesStr }}" />
     <meta property="article:publisher" content="https://facebook.com/consultamisinmuebles" />
     <meta property="article:published_time" content="{{ $inmueble->created_at }}" />
     <meta property="article:modified_time" content="{{ $inmueble->updated_at }}" />
@@ -972,6 +981,50 @@
         .cmi-agent-mini-bar img {
             width: 48px;
             height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #6EB04F;
+            flex-shrink: 0;
+        }
+        .cmi-agent-avatars-stack {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .cmi-agent-avatars-stack a {
+            display: inline-block;
+            margin-left: -12px;
+        }
+        .cmi-agent-avatars-stack a:first-child { margin-left: 0; }
+        .cmi-agent-avatars-stack img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 2px #6EB04F;
+            background: #ffffff;
+        }
+        .cmi-coagents-box {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e1;
+            text-align: left;
+        }
+        .cmi-coagent-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .cmi-coagent-item:last-child { margin-bottom: 0; }
+        .cmi-coagent-item img {
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid #6EB04F;
@@ -1666,20 +1719,50 @@
                             <span id="enlace" style="display:none;">{{ $propertyUrl }}</span>
                         </div>
 
-                        {{-- Mini tarjeta del agente responsable --}}
+                        {{-- Mini tarjeta del agente o equipo de agentes responsables --}}
                         <div class="cmi-agent-mini-bar">
-                            @if($agentPhoto)
-                                <a href="{{ $agentUrl }}">
-                                    <img src="{{ asset('images/users/photos/' . $agentPhoto) }}" alt="{{ $agentFullname }}">
-                                </a>
+                            @if($agentsCount > 1)
+                                <div class="cmi-agent-avatars-stack">
+                                    @foreach($propertyAgents->take(3) as $agMini)
+                                        @php
+                                            $agMiniKey = $agMini->slug ?: $agMini->id;
+                                            $agMiniUrl = $agMiniKey ? url('detalle-de-agente', $agMiniKey) : '#contact-agent';
+                                            $agMiniPhoto = !empty($agMini->photo) ? asset('images/users/photos/' . $agMini->photo) : asset('favicon.png');
+                                        @endphp
+                                        <a href="{{ $agMiniUrl }}" title="{{ $agMini->fullname }}">
+                                            <img src="{{ $agMiniPhoto }}" alt="{{ $agMini->fullname }}">
+                                        </a>
+                                    @endforeach
+                                </div>
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;">
+                                        Agentes Responsables ({{ $agentsCount }})
+                                    </div>
+                                    <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.35;">
+                                        @foreach($propertyAgents as $idxAg => $agMini)
+                                            @php
+                                                $agMiniKey = $agMini->slug ?: $agMini->id;
+                                                $agMiniUrl = $agMiniKey ? url('detalle-de-agente', $agMiniKey) : '#contact-agent';
+                                            @endphp
+                                            <a href="{{ $agMiniUrl }}" style="color:#0f172a;text-decoration:none;">{{ $agMini->fullname }}</a>@if($idxAg < $agentsCount - 1)<span style="color:#94a3b8;"> · </span>@endif
+                                        @endforeach
+                                    </div>
+                                    <div style="font-size:11.5px;color:#64748b;">Equipo asignado · Respaldo jurídico CMI</div>
+                                </div>
+                            @else
+                                @if($agentPhoto)
+                                    <a href="{{ $agentUrl }}">
+                                        <img src="{{ asset('images/users/photos/' . $agentPhoto) }}" alt="{{ $agentFullname }}">
+                                    </a>
+                                @endif
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;">Agente Responsable</div>
+                                    <a href="{{ $agentUrl }}" style="display:block;font-size:14px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        {{ $agentFullname }}
+                                    </a>
+                                    <div style="font-size:11.5px;color:#64748b;">Respuesta rápida · Respaldo jurídico CMI</div>
+                                </div>
                             @endif
-                            <div style="min-width:0;flex:1;">
-                                <div style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;">Agente Responsable</div>
-                                <a href="{{ $agentUrl }}" style="display:block;font-size:14px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                    {{ $agentFullname }}
-                                </a>
-                                <div style="font-size:11.5px;color:#64748b;">Respuesta rápida · Respaldo jurídico CMI</div>
-                            </div>
                             <a href="#contact-agent" class="cmi-act-btn" style="padding:6px 10px;font-size:11.5px;">Escribir</a>
                         </div>
                     </aside>
@@ -1979,22 +2062,24 @@
                     </section>
                 @endif
 
-                {{-- ==================== 6. AGENTE RESPONSABLE + FORMULARIO UNIFICADO (1 SOLA ACCIÓN: ENVIAR + GOOGLE CALENDAR + HABEAS DATA) ==================== --}}
+                {{-- ==================== 6. AGENTE(S) RESPONSABLE(S) + FORMULARIO UNIFICADO (1 SOLA ACCIÓN: ENVIAR + GOOGLE CALENDAR + HABEAS DATA) ==================== --}}
                 <section class="cmi-card" id="contact-agent">
                     <h2 class="cmi-card-title">
-                        <span class="cmi-title-left"><i class="fa fa-calendar-check-o"></i> Contactar al Agente y Agendar Visita</span>
+                        <span class="cmi-title-left"><i class="fa fa-calendar-check-o"></i> Contactar {{ $agentsCount > 1 ? 'a los Agentes (' . $agentsCount . ')' : 'al Agente' }} y Agendar Visita</span>
                         <span class="cmi-count-pill"><i class="fa fa-shield"></i> Atención directa y segura</span>
                     </h2>
 
                     <div class="cmi-contact-unified">
-                        {{-- Panel izquierdo: Perfil completo del Agente --}}
+                        {{-- Panel izquierdo: Perfil completo del Agente Principal + Co-Agentes --}}
                         <div class="cmi-agent-profile-panel">
                             @if($agentPhoto)
                                 <a href="{{ $agentUrl }}">
                                     <img src="{{ asset('images/users/photos/' . $agentPhoto) }}" class="cmi-agent-avatar" alt="{{ $agentFullname }}" loading="lazy" />
                                 </a>
                             @endif
-                            <span class="cmi-badge cmi-badge-primary" style="margin-bottom:6px;">Agente Responsable</span>
+                            <span class="cmi-badge cmi-badge-primary" style="margin-bottom:6px;">
+                                {{ $coAgents->isNotEmpty() ? 'Agente Principal' : 'Agente Responsable' }}
+                            </span>
                             <h3 style="margin:4px 0 6px;font-size:20px;font-weight:800;color:#0f172a;">
                                 <a href="{{ $agentUrl }}" style="color:#0f172a;text-decoration:none;">{{ $agentFullname }}</a>
                             </h3>
@@ -2038,6 +2123,51 @@
                                     <img src="{{ $agentBarcodeData['src'] }}" style="max-width:230px;height:auto;display:block;" alt="Código de barras {{ $agentFullname }} ({{ $agentBarcodeData['code'] }})" loading="lazy" />
                                 </div>
                             @endif
+
+                            @if($coAgents->isNotEmpty())
+                                <div class="cmi-coagents-box">
+                                    <div style="font-size:11.5px;font-weight:800;color:#14532d;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">
+                                        <i class="fa fa-users" style="color:#6EB04F;"></i> Co-Agentes a Cargo ({{ $coAgents->count() }})
+                                    </div>
+                                    @foreach($coAgents as $coAg)
+                                        @php
+                                            $coKey = $coAg->slug ?: $coAg->id;
+                                            $coUrl = $coKey ? url('detalle-de-agente', $coKey) : '#contact-agent';
+                                            $coPhoto = !empty($coAg->photo) ? asset('images/users/photos/' . $coAg->photo) : asset('favicon.png');
+                                            $coPhone = $coAg->phone_two ?: ($coAg->phone ?: '3203052255');
+                                            $coDigits = preg_replace('/\D+/', '', (string) $coPhone);
+                                            if (strlen($coDigits) === 10) {
+                                                $coDigits = '57' . $coDigits;
+                                            } elseif (strlen($coDigits) < 10) {
+                                                $coDigits = $waOfficialNumber;
+                                            }
+                                            $coEmail = $coAg->email_two ?: ($coAg->email ?: 'info@consultamisinmuebles.com');
+                                            $coWaMsg = rawurlencode("Hola {$coAg->fullname}, me interesa el inmueble con código {$inmueble->code} ({$inmueble->title}). Enlace: {$propertyUrl}");
+                                        @endphp
+                                        <div class="cmi-coagent-item">
+                                            <a href="{{ $coUrl }}">
+                                                <img src="{{ $coPhoto }}" alt="{{ $coAg->fullname }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('favicon.png') }}';">
+                                            </a>
+                                            <div style="min-width:0;flex:1;">
+                                                <a href="{{ $coUrl }}" style="display:block;font-size:13.5px;font-weight:800;color:#0f172a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                                    {{ $coAg->fullname }}
+                                                </a>
+                                                <div style="font-size:11.5px;color:#475569;word-break:break-all;">
+                                                    @if(!empty($coAg->code))<span style="color:#15803d;font-weight:700;">Cód. {{ $coAg->code }}</span> · @endif
+                                                    <a href="mailto:{{ $coEmail }}" style="color:#475569;text-decoration:none;">{{ $coEmail }}</a>
+                                                </div>
+                                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                                                    <a href="{{ $coUrl }}" style="font-size:11px;font-weight:700;color:#14532d;text-decoration:underline;">Ver perfil</a>
+                                                    <span style="color:#cbd5e1;">·</span>
+                                                    <a href="https://wa.me/{{ $coDigits }}?text={{ $coWaMsg }}" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;color:#16a34a;text-decoration:none;">
+                                                        <i class="fa fa-whatsapp"></i> WhatsApp
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Panel derecho: Formulario Único Unificado (Enviar + Calendar en 1 sola acción + Políticas de Datos) --}}
@@ -2047,7 +2177,11 @@
                                     <i class="fa fa-envelope-o" style="color:#6EB04F;"></i> Solicita información o agenda tu visita en 1 paso
                                 </h3>
                                 <p style="margin:0;font-size:13px;color:#475569;">
-                                    Envía tu solicitud al agente <strong>{{ $agentFullname }}</strong> para el inmueble <strong>Cód. {{ $inmueble->code }}</strong> y guarda automáticamente la cita en tu Google Calendar en una sola acción.
+                                    @if($agentsCount > 1)
+                                        Envía tu solicitud al equipo de agentes (<strong>{{ $allAgentNamesStr }}</strong>) para el inmueble <strong>Cód. {{ $inmueble->code }}</strong> y guarda automáticamente la cita en tu Google Calendar en una sola acción.
+                                    @else
+                                        Envía tu solicitud al agente <strong>{{ $agentFullname }}</strong> para el inmueble <strong>Cód. {{ $inmueble->code }}</strong> y guarda automáticamente la cita en tu Google Calendar en una sola acción.
+                                    @endif
                                 </p>
                             </div>
 
