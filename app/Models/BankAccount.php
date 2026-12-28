@@ -31,12 +31,49 @@ class BankAccount extends Model
         'notes',
         'default_account',
         'active',
+        'creator_id',
+        'editor_id',
+        'deleter_id',
     ];
 
     protected $dates = ['deleted_at'];
 
     protected static bool $schemaChecked = false;
     protected static ?bool $defaultColumnIsNumeric = null;
+    protected static ?array $tableColumns = null;
+    protected static array $requiredLegacyColumns = [];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $model) {
+            self::ensureSchemaReady();
+
+            $cols = self::tableColumnMap();
+            $actorId = self::resolveActorId();
+
+            if (isset($cols['creator_id']) && empty($model->getAttribute('creator_id')) && $actorId !== null) {
+                $model->setAttribute('creator_id', $actorId);
+            }
+            if (isset($cols['editor_id']) && empty($model->getAttribute('editor_id')) && isset(self::$requiredLegacyColumns['editor_id']) && $actorId !== null) {
+                $model->setAttribute('editor_id', $actorId);
+            }
+
+            self::fillUnresolvedRequiredColumns($model);
+        });
+
+        static::updating(function (self $model) {
+            $cols = self::tableColumnMap();
+            if (isset($cols['editor_id'])) {
+                $authId = null;
+                try {
+                    $authId = auth()->id();
+                } catch (\Throwable $e) {}
+                if ($authId) {
+                    $model->setAttribute('editor_id', (int) $authId);
+                }
+            }
+        });
+    }
 
     // RELACIONES
 
@@ -58,6 +95,16 @@ class BankAccount extends Model
     public function agency()
     {
         return $this->belongsTo(Agency::class, 'agency_id', 'id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id', 'id');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'editor_id', 'id');
     }
 
     // HELPERS
@@ -146,10 +193,15 @@ class BankAccount extends Model
                     $table->string('notes', 255)->nullable();
                     $table->string('default_account', 10)->default('No');
                     $table->string('active', 10)->default('Si');
+                    $table->unsignedBigInteger('creator_id')->nullable()->index();
+                    $table->unsignedBigInteger('editor_id')->nullable()->index();
+                    $table->unsignedBigInteger('deleter_id')->nullable()->index();
                     $table->timestamps();
                     $table->softDeletes();
                 });
                 self::$defaultColumnIsNumeric = false;
+                self::$tableColumns = null;
+                self::$requiredLegacyColumns = [];
                 return;
             }
 
@@ -165,6 +217,9 @@ class BankAccount extends Model
                 'notes' => fn(Blueprint $t) => $t->string('notes', 255)->nullable(),
                 'default_account' => fn(Blueprint $t) => $t->string('default_account', 10)->default('No'),
                 'active' => fn(Blueprint $t) => $t->string('active', 10)->default('Si'),
+                'creator_id' => fn(Blueprint $t) => $t->unsignedBigInteger('creator_id')->nullable()->index(),
+                'editor_id' => fn(Blueprint $t) => $t->unsignedBigInteger('editor_id')->nullable()->index(),
+                'deleter_id' => fn(Blueprint $t) => $t->unsignedBigInteger('deleter_id')->nullable()->index(),
                 'deleted_at' => fn(Blueprint $t) => $t->softDeletes(),
             ];
 
@@ -180,17 +235,42 @@ class BankAccount extends Model
                         $cb($table);
                     }
                 });
+                self::$tableColumns = null;
             }
 
-            // Garantizar que `user_id` permita NULL para cuentas de Agencias
+            // Garantizar que `user_id`, `creator_id` y cualquier otra columna legacy NOT NULL sin valor por defecto permitan NULL
+            self::$requiredLegacyColumns = [];
             try {
                 $db = DB::getDatabaseName();
-                $uCol = DB::selectOne(
-                    'SELECT COLUMN_TYPE, IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?',
-                    [$db, 'bank_accounts', 'user_id']
-                );
-                if ($uCol && strtoupper((string) $uCol->IS_NULLABLE) === 'NO') {
-                    DB::statement("ALTER TABLE `bank_accounts` MODIFY COLUMN `user_id` {$uCol->COLUMN_TYPE} NULL DEFAULT NULL");
+                if ($db) {
+                    $colsMeta = DB::select(
+                        'SELECT COLUMN_NAME, COLUMN_TYPE, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT, COLUMN_KEY, EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?',
+                        [$db, 'bank_accounts']
+                    );
+                    foreach ($colsMeta as $colMeta) {
+                        $colName = (string) ($colMeta->COLUMN_NAME ?? '');
+                        if ($colName === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $colName)) {
+                            continue;
+                        }
+                        if (in_array($colName, ['id', 'created_at', 'updated_at'], true)) {
+                            continue;
+                        }
+                        if (strtoupper((string) ($colMeta->COLUMN_KEY ?? '')) === 'PRI') {
+                            continue;
+                        }
+                        if (stripos((string) ($colMeta->EXTRA ?? ''), 'auto_increment') !== false) {
+                            continue;
+                        }
+                        if (strtoupper((string) ($colMeta->IS_NULLABLE ?? '')) !== 'NO' || $colMeta->COLUMN_DEFAULT !== null) {
+                            continue;
+                        }
+                        try {
+                            DB::statement("ALTER TABLE `bank_accounts` MODIFY COLUMN `{$colName}` {$colMeta->COLUMN_TYPE} NULL DEFAULT NULL");
+                        } catch (\Throwable $alterErr) {
+                            // Si el motor/FK impide volverla NULL, la guardamos para poblarla automáticamente en `creating`
+                            self::$requiredLegacyColumns[$colName] = $colMeta;
+                        }
+                    }
                 }
             } catch (\Throwable $ignore) {}
         } catch (\Throwable $e) {
@@ -236,6 +316,7 @@ class BankAccount extends Model
                             'holder_document' => $ownerModel->nit ?: null,
                             'default_account' => self::defaultValue(true),
                             'active' => 'Si',
+                            'creator_id' => self::resolveActorId(),
                         ]));
                         $seeded->load(['bank', 'typeAccountBank']);
                         return collect([$seeded]);
@@ -314,9 +395,12 @@ class BankAccount extends Model
         $defaultModel = null;
 
         DB::transaction(function () use ($fkCol, $ownerId, $cleanRows, $defaultIdx, &$keptIds, &$defaultModel) {
+            $actorId = self::resolveActorId();
+            $cols = self::tableColumnMap();
+
             foreach ($cleanRows as $idx => $r) {
                 $isDef = ($idx === $defaultIdx);
-                $attrs = self::filterToTableColumns([
+                $baseAttrs = [
                     $fkCol => $ownerId,
                     'bank_id' => $r['bank_id'],
                     'type_account_bank_id' => $r['type_account_bank_id'],
@@ -326,7 +410,7 @@ class BankAccount extends Model
                     'notes' => $r['notes'],
                     'default_account' => self::defaultValue($isDef),
                     'active' => 'Si',
-                ]);
+                ];
 
                 $model = null;
                 if (!empty($r['id'])) {
@@ -338,11 +422,17 @@ class BankAccount extends Model
                         if ($model->deleted_at) {
                             $model->restore();
                         }
-                        $model->update($attrs);
+                        if ($actorId !== null) {
+                            $baseAttrs['editor_id'] = $actorId;
+                        }
+                        $model->update(self::filterToTableColumns($baseAttrs));
                     }
                 }
                 if (!$model) {
-                    $model = self::create($attrs);
+                    if ($actorId !== null) {
+                        $baseAttrs['creator_id'] = $actorId;
+                    }
+                    $model = self::create(self::filterToTableColumns($baseAttrs));
                 }
 
                 $keptIds[] = $model->id;
@@ -355,6 +445,11 @@ class BankAccount extends Model
             $removeQ = self::where($fkCol, $ownerId);
             if (!empty($keptIds)) {
                 $removeQ->whereNotIn('id', $keptIds);
+            }
+            if (isset($cols['deleter_id']) && $actorId !== null) {
+                try {
+                    (clone $removeQ)->update(['deleter_id' => $actorId]);
+                } catch (\Throwable $ignore) {}
             }
             $removeQ->delete();
         });
@@ -414,14 +509,84 @@ class BankAccount extends Model
         }
     }
 
-    protected static function filterToTableColumns(array $data): array
+    protected static function resolveActorId(): ?int
     {
+        try {
+            $id = auth()->id();
+            if ($id) {
+                return (int) $id;
+            }
+            $firstUserId = DB::table('users')->orderBy('id', 'ASC')->value('id');
+            return $firstUserId ? (int) $firstUserId : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected static function tableColumnMap(): array
+    {
+        if (self::$tableColumns !== null) {
+            return self::$tableColumns;
+        }
         try {
             $cols = Schema::getColumnListing('bank_accounts');
             if (!empty($cols)) {
-                return array_intersect_key($data, array_flip($cols));
+                return self::$tableColumns = array_flip($cols);
             }
         } catch (\Throwable $e) {}
+        return [];
+    }
+
+    /**
+     * Fallback defensivo: si alguna columna legacy NOT NULL sin valor por defecto no pudo alterarse a NULL,
+     * la completa con un valor seguro acorde a su tipo antes de ejecutar INSERT.
+     */
+    protected static function fillUnresolvedRequiredColumns(self $model): void
+    {
+        if (empty(self::$requiredLegacyColumns)) {
+            return;
+        }
+
+        $actorId = self::resolveActorId() ?? 1;
+        foreach (self::$requiredLegacyColumns as $colName => $colMeta) {
+            if ($model->getAttribute($colName) !== null) {
+                continue;
+            }
+            $dt = strtolower((string) ($colMeta->DATA_TYPE ?? ''));
+            $ct = (string) ($colMeta->COLUMN_TYPE ?? '');
+
+            if (in_array($colName, ['creator_id', 'editor_id', 'deleter_id', 'user_id', 'owner_id'], true)) {
+                $val = $actorId;
+            } elseif ($colName === 'agency_id') {
+                $val = (int) (DB::table('agencies')->orderBy('id', 'ASC')->value('id') ?: 1);
+            } elseif ($colName === 'bank_id') {
+                $val = (int) (DB::table('banks')->orderBy('id', 'ASC')->value('id') ?: 1);
+            } elseif ($colName === 'type_account_bank_id') {
+                $val = (int) (DB::table('type_accounts_banks')->orderBy('id', 'ASC')->value('id') ?: 1);
+            } elseif ($colName === 'currency_id') {
+                $val = (int) (DB::table('currencies')->orderBy('id', 'ASC')->value('id') ?: 1);
+            } elseif (in_array($dt, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'decimal', 'numeric', 'float', 'double', 'bit', 'boolean'], true)) {
+                $val = 0;
+            } elseif (in_array($dt, ['datetime', 'timestamp'], true)) {
+                $val = now()->toDateTimeString();
+            } elseif ($dt === 'date') {
+                $val = now()->toDateString();
+            } elseif ($dt === 'enum' && preg_match("/^enum\('([^']*)'/i", $ct, $m)) {
+                $val = $m[1];
+            } else {
+                $val = '';
+            }
+
+            $model->setAttribute($colName, $val);
+        }
+    }
+
+    protected static function filterToTableColumns(array $data): array
+    {
+        $cols = self::tableColumnMap();
+        if (!empty($cols)) {
+            return array_intersect_key($data, $cols);
+        }
         return $data;
     }
 }
