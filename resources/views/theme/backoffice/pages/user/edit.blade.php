@@ -77,7 +77,7 @@
             <div class="cmi-form-grid">
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="code">Código de Usuario / Carnet</label>
-                    <input id="code" type="text" name="code" class="cmi-input browser-default" value="{{ old('code', $user->code) }}" maxlength="50" placeholder="Ej. CMI-{{ str_pad((string) $user->id, 4, '0', STR_PAD_LEFT) }}">
+                    <input id="code" type="text" name="code" class="cmi-input browser-default" value="{{ old('code', $user->code) }}" maxlength="50" placeholder="Ej. {{ $user->code ?: $user->id }}">
                     @error('code')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
 

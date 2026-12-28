@@ -205,8 +205,7 @@ class UserController extends Controller
             : collect();
 
         BankAccount::ensureSchemaReady();
-        $nextSeq = ((int) User::withTrashed()->max('id')) + 1;
-        $suggestedCode = 'CMI-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+        $suggestedCode = User::suggestedNextCode();
 
         return view('theme.backoffice.pages.user.create', [
             'suggestedCode' => $suggestedCode,
@@ -441,7 +440,7 @@ class UserController extends Controller
         }
 
         if ($isNew && empty($user->code)) {
-            $user->code = str_pad((string) $user->id, 5, '0', STR_PAD_LEFT);
+            $user->code = User::sanitizeCodeForColumn($user->id, (int) $user->id, true);
         }
 
         $user->fullname = trim($user->name . ' ' . $user->last_name);
@@ -690,10 +689,13 @@ class UserController extends Controller
     public function verifyCarnetPublic(string $identifier)
     {
         $clean = trim($identifier);
+        $codeIsNumeric = User::codeColumnIsNumeric();
         $user = User::withTrashed()
             ->with(['roles', 'positions', 'specialities', 'typedocument', 'city', 'state'])
             ->where('slug', $clean)
-            ->orWhere('code', $clean)
+            ->when(!$codeIsNumeric || ctype_digit($clean), function ($q) use ($clean, $codeIsNumeric) {
+                $q->orWhere('code', $codeIsNumeric ? (int) $clean : $clean);
+            })
             ->orWhere('document', $clean)
             ->when(ctype_digit($clean), function ($q) use ($clean) {
                 $q->orWhere('id', (int) $clean);

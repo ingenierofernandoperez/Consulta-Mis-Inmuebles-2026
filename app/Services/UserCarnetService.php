@@ -139,6 +139,8 @@ class UserCarnetService
         $empCode = trim((string) ($user->code ?? ''));
         if ($empCode === '') {
             $empCode = 'CMI-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+        } elseif (ctype_digit($empCode)) {
+            $empCode = 'CMI-' . str_pad($empCode, 4, '0', STR_PAD_LEFT);
         }
 
         // Usar exclusivamente datos CORPORATIVOS en el carnet (nunca celular ni correo particular)

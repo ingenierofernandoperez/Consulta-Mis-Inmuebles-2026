@@ -119,7 +119,8 @@
             <div class="cmi-form-grid">
                 <div class="cmi-field">
                     <label class="cmi-lbl" for="code">Código de Usuario / Carnet</label>
-                    <input id="code" type="text" name="code" class="cmi-input browser-default" value="{{ old('code', $suggestedCode ?? '') }}" maxlength="50" placeholder="Ej. {{ $suggestedCode ?? 'CMI-0001' }}">
+                    <input id="code" type="text" name="code" class="cmi-input browser-default" value="{{ old('code', $suggestedCode ?? '') }}" maxlength="50" placeholder="Ej. {{ $suggestedCode ?? '1001' }}">
+                    <small style="color:#64748b;font-size:11px;">Sugerido automático único (en el carnet se muestra como CMI-{{ str_pad((string) preg_replace('/\D+/', '', (string) ($suggestedCode ?? '1')), 4, '0', STR_PAD_LEFT) }}).</small>
                     @error('code')<span class="cmi-err">{{ $message }}</span>@enderror
                 </div>
 

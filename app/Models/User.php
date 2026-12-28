@@ -37,6 +37,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
@@ -277,6 +278,218 @@ class User extends Authenticatable implements MustVerifyEmail
         return $slug;
     }
 
+    // SANITIZACIÓN DINÁMICA CONTRA ESQUEMA REAL DE BD (PRODUCCIÓN / LEGACY)
+
+    protected static $usersSchemaMetaCache = null;
+
+    public static function usersSchemaMeta(): array
+    {
+        if (self::$usersSchemaMetaCache !== null) {
+            return self::$usersSchemaMetaCache;
+        }
+        $meta = [];
+        try {
+            $cols = DB::select('SHOW COLUMNS FROM `users`');
+            foreach ($cols as $col) {
+                $field = (string) ($col->Field ?? '');
+                $type = strtolower((string) ($col->Type ?? ''));
+                $nullable = strtoupper((string) ($col->Null ?? 'YES')) === 'YES';
+                $isNumeric = (bool) preg_match('/^(tinyint|smallint|mediumint|int|integer|bigint|decimal|numeric|float|double)/', $type);
+                $isInt = (bool) preg_match('/^(tinyint|smallint|mediumint|int|integer|bigint)/', $type);
+                $meta[$field] = [
+                    'type' => $type,
+                    'nullable' => $nullable,
+                    'default' => $col->Default ?? null,
+                    'extra' => strtolower((string) ($col->Extra ?? '')),
+                    'is_numeric' => $isNumeric,
+                    'is_int' => $isInt,
+                ];
+            }
+        } catch (\Throwable $e) {
+            $meta = [];
+        }
+        self::$usersSchemaMetaCache = $meta;
+        return $meta;
+    }
+
+    public static function codeColumnIsNumeric(): bool
+    {
+        $meta = self::usersSchemaMeta();
+        if (isset($meta['code'])) {
+            return !empty($meta['code']['is_numeric']);
+        }
+        // Por seguridad ante esquema de producción legacy, asumir numérico si no se pudo leer
+        return true;
+    }
+
+    public static function nextNumericCode(?int $ignoreUserId = null): int
+    {
+        $maxId = 0;
+        $maxCode = 0;
+        try {
+            $maxId = (int) self::withTrashed()->max('id');
+            $rawMax = DB::table('users')
+                ->whereRaw('CAST(code AS UNSIGNED) < 2147483000')
+                ->selectRaw('MAX(CAST(code AS UNSIGNED)) as max_code')
+                ->value('max_code');
+            $maxCode = (int) ($rawMax ?: 0);
+        } catch (\Throwable $e) {
+            $maxCode = $maxId;
+        }
+
+        $candidate = max($maxId, $maxCode, 0) + 1;
+        if ($candidate >= 2147483000) {
+            $candidate = max($maxId, 0) + 1;
+        }
+
+        try {
+            while (
+                self::withTrashed()
+                    ->where('code', $candidate)
+                    ->when($ignoreUserId !== null, function ($q) use ($ignoreUserId) {
+                        $q->where('id', '!=', $ignoreUserId);
+                    })
+                    ->exists()
+            ) {
+                $candidate++;
+            }
+        } catch (\Throwable $e) {
+        }
+
+        return $candidate;
+    }
+
+    public static function suggestedNextCode(): string
+    {
+        if (self::codeColumnIsNumeric()) {
+            return (string) self::nextNumericCode();
+        }
+        $nextSeq = ((int) self::withTrashed()->max('id')) + 1;
+        return 'CMI-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+    }
+
+    public static function sanitizeCodeForColumn($raw, ?int $ignoreUserId = null, bool $generateIfEmpty = true)
+    {
+        $trimmed = trim((string) ($raw ?? ''));
+
+        if (self::codeColumnIsNumeric()) {
+            $digits = preg_replace('/\D+/', '', $trimmed);
+            if ($digits !== '') {
+                $num = (int) ltrim($digits, '0');
+                if ($num > 0 && $num <= 2147483647) {
+                    $exists = false;
+                    try {
+                        $exists = self::withTrashed()
+                            ->where('code', $num)
+                            ->when($ignoreUserId !== null, function ($q) use ($ignoreUserId) {
+                                $q->where('id', '!=', $ignoreUserId);
+                            })
+                            ->exists();
+                    } catch (\Throwable $e) {
+                    }
+                    return $exists ? self::nextNumericCode($ignoreUserId) : $num;
+                }
+            }
+            return $generateIfEmpty ? self::nextNumericCode($ignoreUserId) : null;
+        }
+
+        if ($trimmed === '') {
+            return $generateIfEmpty ? self::suggestedNextCode() : null;
+        }
+        return Str::limit($trimmed, 50, '');
+    }
+
+    public static function sanitizePayloadForSchema(array $payload, ?int $ignoreUserId = null, bool $isCreate = false): array
+    {
+        $meta = self::usersSchemaMeta();
+
+        if ($isCreate || array_key_exists('code', $payload)) {
+            $payload['code'] = self::sanitizeCodeForColumn($payload['code'] ?? null, $ignoreUserId, $isCreate);
+        }
+
+        if (array_key_exists('online', $payload)) {
+            $payload['online'] = (int) ($payload['online'] ?: 0);
+        } elseif ($isCreate) {
+            $payload['online'] = 0;
+        }
+
+        if (array_key_exists('dob', $payload) && (empty($payload['dob']) || $payload['dob'] === '0000-00-00')) {
+            $payload['dob'] = null;
+        }
+
+        foreach (['email_two', 'phone_two', 'complement', 'numeral', 'stripe', 'additional', 'fulladdress', 'description', 'country_id', 'state_id', 'city_id'] as $optStr) {
+            if (array_key_exists($optStr, $payload) && trim((string) $payload[$optStr]) === '') {
+                $payload[$optStr] = null;
+            }
+        }
+
+        foreach (['type_people_id', 'type_document_id', 'gender_id', 'currency_id', 'bank_account_id', 'neighborhood_id', 'type_direction_id'] as $optInt) {
+            if (array_key_exists($optInt, $payload)) {
+                $val = trim((string) ($payload[$optInt] ?? ''));
+                $payload[$optInt] = ($val === '' || $val === '0') ? null : (int) $val;
+            }
+        }
+
+        if (array_key_exists('zipcode', $payload)) {
+            $zRaw = trim((string) ($payload['zipcode'] ?? ''));
+            if ($zRaw === '') {
+                $payload['zipcode'] = null;
+            } elseif (!empty($meta['zipcode']['is_numeric'])) {
+                $zDigits = preg_replace('/\D+/', '', $zRaw);
+                $payload['zipcode'] = $zDigits !== '' ? (int) substr($zDigits, 0, 9) : null;
+            } else {
+                $payload['zipcode'] = $zRaw;
+            }
+        }
+
+        if ($isCreate && empty($payload['alive'])) {
+            $payload['alive'] = 'Si';
+        }
+
+        if (!empty($meta)) {
+            // Eliminar cualquier clave inexistente en la tabla real
+            foreach (array_keys($payload) as $k) {
+                if (!isset($meta[$k])) {
+                    unset($payload[$k]);
+                }
+            }
+            // Proteger columnas NOT NULL sin default al insertar (evitando fechas/timestamps y claves foráneas)
+            if ($isCreate) {
+                $skipCols = ['id', 'created_at', 'updated_at', 'deleted_at', 'email_verified_at', 'dob'];
+                foreach ($meta as $col => $info) {
+                    if (in_array($col, $skipCols, true) || strpos($info['extra'], 'auto_increment') !== false) {
+                        continue;
+                    }
+                    if (preg_match('/(date|time|year)/', $info['type'])) {
+                        continue;
+                    }
+                    if (!$info['nullable'] && $info['default'] === null) {
+                        if (!array_key_exists($col, $payload) || $payload[$col] === null) {
+                            if ($col === 'creator_id' || $col === 'editor_id') {
+                                $payload[$col] = Auth::id() ?: 1;
+                            } elseif ($col === 'is_whatsapp') {
+                                $payload[$col] = 'Si';
+                            } elseif ($col === 'is_whatsapp_two') {
+                                $payload[$col] = 'No';
+                            } elseif ($col === 'alive' || $col === 'active') {
+                                $payload[$col] = 'Si';
+                            } elseif (substr($col, -3) === '_id') {
+                                // No forzar 0 en columnas *_id con posible llave foránea
+                                continue;
+                            } elseif ($info['is_numeric']) {
+                                $payload[$col] = 0;
+                            } else {
+                                $payload[$col] = '';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return $payload;
+    }
+
     public function store($request)
     {
         $slug = self::generateUniqueSlug(trim($request->name . ' ' . $request->last_name));
@@ -285,12 +498,10 @@ class User extends Authenticatable implements MustVerifyEmail
         $payload['password'] = Hash::make($request->password);
         $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
         $payload['active'] = $request->input('active', 'Si') ?: 'Si';
-        if (empty($payload['dob'])) {
-            $payload['dob'] = null;
-        }
         if (empty($payload['creator_id']) && Auth::check()) {
             $payload['creator_id'] = Auth::id();
         }
+        $payload = self::sanitizePayloadForSchema($payload, null, true);
 
         $user = self::create($payload);
 
@@ -325,15 +536,13 @@ class User extends Authenticatable implements MustVerifyEmail
         $payload = $request->except(['_token', '_method', 'password', 'password_confirmation', 'role', 'roles', 'positions', 'specialities', 'photo', 'bank_accounts', 'bank_accounts_default', 'bank_accounts_present']);
         $payload['slug'] = $slug;
         $payload['fullname'] = trim($request->name . ' ' . $request->last_name);
-        if (array_key_exists('dob', $payload) && (empty($payload['dob']) || $payload['dob'] === '0000-00-00')) {
-            $payload['dob'] = null;
-        }
         if ($request->filled('password')) {
             $payload['password'] = Hash::make($request->password);
         }
         if (Auth::check()) {
             $payload['editor_id'] = Auth::id();
         }
+        $payload = self::sanitizePayloadForSchema($payload, (int) $this->id, false);
 
         $updated = $this->update($payload);
 
