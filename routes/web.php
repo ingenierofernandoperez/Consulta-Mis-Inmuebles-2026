@@ -317,14 +317,14 @@ Route::group(['as' => 'frontoffice.'], function () {
     //Route::get('contactanos/create', [IndexController::class, 'create'])->name('contactanos.create');
     //Route::post('contactanos/{contact}/show', [IndexController::class, 'show'])->name('contactanos.show');
 // PERFIL
-    Route::resource('profile', UserController::class);
-    Route::resource('perfil', UserController::class);
     Route::get('perfil', [UserController::class, 'perfil'])->name('usuario.perfil');
     Route::get('profile', [UserController::class, 'profile'])->name('user.profile');
-    Route::get('profile/{user}/edit', [UserController::class, 'edit'])->name('user.edit');
-    Route::put('profile/{user}/update', [UserController::class, 'update'])->name('user.update');
     Route::get('profile/edit_password', [UserController::class, 'edit_password'])->name('user.edit_password');
     Route::put('profile/change_password', [UserController::class, 'change_password'])->name('user.change_password');
+    Route::get('profile/{user}/edit', [UserController::class, 'edit'])->where('user', '[0-9]+')->name('user.edit');
+    Route::put('profile/{user}/update', [UserController::class, 'update'])->where('user', '[0-9]+')->name('user.update');
+    Route::resource('profile', UserController::class)->where(['profile' => '[0-9]+']);
+    Route::resource('perfil', UserController::class)->where(['perfil' => '[0-9]+']);
 // AGENTE
     Route::get('agente/schedule', [AgenteController::class, 'schedule'])->name('agente.schedule');
     Route::post('agente/store_schedule', [AgenteController::class, 'store_schedule'])->name('agente.store_schedule');

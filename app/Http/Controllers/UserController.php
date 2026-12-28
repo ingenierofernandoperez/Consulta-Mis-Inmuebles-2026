@@ -832,9 +832,11 @@ class UserController extends Controller
     {
         $user = $request->user();
         $user->password = Hash::make($request->password);
+        $user->setRememberToken(\Illuminate\Support\Str::random(60));
         $user->save();
         alert('Éxito', 'Contraseña actualizada correctamente', 'success');
-        return redirect()->route('backoffice.user.profile');
+        return redirect()->route('backoffice.user.profile')
+            ->with('status', 'Tu contraseña ha sido actualizada correctamente.');
     }
 
     public function states($country_id)

@@ -8,7 +8,7 @@
 		config('app.profesional_role')
 	]))
 			{{--<a href="{{ route('backoffice.user.show', $user) }}" class="collection-item">Mi Perfíl</a>--}}
-            <a href="{{ route('backoffice.user.edit_password', $user) }}" class="collection-item">Modificar contraseña</a>
+            <a href="{{ route('backoffice.user.profile_edit_password') }}" class="collection-item">Modificar contraseña</a>
 		@if(isset($user) && $user->has_role(config('app.player_role')) && Route::has('backoffice.player.invoice'))
 			<a href="{{ route('backoffice.player.invoice', $user) }}" class="collection-item">Facturas</a>
 		@endif

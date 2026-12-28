@@ -1,52 +1,42 @@
 <?php
 
 namespace App\Http\Requests\User;
-use Illuminate\Support\Facades\Hash;
+
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Hash;
 
 class ChangePasswordRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         $auth = $this->user();
-        return $this->user()->can('update_password', $auth);
+        return $auth && $auth->can('update_password', $auth);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
-        $contra = $this->user()->password;
         return [
             'old_password' => [
                 'required',
-                function ($attribute, $value, $fail)
-                {
-                    if(!Hash::check($value, $this->user()->password))
-                    {
-                        $fail('La contraseña no coincide');
+                'string',
+                function ($attribute, $value, $fail) {
+                    if (!Hash::check($value, $this->user()->password)) {
+                        $fail('La contraseña actual no es correcta.');
                     }
-                }
+                },
             ],
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8|confirmed|different:old_password',
         ];
     }
 
     public function messages()
     {
         return [
-            'old_password.required' => 'La contraseña actual es requerida',
-            'password.required' => 'La nueva contraseña es requerida',
-            'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres',
-            'password.confirmed' => 'La confirmación de contraseña no coincide',
+            'old_password.required' => 'La contraseña actual es obligatoria.',
+            'password.required' => 'La nueva contraseña es obligatoria.',
+            'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'La confirmación de la nueva contraseña no coincide.',
+            'password.different' => 'La nueva contraseña debe ser diferente a la contraseña actual.',
         ];
     }
 }

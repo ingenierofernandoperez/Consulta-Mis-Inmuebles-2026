@@ -25,7 +25,7 @@
         'subtitle' => ($user->list_roles() ?: 'Usuario') . ' · ' . ($user->email ?: ''),
         'actions' => [
             ['url' => route('backoffice.user.edit', $user), 'label' => 'Editar Datos', 'icon' => 'edit', 'primary' => true],
-            ['url' => route('backoffice.user.edit_password'), 'label' => 'Cambiar Contraseña', 'icon' => 'lock'],
+            ['url' => route('backoffice.user.profile_edit_password'), 'label' => 'Cambiar Contraseña', 'icon' => 'lock'],
             ['url' => route('backoffice.user.carnet', $user), 'label' => 'Mi Carnet PDF', 'icon' => 'contact_mail', 'blank' => true],
         ],
     ])
