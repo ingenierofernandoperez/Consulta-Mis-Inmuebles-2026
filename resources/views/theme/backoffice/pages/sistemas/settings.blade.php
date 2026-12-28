@@ -94,6 +94,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 10px;
+            margin-top: 12px;
         }
         .cmi-legal-ms {
             background: rgba(255, 255, 255, 0.09);
@@ -112,41 +113,59 @@
             letter-spacing: 0.04em;
             margin-bottom: 3px;
         }
-        .cmi-kpi-6 {
+        .cmi-param-kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
             margin-bottom: 18px;
         }
-        .cmi-kpi-box {
+        @media (max-width: 1100px) {
+            .cmi-param-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .cmi-param-kpi-grid { grid-template-columns: 1fr; }
+        }
+        .cmi-param-kpi {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            justify-content: flex-start !important;
+            gap: 4px;
+            min-width: 0;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 13px 15px;
+            padding: 14px 16px;
             border-left: 4px solid #15803d;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            box-sizing: border-box;
         }
-        .cmi-kpi-box.is-blue { border-left-color: #1d4ed8; }
-        .cmi-kpi-box.is-amber { border-left-color: #d97706; }
-        .cmi-kpi-box.is-purple { border-left-color: #7c3aed; }
-        .cmi-kpi-box.is-teal { border-left-color: #0f766e; }
-        .cmi-kpi-box.is-slate { border-left-color: #334155; }
-        .cmi-kpi-lbl {
-            font-size: 0.70rem;
+        .cmi-param-kpi.is-blue { border-left-color: #1d4ed8; }
+        .cmi-param-kpi.is-amber { border-left-color: #d97706; }
+        .cmi-param-kpi.is-purple { border-left-color: #7c3aed; }
+        .cmi-param-kpi.is-teal { border-left-color: #0f766e; }
+        .cmi-param-kpi.is-slate { border-left-color: #334155; }
+        .cmi-param-kpi-lbl {
+            font-size: 0.72rem;
             font-weight: 800;
             color: #64748b;
             text-transform: uppercase;
             letter-spacing: 0.04em;
+            line-height: 1.25;
         }
-        .cmi-kpi-val {
-            font-size: 1.25rem;
+        .cmi-param-kpi-val {
+            font-size: 1.28rem;
             font-weight: 900;
             color: #0f172a;
-            margin: 3px 0;
+            line-height: 1.25;
+            word-break: break-word;
         }
-        .cmi-kpi-sub {
-            font-size: 0.73rem;
+        .cmi-param-kpi-sub {
+            font-size: 0.77rem;
             color: #475569;
-            line-height: 1.35;
+            line-height: 1.45;
+            word-break: break-word;
+            width: 100%;
         }
         .cmi-matrix-wrap {
             overflow-x: auto;
@@ -318,51 +337,51 @@
     </div>
 
     {{-- 6 KPIs LEGALES DERIVADOS EN TIEMPO REAL PARA EL AÑO SELECCIONADO --}}
-    <div class="cmi-kpi-6">
-        <div class="cmi-kpi-box">
-            <div class="cmi-kpi-lbl">SMMLV {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">{{ $fmtCop($yearSummary['smmlv']) }}</div>
-            <div class="cmi-kpi-sub">
+    <div class="cmi-param-kpi-grid">
+        <div class="cmi-param-kpi">
+            <div class="cmi-param-kpi-lbl">SMMLV {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">{{ $fmtCop($yearSummary['smmlv']) }}</div>
+            <div class="cmi-param-kpi-sub">
                 Integral mín. (13x): <strong>{{ $fmtCop($yearSummary['salario_integral_min']) }}</strong><br>
                 Día ord.: {{ $fmtCop($yearSummary['dia_ordinario_smmlv']) }} · Hora: {{ $fmtCop($yearSummary['hora_ordinaria_smmlv']) }}
             </div>
         </div>
-        <div class="cmi-kpi-box is-teal">
-            <div class="cmi-kpi-lbl">Aux. Transporte {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">{{ $fmtCop($yearSummary['auxilio_transporte']) }}</div>
-            <div class="cmi-kpi-sub">
+        <div class="cmi-param-kpi is-teal">
+            <div class="cmi-param-kpi-lbl">Aux. Transporte {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">{{ $fmtCop($yearSummary['auxilio_transporte']) }}</div>
+            <div class="cmi-param-kpi-sub">
                 Tope 2 SMMLV: <strong>{{ $fmtCop($yearSummary['tope_auxilio_transporte']) }}</strong><br>
                 Exoneración Art. 114-1 (&lt;10x): {{ $fmtCop($yearSummary['exoneration_limit']) }}
             </div>
         </div>
-        <div class="cmi-kpi-box is-blue">
-            <div class="cmi-kpi-lbl">Jornada y Recargos {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">{{ $yearSummary['jornada_semanal'] }}h/sem · {{ $yearSummary['recargo_dominical'] }}% Dom</div>
-            <div class="cmi-kpi-sub">
+        <div class="cmi-param-kpi is-blue">
+            <div class="cmi-param-kpi-lbl">Jornada y Recargos {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">{{ $yearSummary['jornada_semanal'] }}h/sem · {{ $yearSummary['recargo_dominical'] }}% Dom</div>
+            <div class="cmi-param-kpi-sub">
                 Divisor: <strong>{{ $yearSummary['horas_mes_divisor'] }}h/mes</strong> · Nocturno: <strong>{{ $yearSummary['recargo_nocturno_inicio'] }}</strong> (+{{ $yearSummary['recargo_nocturno_pct'] }}%)<br>
                 SENA monetiz. ({{ $yearSummary['monetizacion_sena_smmlv'] }}x): {{ $fmtCop($yearSummary['monetizacion_sena_valor']) }}
             </div>
         </div>
-        <div class="cmi-kpi-box is-purple">
-            <div class="cmi-kpi-lbl">UVT DIAN y UVB {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">{{ $fmtCop($yearSummary['uvt']) }}</div>
-            <div class="cmi-kpi-sub">
+        <div class="cmi-param-kpi is-purple">
+            <div class="cmi-param-kpi-lbl">UVT DIAN y UVB {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">{{ $fmtCop($yearSummary['uvt']) }}</div>
+            <div class="cmi-param-kpi-sub">
                 Sanción mín. (10 UVT): <strong>{{ $fmtCop($yearSummary['sancion_minima_dian']) }}</strong><br>
                 UVB MinHacienda: <strong>{{ $yearSummary['uvb'] > 0 ? $fmtCop($yearSummary['uvb']) : 'No vigente' }}</strong>
             </div>
         </div>
-        <div class="cmi-kpi-box is-amber">
-            <div class="cmi-kpi-lbl">Impuestos y Timbre {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">Renta {{ $yearSummary['renta_pj_pct'] }}% · G.Oc {{ $yearSummary['ganancia_ocasional_pct'] }}%</div>
-            <div class="cmi-kpi-sub">
+        <div class="cmi-param-kpi is-amber">
+            <div class="cmi-param-kpi-lbl">Impuestos y Timbre {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">Renta {{ $yearSummary['renta_pj_pct'] }}% · G.Oc {{ $yearSummary['ganancia_ocasional_pct'] }}%</div>
+            <div class="cmi-param-kpi-sub">
                 Exención vivienda ({{ number_format($yearSummary['exencion_vivienda_uvt'], 0, ',', '.') }} UVT): <strong>{{ $fmtCop($yearSummary['exencion_vivienda_cop']) }}</strong><br>
                 Timbre &gt;20k UVT ({{ $fmtCop($yearSummary['timbre_umbral_20k_cop']) }}): <strong>{{ $yearSummary['timbre_inmuebles_pct'] }}%</strong>
             </div>
         </div>
-        <div class="cmi-kpi-box is-slate">
-            <div class="cmi-kpi-lbl">Arriendo y Vivienda {{ $selectedYear }}</div>
-            <div class="cmi-kpi-val">IPC {{ number_format($yearSummary['ipc_arriendo'], 2, ',', '.') }}%</div>
-            <div class="cmi-kpi-sub">
+        <div class="cmi-param-kpi is-slate">
+            <div class="cmi-param-kpi-lbl">Arriendo y Vivienda {{ $selectedYear }}</div>
+            <div class="cmi-param-kpi-val">IPC {{ number_format($yearSummary['ipc_arriendo'], 2, ',', '.') }}%</div>
+            <div class="cmi-param-kpi-sub">
                 VIP (90x): <strong>{{ $fmtCop($yearSummary['vip_tope_cop']) }}</strong><br>
                 VIS (135x): {{ $fmtCop($yearSummary['vis_tope_cop']) }} · Aglom.: {{ $fmtCop($yearSummary['vis_aglomeracion_cop']) }}
             </div>
