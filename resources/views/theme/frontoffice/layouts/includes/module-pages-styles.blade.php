@@ -10,6 +10,45 @@
         color: #0f172a;
     }
 
+    .cmi-mod-container {
+        width: 100%;
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 28px 24px 56px;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 767px) {
+        .cmi-mod-container {
+            padding: 18px 14px 40px;
+        }
+    }
+
+    .cmi-mod-page select.cmi-native-select,
+    .cmi-mod-page select[data-native-select="true"] {
+        display: block !important;
+        width: 100% !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        padding-right: 36px !important;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2314532d'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 11px center !important;
+        background-size: 18px 18px !important;
+    }
+    .cmi-mod-page select.cmi-native-select option,
+    .cmi-mod-page select[data-native-select="true"] option {
+        color: #0f172a !important;
+        background-color: #ffffff !important;
+        font-weight: 600;
+    }
+
     /* Executive Full-Width Hero Banner */
     .cmi-mod-hero {
         background: linear-gradient(135deg, #0f172a 0%, #14532d 55%, #1b5e20 100%);

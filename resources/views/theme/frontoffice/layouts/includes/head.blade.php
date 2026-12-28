@@ -137,6 +137,63 @@
                 display: none !important;
             }
         }
+
+        /* =====================================================================
+           GARANTÍA GLOBAL DE CONTRASTE EN LISTAS SELECT Y BOOTSTRAP-SELECT
+           Evita texto blanco/invisible sobre fondos claros en todo el portal
+           ===================================================================== */
+        select:not(.goog-te-combo) {
+            color: #0f172a !important;
+            background-color: #ffffff;
+        }
+        select:not(.goog-te-combo) option {
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+        }
+        .bootstrap-select > button.dropdown-toggle,
+        .bootstrap-select > button.dropdown-toggle.btn-default,
+        .bootstrap-select > button.dropdown-toggle.btn {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1.5px solid #cbd5e1 !important;
+            text-shadow: none !important;
+            box-shadow: none !important;
+            opacity: 1 !important;
+        }
+        .bootstrap-select > button.dropdown-toggle .filter-option,
+        .bootstrap-select > button.dropdown-toggle .filter-option-inner,
+        .bootstrap-select > button.dropdown-toggle .filter-option-inner-inner,
+        .bootstrap-select > button.dropdown-toggle .bs-caret,
+        .bootstrap-select > button.dropdown-toggle .caret {
+            color: #0f172a !important;
+            opacity: 1 !important;
+        }
+        .bootstrap-select > button.dropdown-toggle:hover,
+        .bootstrap-select > button.dropdown-toggle:focus,
+        .bootstrap-select.open > button.dropdown-toggle {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #1b5e20 !important;
+        }
+        .bootstrap-select .dropdown-menu {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14) !important;
+        }
+        .bootstrap-select .dropdown-menu li a,
+        .bootstrap-select .dropdown-menu li a span.text {
+            color: #0f172a !important;
+            font-weight: 600;
+        }
+        .bootstrap-select .dropdown-menu li.selected a,
+        .bootstrap-select .dropdown-menu li.selected a span.text,
+        .bootstrap-select .dropdown-menu li.active a,
+        .bootstrap-select .dropdown-menu li.active a span.text,
+        .bootstrap-select .dropdown-menu li a:hover,
+        .bootstrap-select .dropdown-menu li a:hover span.text {
+            background-color: #1b5e20 !important;
+            color: #ffffff !important;
+        }
     </style>
     @include('theme.frontoffice.layouts.includes.header-styles')
     @yield('head')

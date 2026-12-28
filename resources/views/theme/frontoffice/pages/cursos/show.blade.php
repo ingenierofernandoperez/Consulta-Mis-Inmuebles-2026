@@ -479,22 +479,31 @@
         .cmi-cd-input,
         .cmi-cd-select,
         .cmi-cd-textarea {
-            width: 100%;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 9px 12px;
-            font-size: 13.3px;
-            color: #0f172a;
-            background: #f8fafc;
-            outline: none;
+            width: 100% !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 9px 12px !important;
+            font-size: 13.5px !important;
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+            outline: none !important;
             box-sizing: border-box;
+        }
+        .cmi-cd-input {
+            height: 41px !important;
+        }
+        select.cmi-cd-select {
+            height: 41px !important;
+            padding: 0 34px 0 12px !important;
+            line-height: 38px !important;
         }
         .cmi-cd-input:focus,
         .cmi-cd-select:focus,
         .cmi-cd-textarea:focus {
-            border-color: #1b5e20;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12);
+            border-color: #1b5e20 !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.14) !important;
         }
         .cmi-cd-row-2 {
             display: grid;
@@ -988,7 +997,7 @@
                                 <div class="cmi-cd-row-2">
                                     <div class="cmi-cd-fg">
                                         <label for="enrollDocType">Tipo Doc.</label>
-                                        <select id="enrollDocType" name="document_type" class="cmi-cd-select">
+                                        <select id="enrollDocType" name="document_type" class="cmi-cd-select cmi-native-select" data-native-select="true">
                                             @foreach(['C.C.', 'C.E.', 'NIT', 'Pasaporte'] as $dt)
                                                 <option value="{{ $dt }}" {{ old('document_type', 'C.C.') === $dt ? 'selected' : '' }}>{{ $dt }}</option>
                                             @endforeach
@@ -1024,7 +1033,7 @@
                                 @if($course->modality === 'hibrido')
                                     <div class="cmi-cd-fg">
                                         <label for="enrollModChoice">¿Cómo prefieres asistir?</label>
-                                        <select id="enrollModChoice" name="modality_choice" class="cmi-cd-select">
+                                        <select id="enrollModChoice" name="modality_choice" class="cmi-cd-select cmi-native-select" data-native-select="true">
                                             <option value="presencial" {{ old('modality_choice') === 'presencial' ? 'selected' : '' }}>Presencial (Sede Ibagué)</option>
                                             <option value="virtual_en_vivo" {{ old('modality_choice', 'virtual_en_vivo') === 'virtual_en_vivo' ? 'selected' : '' }}>Virtual en Vivo (Zoom / Meet)</option>
                                         </select>

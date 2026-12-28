@@ -27,7 +27,7 @@ $(document).ready(function($) {
 
     $('.tool-tip').tooltip();
 
-    var select = $('select').not('.cmi-native-select, .cmi-select, .cmi-side-select, .cmi-dir-select, .cmi-sim-select, .cmi-psim-select, .goog-te-combo, .cmi-sidebar-card select, .cmi-search-card select, .cmi-mod-sidebar select, .cmi-list-sidebar select, .cmi-form-modern select, .cmi-dir-filters select, .cmi-sim-page select, .cmi-psim-card select, [data-native-select="true"], select.form-control');
+    var select = $('select').not('.cmi-native-select, .cmi-select, .cmi-side-select, .cmi-dir-select, .cmi-sim-select, .cmi-psim-select, .cmi-ac-select, .cmi-cd-select, .goog-te-combo, .cmi-mod-page select, .cmi-ac-filters select, .cmi-cd-enroll-card select, .cmi-sidebar-card select, .cmi-search-card select, .cmi-mod-sidebar select, .cmi-list-sidebar select, .cmi-form-modern select, .cmi-dir-filters select, .cmi-sim-page select, .cmi-psim-card select, [data-native-select="true"], select.form-control');
     if (select.length > 0 && $.fn && typeof $.fn.selectpicker === 'function'){
         select.selectpicker();
     }

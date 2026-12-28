@@ -218,21 +218,27 @@
         }
         .cmi-ac-input,
         .cmi-ac-select {
-            width: 100%;
-            height: 41px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 0 12px;
-            font-size: 13.3px;
-            color: #0f172a;
-            background: #f8fafc;
-            outline: none;
+            width: 100% !important;
+            height: 41px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 0 12px !important;
+            font-size: 13.5px !important;
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+            outline: none !important;
+            box-sizing: border-box;
+        }
+        select.cmi-ac-select {
+            padding: 0 34px 0 12px !important;
+            line-height: 38px !important;
         }
         .cmi-ac-input:focus,
         .cmi-ac-select:focus {
-            border-color: #1b5e20;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.12);
+            border-color: #1b5e20 !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.14) !important;
         }
         .cmi-ac-filter-actions {
             display: flex;
@@ -714,7 +720,7 @@
                     </div>
                     <div class="cmi-ac-field">
                         <label for="cmiCourseCat">Área Temática</label>
-                        <select id="cmiCourseCat" name="categoria" class="cmi-ac-select">
+                        <select id="cmiCourseCat" name="categoria" class="cmi-ac-select cmi-native-select" data-native-select="true">
                             <option value="">Todas las áreas</option>
                             @foreach($categories as $cKey => $cMeta)
                                 <option value="{{ $cKey }}" {{ $selectedCat === $cKey ? 'selected' : '' }}>{{ $cMeta['label'] }}</option>
@@ -723,7 +729,7 @@
                     </div>
                     <div class="cmi-ac-field">
                         <label for="cmiCourseMod">Modalidad</label>
-                        <select id="cmiCourseMod" name="modalidad" class="cmi-ac-select">
+                        <select id="cmiCourseMod" name="modalidad" class="cmi-ac-select cmi-native-select" data-native-select="true">
                             <option value="">Todas las modalidades</option>
                             @foreach($modalities as $mKey => $mMeta)
                                 <option value="{{ $mKey }}" {{ $selectedModality === $mKey ? 'selected' : '' }}>{{ $mMeta['label'] }}</option>
@@ -732,7 +738,7 @@
                     </div>
                     <div class="cmi-ac-field">
                         <label for="cmiCoursePrice">Inversión</label>
-                        <select id="cmiCoursePrice" name="precio" class="cmi-ac-select">
+                        <select id="cmiCoursePrice" name="precio" class="cmi-ac-select cmi-native-select" data-native-select="true">
                             <option value="">Todos</option>
                             <option value="gratis" {{ $selectedPrice === 'gratis' ? 'selected' : '' }}>Gratuitos / Webinars</option>
                             <option value="pago" {{ $selectedPrice === 'pago' ? 'selected' : '' }}>Programas con inversión</option>
