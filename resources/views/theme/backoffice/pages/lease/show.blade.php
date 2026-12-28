@@ -1,142 +1,83 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Arrendamientos')
+@section('title', 'Detalle de Arrendamiento · ' . ($lease->code_lease ?: ('#' . $lease->id)))
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Gerencia</a></li>
     <li class="breadcrumb-item"><a href="{{ route('backoffice.lease.index') }}" class="black-text">Arrendamientos</a></li>
-    <li class="breadcrumb-item active">Mostrar</li>
+    <li class="breadcrumb-item active">{{ $lease->code_lease ?: ('#' . $lease->id) }}</li>
 @endsection
 
 @section('dropdowns')
     <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.create') }}">Crear</a></li>
     <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.edit', $lease) }}">Editar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.export') }}">Exportar</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="javascript:window.print();">Pdf / Imprimir</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.restore') }}">Restaurar</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.lease.restore') }}">Restaurar</a></li>
 @endsection
 
 @section('content')
-<div class="section users-view">
-    <div class="card-panel">
-        <div class="row">
-            <div class="col s12 m7">
-                <div class="display-flex media">
-                    <a href="javascript:void(0);" class="avatar">
-                        @if ($lease->image != NULL)
-                            <img src="{{ url('images/leases/images/'.$lease->image) }}" class="z-depth-2" height="80" width="80" />
-                        @else
-                            <img src="{{ url('images/leases/images/image_default.png') }}" class="z-depth-2" height="80" width="80" />
-                        @endif
-                    </a>
-                    <div class="media-body">
-                        <h6 class="media-heading">
-                            <span class="users-view-name black-text">&nbsp;&nbsp;&nbsp;{{ $lease->name }} </span>
-                            <span class="green-text">@</span>
-                            <span class="users-view-username black-text">{{ $lease->description }}</span>
-                        </h6>
-                        <span class="green-text">&nbsp;&nbsp;&nbsp;ID:</span>
-                        <span class="users-view-id black-text">{{ $lease->id }}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col s12 m5 quick-action-btns display-flex justify-content-end align-items-center pt-2">
-                <a href="{{ route('backoffice.lease.edit', $lease) }}" class="btn-small green">Editar</a>
-            </div>
-        </div>
-    </div>
+@php
+    $resolveNames = function ($raw) {
+        $ids = \App\Models\Lease::extractUserIds($raw);
+        if (empty($ids)) {
+            return '—';
+        }
+        $names = \App\Models\User::withTrashed()->whereIn('id', $ids)->pluck('fullname')->filter()->all();
+        return !empty($names) ? implode(', ', $names) : '—';
+    };
+    $prop = $lease->property;
+@endphp
+<div class="section users-view cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'vpn_key',
+        'title' => 'Arrendamiento ' . ($lease->code_lease ?: ('#' . $lease->id)),
+        'subtitle' => ($prop ? ('Inmueble ' . $prop->code . ' · ') : '') . 'Canon $' . number_format((float) ($lease->canon ?? 0), 0, ',', '.'),
+        'actions' => [
+            ['url' => route('backoffice.lease.edit', $lease), 'label' => 'Editar', 'icon' => 'edit', 'primary' => true],
+            ['url' => route('backoffice.lease.index'), 'label' => 'Volver al Listado', 'icon' => 'arrow_back'],
+        ],
+    ])
 
     <div class="card">
         <div class="card-content">
-            <div class="row">
-                <div class="col s12 m3">
-                    <table class="striped">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Registrado:</td>
-                                <td>{{ $lease->created_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Actualizado:</td>
-                                <td class="users-view-latest-activity black-text">{{ $lease->updated_at }}</td>
-                            </tr>
-                            <tr>
-                                <td>Estado:</td>
-                                <td><span class=" users-view-status chip green lighten-5 green-text">Activo</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Información de la Arrendamiento</h6>
-                    <table class="striped responsive">
-                        <tbody class="black-text">
-                            <tr>
-                                <td>Arrendamiento:</td>
-                                <td>{{ $lease->name }}</td>
-                            </tr>
-                            <tr>
-                                <td>Prefijo:</td>
-                                <td>{{ $lease->slug }}</td>
-                            </tr>
-                            <tr>
-                                <td>Descripción:</td>
-                                <td>{{ $lease->description }}</td>
-                            </tr>
-                            <tr>
-                                <td>Imagen</td>
-                                <td>
-                                    @if ($lease->image != NULL)
-                                    <img src="{{ url('images/leases/images/'.$lease->image) }}" class="z-depth-2" height="80" width="80" />
-                                    @else
-                                    <img src="{{ url('images/leases/images/image_default.png') }}" class="z-depth-2" height="80" width="80" />
-                                    @endif</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <h6 class="green-text" style="font-weight:800;margin-bottom:14px;">
+                <i class="material-icons" style="vertical-align:middle;">assignment</i> Información del Arrendamiento
+            </h6>
+            <table class="striped responsive-table">
+                <tbody class="black-text">
+                    <tr><td style="width:240px;"><strong>ID / Código:</strong></td><td>#{{ $lease->id }} · <strong>{{ $lease->code_lease ?: ('CMI-ARR-' . $lease->id) }}</strong></td></tr>
+                    <tr>
+                        <td><strong>Inmueble Asociado:</strong></td>
+                        <td>
+                            @if($prop)
+                                <a href="{{ route('backoffice.property.show', $prop) }}" target="_blank" style="font-weight:700;color:#15803d;">
+                                    {{ $prop->code }} — {{ $prop->title ?: ($prop->address ?? 'Ver ficha') }}
+                                </a>
+                            @else
+                                —
+                            @endif
+                        </td>
+                    </tr>
+                    <tr><td><strong>Período:</strong></td><td>{{ optional($lease->type_period)->name ?: '—' }}</td></tr>
+                    <tr><td><strong>Fecha Inicio / Final:</strong></td><td>{{ $lease->dateIniData() }} — {{ $lease->dateEndData() }}</td></tr>
+                    <tr><td><strong>Canon Mensual:</strong></td><td><strong>${{ number_format((float) ($lease->canon ?? 0), 0, ',', '.') }}</strong></td></tr>
+                    <tr><td><strong>Amoblado / Activo:</strong></td><td>Amoblado: {{ $lease->furnished ?: 'No' }} · Estado: <strong>{{ $lease->active ?: 'Si' }}</strong></td></tr>
+                    <tr><td><strong>Propietario(s):</strong></td><td>{{ $resolveNames($lease->owners ?? ($lease->owner_id ?? null)) }}</td></tr>
+                    <tr><td><strong>Arrendatario(s):</strong></td><td>{{ $resolveNames($lease->tenants ?? ($lease->tenant_id ?? null)) }}</td></tr>
+                    <tr><td><strong>Deudor(es) Solidario(s):</strong></td><td>{{ $resolveNames($lease->debtors ?? ($lease->debtor_id ?? null)) }}</td></tr>
+                    <tr><td><strong>Agente(s):</strong></td><td>{{ $resolveNames($lease->agents ?? ($lease->agent_id ?? null)) }}</td></tr>
+                    <tr><td><strong>Referido(s):</strong></td><td>{{ $resolveNames($lease->referers ?? ($lease->referer_id ?? null)) }}</td></tr>
+                    <tr><td><strong>Descripción / Observaciones:</strong></td><td>{!! $lease->description ?: '<span style="color:#94a3b8;">Sin observaciones</span>' !!}</td></tr>
+                    <tr><td><strong>Registrado / Actualizado:</strong></td><td>{{ $lease->created_at }} / {{ $lease->updated_at }}</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
-<form method="post" action="{{ route('backoffice.lease.destroy', $lease) }}" name="delete_form">
-	{{ csrf_field() }}
-	{{ method_field('DELETE') }}
-</form>
-@endsection
-
-@section('foot')
-    <script type="text/javascript">
-        function enviar_formulario()
-        {
-            Swal.fire({
-                title: "Deseas eliminar este banco?",
-                text: "Esta acción no se puede deshacer",
-                icon: "warning",
-                showCancelButton: true,
-                closeOnConfirm: false,
-                showLoaderOnConfirm: true,
-                confirmButtonText: "Si, continuar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if (result.isConfirmed || result.value) {
-                    document.delete_form.submit();
-                }else{
-                    Swal.fire({ title: 'Operación cancelada', text: 'Registro no eliminado', icon: 'error', confirmButtonColor: '#15803d' })
-                }
-            });
-        }
-    </script>
 @endsection

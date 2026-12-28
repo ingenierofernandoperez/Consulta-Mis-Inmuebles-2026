@@ -74,6 +74,11 @@ class Lease extends Model
       return $this->belongsTo(TypePeriod::class, 'type_period_id', 'id');
     }
 
+    public function property()
+    {
+        return $this->belongsTo(Property::class, 'property_id', 'id')->withTrashed();
+    }
+
     public function properties()
     {
     	return $this->belongsToMany(Property::class)->withTimestamps();
@@ -111,60 +116,59 @@ class Lease extends Model
 
     // ALMACENAMIENTO
 
+    /**
+     * Normaliza listas de IDs de usuarios desde formularios, JSON, PHP serialize o CSV.
+     */
+    public static function extractUserIds($raw): array
+    {
+        if (empty($raw)) {
+            return [];
+        }
+        if (is_array($raw)) {
+            return array_values(array_unique(array_filter(array_map('intval', $raw), fn ($v) => $v > 0)));
+        }
+        if (is_numeric($raw)) {
+            $id = (int) $raw;
+            return $id > 0 ? [$id] : [];
+        }
+        $str = trim((string) $raw);
+        if ($str === '' || $str === 'b:1;' || $str === 'b:0;' || $str === 'N;') {
+            return [];
+        }
+        $decoded = json_decode($str, true);
+        if (is_array($decoded)) {
+            return array_values(array_unique(array_filter(array_map('intval', $decoded), fn ($v) => $v > 0)));
+        }
+        if (preg_match('/^[aOsibd]:\d+:/', $str)) {
+            $unser = @unserialize($str, ['allowed_classes' => false]);
+            if (is_array($unser)) {
+                return array_values(array_unique(array_filter(array_map('intval', $unser), fn ($v) => $v > 0)));
+            }
+        }
+        if (preg_match_all('/\d+/', $str, $m)) {
+            return array_values(array_unique(array_filter(array_map('intval', $m[0]), fn ($v) => $v > 0)));
+        }
+        return [];
+    }
+
     public function store($request)
     {
-        alert()->success('Éxito','El arrendamiento se ha creado.');
-        $parameters = array('[', ']','"');
-        $owners = $input['owners'] = $request->input('owners');
-        $owners = str_replace($owners, '', $parameters);
-        $owners = serialize(sort($owners));
-        $tenants = $input['tenants'] = $request->input('tenants');
-        $tenants = str_replace($tenants, '', $parameters);
-        $tenants = serialize(sort($tenants));
-        $debtors = $input['debtors'] = $request->input('debtors');
-        $debtors = str_replace($debtors, '', $parameters);
-        $debtors = serialize(sort($debtors));
-        $agents = $input['agents'] = $request->input('agents');
-        $agents = str_replace($agents, '', $parameters);
-        $agents = serialize(sort($agents));
-        $referers = $input['referers'] = $request->input('referers');
-        $referers = str_replace($referers, '', $parameters);
-        $referers = serialize(sort($referers));
-        return self::create($request->all() + [
-            'owners' => $owners,
-            'tenants' => $tenants,
-            'debtors' => $debtors,
-            'agents' => $agents,
-            'referers' => $referers,
-        ]);
+        $data = $request->except(['_token', '_method']);
+        foreach (['owners', 'tenants', 'debtors', 'agents', 'referers'] as $field) {
+            $data[$field] = self::extractUserIds($request->input($field, []));
+        }
+        return self::create($data);
     }
 
     public function my_update($request)
     {
-        $parameters = array('[', ']','"');
-        $owners = $input['owners'] = $request->input('owners');
-        $owners = str_replace($owners, '', $parameters);
-        $owners = serialize(sort($owners));
-        $tenants = $input['tenants'] = $request->input('tenants');
-        $tenants = str_replace($tenants, '', $parameters);
-        $tenants = serialize(sort($tenants));
-        $debtors = $input['debtors'] = $request->input('debtors');
-        $debtors = str_replace($debtors, '', $parameters);
-        $debtors = serialize(sort($debtors));
-        $agents = $input['agents'] = $request->input('agents');
-        $agents = str_replace($agents, '', $parameters);
-        $agents = serialize(sort($agents));
-        $referers = $input['referers'] = $request->input('referers');
-        $referers = str_replace($referers, '', $parameters);
-        $referers = serialize(sort($referers));
-        self::update($request->all() + [
-            'owners' => $owners,
-            'tenants' => $tenants,
-            'debtors' => $debtors,
-            'agents' => $agents,
-            'referers' => $referers,
-        ]);
-        alert()->success('Éxito','El arrendamiento se ha actualizado.');
+        $data = $request->except(['_token', '_method']);
+        foreach (['owners', 'tenants', 'debtors', 'agents', 'referers'] as $field) {
+            if ($request->has($field)) {
+                $data[$field] = self::extractUserIds($request->input($field, []));
+            }
+        }
+        $this->update($data);
     }
 
     // VALIDACION

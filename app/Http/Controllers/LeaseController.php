@@ -18,6 +18,8 @@ use Illuminate\Http\Request;
 use Intervention\Image\Facades\Image;
 use DataTables;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class LeaseController extends Controller
 {
@@ -43,71 +45,139 @@ class LeaseController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-{
-    $this->authorize('index', User::class);
+    {
+        $this->authorize('index', User::class);
 
-    if ($request->ajax()) {
-        $auth = Auth::user();
+        if ($request->ajax()) {
+            $auth = Auth::user();
+            $isAuthorized = $auth && (
+                $auth->has_role(config('app.administrador_role')) ||
+                $auth->has_role(config('app.secretario_role')) ||
+                $auth->has_role(config('app.agente_role'))
+            );
+            if (!$isAuthorized) {
+                abort(403);
+            }
 
-        if ($auth->has_role(config('app.administrador_role'))) {
-            $leases = Lease::withTrashed()
-                ->select(
-                    'leases.id',
-                    'leases.code_lease',
-                    'leases.property_id',
-                    'leases.type_period_id',
-                    'leases.date_ini',
-                    'leases.date_end',
-                    'leases.canon',
-                    'leases.active',
-                    'leases.created_at',
-                    'leases.updated_at',
-                    'leases.deleted_at',
-                    'properties.slug',
-                    'properties.code',
-                    'type_periods.name AS periodo',
-                    'owners.fullname AS owner',
-                    'tenants.fullname AS tenant',
-                    'debtors.fullname AS debtor',
-                    'agents.fullname AS agent',
-                    'referers.fullname AS referer'
-                )
-                ->leftJoin('properties', 'leases.property_id', '=', 'properties.id')
-                ->leftJoin('users AS owners', 'leases.owner_id', '=', 'owners.id')
-                ->leftJoin('users AS tenants', 'leases.tenant_id', '=', 'tenants.id')
-                ->leftJoin('users AS debtors', 'leases.debtor_id', '=', 'debtors.id')
-                ->leftJoin('users AS agents', 'leases.agent_id', '=', 'agents.id')
-                ->leftJoin('users AS referers', 'leases.referer_id', '=', 'referers.id')
-                ->leftJoin('type_periods', 'leases.type_period_id', '=', 'type_periods.id'); // CORREGIDO
-        } else {
-            abort(403); // O manejar según roles
+            $cols = Schema::hasTable('leases') ? Schema::getColumnListing('leases') : [];
+            $hasCol = fn (string $c): bool => in_array($c, $cols, true);
+
+            $query = DB::table('leases')
+                ->select('leases.*')
+                ->orderByDesc('leases.id');
+            if ($hasCol('deleted_at')) {
+                $query->whereNull('leases.deleted_at');
+            }
+
+            if ($hasCol('property_id') && Schema::hasTable('properties')) {
+                $query->leftJoin('properties', 'leases.property_id', '=', 'properties.id')
+                    ->addSelect('properties.slug AS property_slug', 'properties.code AS property_code');
+            }
+            if ($hasCol('type_period_id') && Schema::hasTable('type_periods')) {
+                $query->leftJoin('type_periods', 'leases.type_period_id', '=', 'type_periods.id')
+                    ->addSelect('type_periods.name AS periodo');
+            }
+
+            $rawLeases = $query->get();
+
+            // Recolectar todos los IDs de usuarios en un solo lote (soporta tanto *_id como columnas JSON/serializadas plurales)
+            $roleFieldPairs = [
+                'owner'   => ['owner_id', 'owners'],
+                'tenant'  => ['tenant_id', 'tenants'],
+                'debtor'  => ['debtor_id', 'debtors'],
+                'agent'   => ['agent_id', 'agents'],
+                'referer' => ['referer_id', 'referers'],
+            ];
+
+            $allUserIds = [];
+            $parsedPerRow = [];
+
+            foreach ($rawLeases as $row) {
+                $rowIds = [];
+                foreach ($roleFieldPairs as $alias => [$singular, $plural]) {
+                    $ids = [];
+                    if ($hasCol($singular) && !empty($row->{$singular})) {
+                        $ids = array_merge($ids, Lease::extractUserIds($row->{$singular}));
+                    }
+                    if ($hasCol($plural) && !empty($row->{$plural})) {
+                        $ids = array_merge($ids, Lease::extractUserIds($row->{$plural}));
+                    }
+                    $ids = array_values(array_unique($ids));
+                    $rowIds[$alias] = $ids;
+                    foreach ($ids as $uid) {
+                        $allUserIds[$uid] = true;
+                    }
+                }
+                $parsedPerRow[$row->id] = $rowIds;
+            }
+
+            $usersMap = !empty($allUserIds)
+                ? User::withTrashed()->whereIn('id', array_keys($allUserIds))->pluck('fullname', 'id')->all()
+                : [];
+
+            $formatUsers = function (array $ids, $fallbackRaw = null) use ($usersMap): string {
+                if (!empty($ids)) {
+                    $names = [];
+                    foreach ($ids as $uid) {
+                        if (!empty($usersMap[$uid])) {
+                            $names[] = e($usersMap[$uid]);
+                        }
+                    }
+                    if (!empty($names)) {
+                        return implode('<br>', $names);
+                    }
+                }
+                if (is_string($fallbackRaw)) {
+                    $clean = trim($fallbackRaw);
+                    if ($clean !== '' && !in_array($clean, ['[]', 'b:1;', 'b:0;', 'N;'], true) && !preg_match('/^[\[\]\d,\s"]+$/', $clean)) {
+                        return e($clean);
+                    }
+                }
+                return '<span style="color:#94a3b8;">—</span>';
+            };
+
+            $rows = $rawLeases->map(function ($row) use ($parsedPerRow, $formatUsers, $hasCol) {
+                $rIds = $parsedPerRow[$row->id] ?? [];
+                $codeLease = !empty($row->code_lease) ? strtoupper((string) $row->code_lease) : ('CMI-ARR-' . $row->id);
+                $propCode = $row->property_code ?? null;
+                $propSlug = $row->property_slug ?? null;
+
+                return [
+                    'id' => (int) $row->id,
+                    'code_lease' => $codeLease,
+                    'code' => $propCode ?: '',
+                    'property_slug' => $propSlug ?: ($row->property_id ?? ''),
+                    'owner' => $formatUsers($rIds['owner'] ?? [], $hasCol('owners') ? ($row->owners ?? null) : null),
+                    'tenant' => $formatUsers($rIds['tenant'] ?? [], $hasCol('tenants') ? ($row->tenants ?? null) : null),
+                    'debtor' => $formatUsers($rIds['debtor'] ?? [], $hasCol('debtors') ? ($row->debtors ?? null) : null),
+                    'agent' => $formatUsers($rIds['agent'] ?? [], $hasCol('agents') ? ($row->agents ?? null) : null),
+                    'referer' => $formatUsers($rIds['referer'] ?? [], $hasCol('referers') ? ($row->referers ?? null) : null),
+                    'periodo' => $row->periodo ?? '—',
+                    'date_ini' => $row->date_ini ?? '',
+                    'date_end' => $row->date_end ?? '',
+                    'canon' => (float) ($row->canon ?? 0),
+                    'active' => (string) ($row->active ?? 'Si'),
+                ];
+            });
+
+            return Datatables::of($rows)
+                ->addIndexColumn()
+                ->addColumn('action', function ($lease) {
+                    $id = $lease['id'];
+                    $code = e($lease['code_lease']);
+                    return '<div class="divAcciones">'
+                        . '<a href="' . route('backoffice.lease.show', $id) . '" class="dt-button text-black">Ver</a>'
+                        . '<a href="' . route('backoffice.lease.edit', $id) . '" class="dt-button text-black">Editar</a>'
+                        . '<a href="javascript:void(0)" data-id="' . $id . '" data-code="' . $code . '" class="dt-button text-black botonEliminar">Eliminar</a>'
+                        . '</div>';
+                })
+                ->rawColumns(['owner', 'tenant', 'debtor', 'agent', 'referer', 'action'])
+                ->make(true)
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
-        return Datatables::of($leases)
-            ->addIndexColumn()
-            ->addColumn('periodo', fn($row) => $row->periodo)
-            ->editColumn('owner', fn($row) => is_array($row->owner) ? implode('<br>', $row->owner) : $row->owner)
-            ->editColumn('tenant', fn($row) => is_array($row->tenant) ? implode('<br>', $row->tenant) : $row->tenant)
-            ->editColumn('debtor', fn($row) => is_array($row->debtor) ? implode('<br>', $row->debtor) : $row->debtor)
-            ->editColumn('agent', fn($row) => is_array($row->agent) ? implode('<br>', $row->agent) : $row->agent)
-            ->editColumn('referer', fn($row) => is_array($row->referer) ? implode('<br>', $row->referer) : $row->referer)
-            ->rawColumns(['owner', 'tenant', 'debtor', 'agent', 'referer']) // IMPORTANTE
-            ->addColumn('action', function($lease) {
-                return '
-                    <div class="divAcciones">
-                        <a href="'.route("backoffice.lease.show", $lease).'" class="dt-button text-black">Ver</a>
-                        <a href="'.route("backoffice.lease.edit", $lease).'" class="dt-button text-black">Editar</a>
-                        <a href="javascript:void(0)" data-id="'.$lease->id.'" class="dt-button text-black botonEliminar">Eliminar</a>
-                    </div>
-                ';
-            })
-            ->rawColumns(['action'])
-            ->make(true)
-            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        return view('theme.backoffice.pages.lease.index');
     }
-
-    return view('theme.backoffice.pages.lease.index');
-}
 
 
     /**
@@ -236,6 +306,11 @@ class LeaseController extends Controller
     public function print()
     {
         return redirect()->route('backoffice.lease.index', ['auto_print' => 1]);
+    }
+
+    public function generate()
+    {
+        return redirect()->route('backoffice.lease.index', ['auto_pdf' => 1]);
     }
 
     public function export(Request $request, User $user)
