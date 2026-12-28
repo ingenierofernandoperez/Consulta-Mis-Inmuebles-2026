@@ -439,6 +439,55 @@
             <label>Seguridad Social (PILA / ARL) y Normas de Seguridad Aplicables</label>
             <input type="text" name="financial[service_social_security]" value="{{ $fin['service_social_security'] ?? 'Aportes vigentes a Salud, Pensión y ARL a cargo exclusivo del contratista independiente (Planilla PILA · Ley 1955/2019 · Res. 4272/2021 si aplica alturas).' }}">
         </div>
+
+        {{-- COMISIÓN DE SERVICIOS PROFESIONALES (PORCENTAJE Y/O MONTO FIJO) --}}
+        <div style="margin-top:14px;padding:14px 16px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+            <div style="font-size:12.5px;font-weight:800;color:#0f766e;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                <i class="material-icons" style="font-size:17px;">trending_up</i>
+                Comisión de Gestión / Intermediación del Servicio (Porcentaje y/o Monto Fijo)
+            </div>
+            <div class="ctr-g4">
+                <div class="ctr-f">
+                    <label for="fin_srv_comm_mode">Esquema de Comisión</label>
+                    @php $srvCommMode = $fin['service_commission_mode'] ?? 'porcentaje'; @endphp
+                    <select id="fin_srv_comm_mode" name="financial[service_commission_mode]" class="browser-default">
+                        <option value="porcentaje" {{ $srvCommMode === 'porcentaje' ? 'selected' : '' }}>Porcentaje (%) sobre el servicio</option>
+                        <option value="monto_fijo" {{ $srvCommMode === 'monto_fijo' ? 'selected' : '' }}>Monto fijo ($ COP)</option>
+                        <option value="mixta" {{ $srvCommMode === 'mixta' ? 'selected' : '' }}>Mixta (% + Monto fijo)</option>
+                        <option value="no_aplica" {{ $srvCommMode === 'no_aplica' ? 'selected' : '' }}>Sin comisión / No aplica</option>
+                    </select>
+                </div>
+                <div class="ctr-f">
+                    <label for="fin_srv_commission_pct">% Comisión Pactada</label>
+                    <input type="number" step="0.1" min="0" max="100" id="fin_srv_commission_pct" name="financial[commission_pct]" value="{{ $fin['commission_pct'] ?? 10 }}" placeholder="Ej: 10">
+                </div>
+                <div class="ctr-f">
+                    <label for="fin_srv_commission_fixed">Comisión Fija / Base ($ COP)</label>
+                    <input type="number" step="1" min="0" id="fin_srv_commission_fixed" name="financial[service_commission_fixed]" value="{{ $fin['service_commission_fixed'] ?? 0 }}" placeholder="Ej: 150000">
+                </div>
+                <div class="ctr-f">
+                    <label for="fin_srv_comm_payer">¿Quién asume la comisión?</label>
+                    @php
+                        $srvPayerOpts = [
+                            'El Contratista / Prestador del Servicio (descuento sobre honorarios)',
+                            'El Contratante / Cliente (adicional al valor del servicio)',
+                            'Partes iguales (50% Contratante / 50% Contratista)',
+                            'Incluida dentro del valor total contratado',
+                        ];
+                    @endphp
+                    <select id="fin_srv_comm_payer" name="financial[service_commission_payer]" class="browser-default">
+                        @foreach($srvPayerOpts as $po)
+                            <option value="{{ $po }}" {{ ($fin['service_commission_payer'] ?? '') === $po ? 'selected' : '' }}>{{ $po }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div id="srvCommSummaryBar" style="margin-top:10px;padding:9px 12px;border-radius:9px;background:#ffffff;border:1px dashed #5eead4;display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:12.2px;color:#0f172a;">
+                <span><strong>Comisión Total Calculada:</strong> <span id="srvCommCalcTotal" style="color:#0f766e;font-weight:900;">$0 COP</span></span>
+                <span><strong>Neto Estimado Contratista:</strong> <span id="srvCommCalcNet" style="color:#166534;font-weight:900;">$0 COP</span></span>
+                <span style="color:#64748b;font-size:11.3px;">Sincronizado automáticamente con "Honorarios / Comisión ($ COP)" del expediente y la cláusula 4ª.</span>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -492,7 +541,7 @@
     }
     visual.addEventListener('input', syncVisual);
 
-    function switchContractType(type) {
+    function switchContractType(type, isInit) {
         document.querySelectorAll('#ctrTypeCards .ctr-type-opt').forEach(function (card) {
             var match = card.getAttribute('data-type') === type;
             card.classList.toggle('selected', match);
@@ -535,6 +584,9 @@
                     break;
                 }
             }
+        }
+        if (typeof recalcCommission === 'function') {
+            recalcCommission(!!isInit);
         }
     }
 
@@ -598,17 +650,90 @@
         recalcCommission();
     });
 
-    function recalcCommission() {
-        var currentType = document.querySelector('input[name="contract_type"]:checked').value;
-        if (currentType !== 'corretaje') return;
+    function formatCopJs(n) {
+        return '$' + Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' COP';
+    }
+
+    function recalcCommission(preserveExisting) {
+        var checkedRadio = document.querySelector('input[name="contract_type"]:checked');
+        var currentType = checkedRadio ? checkedRadio.value : 'venta';
         var amount = parseFloat(document.getElementById('ctr_amount').value) || 0;
-        var pct = parseFloat(document.getElementById('fin_commission_pct').value) || 0;
-        if (amount > 0 && pct > 0) {
-            document.getElementById('ctr_commission_amount').value = Math.round(amount * (pct / 100));
+        var commInput = document.getElementById('ctr_commission_amount');
+
+        if (currentType === 'corretaje') {
+            var pct = parseFloat(document.getElementById('fin_commission_pct').value) || 0;
+            if (!preserveExisting && amount > 0 && pct > 0) {
+                commInput.value = Math.round(amount * (pct / 100));
+            }
+            return;
+        }
+
+        if (currentType === 'servicios_profesionales') {
+            var modeEl = document.getElementById('fin_srv_comm_mode');
+            var pctEl = document.getElementById('fin_srv_commission_pct');
+            var fixedEl = document.getElementById('fin_srv_commission_fixed');
+            var payerEl = document.getElementById('fin_srv_comm_payer');
+            var mode = modeEl ? modeEl.value : 'porcentaje';
+            var sPct = pctEl ? (parseFloat(pctEl.value) || 0) : 0;
+            var sFixed = fixedEl ? (parseFloat(fixedEl.value) || 0) : 0;
+            var existingComm = parseFloat(commInput.value) || 0;
+            var totalComm = 0;
+
+            if (preserveExisting && existingComm > 0) {
+                totalComm = existingComm;
+            } else if (mode === 'porcentaje') {
+                totalComm = Math.round(amount * (sPct / 100));
+            } else if (mode === 'monto_fijo') {
+                totalComm = Math.round(sFixed);
+            } else if (mode === 'mixta') {
+                totalComm = Math.round(amount * (sPct / 100)) + Math.round(sFixed);
+            } else {
+                totalComm = 0;
+            }
+
+            if (!preserveExisting || existingComm <= 0) {
+                commInput.value = totalComm;
+            }
+
+            var payer = payerEl ? payerEl.value : '';
+            var netContractor = amount;
+            if (totalComm > 0 && payer.indexOf('Contratante / Cliente') === -1) {
+                netContractor = (payer.indexOf('50%') !== -1) ? Math.max(0, amount - (totalComm / 2)) : Math.max(0, amount - totalComm);
+            }
+            var lblTot = document.getElementById('srvCommCalcTotal');
+            var lblNet = document.getElementById('srvCommCalcNet');
+            if (lblTot) {
+                var pctInfo = (mode === 'porcentaje' || mode === 'mixta') && sPct > 0 ? ' (' + sPct + '%)' : '';
+                lblTot.textContent = formatCopJs(totalComm) + pctInfo;
+            }
+            if (lblNet) lblNet.textContent = formatCopJs(netContractor);
         }
     }
-    document.getElementById('fin_commission_pct').addEventListener('input', recalcCommission);
-    document.getElementById('ctr_amount').addEventListener('input', recalcCommission);
+    document.getElementById('fin_commission_pct').addEventListener('input', function () { recalcCommission(false); });
+    document.getElementById('ctr_amount').addEventListener('input', function () { recalcCommission(false); });
+    ['fin_srv_comm_mode', 'fin_srv_commission_pct', 'fin_srv_commission_fixed', 'fin_srv_comm_payer'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', function () { recalcCommission(false); });
+            el.addEventListener('change', function () { recalcCommission(false); });
+        }
+    });
+    document.getElementById('ctr_commission_amount').addEventListener('input', function () {
+        var checkedRadio = document.querySelector('input[name="contract_type"]:checked');
+        if (!checkedRadio || checkedRadio.value !== 'servicios_profesionales') return;
+        var manualVal = parseFloat(this.value) || 0;
+        var amount = parseFloat(document.getElementById('ctr_amount').value) || 0;
+        var payerEl = document.getElementById('fin_srv_comm_payer');
+        var payer = payerEl ? payerEl.value : '';
+        var netContractor = amount;
+        if (manualVal > 0 && payer.indexOf('Contratante / Cliente') === -1) {
+            netContractor = (payer.indexOf('50%') !== -1) ? Math.max(0, amount - (manualVal / 2)) : Math.max(0, amount - manualVal);
+        }
+        var lblTot = document.getElementById('srvCommCalcTotal');
+        var lblNet = document.getElementById('srvCommCalcNet');
+        if (lblTot) lblTot.textContent = formatCopJs(manualVal);
+        if (lblNet) lblNet.textContent = formatCopJs(netContractor);
+    });
 
     document.getElementById('btnCompileContract').addEventListener('click', function () {
         var btn = this;
@@ -678,6 +803,7 @@
                     amtEl.value = s.price;
                 }
             }
+            recalcCommission();
             var titleInput = document.getElementById('ctr_title');
             if (titleInput && (!titleInput.value.trim() || titleInput.value.indexOf('Contrato de Prestación de Servicio') === 0)) {
                 titleInput.value = 'Contrato de Prestación de Servicio · ' + s.name;
@@ -686,7 +812,7 @@
     }
 
     // Inicializar estado de paneles al cargar
-    switchContractType(@json($currentType));
+    switchContractType(@json($currentType), true);
 
     var formEl = visual.closest('form');
     if (formEl) {

@@ -114,7 +114,15 @@
                 <h6><i class="material-icons green-text text-darken-3" style="font-size:18px;">payment</i> Resumen Económico</h6>
                 <div class="exp-kv"><span>Pilar</span><span style="color:{{ $tMeta['color'] }};">{{ $tMeta['label'] }}</span></div>
                 <div class="exp-kv"><span>Valor Principal</span><span>{{ $contract->formattedAmount() }}</span></div>
-                <div class="exp-kv"><span>Honorarios / Comisión</span><span style="color:#166534;">{{ $contract->formattedCommission() }}</span></div>
+                <div class="exp-kv">
+                    <span>Honorarios / Comisión</span>
+                    <span style="color:#166534;">
+                        {{ $contract->formattedCommission() }}
+                        @if(!empty($fin['commission_pct']) && (float) $fin['commission_pct'] > 0)
+                            ({{ rtrim(rtrim(number_format((float) $fin['commission_pct'], 2, '.', ''), '0'), '.') }}%)
+                        @endif
+                    </span>
+                </div>
                 <div class="exp-kv"><span>Inicio / Suscripción</span><span>{{ $contract->start_date ? date('d/m/Y', strtotime($contract->start_date)) : '—' }}</span></div>
                 <div class="exp-kv"><span>Terminación / Entrega</span><span>{{ $contract->end_date ? date('d/m/Y', strtotime($contract->end_date)) : '—' }}</span></div>
                 <div class="exp-kv"><span>Fecha Firma</span><span id="expSignedAt">{{ $contract->signed_at ? $contract->signed_at->format('d/m/Y H:i') : 'Pendiente' }}</span></div>
@@ -165,6 +173,31 @@
                     @endif
                     @if(!empty($fin['service_warranty']))
                         <div class="exp-kv"><span>Garantía</span><span>{{ $fin['service_warranty'] }}</span></div>
+                    @endif
+                    @if(!empty($fin['service_commission_mode']) || (float) $contract->commission_amount > 0)
+                        @php
+                            $srvCommModeLbl = \App\Services\LegalTemplateEngine::serviceCommissionModeLabel(
+                                $fin['service_commission_mode'] ?? null,
+                                (float) $contract->commission_amount,
+                                (float) ($fin['commission_pct'] ?? 0)
+                            );
+                            $srvNetContractor = \App\Services\LegalTemplateEngine::computeServiceContractorNet(
+                                (float) $contract->amount,
+                                (float) $contract->commission_amount,
+                                $fin
+                            );
+                        @endphp
+                        <div class="exp-kv"><span>Esquema Comisión</span><span>{{ $srvCommModeLbl }}</span></div>
+                        @if(!empty($fin['commission_pct']) && (float) $fin['commission_pct'] > 0)
+                            <div class="exp-kv"><span>% Comisión</span><span style="color:#0f766e;">{{ rtrim(rtrim(number_format((float) $fin['commission_pct'], 2, '.', ''), '0'), '.') }}%</span></div>
+                        @endif
+                        @if(!empty($fin['service_commission_fixed']) && (float) $fin['service_commission_fixed'] > 0)
+                            <div class="exp-kv"><span>Comisión Fija</span><span>${{ number_format((float) $fin['service_commission_fixed'], 0, ',', '.') }} COP</span></div>
+                        @endif
+                        @if(!empty($fin['service_commission_payer']))
+                            <div class="exp-kv"><span>Asume Comisión</span><span>{{ \Illuminate\Support\Str::limit($fin['service_commission_payer'], 36) }}</span></div>
+                        @endif
+                        <div class="exp-kv"><span>Neto Contratista</span><span style="color:#166534;">${{ number_format($srvNetContractor, 0, ',', '.') }} COP</span></div>
                     @endif
                 </div>
             @endif

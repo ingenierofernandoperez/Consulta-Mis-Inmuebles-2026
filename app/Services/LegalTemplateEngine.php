@@ -116,6 +116,11 @@ class LegalTemplateEngine
                 ['key' => 'contrato.servicio_garantia', 'label' => 'Garantía de calidad del servicio'],
                 ['key' => 'contrato.servicio_seguridad_social', 'label' => 'Seguridad social / PILA / ARL'],
                 ['key' => 'contrato.servicio_clausula_penal', 'label' => '% Cláusula penal servicio'],
+                ['key' => 'contrato.servicio_comision_modalidad', 'label' => 'Esquema comisión servicio (%/Fijo/Mixta)'],
+                ['key' => 'contrato.servicio_comision_fija', 'label' => 'Comisión fija servicio ($)'],
+                ['key' => 'contrato.servicio_comision_quien_paga', 'label' => 'Parte obligada a pagar comisión'],
+                ['key' => 'contrato.servicio_comision_detalle', 'label' => 'Detalle legal completo de comisión'],
+                ['key' => 'contrato.servicio_neto_contratista', 'label' => 'Valor neto contratista ($)'],
             ],
             'Fechas del Sistema' => [
                 ['key' => 'fecha.hoy', 'label' => 'Fecha actual (dd/mm/aaaa)'],
@@ -314,6 +319,11 @@ class LegalTemplateEngine
             'contrato.servicio_garantia' => ($fin['service_warranty'] ?? '') !== '' ? $fin['service_warranty'] : 'Seis (6) meses calendario sobre calidad de mano de obra y/o soporte técnico',
             'contrato.servicio_seguridad_social' => ($fin['service_social_security'] ?? '') !== '' ? $fin['service_social_security'] : 'Aportes vigentes a Salud, Pensión y ARL a cargo exclusivo del contratista (Planilla PILA · Ley 1955 de 2019)',
             'contrato.servicio_clausula_penal' => (string) ($fin['service_penalty_pct'] ?? '20') . '%',
+            'contrato.servicio_comision_modalidad' => self::serviceCommissionModeLabel($fin['service_commission_mode'] ?? null, $comm, (float) ($fin['commission_pct'] ?? 0)),
+            'contrato.servicio_comision_fija' => self::formatCop((float) ($fin['service_commission_fixed'] ?? 0)),
+            'contrato.servicio_comision_quien_paga' => ($fin['service_commission_payer'] ?? '') !== '' ? $fin['service_commission_payer'] : 'El Contratista / Prestador del Servicio (descuento sobre honorarios)',
+            'contrato.servicio_comision_detalle' => self::buildServiceCommissionDetail($amount, $comm, $fin),
+            'contrato.servicio_neto_contratista' => self::formatCop(self::computeServiceContractorNet($amount, $comm, $fin)),
 
             // Fechas
             'fecha.hoy' => $now->format('d/m/Y'),
@@ -358,6 +368,68 @@ class LegalTemplateEngine
     public static function formatCop(float $value): string
     {
         return '$' . number_format($value, 0, ',', '.') . ' COP';
+    }
+
+    public static function serviceCommissionModeLabel(?string $mode, float $commAmount, float $pct): string
+    {
+        $map = [
+            'porcentaje' => 'Porcentaje sobre el valor del servicio',
+            'monto_fijo' => 'Monto fijo en pesos (COP)',
+            'mixta' => 'Mixta (porcentaje + monto fijo)',
+            'no_aplica' => 'Sin comisión / No aplica',
+        ];
+        if ($mode && isset($map[$mode])) {
+            return $map[$mode];
+        }
+        if ($pct > 0 && $commAmount > 0) {
+            return $map['porcentaje'];
+        }
+        return $commAmount > 0 ? $map['monto_fijo'] : $map['no_aplica'];
+    }
+
+    public static function computeServiceContractorNet(float $amount, float $comm, array $fin): float
+    {
+        $payer = (string) ($fin['service_commission_payer'] ?? '');
+        if ($comm <= 0 || stripos($payer, 'Contratante / Cliente') !== false) {
+            return max(0.0, $amount);
+        }
+        if (stripos($payer, '50%') !== false || stripos($payer, 'Partes iguales') !== false) {
+            return max(0.0, $amount - ($comm / 2));
+        }
+        return max(0.0, $amount - $comm);
+    }
+
+    public static function buildServiceCommissionDetail(float $amount, float $comm, array $fin): string
+    {
+        $mode = (string) ($fin['service_commission_mode'] ?? '');
+        $pct = (float) ($fin['commission_pct'] ?? 0);
+        $fixed = (float) ($fin['service_commission_fixed'] ?? 0);
+        $payer = trim((string) ($fin['service_commission_payer'] ?? 'El Contratista / Prestador del Servicio (descuento sobre honorarios)'));
+
+        if ($mode === 'no_aplica' || ($comm <= 0 && $pct <= 0 && $fixed <= 0)) {
+            return 'No aplica comisión de intermediación adicional';
+        }
+
+        if ($comm <= 0) {
+            if ($mode === 'mixta') {
+                $comm = round($amount * ($pct / 100)) + $fixed;
+            } elseif ($mode === 'monto_fijo' && $fixed > 0) {
+                $comm = $fixed;
+            } elseif ($pct > 0) {
+                $comm = round($amount * ($pct / 100));
+            }
+        }
+
+        if ($mode === 'mixta' && $pct > 0 && $fixed > 0) {
+            $desc = rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') . '% sobre el valor del servicio más un monto fijo de '
+                . self::formatCop($fixed) . ', para un total de ' . self::copToWords($comm);
+        } elseif ($mode === 'monto_fijo' || ($pct <= 0 && $comm > 0)) {
+            $desc = 'monto fijo de ' . self::copToWords($comm);
+        } else {
+            $desc = rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') . '% sobre el valor del servicio, equivalente a ' . self::copToWords($comm);
+        }
+
+        return $desc . ', asumida por ' . $payer;
     }
 
     public static function formatDateEs($date): string

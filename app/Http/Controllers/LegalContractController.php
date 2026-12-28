@@ -106,8 +106,13 @@ class LegalContractController extends Controller
                 })
                 ->addColumn('amount_col', function (LegalContract $row) {
                     $html = '<div style="font-weight:800;color:#0f172a;font-size:13px;">' . e($row->formattedAmount()) . '</div>';
+                    $finArr = $row->financialArray();
+                    $pctVal = isset($finArr['commission_pct']) && is_numeric($finArr['commission_pct']) ? (float) $finArr['commission_pct'] : 0;
                     if ((float) $row->commission_amount > 0) {
-                        $html .= '<div style="font-size:11px;color:#166534;font-weight:700;margin-top:2px;">Comisión: ' . e($row->formattedCommission()) . '</div>';
+                        $pctBadge = $pctVal > 0 ? ' (' . rtrim(rtrim(number_format($pctVal, 2, '.', ''), '0'), '.') . '%)' : '';
+                        $html .= '<div style="font-size:11px;color:#166534;font-weight:700;margin-top:2px;">Comisión: ' . e($row->formattedCommission()) . $pctBadge . '</div>';
+                    } elseif ($pctVal > 0) {
+                        $html .= '<div style="font-size:11px;color:#166534;font-weight:700;margin-top:2px;">Comisión: ' . rtrim(rtrim(number_format($pctVal, 2, '.', ''), '0'), '.') . '%</div>';
                     }
                     return $html;
                 })
@@ -328,6 +333,12 @@ class LegalContractController extends Controller
         $type = $request->input('contract_type', 'venta');
         $amount = $this->parseMoney($request->input('amount', 0));
         $comm = $this->parseMoney($request->input('commission_amount', 0));
+        $finInput = $request->input('financial', []);
+        if (!is_array($finInput)) $finInput = [];
+        if (isset($finInput['service_commission_fixed'])) {
+            $finInput['service_commission_fixed'] = $this->parseMoney($finInput['service_commission_fixed']);
+        }
+        $comm = $this->resolveCommissionAmount($type, $amount, $comm, $finInput);
 
         $draft = new LegalContract([
             'code' => $request->input('code') ?: LegalContract::generateCode($type),
@@ -342,7 +353,7 @@ class LegalContractController extends Controller
             'start_date' => $request->input('start_date') ?: date('Y-m-d'),
             'end_date' => $request->input('end_date') ?: null,
             'parties_json' => json_encode($request->input('parties', []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'financial_json' => json_encode($request->input('financial', []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'financial_json' => json_encode($finInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'variables_data' => json_encode($request->input('variables_data', []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
 
@@ -572,6 +583,10 @@ class LegalContractController extends Controller
         if (isset($financial['admin_fee'])) {
             $financial['admin_fee'] = $this->parseMoney($financial['admin_fee']);
         }
+        if (isset($financial['service_commission_fixed'])) {
+            $financial['service_commission_fixed'] = $this->parseMoney($financial['service_commission_fixed']);
+        }
+        $commission = $this->resolveCommissionAmount($validated['contract_type'], $amount, $commission, $financial);
 
         $serviceId = !empty($validated['service_id']) ? (int) $validated['service_id'] : null;
         if ($serviceId) {
@@ -794,6 +809,33 @@ class LegalContractController extends Controller
             'total_commission' => $totalCommission,
             'trashed' => $trashed,
         ];
+    }
+
+    protected function resolveCommissionAmount(string $contractType, float $amount, float $commission, array $financial): float
+    {
+        if ($contractType !== 'servicios_profesionales') {
+            return $commission;
+        }
+        $mode = (string) ($financial['service_commission_mode'] ?? '');
+        if ($mode === 'no_aplica') {
+            return 0.0;
+        }
+        $pct = isset($financial['commission_pct']) && is_numeric($financial['commission_pct']) ? (float) $financial['commission_pct'] : 0.0;
+        $fixed = isset($financial['service_commission_fixed']) && is_numeric($financial['service_commission_fixed']) ? (float) $financial['service_commission_fixed'] : 0.0;
+
+        if ($commission > 0) {
+            return $commission;
+        }
+        if ($mode === 'mixta') {
+            return round($amount * ($pct / 100)) + $fixed;
+        }
+        if ($mode === 'monto_fijo') {
+            return $fixed;
+        }
+        if ($pct > 0 && $amount > 0) {
+            return round($amount * ($pct / 100));
+        }
+        return $fixed > 0 ? $fixed : 0.0;
     }
 
     protected function parseMoney($raw): float
