@@ -16,7 +16,7 @@
 
 @section('dropdowns')
     <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.edit', $post) }}">Editar</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.edit', $post->slug ?: $post->id) }}">Editar</a></li>
     <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.import') }}">Importar</a></li>
     <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.post.export') }}">Exportar</a></li>
     <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
@@ -53,7 +53,7 @@
                             <p><span class="green-text">Título:</span> <span class="users-view-name black-text">{{ $post->title }}</span></p>
                             <p><span class="green-text">Subtítulo:</span> <span class="users-view-id black-text">{{ $post->subtitle }}</span></p>
                             <p><span class="green-text">Fecha:</span> <span class="users-view-id black-text">{{ $post->published() }}</span></p>
-                            <p><span class="green-text">Autor:</span> <span class="users-view-id black-text">{{ $post->author->fullname }}</span></p>
+                            <p><span class="green-text">Autor:</span> <span class="users-view-id black-text">{{ optional($post->author)->fullname ?: 'Sin autor asignado' }}</span></p>
 
                         </h7>
                     </div>
@@ -63,7 +63,7 @@
                 <div class="card">
                     <div class="display-flex media container d-flex justify-content-center">
                         <a href="javascript:void(0);" class="avatar">
-                            @if ($post->author->photo != NULL)
+                            @if (optional($post->author)->photo)
                                 <img src="{{ url('/images/users/photos/'.$post->author->photo) }}" class="thumbnail zoom" style="width:100% !important; height:135px !important;" />
                             @else
                                 <img src="{{ url('posts/images/image/image_default.png') }}" class="thumbnail zoom" style="width:100% !important; height:135px !important;" />
@@ -100,11 +100,11 @@
                                         </tr>
                                         <tr>
                                             <td class="green-text">Autoría:</td>
-                                            <td>{{ $post->author->fullname }}</td>
+                                            <td>{{ optional($post->author)->fullname ?: 'Sin autor' }}</td>
                                         </tr>
                                         <tr>
                                             <td class="green-text">Link:</td>
-                                            <td><a href="{{ $post->link }}" target="_blank" rel="nofollow">{{ $post->link }}</a></td>
+                                            <td>@if($post->link)<a href="{{ $post->link }}" target="_blank" rel="nofollow">{{ $post->link }}</a>@else — @endif</td>
                                         </tr>
                                         <tr>
                                             <td class="green-text">Activo:</td>
@@ -118,7 +118,7 @@
                                     <tbody class="black-text">
                                         <tr>
                                             <td class="green-text">Categoría:</td>
-                                            <td>{{ $post->category_post->name }}</td>
+                                            <td>{{ optional($post->category_post)->name ?: 'Sin categoría' }}</td>
                                         </tr>
                                         <tr>
                                             <td class="green-text">Descripción:</td>
@@ -144,12 +144,12 @@
                             <div class="col s12 m12 l12">
                                 <table class="striped responsive">
                                     <tbody class="black-text">
-                                        @forelse ($post->attributes as $attribute)
+                                        @forelse (($post->attribute_posts ?? collect()) as $attrPost)
                                             <tr class="col s12 m10 l4">
                                                 <td class="green-text">
                                                     <input type="checkbox" class="filled-in" checked disabled />
                                                     <span class="black-text">
-                                                        {{ $attribute->name }}
+                                                        {{ $attrPost->name }}
                                                     </span>
                                                 </td>
                                             </tr>
@@ -198,8 +198,8 @@
                                                     <div class="row">
                                                         <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
                                                             @php $count = 1; @endphp
-                                                                @foreach (glob('posts/documents/'.$post->id.'/*') as $document)
-                                                                    <iframe  src="{{ url('posts/documents/'.$post->id.'/'.$post->document) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
+                                                                @foreach ((glob(public_path('posts/documents/'.$post->id.'/*')) ?: []) as $document)
+                                                                    <iframe  src="{{ url('posts/documents/'.$post->id.'/'.basename($document)) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
                                                                 @php $count = $count + 1; @endphp
                                                             @endforeach
                                                         </div>
@@ -243,9 +243,10 @@
                                                         <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
                                                             @if(!is_null($post->images))
                                                                 @php $count = 1; @endphp
-                                                                    @foreach (glob('posts/images/'.$post->id.'/others'.'/*') as $photo)
-                                                                        <a href="{{ url('posts/images/'.$post->id.'/'.'others/'.$post->id.'-'.$count.'.jpg') }}" class="listOrderByAscVertical" alt="{{ $post->title }}" title="{{ $post->title }}">
-                                                                            <img src="{{ url('posts/images/'.$post->id.'/'.'others/'.$post->id.'-'.$count.'.jpg') }}" class="img-fluid" alt="{{ $post->id.'('.$count.')' }}" style="margin-left: 10px; margin-right: 10px; margin-top: 10px; margin-bottom: 10px; width:100px !important; height:100px !important;" />
+                                                                    @foreach ((glob(public_path('posts/images/'.$post->id.'/others/*')) ?: []) as $photo)
+                                                                        @php $pBase = basename($photo); @endphp
+                                                                        <a href="{{ url('posts/images/'.$post->id.'/others/'.$pBase) }}" class="listOrderByAscVertical" alt="{{ $post->title }}" title="{{ $post->title }}">
+                                                                            <img src="{{ url('posts/images/'.$post->id.'/others/'.$pBase) }}" class="img-fluid" alt="{{ $post->id.'('.$count.')' }}" style="margin:10px;width:100px !important;height:100px !important;object-fit:cover;" />
                                                                         </a>
                                                                     @php $count = $count + 1; @endphp
                                                                 @endforeach
@@ -295,8 +296,8 @@
                                                         <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
                                                             @if(!is_null($post->videos))
                                                                 @php $count = 1; @endphp
-                                                                    @foreach (glob('posts/videos/'.$post->id.'/*') as $video)
-                                                                        <iframe src="{{ url('posts/videos/'.$post->id.'/'.$post->video) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
+                                                                    @foreach ((glob(public_path('posts/videos/'.$post->id.'/*')) ?: []) as $video)
+                                                                        <iframe src="{{ url('posts/videos/'.$post->id.'/'.basename($video)) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
                                                                     @php $count = $count + 1; @endphp
                                                                 @endforeach
                                                             @else
@@ -344,8 +345,8 @@
                                                     <div class="row">
                                                         <div class="col s12 m12 l12 list-order-by-asc-vertical container d-flex justify-content-center">
                                                             @php $count = 1; @endphp
-                                                                @foreach (glob('posts/audios/'.$post->id.'/*') as $audio)
-                                                                    <iframe  src="{{ url('posts/audios/'.$post->id.'/'.$post->audio) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
+                                                                @foreach ((glob(public_path('posts/audios/'.$post->id.'/*')) ?: []) as $audio)
+                                                                    <iframe  src="{{ url('posts/audios/'.$post->id.'/'.basename($audio)) }}" frameborder="0" allowfullscreen="allowfullscreen" style="width:50% !important; height:400px !important; text-align: center !important;"></iframe>
                                                                 @php $count = $count + 1; @endphp
                                                             @endforeach
                                                         </div>
@@ -375,7 +376,9 @@
 <script type="text/javascript" charset="utf8" src="{{ asset('assets/js/scripts/media-gallery-page.min.js') }}"></script>
 <script type="text/javascript" charset="utf8">
     var boton = document.getElementById("copiador");
-    boton.addEventListener("click", copiarAlPortapapeles, false);
+    if (boton) {
+        boton.addEventListener("click", copiarAlPortapapeles, false);
+    }
     function copiarAlPortapapeles()
     {
         var enlace = document.getElementById("enlace");

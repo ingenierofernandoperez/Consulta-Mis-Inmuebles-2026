@@ -83,7 +83,7 @@
                             </tr>
                             <tr>
                                 <td>Categoría:</td>
-                                <td>{{ $glossary->type_glossary->name }}</td>
+                                <td>{{ optional($glossary->type_glossary)->name ?: 'Sin categoría' }}</td>
                             </tr>
                             <tr>
                                 <td>Descripción:</td>

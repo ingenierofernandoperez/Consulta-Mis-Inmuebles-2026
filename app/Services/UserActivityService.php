@@ -475,8 +475,8 @@ class UserActivityService
                     'thumb' => $thumb,
                     'date' => $this->formatDate($p->updated_at ?: $p->created_at),
                     'sort_ts' => $this->sortTimestamp($p->updated_at ?: $p->created_at),
-                    'show_url' => $this->safeRoute('backoffice.property.show', $p),
-                    'edit_url' => $this->safeRoute('backoffice.property.edit', $p),
+                    'show_url' => $this->safeRoute('backoffice.property.show', $p->slug ?: $p->id),
+                    'edit_url' => $this->safeRoute('backoffice.property.edit', $p->slug ?: $p->id),
                     'public_url' => (!$p->deleted_at && $p->active === 'Si') ? url('detalle-de-inmueble/' . ($p->slug ?: $p->id)) : null,
                 ];
             }
@@ -984,8 +984,8 @@ class UserActivityService
                     'status_class' => $post->deleted_at ? 'is-red' : (($post->active ?? 'Si') === 'Si' ? 'is-green' : 'is-amber'),
                     'date' => $this->formatDate($post->updated_at ?: $post->created_at),
                     'sort_ts' => $this->sortTimestamp($post->updated_at ?: $post->created_at),
-                    'show_url' => $this->safeRoute('backoffice.post.show', $post),
-                    'edit_url' => $this->safeRoute('backoffice.post.edit', $post),
+                    'show_url' => $this->safeRoute('backoffice.post.show', $post->slug ?: $post->id),
+                    'edit_url' => $this->safeRoute('backoffice.post.edit', $post->slug ?: $post->id),
                     'public_url' => (!$post->deleted_at && ($post->active ?? 'Si') === 'Si') ? url('detalle-de-noticia/' . ($post->slug ?: $post->id)) : null,
                 ];
             }
@@ -1036,8 +1036,8 @@ class UserActivityService
                     'status_class' => $srv->deleted_at ? 'is-red' : (($srv->active ?? 'Si') === 'Si' ? 'is-green' : 'is-amber'),
                     'date' => $this->formatDate($srv->updated_at ?: $srv->created_at),
                     'sort_ts' => $this->sortTimestamp($srv->updated_at ?: $srv->created_at),
-                    'show_url' => $this->safeRoute('backoffice.service.show', $srv),
-                    'edit_url' => $this->safeRoute('backoffice.service.edit', $srv),
+                    'show_url' => $this->safeRoute('backoffice.service.show', $srv->slug ?: $srv->id),
+                    'edit_url' => $this->safeRoute('backoffice.service.edit', $srv->slug ?: $srv->id),
                     'public_url' => (!$srv->deleted_at && ($srv->active ?? 'Si') === 'Si') ? url('detalle-de-servicio/' . ($srv->slug ?: $srv->id)) : null,
                 ];
             }
@@ -1084,8 +1084,8 @@ class UserActivityService
                     'status_class' => ($pr->active ?? 'Si') === 'Si' ? 'is-green' : 'is-amber',
                     'date' => $this->formatDate($pr->updated_at ?: $pr->created_at),
                     'sort_ts' => $this->sortTimestamp($pr->updated_at ?: $pr->created_at),
-                    'show_url' => $this->safeRoute('backoffice.product.show', $pr),
-                    'edit_url' => $this->safeRoute('backoffice.product.edit', $pr),
+                    'show_url' => $this->safeRoute('backoffice.product.show', $pr->slug ?: $pr->id),
+                    'edit_url' => $this->safeRoute('backoffice.product.edit', $pr->slug ?: $pr->id),
                 ];
             }
             return ['items' => $items, 'total' => $total];
@@ -1906,8 +1906,8 @@ class UserActivityService
                     'status_class' => $u->deleted_at ? 'is-red' : (($u->active ?? 'Si') === 'Si' ? 'is-green' : 'is-amber'),
                     'date' => $this->formatDate($u->updated_at ?: $u->created_at),
                     'sort_ts' => $this->sortTimestamp($u->updated_at ?: $u->created_at),
-                    'show_url' => $this->safeRoute('backoffice.user.show', $u),
-                    'edit_url' => $this->safeRoute('backoffice.user.edit', $u),
+                    'show_url' => $this->safeRoute('backoffice.user.show', $u->slug ?: $u->id),
+                    'edit_url' => $this->safeRoute('backoffice.user.edit', $u->slug ?: $u->id),
                 ];
             }
             return ['items' => $items, 'total' => $total];

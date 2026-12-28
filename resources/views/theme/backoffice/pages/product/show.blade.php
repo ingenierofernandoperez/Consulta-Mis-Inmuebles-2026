@@ -41,7 +41,7 @@
                             <span class="users-view-username black-text">{{ $product->code }}</span>
                         </h6>
                         <span class="green-text">&nbsp;&nbsp;&nbsp;Tipo&nbsp;de&nbsp;Producto:</span>
-                        <span class="users-view-id black-text">{{ $product->type_product->name }}</span>
+                        <span class="users-view-id black-text">{{ optional($product->type_product)->name ?: 'Sin tipo' }}</span>
                     </div>
                 </div>
             </div>
@@ -89,7 +89,7 @@
                             </tr>
                             <tr>
                                 <td>Tipo:</td>
-                                <td>{{ $product->type_product->name }}</td>
+                                <td>{{ optional($product->type_product)->name ?: 'Sin tipo' }}</td>
                             </tr>
                             <tr>
                                 <td>Seo:</td>

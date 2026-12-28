@@ -100,7 +100,7 @@
                             </tr>
                             <tr>
                                 <td>Tipo Agencia:</td>
-                                <td>{{ $agency->type_agency->name }}</td>
+                                <td>{{ optional($agency->type_agency)->name ?: 'Sin definir' }}</td>
                             </tr>
                             <tr>
                                 <td>Prefijo:</td>
@@ -116,31 +116,31 @@
                             </tr>
                             <tr>
                                 <td>Gerente:</td>
-                                <td>{{ $agency->ceo->fullname }}</td>
+                                <td>{{ optional($agency->ceo)->fullname ?: 'Sin asignar' }}</td>
                             </tr>
                             <tr>
                                 <td>Sede:</td>
-                                <td>{{ $agency->type_agency->name }}</td>
+                                <td>{{ optional($agency->type_agency)->name ?: 'Sin definir' }}</td>
                             </tr>
                             <tr>
                                 <td>Contacto:</td>
-                                <td>{{ $agency->contact_user->fullname }}</td>
+                                <td>{{ optional($agency->contact_user)->fullname ?: 'Sin asignar' }}</td>
                             </tr>
                             <tr>
                                 <td>País:</td>
-                                <td>{{ $agency->country->country_name }}</td>
+                                <td>{{ optional($agency->country)->country_name ?: 'Sin definir' }}</td>
                             </tr>
                             <tr>
                                 <td>Departamento:</td>
-                                <td>{{ $agency->state->state_name }}</td>
+                                <td>{{ optional($agency->state)->state_name ?: 'Sin definir' }}</td>
                             </tr>
                             <tr>
                                 <td>Ciudad:</td>
-                                <td>{{ $agency->city->city_name }}</td>
+                                <td>{{ optional($agency->city)->city_name ?: 'Sin definir' }}</td>
                             </tr>
                             <tr>
                                 <td>Dirección Completa:</td>
-                                <td>{{ $agency->type_direction->name.' '.$agency->complemento.' '.$agency->numeral.' '.$agency->stripe.' '.$agency->address }}</td>
+                                <td>{{ trim((optional($agency->type_direction)->name ?? '') . ' ' . ($agency->complement ?? '') . ' ' . ($agency->numeral ?? '') . ' ' . ($agency->stripe ?? '') . ' ' . ($agency->address ?? '')) ?: 'No registrada' }}</td>
                             </tr>
                             <tr>
                                 <td>Latitud:</td>

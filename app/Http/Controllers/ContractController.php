@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Contract;
 use App\Models\Property;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Auth;
 use DataTables;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ContractController extends Controller
 {
@@ -17,260 +16,181 @@ class ContractController extends Controller
         $this->middleware(['auth', 'verified']);
     }
 
-    public function viewAny(Request $request, User $user)
+    protected function resolveContract($contract): Contract
     {
-        $this->authorize('view-any-user', User::class);
-        return view('index', [
-            $users = User::all()
-        ])->with('users', $users);
+        if ($contract instanceof Contract) {
+            return $contract;
+        }
+        return Contract::withTrashed()->findOrFail((int) $contract);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request, Contract $contract, User $user)
+    protected function formLookups(): array
+    {
+        $properties = Property::orderBy('id', 'DESC')->limit(200)->get(['id', 'code', 'title']);
+        $users = User::orderBy('fullname', 'ASC')->get(['id', 'fullname', 'name', 'last_name', 'document']);
+        return [
+            'properties' => $properties,
+            'owners' => $users,
+            'agents' => $users,
+            'tenants' => $users,
+            'debtors' => $users,
+        ];
+    }
+
+    public function index(Request $request)
     {
         $this->authorize('index', User::class);
         if ($request->ajax()) {
-            $auth = Auth::user();
-            $contracts = Contract::withTrashed();
-            if($auth->has_role(config('app.administrador_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->join('category_contracts', 'contracts.categorycontract_id', '=', 'category_contracts.id')
-                ->join('users', 'contracts.author_id', '=', 'users.id')
-                ->orderBy('contracts.created_at', 'DESC')
-                ->get();
-            }elseif($auth->has_role(config('app.secretario_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->join('category_contracts', 'contracts.categorycontract_id', '=', 'category_contracts.id')
-                ->join('users', 'contracts.author_id', '=', 'users.id')
-                ->orderBy('contracts.created_at', 'DESC')
-                ->get();
-            }elseif($auth->has_role(config('app.agente_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->join('category_contracts', 'contracts.categorycontract_id', '=', 'category_contracts.id')
-                ->join('users', 'contracts.author_id', '=', 'users.id')
-                ->orderBy('contracts.created_at', 'DESC')
-                ->get();
-            }elseif($auth->has_role(config('app.cliente_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.referente_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.propietario_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->leftJoin('genders', 'users.gender_id', '=', 'genders.id')
-                ->leftJoin('countries', 'users.country_id', '=', 'countries.country_code')
-                ->leftJoin('states', 'users.state_id', '=', 'states.state_code')
-                ->leftJoin('cities', 'users.city_id', '=', 'cities.city_code')
-                ->leftJoin('neighborhoods', 'users.neighborhood_id', '=', 'neighborhoods.id')
-                ->leftJoin('role_user', 'users.id', '=', 'role_user.user_id')
-                ->leftJoin('roles', 'role_user.role_id', '=', 'roles.id')
-                ->where('users.id', $auth->id)
-                ->get();
-            }elseif($auth->has_role(config('app.visitante_role')))
-            {
-                $contracts->select(
-                    'contracts.id',
-                    'contracts.title',
-                    'contracts.subtitle',
-                    'contracts.slug',
-                    'contracts.image',
-                    'contracts.rating',
-                    'users.fullname AS author',
-                    'contracts.active',
-                    'contracts.created_at',
-                    'contracts.deleted_at',
-                    'category_contracts.name AS category'
-                )
-                ->join('category_contracts', 'contracts.categorycontract_id', '=', 'category_contracts.id')
-                ->join('users', 'contracts.author_id', '=', 'users.id')
-                ->orderBy('contracts.created_at', 'DESC')
-                ->where('users.id', $auth->id)
-                ->get();
-            }
-            return DataTables::of($contracts)->addIndexColumn()->addColumn('action', function($contract) use ($auth) {
-                    $actions = '<div class="divAcciones">';
-                    $actions .= '<a href="'.route("backoffice.contract.show", $contract).'" data-contract="'.$contract.'" data-id="'.$contract->id.'" class="dt-button text-black" title="Ver"><i class="material-icons" style="font-size: 15px;">remove_red_eye</i></a>';
-                    $actions .= '<a href="'.route("backoffice.contract.edit", $contract).'" data-contract="'.$contract.'" data-id="'.$contract->id.'" class="dt-button text-black" title="Editar"><i class="material-icons" style="font-size: 15px;">edit</i></a>';
-                    $actions .= '<a '.(($contract->deleted_at != NULL) ? 'href="'.route("backoffice.contract.restore", $contract->slug).'"' : 'javascript:void(0)').' data-contract="'.$contract.'" data-title="'.$contract->title.'" data-id="'.$contract->id.'" data-slug="'.$contract->slug.'" '.(($contract->deleted_at == NULL) ? 'class="dt-button text-black" disabled readonly' : 'class="dt-button text-black botonRestaurar"').'>'.(($contract->deleted_at != NULL) ? '<i class="material-icons" style="font-size: 15px;" title="Restaurar">restore</i>' : '<i class="material-icons" style="font-size: 15px;" title="Activo">check</i>').'</a>';
-                    $actions .= '<a href="javascript:void(0)" data-title="'.$contract->title.'" data-contract="'.$contract.'" data-id="'.$contract->id.'" data-slug="'.$contract->slug.'" class="dt-button text-black botonEliminar"  title="Eliminar"><i class="material-icons" style="font-size: 15px;">delete</i></a>';
+            $contracts = Contract::withTrashed()->orderBy('id', 'DESC')->get();
+            return DataTables::of($contracts)
+                ->addIndexColumn()
+                ->addColumn('action', function ($contract) {
+                    $actions = '<div class="cmi-tbl-actions">';
+                    $actions .= '<a href="' . route('backoffice.contract.show', $contract->id) . '" class="cmi-act-btn cmi-act-view" title="Ver"><i class="material-icons">visibility</i></a>';
+                    $actions .= '<a href="' . route('backoffice.contract.edit', $contract->id) . '" class="cmi-act-btn cmi-act-edit" title="Editar"><i class="material-icons">edit</i></a>';
+                    if ($contract->deleted_at) {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $contract->id . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar"><i class="material-icons">restore</i></a>';
+                    } else {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $contract->id . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';
+                    }
                     $actions .= '</div>';
                     return $actions;
-                })->rawColumns(['action'])
+                })
+                ->rawColumns(['action'])
                 ->make(true);
         }
+
         return view('theme.backoffice.pages.contract.index');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(User $user)
+    public function create()
     {
-        $this->authorize('create', $user);
-        $auth = Auth::user()->id;
-        return view('theme.backoffice.pages.contract.create', [
-            'roles' => Auth::user()->visible_roles(),
-            'properties' => Property::orderBy('code', 'ASC')->get(),
-            'owners' => User::orderBy('fullname', 'ASC')->get(),
-            'tenants' => User::orderBy('fullname', 'ASC')->get(),
-            'debtors' => User::orderBy('fullname', 'ASC')->get(),
+        return view('theme.backoffice.pages.contract.edit', array_merge([
+            'contract' => new Contract(['active' => 'Si']),
+            'isCreate' => true,
+        ], $this->formLookups()));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:190',
+            'symbol' => 'nullable|string|max:60',
+            'date_ini' => 'nullable|date',
+            'date_end' => 'nullable|date',
+            'property_id' => 'nullable|integer',
+            'owner_id' => 'nullable|integer',
+            'agent_id' => 'nullable|integer',
+            'tenant_id' => 'nullable|integer',
+            'debot_id' => 'nullable|integer',
+            'active' => 'nullable|in:Si,No',
+        ]);
+        $validated['active'] = $validated['active'] ?? 'Si';
+        $validated['agent_id'] = $validated['agent_id'] ?? Auth::id();
+
+        $contract = Contract::create($validated);
+        alert('Éxito', 'Contrato registrado correctamente.', 'success');
+        return redirect()->route('backoffice.contract.show', $contract->id);
+    }
+
+    public function show($contract)
+    {
+        $record = $this->resolveContract($contract);
+        $property = $record->property_id ? Property::withTrashed()->find($record->property_id) : null;
+        $owner = $record->owner_id ? User::withTrashed()->find($record->owner_id) : null;
+        $agent = $record->agent_id ? User::withTrashed()->find($record->agent_id) : null;
+        $tenant = $record->tenant_id ? User::withTrashed()->find($record->tenant_id) : null;
+        $debtor = $record->debot_id ? User::withTrashed()->find($record->debot_id) : null;
+
+        return view('theme.backoffice.pages.contract.show', [
+            'contract' => $record,
+            'property' => $property,
+            'owner' => $owner,
+            'agent' => $agent,
+            'tenant' => $tenant,
+            'debtor' => $debtor,
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function edit($contract)
     {
-        //
+        $record = $this->resolveContract($contract);
+        return view('theme.backoffice.pages.contract.edit', array_merge([
+            'contract' => $record,
+            'isCreate' => false,
+        ], $this->formLookups()));
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Contract $contract)
+    public function update(Request $request, $contract)
     {
-        //
+        $record = $this->resolveContract($contract);
+        $validated = $request->validate([
+            'name' => 'required|string|max:190',
+            'symbol' => 'nullable|string|max:60',
+            'date_ini' => 'nullable|date',
+            'date_end' => 'nullable|date',
+            'property_id' => 'nullable|integer',
+            'owner_id' => 'nullable|integer',
+            'agent_id' => 'nullable|integer',
+            'tenant_id' => 'nullable|integer',
+            'debot_id' => 'nullable|integer',
+            'active' => 'nullable|in:Si,No',
+        ]);
+        $record->update($validated);
+        alert('Éxito', 'Contrato actualizado correctamente.', 'success');
+        return redirect()->route('backoffice.contract.show', $record->id);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Contract $contract)
+    public function destroy(Request $request, $contract)
     {
-        //
+        $record = $this->resolveContract($contract);
+        $record->delete();
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Contrato eliminado correctamente.']);
+        }
+        alert('Éxito', 'Contrato enviado a la papelera.', 'success');
+        return redirect()->route('backoffice.contract.index');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Contract $contract)
+    public function restore()
     {
-        //
+        return redirect()->route('backoffice.contract.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Contract $contract)
+    public function make_restore(Request $request, $id = null)
     {
-        //
+        $target = $id ?: $request->input('id');
+        $record = Contract::onlyTrashed()->findOrFail((int) $target);
+        $record->restore();
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Contrato restaurado.']);
+        }
+        alert('Éxito', 'Contrato restaurado correctamente.', 'success');
+        return redirect()->route('backoffice.contract.show', $record->id);
+    }
+
+    public function export()
+    {
+        return redirect()->route('backoffice.contract.index');
+    }
+
+    public function import()
+    {
+        return redirect()->route('backoffice.contract.index');
+    }
+
+    public function make_import(Request $request)
+    {
+        return redirect()->route('backoffice.contract.index');
+    }
+
+    public function print()
+    {
+        return redirect()->route('backoffice.contract.index');
+    }
+
+    public function generate()
+    {
+        return redirect()->route('backoffice.contract.index');
     }
 }

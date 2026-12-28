@@ -35,6 +35,7 @@ use App\Http\Controllers\GenderController;
 use App\Http\Controllers\AgendaAppointmentController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\BackofficeIndexController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\InventoryController;
@@ -208,7 +209,7 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::get('public-states/{country_id}', [UserController::class, 'states']);
     Route::get('public-cities/{state_id}', [UserController::class, 'cities']);
 // INDEX
-    Route::resource('/', IndexController::class);
+    Route::get('/', [IndexController::class, 'index'])->name('index');
     Route::get('consulta-de-inmuebles', [IndexController::class, 'search'])->name('consulta-de-inmuebles.search');
     Route::get('detalle-de-inmueble/{property}', [IndexController::class, 'show_property'])->name('detalle-de-inmueble.show');
     Route::get('detalle-de-inmueble/{property}/disponibilidad', [IndexController::class, 'checkVisitAvailability'])
@@ -227,7 +228,6 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::post('detalle-de-servicio/{property}', [IndexController::class, 'store_service'])
         ->name('detalle-de-servicio.store_service')
         ->middleware('throttle:5,1');
-    Route::get('index/create', [IndexController::class, 'create'])->name('index.create');
     Route::get('inmuebles', [IndexController::class, 'properties'])->name('inmuebles.index');
     Route::get('manual/ingresar-inmueble', [IndexController::class, 'manual_ingresar_inmueble'])->name('manual.ingresar-inmueble');
     // CATÁLOGOS Y BROCHURES INTERACTIVOS 3D (FLIPBOOKS TIPO HEYZINE)
@@ -435,20 +435,24 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('contact/generate', [ContactController::class, 'generate'])->name('contact.generate');
     Route::get('contact/print', [ContactController::class, 'print'])->name('contact.print');
 */
-// INDEX
-    Route::get('index/restore', [IndexController::class, 'restore'])->name('index.restore');
-    Route::post('index_make_restore', [IndexController::class, 'make_restore'])->name('index.make_restore');
-    Route::get('index_export', [IndexController::class, 'export'])->name('index.export');
-    Route::get('index_import', [IndexController::class, 'import'])->name('index.import');
-    Route::post('index_make_import', [IndexController::class, 'make_import'])->name('index.make_import');
-    Route::get('index/generate', [IndexController::class, 'generate'])->name('index.generate');
-    Route::get('index/print', [IndexController::class, 'print'])->name('index.print');
-    Route::resource('index', IndexController::class);
-    Route::get('index', [IndexController::class, 'index'])->name('index.index');
-    Route::post('index/create', [IndexController::class, 'create'])->name('index.create');
-    Route::get('index/{index}/edit', [IndexController::class, 'edit'])->name('index.edit');
-    Route::get('index/{index}/show', [IndexController::class, 'show'])->name('index.show');
-    Route::delete('index/{index}/destroy', [IndexController::class, 'destroy'])->name('index.destroy');
+// INDEX (Mensajes de Contáctanos y Formularios Web en Backoffice)
+    Route::get('index/restore', [BackofficeIndexController::class, 'restore'])->name('index.restore');
+    Route::post('index_make_restore/{id?}', [BackofficeIndexController::class, 'make_restore'])->name('index.make_restore');
+    Route::get('index_export', [BackofficeIndexController::class, 'export'])->name('index.export');
+    Route::get('index_import', [BackofficeIndexController::class, 'import'])->name('index.import');
+    Route::post('index_make_import', [BackofficeIndexController::class, 'make_import'])->name('index.make_import');
+    Route::get('index/generate', [BackofficeIndexController::class, 'generate'])->name('index.generate');
+    Route::get('index/print', [BackofficeIndexController::class, 'print'])->name('index.print');
+    Route::get('index', [BackofficeIndexController::class, 'index'])->name('index.index');
+    Route::get('index/create', [BackofficeIndexController::class, 'create'])->name('index.create');
+    Route::post('index', [BackofficeIndexController::class, 'store'])->name('index.store');
+    Route::get('index/{index}/edit', [BackofficeIndexController::class, 'edit'])->name('index.edit');
+    Route::get('index/{index}/show', [BackofficeIndexController::class, 'show'])->name('index.show_detail');
+    Route::get('index/{index}', [BackofficeIndexController::class, 'show'])->name('index.show');
+    Route::put('index/{index}', [BackofficeIndexController::class, 'update'])->name('index.update');
+    Route::patch('index/{index}', [BackofficeIndexController::class, 'update']);
+    Route::delete('index/{index}/destroy', [BackofficeIndexController::class, 'destroy'])->name('index.destroy_legacy');
+    Route::delete('index/{index}', [BackofficeIndexController::class, 'destroy'])->name('index.destroy');
 // USER
     Route::get('user/generate', [UserController::class, 'generate'])->name('user.generate');
     Route::get('user/print', [UserController::class, 'print'])->name('user.print');

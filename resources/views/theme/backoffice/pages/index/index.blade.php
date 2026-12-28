@@ -109,7 +109,7 @@
         }).then(function(result) {
             if (result.isConfirmed || result.value) {
                 $.ajax({
-                    url: 'contact/destroy/' + id,
+                    url: '{{ url("index") }}/' + id + '/destroy',
                     method: 'DELETE',
                     dataType:'json',
                     success: function(resp) {
@@ -146,6 +146,33 @@
             }
         });
     });
+    $('body').on('click', '.botonRestaurar', function(e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+        Swal.fire({
+            text: "¿Deseas restaurar el mensaje #" + id + "?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#15803d',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Sí, restaurar',
+            cancelButtonText: 'Cancelar'
+        }).then(function(result) {
+            if (result.isConfirmed || result.value) {
+                $.ajax({
+                    url: '{{ url("index_make_restore") }}/' + id,
+                    method: 'POST',
+                    dataType: 'json',
+                    success: function(resp) {
+                        Swal.fire({ text: resp.message || 'Restaurado', icon: 'success', confirmButtonColor: '#15803d' })
+                            .then(function() { window.location.reload(); });
+                    }
+                });
+            }
+        });
+    });
+
         $(function () {
             var table = $('#contact').DataTable({
                 "responsive": true,
@@ -230,11 +257,11 @@
                             },
                             action: function ( e, dt, node, config )
                             {
-                                window.location = "{{ route('backoffice.property.export') }}";
+                                window.location = "{{ route('backoffice.index.export') }}";
                             }
                         },
                         {
-                            "text": 'Impo<u>r</u>tar',
+                            "text": 'Papelera',
                             "className": "dt-button",
                             "key": {
                                 "key": 'r',
@@ -242,7 +269,7 @@
                             },
                             action: function ( e, dt, node, config )
                             {
-                                window.location = "{{ route('backoffice.property.import') }}";
+                                window.location = "{{ route('backoffice.index.restore') }}";
                             }
                         },
                         {
