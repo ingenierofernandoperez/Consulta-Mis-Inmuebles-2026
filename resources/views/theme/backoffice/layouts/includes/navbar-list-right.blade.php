@@ -28,7 +28,7 @@
                 <i></i>
             </span>
             <span class="cmi-profile-name-chip hide-on-med-and-down">{{ $__firstName }}</span>
-            <i class="material-icons hide-on-med-and-down" style="font-size:16px !important;margin-left:-4px;">expand_more</i>
+            <i class="material-icons cmi-profile-caret hide-on-med-and-down">expand_more</i>
         </a>
     </li>
     <li>

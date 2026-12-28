@@ -296,22 +296,39 @@ body {
 
 #header ul.navbar-list {
     background: transparent !important;
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px;
     margin: 0 !important;
+    height: 100% !important;
+}
+
+#header ul.navbar-list > li {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 100% !important;
+    float: none !important;
 }
 
 #header ul.navbar-list > li > a {
     display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
+    align-items: center !important;
+    justify-content: center !important;
     height: 40px !important;
     min-width: 40px;
+    line-height: 1 !important;
     padding: 0 9px !important;
     border-radius: 10px;
     color: #f1f5f9 !important;
     transition: background 0.16s ease;
+}
+
+#header ul.navbar-list > li > a > i.material-icons {
+    height: auto !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 #header ul.navbar-list > li > a:hover {
@@ -319,28 +336,305 @@ body {
 }
 
 #header ul.navbar-list .profile-button {
-    gap: 8px;
-    padding: 0 10px 0 6px !important;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: 40px !important;
+    line-height: 1 !important;
+    padding: 0 11px 0 5px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.09) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+#header ul.navbar-list .profile-button:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
+#header ul.navbar-list .avatar-status {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 #header ul.navbar-list .avatar-status img {
     width: 30px !important;
     height: 30px !important;
-    object-fit: cover;
-    border: 2px solid #86efac;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    display: block !important;
+    border: 2px solid #86efac !important;
+    margin: 0 !important;
+}
+
+#header ul.navbar-list .avatar-status i {
+    position: absolute !important;
+    right: -1px !important;
+    bottom: -1px !important;
+    width: 9px !important;
+    height: 9px !important;
+    border-radius: 50% !important;
+    background: #22c55e !important;
+    border: 1.5px solid #0d2b1c !important;
+    margin: 0 !important;
+    line-height: 1 !important;
 }
 
 .cmi-profile-name-chip {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #ffffff;
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
     max-width: 125px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    line-height: 1.2;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.cmi-profile-caret {
+    font-size: 18px !important;
+    height: auto !important;
+    line-height: 1 !important;
+    margin: 0 -2px 0 -3px !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* ============================================================================
+   1B. PANEL DERECHO "CENTRO RÁPIDO CMI" (#slide-out-right)
+   Neutraliza height:48px / line-height:48px / float:left de Materialize .sidenav
+   ============================================================================ */
+#right-sidebar-nav #slide-out-right {
+    width: 330px !important;
+    max-width: 92vw !important;
+    background: #f8fafc !important;
+    padding: 0 0 28px 0 !important;
+    overflow-y: auto !important;
+    z-index: 1050 !important;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-head {
+    background: linear-gradient(135deg, #091712, #14532d) !important;
+    color: #ffffff !important;
+    padding: 18px 18px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-close {
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-close:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-close i {
+    float: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    line-height: 1 !important;
+    font-size: 20px !important;
+    color: #ffffff !important;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-body {
+    padding: 16px !important;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-sec-lbl {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #64748b !important;
+    margin: 0 0 9px 0 !important;
+    line-height: 1.3 !important;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    margin-bottom: 18px !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-tile {
+    height: auto !important;
+    min-height: 82px !important;
+    line-height: 1.25 !important;
+    padding: 12px 8px !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    color: #0f172a !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-tile:hover {
+    transform: translateY(-2px);
+    border-color: #15803d !important;
+    background: #f0fdf4 !important;
+    box-shadow: 0 6px 14px rgba(21, 128, 61, 0.12);
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-tile .cmi-rs-tile-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-tile i.material-icons {
+    float: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    line-height: 1 !important;
+    font-size: 21px !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-tile .cmi-rs-tile-txt {
+    font-size: 11.8px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.25 !important;
+    display: block;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-list {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    margin-bottom: 18px !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    height: auto !important;
+    min-height: 41px !important;
+    line-height: 1.3 !important;
+    padding: 9px 13px !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+    text-decoration: none !important;
+    font-size: 12.6px !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.15s ease;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-link:last-child {
+    border-bottom: none !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-link:hover {
+    background: #f0fdf4 !important;
+    color: #14532d !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-link i.material-icons {
+    float: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    line-height: 1 !important;
+    font-size: 19px !important;
+    flex-shrink: 0;
+}
+
+#right-sidebar-nav #slide-out-right .cmi-rs-cta-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: auto !important;
+    min-height: 42px !important;
+    line-height: 1.3 !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    font-size: 12.2px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    text-align: center !important;
+    white-space: normal !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta i.material-icons {
+    float: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    line-height: 1 !important;
+    font-size: 18px !important;
+    flex-shrink: 0;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta.is-amber {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border: 1px solid #fcd34d !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta.is-amber i.material-icons {
+    color: #b45309 !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta.is-green {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border: 1px solid #15803d !important;
+}
+
+#right-sidebar-nav #slide-out-right a.cmi-rs-cta.is-green i.material-icons {
+    color: #ffffff !important;
 }
 
 #profile-dropdown,
