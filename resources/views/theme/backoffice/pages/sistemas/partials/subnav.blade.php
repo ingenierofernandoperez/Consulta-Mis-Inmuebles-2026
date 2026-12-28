@@ -12,6 +12,6 @@
         <i class="material-icons">security</i> Auditoría y Logs
     </a>
     <a href="{{ route('backoffice.sistemas.settings') }}" class="{{ request()->routeIs('backoffice.sistemas.settings*') ? 'is-active' : '' }}">
-        <i class="material-icons">tune</i> Parámetros Globales 2026
+        <i class="material-icons">tune</i> Parámetros Globales (2020–2026)
     </a>
 </div>

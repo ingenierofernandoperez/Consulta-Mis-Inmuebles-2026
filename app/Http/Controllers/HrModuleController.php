@@ -673,30 +673,36 @@ class HrModuleController extends Controller
     public function simulator()
     {
         $this->authorizeHr();
-        $params = HrPayrollCalculator::params2026();
+        $activeYear = \App\Services\ColombiaLegalParamsService::activeYear();
+        $params = HrPayrollCalculator::paramsForYear($activeYear);
+        $yearsSummary = \App\Services\ColombiaLegalParamsService::allYearsSummary();
         $defaultSim = HrPayrollCalculator::calculate([
+            'fiscal_year' => $activeYear,
             'base_salary' => $params['smmlv'],
-            'weekly_hours_regime' => 42,
-            'sunday_rate_pct' => 90,
+            'weekly_hours_regime' => $params['weekly_hours_default'] ?? 42,
+            'sunday_rate_pct' => $params['sunday_rate_default'] ?? 90,
             'exoneration_114_1' => 'Si',
             'arl_risk_level' => 1,
         ]);
 
         return view('theme.backoffice.pages.rrhh.simulator', [
             'params' => $params,
+            'activeYear' => $activeYear,
+            'yearsSummary' => $yearsSummary,
             'contractClasses' => HrPayrollCalculator::CONTRACT_CLASSES,
             'arlRates' => HrPayrollCalculator::ARL_RATES,
             'chapters' => HrPayrollCalculator::cartilla2026Chapters(),
             'defaultSim' => $defaultSim,
-            'senaSample' => HrPayrollCalculator::calculateSenaQuota(20),
+            'senaSample' => HrPayrollCalculator::calculateSenaQuota(20, $activeYear),
         ]);
     }
 
     public function simulateAjax(Request $request)
     {
         $this->authorizeHr();
+        $year = (int) $request->input('fiscal_year', \App\Services\ColombiaLegalParamsService::activeYear());
         $result = HrPayrollCalculator::calculate($request->all());
-        $sena = HrPayrollCalculator::calculateSenaQuota((int) $request->input('company_employees', 20));
+        $sena = HrPayrollCalculator::calculateSenaQuota((int) $request->input('company_employees', 20), $year);
         return response()->json([
             'ok' => true,
             'payroll' => $result,

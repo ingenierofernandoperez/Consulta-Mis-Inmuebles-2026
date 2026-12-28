@@ -9,7 +9,7 @@ class SysSetting extends Model
     protected $table = 'sys_settings';
 
     protected $fillable = [
-        'setting_key', 'label', 'setting_group', 'value_type',
+        'setting_key', 'label', 'setting_group', 'fiscal_year', 'value_type',
         'setting_value', 'description', 'updated_by',
     ];
 }

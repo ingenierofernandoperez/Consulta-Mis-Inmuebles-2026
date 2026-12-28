@@ -58,7 +58,7 @@
         ['title' => 'Activos TI, Licencias, Dominios y SSL (CMDB)', 'cat' => '5 · Sistemas', 'icon' => 'devices', 'url' => route('backoffice.sistemas.assets')],
         ['title' => 'Mesa de Ayuda TI (Tickets y SLA)', 'cat' => '5 · Sistemas', 'icon' => 'support_agent', 'url' => route('backoffice.sistemas.tickets')],
         ['title' => 'Bitácora de Auditoría y Logs (laravel.log)', 'cat' => '5 · Sistemas', 'icon' => 'security', 'url' => route('backoffice.sistemas.audit')],
-        ['title' => 'Parámetros Globales 2026 (SMMLV, UVT, 42h)', 'cat' => '5 · Sistemas', 'icon' => 'tune', 'url' => route('backoffice.sistemas.settings')],
+        ['title' => 'Parámetros Globales Colombia 2020–2026 (SMMLV, UVT, UVB, IPC)', 'cat' => '5 · Sistemas', 'icon' => 'tune', 'url' => route('backoffice.sistemas.settings')],
         ['title' => 'Roles y Permisos del Sistema', 'cat' => '5 · Sistemas', 'icon' => 'verified_user', 'url' => route('backoffice.role.index')],
         ['title' => 'Maestros de Geografía (Países, Deptos, Ciudades, Barrios)', 'cat' => '5 · Sistemas', 'icon' => 'map', 'url' => route('backoffice.neighborhood.index')],
         ['title' => 'Regenerar Códigos de Barras (Code 128)', 'cat' => '5 · Sistemas', 'icon' => 'qr_code_scanner', 'url' => route('backoffice.barcodes.regenerate')],

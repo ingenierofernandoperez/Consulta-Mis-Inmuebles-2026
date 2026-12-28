@@ -497,7 +497,9 @@ class AccountingService
             ],
             'taxes' => array_merge($taxes, [
                 'iva_neto_pagar' => round($taxes['iva_generado'] - $taxes['iva_descontable'], 2),
-                'uvt_2026' => (float) (config('colombia_real_estate.uvt', 52374)),
+                'uvt_2026' => (float) (class_exists(ColombiaLegalParamsService::class)
+                    ? ColombiaLegalParamsService::forYear((int) substr((string) $to, 0, 4) ?: 2026)['uvt']
+                    : config('colombia_real_estate.uvt', 52374)),
             ]),
         ];
     }

@@ -37,6 +37,20 @@
                     @csrf
                     <div class="cmi-erp-form-grid">
                         <div class="cmi-erp-field span-2">
+                            <label>Vigencia Legal de Colombia (Parámetros Globales 2020–2026)</label>
+                            <select name="fiscal_year" id="simFiscalYear" class="cmi-erp-sel browser-default">
+                                @foreach(($yearsSummary ?? [2026 => $params]) as $yr => $yInfo)
+                                    <option value="{{ $yr }}"
+                                        data-smmlv="{{ $yInfo['smmlv'] }}"
+                                        data-hours="{{ $yInfo['jornada_semanal'] ?? 42 }}"
+                                        data-sunday="{{ $yInfo['recargo_dominical'] ?? 90 }}"
+                                        {{ (int) $yr === (int) ($activeYear ?? 2026) ? 'selected' : '' }}>
+                                        Año {{ $yr }} · SMMLV ${{ number_format($yInfo['smmlv'], 0, ',', '.') }} · {{ $yInfo['jornada_semanal'] ?? 42 }}h/sem · Dom {{ $yInfo['recargo_dominical'] ?? 90 }}%
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="cmi-erp-field span-2">
                             <label>Clase de Contrato</label>
                             <select name="contract_class" class="cmi-erp-sel browser-default">
                                 @foreach($contractClasses as $k => $m)
@@ -71,17 +85,21 @@
                         </div>
                         <div class="cmi-erp-field">
                             <label>Jornada Semanal</label>
-                            <select name="weekly_hours_regime" class="cmi-erp-sel browser-default">
-                                <option value="42" selected>42h/sem (210h · 15 jul 2026)</option>
-                                <option value="44">44h/sem (220h · H1 2026)</option>
+                            <select name="weekly_hours_regime" id="simWeeklyHours" class="cmi-erp-sel browser-default">
+                                <option value="42" {{ ($params['weekly_hours_default'] ?? 42) == 42 ? 'selected' : '' }}>42h/sem (210h · 15 jul 2026)</option>
+                                <option value="44" {{ ($params['weekly_hours_default'] ?? 42) == 44 ? 'selected' : '' }}>44h/sem (220h · Jul 2025 / H1 2026)</option>
+                                <option value="46" {{ ($params['weekly_hours_default'] ?? 42) == 46 ? 'selected' : '' }}>46h/sem (230h · Jul 2024)</option>
+                                <option value="47" {{ ($params['weekly_hours_default'] ?? 42) == 47 ? 'selected' : '' }}>47h/sem (235h · Jul 2023)</option>
+                                <option value="48" {{ ($params['weekly_hours_default'] ?? 42) == 48 ? 'selected' : '' }}>48h/sem (240h · 2020–H1 2023)</option>
                             </select>
                         </div>
                         <div class="cmi-erp-field">
                             <label>Recargo Dominical</label>
-                            <select name="sunday_rate_pct" class="cmi-erp-sel browser-default">
-                                <option value="90" selected>90% (Jul 2026)</option>
-                                <option value="80">80% (Jul 2025)</option>
-                                <option value="100">100% (Jul 2027)</option>
+                            <select name="sunday_rate_pct" id="simSundayRate" class="cmi-erp-sel browser-default">
+                                <option value="75" {{ ($params['sunday_rate_default'] ?? 90) == 75 ? 'selected' : '' }}>75% (2020–Jun 2025 · Art. 179 CST)</option>
+                                <option value="80" {{ ($params['sunday_rate_default'] ?? 90) == 80 ? 'selected' : '' }}>80% (Jul 2025 · Ley 2466/2025)</option>
+                                <option value="90" {{ ($params['sunday_rate_default'] ?? 90) == 90 ? 'selected' : '' }}>90% (Jul 2026 · Ley 2466/2025)</option>
+                                <option value="100" {{ ($params['sunday_rate_default'] ?? 90) == 100 ? 'selected' : '' }}>100% (Jul 2027 · Ley 2466/2025)</option>
                             </select>
                         </div>
                         <div class="cmi-erp-field">
@@ -191,6 +209,21 @@
     function fmt(v) {
         return '$' + Math.round(Number(v || 0)).toLocaleString('es-CO');
     }
+    var yrSel = document.getElementById('simFiscalYear');
+    if (yrSel) {
+        yrSel.addEventListener('change', function () {
+            var opt = this.options[this.selectedIndex];
+            if (!opt) return;
+            var salInp = form.querySelector('input[name="base_salary"]');
+            var hrSel = document.getElementById('simWeeklyHours');
+            var sunSel = document.getElementById('simSundayRate');
+            if (salInp && opt.dataset.smmlv) salInp.value = opt.dataset.smmlv;
+            if (hrSel && opt.dataset.hours) hrSel.value = opt.dataset.hours;
+            if (sunSel && opt.dataset.sunday) sunSel.value = opt.dataset.sunday;
+            form.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+    }
+
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(form);
@@ -223,8 +256,8 @@
                 '<tr><td>(+) Vacaciones (4,17%) + Dotación estimada</td><td style="text-align:right;">' + fmt(p.vacaciones_provision + p.dotacion_provision) + '</td></tr>';
 
             document.getElementById('simSenaBox').innerHTML =
-                'Para ' + s.employees_count + ' trabajadores: <strong>' + s.required_apprentices + ' aprendiz(ces)</strong> · ' +
-                'Monetización mensual (1,5 SMMLV): <strong>' + fmt(s.monetizacion_total_month) + '</strong> · ' +
+                'Vigencia <strong>' + (s.year || 2026) + '</strong> · Para ' + s.employees_count + ' trabajadores: <strong>' + s.required_apprentices + ' aprendiz(ces)</strong> · ' +
+                'Monetización mensual (' + (s.monetizacion_factor || 1.5) + ' SMMLV): <strong>' + fmt(s.monetizacion_total_month) + '</strong> · ' +
                 'Anual: <strong>' + fmt(s.monetizacion_total_year) + '</strong>';
         });
     });

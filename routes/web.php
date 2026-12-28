@@ -1633,5 +1633,8 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
 
         Route::get('parametros', [\App\Http\Controllers\SystemModuleController::class, 'settings'])->name('settings');
         Route::post('parametros', [\App\Http\Controllers\SystemModuleController::class, 'updateSettings'])->name('settings.update');
+        Route::post('parametros/restaurar', [\App\Http\Controllers\SystemModuleController::class, 'restoreSettings'])->name('settings.restore');
+        Route::post('parametros/crear-vigencia', [\App\Http\Controllers\SystemModuleController::class, 'createYear'])->name('settings.create_year');
+        Route::get('parametros/imprimir', [\App\Http\Controllers\SystemModuleController::class, 'printSettings'])->name('settings.print');
     });
 });

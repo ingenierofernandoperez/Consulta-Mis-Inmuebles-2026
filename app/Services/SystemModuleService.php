@@ -90,11 +90,16 @@ class SystemModuleService
                 $table->string('setting_key', 100)->unique();
                 $table->string('label', 180);
                 $table->string('setting_group', 50)->default('general')->index();
+                $table->unsignedSmallInteger('fiscal_year')->nullable()->index();
                 $table->string('value_type', 25)->default('string'); // string | number | boolean | text
                 $table->text('setting_value')->nullable();
                 $table->string('description', 255)->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->timestamps();
+            });
+        } elseif (!Schema::hasColumn('sys_settings', 'fiscal_year')) {
+            Schema::table('sys_settings', function (Blueprint $table) {
+                $table->unsignedSmallInteger('fiscal_year')->nullable()->after('setting_group')->index();
             });
         }
 
@@ -106,29 +111,15 @@ class SystemModuleService
     protected static function seedDefaultSettings(): void
     {
         try {
-            $defaults = [
-                // Laboral Colombia 2026 (Cartilla del Trabajo 2026 · Ley 2466 de 2025)
-                ['smmlv_2026', 'SMMLV Colombia 2026 (COP)', 'laboral_2026', 'number', '1750905', 'Salario Mínimo Legal Mensual Vigente para el año 2026.'],
-                ['auxilio_transporte_2026', 'Auxilio de Transporte / Conectividad 2026 (COP)', 'laboral_2026', 'number', '249095', 'Aplica para trabajadores con salario <= 2 SMMLV ($3.501.810).'],
-                ['jornada_semanal_horas', 'Jornada Laboral Máxima Semanal (Horas)', 'laboral_2026', 'number', '42', 'Rebaja Ley 2101/2021 y Ley 2466/2025: 44h hasta 14 jul 2026 -> 42h desde 15 jul 2026.'],
-                ['recargo_nocturno_inicio', 'Inicio Jornada Nocturna (Ley 2466/2025)', 'laboral_2026', 'string', '19:00', 'Desde las 7:00 p.m. hasta las 6:00 a.m. (+35% recargo).'],
-                ['recargo_dominical_2026', 'Recargo Dominical y Festivo 2026 (%)', 'laboral_2026', 'number', '90', 'Escala Ley 2466/2025: 80% jul 2025 · 90% jul 2026 · 100% jul 2027.'],
-                ['monetizacion_sena_smmlv', 'Monetización SENA por Aprendiz (SMMLV)', 'laboral_2026', 'number', '1.5', 'Reforma Laboral Ley 2466/2025: 1,5 SMMLV por cada aprendiz no contratado.'],
-                ['plazo_descargos_dias', 'Plazo Mínimo Citación Descargos (Días Hábiles)', 'laboral_2026', 'number', '5', 'Garantía de defensa Art. 115 CST modificado por Ley 2466 de 2025.'],
-
-                // Tributario & Contabilidad 2026
-                ['uvt_2026', 'UVT Colombia 2026 — DIAN (COP)', 'tributario_2026', 'number', '52374', 'Resolución DIAN 000238 de diciembre de 2025.'],
-                ['iva_general_pct', 'Tarifa General IVA Colombia (%)', 'tributario_2026', 'number', '19', 'Tarifa estándar del Impuesto sobre las Ventas (Art. 468 E.T.).'],
-                ['retefuente_servicios_pct', 'Retención en la Fuente Servicios (%)', 'tributario_2026', 'number', '4', '4% declarantes / 6% no declarantes; honorarios 10% u 11%.'],
-                ['reteica_ibague_mil', 'Tarifa Referencia ReteICA Ibagué (por mil)', 'tributario_2026', 'number', '8', 'Tarifa actividades inmobiliarias y servicios profesionales (8x1000).'],
-
-                // Sistemas y Seguridad
+            // 1. Parámetros transversales de plataforma y seguridad (sin vigencia anual)
+            $globalDefaults = [
+                ['vigencia_activa_anio', 'Vigencia Fiscal y Legal Activa (Año)', 'general', 'number', '2026', 'Año legal activo por defecto para liquidación de nómina, reportes contables y simuladores.'],
                 ['backup_retention_days', 'Retención de Respaldos y Logs (Días)', 'seguridad', 'number', '30', 'Política de conservación de auditoría y respaldos técnicos.'],
                 ['admin_alert_email', 'Correo de Alertas Críticas del Sistema', 'seguridad', 'string', 'ingenierofernandoperez@gmail.com', 'Destinatario de alertas 5xx y eventos de seguridad.'],
                 ['maintenance_contact_wa', 'WhatsApp Soporte TI Interno', 'general', 'string', '+57 320 305 2255', 'Canal directo para incidentes tecnológicos prioritarios.'],
             ];
 
-            foreach ($defaults as $d) {
+            foreach ($globalDefaults as $d) {
                 SysSetting::firstOrCreate(
                     ['setting_key' => $d[0]],
                     [
@@ -140,6 +131,9 @@ class SystemModuleService
                     ]
                 );
             }
+
+            // 2. Sembrar todas las vigencias legales de Colombia (2020 - 2026) según decretos y leyes oficiales
+            ColombiaLegalParamsService::seedAllYears(false);
         } catch (\Throwable $e) {
         }
     }

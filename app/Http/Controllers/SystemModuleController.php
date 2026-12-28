@@ -8,6 +8,7 @@ use App\Models\SysAuditLog;
 use App\Models\SysSetting;
 use App\Models\SysTicket;
 use App\Models\User;
+use App\Services\ColombiaLegalParamsService;
 use App\Services\SystemModuleService;
 use App\Support\BarcodeService;
 use Carbon\Carbon;
@@ -258,20 +259,45 @@ class SystemModuleController extends Controller
     }
 
     // =========================================================================
-    // 4. CENTRO DE PARÁMETROS GLOBALES (LABORAL 2026, TRIBUTARIO Y SEGURIDAD)
+    // 4. CENTRO DE PARÁMETROS GLOBALES POR VIGENCIA (COLOMBIA 2020 - 2026+)
     // =========================================================================
 
-    public function settings()
+    public function settings(Request $request)
     {
         $this->authorizeSystems();
+        ColombiaLegalParamsService::seedAllYears(false);
+
+        $availableYears = ColombiaLegalParamsService::availableYears();
+        $activeYear = ColombiaLegalParamsService::activeYear();
+        $selectedYear = (int) $request->input('year', $activeYear);
+        if (!in_array($selectedYear, $availableYears, true)) {
+            $selectedYear = in_array($activeYear, $availableYears, true) ? $activeYear : ($availableYears[0] ?? 2026);
+        }
+
+        $yearSummary = ColombiaLegalParamsService::forYear($selectedYear);
+        $allYearsSummary = ColombiaLegalParamsService::allYearsSummary();
+        $yearSettingsByGroup = ColombiaLegalParamsService::settingsForYearGrouped($selectedYear);
+        $globalSettingsByGroup = SysSetting::whereIn('setting_group', ['general', 'seguridad'])
+            ->orderBy('setting_group')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('setting_group');
+
         return view('theme.backoffice.pages.sistemas.settings', [
-            'settingsByGroup' => SysSetting::orderBy('setting_group')->orderBy('id')->get()->groupBy('setting_group'),
+            'availableYears' => $availableYears,
+            'activeYear' => $activeYear,
+            'selectedYear' => $selectedYear,
+            'yearSummary' => $yearSummary,
+            'allYearsSummary' => $allYearsSummary,
+            'yearSettingsByGroup' => $yearSettingsByGroup,
+            'globalSettingsByGroup' => $globalSettingsByGroup,
         ]);
     }
 
     public function updateSettings(Request $request)
     {
         $this->authorizeSystems();
+        $selectedYear = (int) $request->input('fiscal_year', ColombiaLegalParamsService::activeYear());
         $values = (array) $request->input('settings', []);
         $updated = 0;
 
@@ -284,11 +310,72 @@ class SystemModuleController extends Controller
                 $updated++;
             }
         }
+
+        ColombiaLegalParamsService::syncLegacy2026Keys();
         SystemModuleService::clearSettingsCache();
 
-        SystemModuleService::log('sistemas', 'actualizar_parametros', "Se actualizaron {$updated} parámetro(s) globales del sistema");
-        alert()->success('Parámetros Actualizados', "Se guardaron {$updated} cambio(s) globales (aplican de inmediato en RRHH y Contabilidad).");
-        return redirect()->route('backoffice.sistemas.settings');
+        SystemModuleService::log('sistemas', 'actualizar_parametros', "Se actualizaron {$updated} parámetro(s) globales (vigencia {$selectedYear})");
+        alert()->success('Parámetros Actualizados', "Se guardaron {$updated} cambio(s) en la vigencia {$selectedYear} y parámetros globales (aplican de inmediato en Nómina y Contabilidad).");
+        return redirect()->route('backoffice.sistemas.settings', ['year' => $selectedYear]);
+    }
+
+    public function restoreSettings(Request $request)
+    {
+        $this->authorizeSystems();
+        $scope = (string) $request->input('scope', 'year');
+        $year = (int) $request->input('fiscal_year', ColombiaLegalParamsService::activeYear());
+
+        if ($scope === 'all') {
+            $count = ColombiaLegalParamsService::seedAllYears(true, null);
+            SystemModuleService::log('sistemas', 'restaurar_parametros_todos', "Restauración oficial de todas las vigencias 2020-2026 ({$count} registros)");
+            alert()->success('Catálogo Legal 2020–2026 Restaurado', "Se restauraron los {$count} parámetros oficiales de ley colombiana para las vigencias 2020 a 2026.");
+        } else {
+            $count = ColombiaLegalParamsService::seedAllYears(true, $year);
+            SystemModuleService::log('sistemas', 'restaurar_parametros_anio', "Restauración oficial de vigencia {$year} ({$count} registros)");
+            alert()->success("Vigencia {$year} Restaurada", "Se restablecieron los {$count} parámetros oficiales de ley colombiana correspondientes al año {$year}.");
+        }
+
+        return redirect()->route('backoffice.sistemas.settings', ['year' => $year]);
+    }
+
+    public function createYear(Request $request)
+    {
+        $this->authorizeSystems();
+        $data = $request->validate([
+            'new_year' => 'required|integer|min:2015|max:2040',
+            'copy_from_year' => 'nullable|integer|min:2015|max:2040',
+        ]);
+
+        $newYear = (int) $data['new_year'];
+        $copyFrom = !empty($data['copy_from_year']) ? (int) $data['copy_from_year'] : null;
+        $created = ColombiaLegalParamsService::createCustomYear($newYear, $copyFrom);
+
+        SystemModuleService::log('sistemas', 'crear_vigencia_parametros', "Vigencia {$newYear} creada con {$created} parámetros");
+        alert()->success("Vigencia {$newYear} Lista", $created > 0
+            ? "Se generaron {$created} parámetros para la vigencia {$newYear}. Ya puedes ajustarlos según los decretos oficiales."
+            : "La vigencia {$newYear} ya existía en el sistema.");
+
+        return redirect()->route('backoffice.sistemas.settings', ['year' => $newYear]);
+    }
+
+    public function printSettings(Request $request)
+    {
+        $this->authorizeSystems();
+        ColombiaLegalParamsService::seedAllYears(false);
+
+        $agency = Agency::where('active', 'Si')->orWhere('id', 1)->first();
+        $allYearsSummary = ColombiaLegalParamsService::allYearsSummary();
+        $selectedYear = $request->filled('year') ? (int) $request->input('year') : null;
+        $code = $selectedYear ? ('PAR-COL-' . $selectedYear) : ('PAR-COL-2020-' . max(array_keys($allYearsSummary)));
+
+        return view('theme.backoffice.pages.sistemas.print-settings', [
+            'agency' => $agency,
+            'allYearsSummary' => $allYearsSummary,
+            'selectedYear' => $selectedYear,
+            'selectedSummary' => $selectedYear ? ColombiaLegalParamsService::forYear($selectedYear) : null,
+            'reportCode' => $code,
+            'barcodeUri' => BarcodeService::toDataUri($code, 2, 34, true, 10, 5),
+        ]);
     }
 
     public function printAuditReport()

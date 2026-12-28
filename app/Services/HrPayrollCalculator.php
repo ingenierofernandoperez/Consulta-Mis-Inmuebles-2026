@@ -84,19 +84,46 @@ class HrPayrollCalculator
         'no_remunerada' => ['label' => 'Licencia No Remunerada', 'remunerated' => 'No', 'days' => 5, 'basis' => 'Art. 51 Num. 4 CST (suspende contrato)'],
     ];
 
-    public static function params2026(): array
+    public static function paramsForYear(?int $year = null): array
     {
+        $targetYear = $year ?: (class_exists(ColombiaLegalParamsService::class) ? ColombiaLegalParamsService::activeYear() : 2026);
+        if (class_exists(ColombiaLegalParamsService::class)) {
+            $lp = ColombiaLegalParamsService::forYear($targetYear);
+            return [
+                'year' => $lp['year'],
+                'smmlv' => $lp['smmlv'],
+                'auxilio_transporte' => $lp['auxilio_transporte'],
+                'tope_auxilio_transporte' => $lp['tope_auxilio_transporte'],
+                'salario_integral_min' => $lp['salario_integral_min'],
+                'exoneration_limit' => $lp['exoneration_limit'],
+                'fsp_limit' => $lp['fsp_limit'],
+                'uvt' => $lp['uvt'],
+                'uvb' => $lp['uvb'],
+                'ipc_arriendo' => $lp['ipc_arriendo'],
+                'monetizacion_sena_factor' => $lp['monetizacion_sena_smmlv'],
+                'monetizacion_sena_valor' => $lp['monetizacion_sena_valor'],
+                'aprendiz_lectiva_pct' => $lp['aprendiz_lectiva_pct'],
+                'aprendiz_practica_pct' => $lp['aprendiz_practica_pct'],
+                'aprendiz_lectiva_valor' => $lp['aprendiz_lectiva_valor'],
+                'aprendiz_practica_valor' => $lp['aprendiz_practica_valor'],
+                'nocturnal_start_hour' => $lp['recargo_nocturno_inicio'],
+                'nocturnal_surcharge_pct' => $lp['recargo_nocturno_pct'],
+                'sunday_rate_default' => $lp['recargo_dominical'],
+                'sunday_rate_jul_2025' => 80.0,
+                'sunday_rate_jul_2026' => 90.0,
+                'sunday_rate_jul_2027' => 100.0,
+                'weekly_hours_default' => $lp['jornada_semanal'],
+                'monthly_hours_default' => $lp['horas_mes_divisor'],
+                'weekly_hours_h1_2026' => 44,
+                'weekly_hours_h2_2026' => 42,
+                'meta' => $lp['meta'],
+            ];
+        }
+
         $cfg = config('colombia_real_estate', []);
         $smmlv = (float) ($cfg['smmlv'] ?? 1750905);
         $auxTrans = (float) ($cfg['auxilio_transporte'] ?? 249095);
         $uvt = (float) ($cfg['uvt'] ?? 52374);
-
-        // Permitir override desde sys_settings si el módulo de Sistemas ya personalizó valores
-        if (class_exists(SystemModuleService::class)) {
-            $smmlv = (float) SystemModuleService::getSetting('smmlv_2026', $smmlv);
-            $auxTrans = (float) SystemModuleService::getSetting('auxilio_transporte_2026', $auxTrans);
-            $uvt = (float) SystemModuleService::getSetting('uvt_2026', $uvt);
-        }
 
         return [
             'year' => 2026,
@@ -107,41 +134,56 @@ class HrPayrollCalculator
             'exoneration_limit' => $smmlv * 10,
             'fsp_limit' => $smmlv * 4,
             'uvt' => $uvt,
-            'monetizacion_sena_factor' => 1.5, // Ley 2466/2025: 1,5 SMMLV por aprendiz
+            'uvb' => 12110,
+            'ipc_arriendo' => 5.10,
+            'monetizacion_sena_factor' => 1.5,
             'monetizacion_sena_valor' => round($smmlv * 1.5, 2),
+            'aprendiz_lectiva_pct' => 75.0,
+            'aprendiz_practica_pct' => 100.0,
             'aprendiz_lectiva_valor' => round($smmlv * 0.75, 2),
             'aprendiz_practica_valor' => round($smmlv, 2),
-            'nocturnal_start_hour' => '19:00 (7:00 p.m.)',
+            'nocturnal_start_hour' => '19:00',
             'nocturnal_surcharge_pct' => 35.0,
+            'sunday_rate_default' => 90.0,
             'sunday_rate_jul_2025' => 80.0,
             'sunday_rate_jul_2026' => 90.0,
             'sunday_rate_jul_2027' => 100.0,
-            'weekly_hours_h1_2026' => 44, // 220 h/mes hasta 14 jul 2026
-            'weekly_hours_h2_2026' => 42, // 210 h/mes desde 15 jul 2026
+            'weekly_hours_default' => 42,
+            'monthly_hours_default' => 210,
+            'weekly_hours_h1_2026' => 44,
+            'weekly_hours_h2_2026' => 42,
         ];
     }
 
+    public static function params2026(): array
+    {
+        return self::paramsForYear(2026);
+    }
+
     /**
-     * Divisor oficial de horas mensuales según jornada semanal (Ley 2101/2021 + Ley 2466/2025):
-     * 44 h/sem -> 220 h/mes · 42 h/sem -> 210 h/mes.
+     * Divisor oficial de horas mensuales según jornada semanal (Art. 161 CST · Ley 2101/2021 · Ley 2466/2025):
+     * 48h -> 240h · 47h -> 235h · 46h -> 230h · 44h -> 220h · 42h -> 210h.
      */
     public static function monthlyHoursDivisor(int $weeklyHours = 42): int
     {
-        if ($weeklyHours <= 42) {
-            return 210;
-        }
-        if ($weeklyHours <= 44) {
-            return 220;
-        }
+        if ($weeklyHours <= 42) return 210;
+        if ($weeklyHours <= 44) return 220;
+        if ($weeklyHours <= 46) return 230;
+        if ($weeklyHours <= 47) return 235;
+        if ($weeklyHours <= 48) return 240;
         return (int) round(($weeklyHours / 6) * 30);
     }
 
     /**
-     * Liquidación completa de nómina, recargos Ley 2466/2025 y costo laboral discriminado (Cap. 10).
+     * Liquidación completa de nómina, recargos y costo laboral discriminado según la vigencia legal (2020-2026+).
      */
     public static function calculate(array $input): array
     {
-        $p = self::params2026();
+        $fiscalYear = !empty($input['fiscal_year']) ? (int) $input['fiscal_year'] : null;
+        if (!$fiscalYear && !empty($input['period_label']) && preg_match('/\b(20\d{2})\b/', (string) $input['period_label'], $ym)) {
+            $fiscalYear = (int) $ym[1];
+        }
+        $p = self::paramsForYear($fiscalYear ?: 2026);
         $smmlv = $p['smmlv'];
         $auxTransFull = $p['auxilio_transporte'];
 
@@ -156,9 +198,9 @@ class HrPayrollCalculator
         }
 
         $daysWorked = max(0, min(30, (float) ($input['days_worked'] ?? 30)));
-        $weeklyHours = (int) ($input['weekly_hours_regime'] ?? 42);
+        $weeklyHours = (int) ($input['weekly_hours_regime'] ?? ($p['weekly_hours_default'] ?? 42));
         $monthlyHours = self::monthlyHoursDivisor($weeklyHours);
-        $sundayRatePct = (float) ($input['sunday_rate_pct'] ?? 90.0); // 90% desde jul 2026
+        $sundayRatePct = (float) ($input['sunday_rate_pct'] ?? ($p['sunday_rate_default'] ?? 90.0));
         $sundayFactor = $sundayRatePct / 100;
 
         $arlLevel = max(1, min(5, (int) ($input['arl_risk_level'] ?? 1)));
@@ -327,7 +369,7 @@ class HrPayrollCalculator
             'overtime_detail' => [
                 'hed' => ['hours' => $hedHours, 'factor' => '1.25x (+25%)', 'amount' => $hedVal],
                 'hen' => ['hours' => $henHours, 'factor' => '1.75x (+75%)', 'amount' => $henVal],
-                'rn' => ['hours' => $rnHours, 'factor' => '+35% (7pm–6am)', 'amount' => $rnVal],
+                'rn' => ['hours' => $rnHours, 'factor' => '+35% (' . ($p['nocturnal_start_hour'] ?? '19:00') . '–06:00)', 'amount' => $rnVal],
                 'rdf' => ['hours' => $rdfHours, 'factor' => '+' . $sundayRatePct . '% Dom/Fest', 'amount' => $rdfVal],
                 'rndf' => ['hours' => $rndfHours, 'factor' => '+' . ($sundayRatePct + 35) . '% Noc Dom/Fest', 'amount' => $rndfVal],
                 'hedf' => ['hours' => $hedfHours, 'factor' => (1 + $sundayFactor + 0.25) . 'x Ext Diu Dom', 'amount' => $hedfVal],
@@ -367,11 +409,11 @@ class HrPayrollCalculator
     }
 
     /**
-     * Calcula cuota obligatoria de aprendices SENA y valor de monetización (Ley 2466 de 2025: 1,5 SMMLV).
+     * Calcula cuota obligatoria de aprendices SENA y valor de monetización según la vigencia (1,0 SMMLV 2020-2024 · 1,5 SMMLV desde jun 2025).
      */
-    public static function calculateSenaQuota(int $employeesCount): array
+    public static function calculateSenaQuota(int $employeesCount, ?int $year = null): array
     {
-        $p = self::params2026();
+        $p = self::paramsForYear($year ?: 2026);
         $required = $employeesCount >= 15 ? (int) floor($employeesCount / 20) + ($employeesCount >= 15 && $employeesCount < 20 ? 1 : 0) : 0;
         if ($employeesCount >= 20) {
             $required = (int) floor($employeesCount / 20);
@@ -382,8 +424,10 @@ class HrPayrollCalculator
         $monthlyPracticaCost = round($required * ($p['aprendiz_practica_valor'] + $p['auxilio_transporte'] + ($p['smmlv'] * 0.3785)), 2);
 
         return [
+            'year' => $p['year'],
             'employees_count' => $employeesCount,
             'required_apprentices' => $required,
+            'monetizacion_factor' => $p['monetizacion_sena_factor'],
             'monetizacion_unit_2026' => $p['monetizacion_sena_valor'],
             'monetizacion_total_month' => $monthlyMonetization,
             'monetizacion_total_year' => round($monthlyMonetization * 12, 2),
