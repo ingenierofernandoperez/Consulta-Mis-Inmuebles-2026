@@ -991,7 +991,18 @@
 
                                 <div class="cmi-cd-fg">
                                     <label for="enrollFullName">Nombre Completo (como aparecerá en el certificado) *</label>
-                                    <input type="text" id="enrollFullName" name="full_name" class="cmi-cd-input" required minlength="3" maxlength="180" value="{{ old('full_name', auth()->check() ? auth()->user()->name : '') }}" placeholder="Ej: Laura Camila Gómez Rojas">
+                                    @php
+                                        $__prefillName = auth()->check()
+                                            ? (auth()->user()->fullname ?: trim((auth()->user()->name ?? '') . ' ' . (auth()->user()->last_name ?? '')))
+                                            : '';
+                                        $__prefillDoc = auth()->check()
+                                            ? (auth()->user()->document ?? auth()->user()->document_number ?? '')
+                                            : '';
+                                        $__prefillPhone = auth()->check()
+                                            ? (auth()->user()->phone ?? auth()->user()->movil ?? '')
+                                            : '';
+                                    @endphp
+                                    <input type="text" id="enrollFullName" name="full_name" class="cmi-cd-input" required minlength="3" maxlength="180" value="{{ old('full_name', $__prefillName) }}" placeholder="Ej: Laura Camila Gómez Rojas">
                                 </div>
 
                                 <div class="cmi-cd-row-2">
@@ -1005,7 +1016,7 @@
                                     </div>
                                     <div class="cmi-cd-fg">
                                         <label for="enrollDocNum">Número de Documento *</label>
-                                        <input type="text" id="enrollDocNum" name="document_number" class="cmi-cd-input" required minlength="4" maxlength="40" value="{{ old('document_number', auth()->check() ? (auth()->user()->document_number ?? '') : '') }}" placeholder="Ej: 1110520340">
+                                        <input type="text" id="enrollDocNum" name="document_number" class="cmi-cd-input" required minlength="4" maxlength="40" value="{{ old('document_number', $__prefillDoc) }}" placeholder="Ej: 1110520340">
                                     </div>
                                 </div>
 
@@ -1016,7 +1027,7 @@
 
                                 <div class="cmi-cd-fg">
                                     <label for="enrollPhone">Celular / WhatsApp *</label>
-                                    <input type="tel" id="enrollPhone" name="phone" class="cmi-cd-input" required minlength="7" maxlength="40" value="{{ old('phone', auth()->check() ? (auth()->user()->movil ?? '') : '') }}" placeholder="Ej: 320 305 2255">
+                                    <input type="tel" id="enrollPhone" name="phone" class="cmi-cd-input" required minlength="7" maxlength="40" value="{{ old('phone', $__prefillPhone) }}" placeholder="Ej: 320 305 2255">
                                 </div>
 
                                 <div class="cmi-cd-row-2">

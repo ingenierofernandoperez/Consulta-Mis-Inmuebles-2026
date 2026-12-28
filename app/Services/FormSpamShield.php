@@ -145,11 +145,21 @@ class FormSpamShield
         }
 
         // 5. Extracción y análisis profundo de contenido (Anti-Phishing / Anti-Spam)
-        $name = trim((string) $request->input('name', ''));
+        $nameField = (string) ($options['name_field'] ?? '');
+        $name = trim((string) ($nameField !== '' ? $request->input($nameField, '') : ''));
+        if ($name === '') {
+            foreach (['name', 'full_name', 'fullname', 'nombre'] as $nf) {
+                $cand = trim((string) $request->input($nf, ''));
+                if ($cand !== '') {
+                    $name = $cand;
+                    break;
+                }
+            }
+        }
         $email = trim((string) $request->input('email', ''));
-        $phone = trim((string) $request->input('phone', ''));
+        $phone = trim((string) ($request->input('phone') ?: ($request->input('movil') ?: $request->input('celular', ''))));
         $subject = trim((string) $request->input('subject', ''));
-        $message = trim((string) $request->input('message', ''));
+        $message = trim((string) ($request->input('message') ?: ($request->input('notes') ?: $request->input('comments', ''))));
         $date = trim((string) $request->input('date', ''));
 
         // 5a. Inyección de cabeceras de correo (CRLF / BCC / CC)
@@ -201,7 +211,7 @@ class FormSpamShield
         }
 
         // 5f. Validación de nombre real
-        if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 120 || !preg_match('/[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]/u', $name)) {
+        if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 180 || !preg_match('/[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]/u', $name)) {
             return self::deny(false, 'invalid_name', 'Por favor ingresa un nombre válido.');
         }
 

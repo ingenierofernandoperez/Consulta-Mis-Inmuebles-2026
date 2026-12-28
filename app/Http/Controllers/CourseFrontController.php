@@ -123,6 +123,7 @@ class CourseFrontController extends Controller
 
         if (class_exists(FormSpamShield::class)) {
             $shield = FormSpamShield::inspect($request, 'course_enroll_' . $course->id, [
+                'name_field' => 'full_name',
                 'require_message' => false,
                 'require_phone' => true,
                 'min_seconds' => 2,
