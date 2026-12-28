@@ -51,6 +51,7 @@
         'actions' => [
             ['label' => 'Imprimir / PDF Notarial', 'url' => route('backoffice.juridica.contrataciones.print', $contract->id), 'icon' => 'print', 'primary' => true, 'blank' => true],
             ['label' => 'Solicitar Firmas Electrónicas', 'url' => route('backoffice.juridica.firmas.create', ['source' => 'contrato', 'id' => $contract->id]), 'icon' => 'border_color'],
+            ['label' => 'Emitir Constancia / Paz y Salvo', 'url' => route('backoffice.juridica.constancias.create', ['contract_id' => $contract->id]), 'icon' => 'verified_user'],
             ['label' => 'Descargar Word (.doc)', 'url' => route('backoffice.juridica.contrataciones.word', $contract->id), 'icon' => 'description'],
             ['label' => 'Editar', 'url' => route('backoffice.juridica.contrataciones.edit', $contract->id), 'icon' => 'edit'],
             ['label' => 'Volver', 'url' => route('backoffice.juridica.contrataciones.index'), 'icon' => 'arrow_back'],

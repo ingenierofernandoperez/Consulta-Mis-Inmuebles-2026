@@ -231,6 +231,38 @@ class DigitalSignatureController extends Controller
                     'phone' => $agPhone,
                 ];
             }
+        } elseif ($source === 'constancia' && $sourceId > 0) {
+            \App\Models\LegalCertificate::ensureSchemaReady();
+            $cert = \App\Models\LegalCertificate::withTrashed()->find($sourceId);
+            if ($cert) {
+                $tMeta = $cert->typeMeta();
+                $sub = $cert->subjectArray();
+                $prefill['document_type'] = 'constancia';
+                $prefill['signable_type'] = \App\Models\LegalCertificate::class;
+                $prefill['signable_id'] = $cert->id;
+                $prefill['title'] = $cert->code . ' · ' . $cert->title;
+                $prefill['document_html_snapshot'] = (string) ($cert->body_html ?? '');
+                $prefill['signers'] = [
+                    [
+                        'role_label' => $cert->signer_title ?: 'Gerente General / Emisor',
+                        'name' => $cert->signer_name ?: $agRep,
+                        'doc_type' => 'NIT',
+                        'doc_number' => optional($agency)->nit ?: '901.575.056-8',
+                        'email' => $agEmail,
+                        'phone' => $agPhone,
+                    ],
+                ];
+                if (!empty($sub['name'])) {
+                    $prefill['signers'][] = [
+                        'role_label' => $sub['role'] ?? $tMeta['subject_role'],
+                        'name' => $sub['name'] ?? '',
+                        'doc_type' => $sub['doc_type'] ?? 'C.C.',
+                        'doc_number' => $sub['doc_number'] ?? '',
+                        'email' => $sub['email'] ?? '',
+                        'phone' => $sub['phone'] ?? '',
+                    ];
+                }
+            }
         } elseif ($source === 'inventario' && $sourceId > 0) {
             $inv = Inventory::withTrashed()->find($sourceId);
             if ($inv) {
@@ -354,7 +386,7 @@ class DigitalSignatureController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:250',
-            'document_type' => 'required|in:contrato,inventario,recibo_caja,modelo,libre',
+            'document_type' => 'required|in:contrato,constancia,inventario,recibo_caja,modelo,libre',
             'signable_type' => 'nullable|string|max:120',
             'signable_id' => 'nullable|integer',
             'document_html_snapshot' => 'nullable|string',

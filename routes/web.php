@@ -292,6 +292,7 @@ Route::group(['as' => 'frontoffice.'], function () {
     Route::post('firmar/{token}/firmar', [PublicSignatureController::class, 'submitSignature'])->name('firma.submit')->middleware('throttle:10,1');
     Route::post('firmar/{token}/rechazar', [PublicSignatureController::class, 'rejectSignature'])->name('firma.reject')->middleware('throttle:10,1');
     Route::get('verificar-firma/{code}', [PublicSignatureController::class, 'verify'])->name('firma.verify');
+    Route::get('verificar-constancia/{code?}', [\App\Http\Controllers\LegalCertificateController::class, 'verifyPublic'])->name('constancia.verify');
     
     Route::get('suscribirme', [SubscriptionController::class, 'publicPage'])->name('suscribirme');
     Route::post('suscribirse', [SubscriptionController::class, 'store'])->name('subscription.store')->middleware('throttle:5,1');
@@ -409,6 +410,20 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'backoffice.'], function(
         Route::post('contrataciones/{id}/restore_ajax', [LegalContractController::class, 'restoreAjax'])->name('contrataciones.restore_ajax');
         Route::get('contrataciones/{id}', [LegalContractController::class, 'show'])->name('contrataciones.show');
         Route::delete('contrataciones/{id}', [LegalContractController::class, 'destroy'])->name('contrataciones.destroy');
+
+        // Constancias, Certificados y Paz y Salvos (Con y Sin Propiedad Horizontal · QR Verificable)
+        Route::post('constancias/compile-ajax', [\App\Http\Controllers\LegalCertificateController::class, 'compileAjax'])->name('constancias.compile_ajax');
+        Route::get('constancias', [\App\Http\Controllers\LegalCertificateController::class, 'index'])->name('constancias.index');
+        Route::get('constancias/create', [\App\Http\Controllers\LegalCertificateController::class, 'create'])->name('constancias.create');
+        Route::post('constancias', [\App\Http\Controllers\LegalCertificateController::class, 'store'])->name('constancias.store');
+        Route::get('constancias/{id}/edit', [\App\Http\Controllers\LegalCertificateController::class, 'edit'])->where('id', '[0-9]+')->name('constancias.edit');
+        Route::match(['put', 'patch'], 'constancias/{id}', [\App\Http\Controllers\LegalCertificateController::class, 'update'])->where('id', '[0-9]+')->name('constancias.update');
+        Route::post('constancias/{id}/status', [\App\Http\Controllers\LegalCertificateController::class, 'updateStatus'])->where('id', '[0-9]+')->name('constancias.update_status');
+        Route::get('constancias/{id}/imprimir', [\App\Http\Controllers\LegalCertificateController::class, 'printPdf'])->where('id', '[0-9]+')->name('constancias.print');
+        Route::get('constancias/{id}/word', [\App\Http\Controllers\LegalCertificateController::class, 'exportWord'])->where('id', '[0-9]+')->name('constancias.word');
+        Route::post('constancias/{id}/restore_ajax', [\App\Http\Controllers\LegalCertificateController::class, 'restoreAjax'])->where('id', '[0-9]+')->name('constancias.restore_ajax');
+        Route::get('constancias/{id}', [\App\Http\Controllers\LegalCertificateController::class, 'show'])->where('id', '[0-9]+')->name('constancias.show');
+        Route::delete('constancias/{id}', [\App\Http\Controllers\LegalCertificateController::class, 'destroy'])->where('id', '[0-9]+')->name('constancias.destroy');
 
         // Firmas Electrónicas y Evidencia Forense (Ley 527/1999 · Decreto 2364/2012 · CGP Art. 244)
         Route::get('firmas', [DigitalSignatureController::class, 'index'])->name('firmas.index');

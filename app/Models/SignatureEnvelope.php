@@ -52,6 +52,7 @@ class SignatureEnvelope extends Model
 
     public const DOC_TYPES = [
         'contrato' => ['label' => 'Contratación Jurídica', 'color' => '#15803d', 'bg' => '#dcfce7', 'icon' => 'gavel'],
+        'constancia' => ['label' => 'Constancia / Paz y Salvo', 'color' => '#0f766e', 'bg' => '#ccfbf1', 'icon' => 'verified_user'],
         'inventario' => ['label' => 'Acta de Inventario', 'color' => '#1d4ed8', 'bg' => '#dbeafe', 'icon' => 'assignment_turned_in'],
         'recibo_caja' => ['label' => 'Recibo de Caja', 'color' => '#047857', 'bg' => '#d1fae5', 'icon' => 'receipt'],
         'modelo' => ['label' => 'Modelo Jurídico', 'color' => '#b45309', 'bg' => '#fef3c7', 'icon' => 'description'],

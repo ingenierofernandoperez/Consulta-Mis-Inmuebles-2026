@@ -437,6 +437,9 @@
             <a href="{{ route('backoffice.novedades.create', ['property_id' => $property->id]) }}" class="pshow-btn pshow-btn-ghost" style="background:rgba(234,179,8,0.22);border-color:rgba(254,240,138,0.55);">
                 <i class="material-icons">assignment_late</i> + Novedad
             </a>
+            <a href="{{ route('backoffice.juridica.constancias.create', ['property_id' => $property->id]) }}" class="pshow-btn pshow-btn-ghost" style="background:rgba(34,197,94,0.22);border-color:rgba(134,239,172,0.55);">
+                <i class="material-icons">verified_user</i> + Constancia / Paz y Salvo
+            </a>
             <a href="{{ route('backoffice.property.catalog', $property) }}" target="_blank" class="pshow-btn pshow-btn-ghost">
                 <i class="material-icons">picture_as_pdf</i> Ficha PDF
             </a>
