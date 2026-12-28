@@ -104,8 +104,8 @@
                         </option>
                     @endforeach
                     @foreach($allOwners as $u)
-                        <option value="{{ $u->id }}" data-name="{{ $u->fullname }}" data-email="{{ $u->email }}" data-phone="{{ $u->cellphone ?: $u->phone }}" {{ (string) $curOwnerId === (string) $u->id ? 'selected' : '' }}>
-                            {{ $u->fullname }} ({{ $u->document }})
+                        <option value="{{ $u->id }}" data-name="{{ $u->fullname ?: trim($u->name . ' ' . $u->last_name) }}" data-email="{{ $u->email }}" data-phone="{{ $u->phone ?: $u->phone_two }}" {{ (string) $curOwnerId === (string) $u->id ? 'selected' : '' }}>
+                            {{ $u->fullname ?: trim($u->name . ' ' . $u->last_name) }} ({{ $u->document }})
                         </option>
                     @endforeach
                 </select>

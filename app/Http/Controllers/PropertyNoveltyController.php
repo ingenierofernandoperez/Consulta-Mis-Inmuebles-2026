@@ -72,10 +72,9 @@ class PropertyNoveltyController extends Controller
     {
         $this->authorizeNovelties();
 
-        $properties = Property::with(['owner', 'category', 'city'])
-            ->orderByDesc('id')
+        $properties = Property::orderByDesc('id')
             ->limit(400)
-            ->get(['id', 'code', 'title', 'address', 'owner_id', 'owners_ids', 'category_id', 'city_id']);
+            ->get();
 
         $selectedPropertyId = $request->filled('property_id') ? (int) $request->input('property_id') : null;
         $preloadedOwners = [];
@@ -89,7 +88,7 @@ class PropertyNoveltyController extends Controller
         $allOwners = User::where('active', 'Si')
             ->orderBy('fullname')
             ->limit(300)
-            ->get(['id', 'fullname', 'document', 'email', 'phone', 'cellphone']);
+            ->get(['id', 'fullname', 'name', 'last_name', 'document', 'email', 'phone', 'phone_two']);
 
         return view('theme.backoffice.pages.novedades.create', [
             'properties' => $properties,
@@ -139,7 +138,7 @@ class PropertyNoveltyController extends Controller
             if ($ownerUser) {
                 if ($ownerName === '') $ownerName = trim((string) ($ownerUser->fullname ?: ($ownerUser->name . ' ' . $ownerUser->last_name)));
                 if ($ownerEmail === '') $ownerEmail = (string) ($ownerUser->email ?? '');
-                if ($ownerPhone === '') $ownerPhone = (string) ($ownerUser->cellphone ?: $ownerUser->phone ?: '');
+                if ($ownerPhone === '') $ownerPhone = (string) ($ownerUser->phone ?: $ownerUser->phone_two ?: '');
             }
         } elseif ($ownerName === '') {
             $prop = Property::withTrashed()->find((int) $data['property_id']);
@@ -243,9 +242,9 @@ class PropertyNoveltyController extends Controller
         $this->authorizeNovelties();
 
         $novelty = PropertyNovelty::with(['property', 'evidences'])->findOrFail($id);
-        $properties = Property::with(['owner'])->orderByDesc('id')->limit(400)->get(['id', 'code', 'title', 'address', 'owner_id', 'owners_ids']);
+        $properties = Property::orderByDesc('id')->limit(400)->get();
         $preloadedOwners = $novelty->property ? PropertyNoveltyService::resolvePropertyOwners($novelty->property) : [];
-        $allOwners = User::where('active', 'Si')->orderBy('fullname')->limit(300)->get(['id', 'fullname', 'document', 'email', 'phone', 'cellphone']);
+        $allOwners = User::where('active', 'Si')->orderBy('fullname')->limit(300)->get(['id', 'fullname', 'name', 'last_name', 'document', 'email', 'phone', 'phone_two']);
 
         return view('theme.backoffice.pages.novedades.edit', [
             'novelty' => $novelty,

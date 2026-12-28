@@ -153,7 +153,7 @@ class PropertyNoveltyService
         $users = User::withTrashed()
             ->whereIn('id', $ids)
             ->orderBy('fullname')
-            ->get(['id', 'fullname', 'name', 'last_name', 'document', 'email', 'phone', 'cellphone']);
+            ->get(['id', 'fullname', 'name', 'last_name', 'document', 'email', 'phone', 'phone_two']);
 
         return $users->map(function (User $u) {
             return [
@@ -161,7 +161,7 @@ class PropertyNoveltyService
                 'fullname' => trim((string) ($u->fullname ?: ($u->name . ' ' . $u->last_name))),
                 'document' => (string) ($u->document ?? ''),
                 'email' => (string) ($u->email ?? ''),
-                'phone' => (string) ($u->cellphone ?: $u->phone ?: ''),
+                'phone' => (string) ($u->phone ?: $u->phone_two ?: ''),
             ];
         })->values()->all();
     }
@@ -240,7 +240,7 @@ class PropertyNoveltyService
         $agency = Agency::where('active', 'Si')->orWhere('id', 1)->first();
         $rawPhone = $recipient === 'agency'
             ? (string) (optional($agency)->phone ?: '573203052255')
-            : (string) ($novelty->owner_phone ?: optional($novelty->owner)->cellphone ?: optional($novelty->owner)->phone ?: '');
+            : (string) ($novelty->owner_phone ?: optional($novelty->owner)->phone ?: optional($novelty->owner)->phone_two ?: '');
 
         $digits = preg_replace('/\D+/', '', $rawPhone);
         if ($digits !== '' && strlen($digits) === 10) {
