@@ -31,12 +31,29 @@
             font-family:Consolas,monospace; font-size:0.78rem; font-weight:800; cursor:pointer;
         }
         .cmi-token-chip:hover { background:#15803d; color:#ffffff; border-color:#15803d; }
-        .cmi-mod-check-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:8px; margin-top:6px; }
+        .cmi-mod-check-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin-top:8px; align-items:stretch; }
         .cmi-mod-check {
-            display:flex; align-items:center; gap:7px; padding:7px 10px; border-radius:9px;
-            border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font-size:0.78rem; font-weight:700; color:#1e293b;
+            display:flex !important; align-items:flex-start !important; gap:9px; padding:10px 12px !important;
+            border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer;
+            height:auto !important; min-height:42px; margin:0 !important; box-sizing:border-box;
+            transition:border-color .15s, background .15s;
         }
-        .cmi-mod-check input { position:static !important; opacity:1 !important; pointer-events:auto !important; width:16px; height:16px; margin:0; }
+        .cmi-mod-check:hover { border-color:#15803d; background:#f0fdf4; }
+        .cmi-mod-check input[type="checkbox"] {
+            position:static !important; opacity:1 !important; pointer-events:auto !important;
+            width:16px !important; height:16px !important; margin:2px 0 0 0 !important;
+            flex-shrink:0; accent-color:#15803d; cursor:pointer;
+        }
+        .cmi-mod-check .cmi-mod-check-lbl {
+            position:static !important; display:block !important; height:auto !important;
+            line-height:1.35 !important; padding:0 !important; margin:0 !important;
+            font-size:0.8rem !important; font-weight:700 !important; color:#1e293b !important;
+            white-space:normal !important; word-break:break-word;
+        }
+        .cmi-mod-check .cmi-mod-check-lbl::before,
+        .cmi-mod-check .cmi-mod-check-lbl::after {
+            display:none !important; content:none !important;
+        }
         .cmi-comp-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(300px,0.8fr); gap:16px; align-items:start; }
         @media (max-width: 1080px) { .cmi-comp-grid { grid-template-columns:1fr; } }
         .cmi-comp-paper {
@@ -202,7 +219,7 @@
                             @foreach($modulesMeta as $mKey => $mInfo)
                                 <label class="cmi-mod-check">
                                     <input type="checkbox" name="applicable_modules[]" value="{{ $mKey }}" {{ $mKey === 'todos' ? 'checked' : '' }}>
-                                    <span>{{ $mInfo['label'] }}</span>
+                                    <span class="cmi-mod-check-lbl">{{ $mInfo['label'] }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -570,7 +587,7 @@
                     @foreach($modulesMeta as $mKey => $mInfo)
                         <label class="cmi-mod-check">
                             <input type="checkbox" name="applicable_modules[]" value="{{ $mKey }}">
-                            <span>{{ $mInfo['label'] }}</span>
+                            <span class="cmi-mod-check-lbl">{{ $mInfo['label'] }}</span>
                         </label>
                     @endforeach
                 </div>
