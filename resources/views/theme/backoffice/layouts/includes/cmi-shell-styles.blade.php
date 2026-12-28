@@ -719,6 +719,21 @@ body {
         overflow-y: auto !important;
         overflow-x: hidden !important;
         padding-bottom: 70px !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(134, 239, 172, 0.35) transparent;
+    }
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out::-webkit-scrollbar-thumb {
+        background: rgba(134, 239, 172, 0.30);
+        border-radius: 999px;
+    }
+    .sidenav-main.cmi-sidenav ul.sidenav#slide-out::-webkit-scrollbar-thumb:hover {
+        background: rgba(134, 239, 172, 0.52);
     }
 
     /* Modo contraído (icon-rail 68px): iconos perfectamente centrados, sin texto recortado */
@@ -829,7 +844,15 @@ body {
 }
 
 .cmi-side-filter-wrap {
-    padding: 10px 12px 6px;
+    padding: 10px 12px 6px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+
+.cmi-side-filter-box {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .cmi-side-filter-input {
@@ -839,36 +862,40 @@ body {
     margin: 0 !important;
     padding: 0 10px 0 32px !important;
     border-radius: 9px !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
     background: rgba(255, 255, 255, 0.08) !important;
     color: #ffffff !important;
-    font-size: 12.5px !important;
+    font-size: 12.2px !important;
+    display: block !important;
 }
 
 .cmi-side-filter-input::placeholder {
-    color: rgba(203, 213, 225, 0.62) !important;
+    color: rgba(203, 213, 225, 0.65) !important;
 }
-
-.cmi-side-filter-box { position: relative; }
 
 .cmi-side-filter-box i {
     position: absolute;
     left: 9px;
-    top: 8px;
-    font-size: 17px !important;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px !important;
+    line-height: 1 !important;
+    height: auto !important;
+    margin: 0 !important;
+    float: none !important;
     color: #86efac !important;
     pointer-events: none;
 }
 
 .sidenav-main.cmi-sidenav li.cmi-nav-header {
-    padding: 14px 16px 5px !important;
+    padding: 13px 14px 5px !important;
     margin-top: 4px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     font-size: 9.8px !important;
     font-weight: 800 !important;
     letter-spacing: 0.09em !important;
     text-transform: uppercase;
-    color: rgba(134, 239, 172, 0.76) !important;
+    color: rgba(134, 239, 172, 0.78) !important;
     line-height: 1.2 !important;
     pointer-events: none;
 }
@@ -880,18 +907,20 @@ body {
 }
 
 .sidenav-main.cmi-sidenav .collapsible-header {
-    position: relative;
+    position: relative !important;
 }
 
 .sidenav-main.cmi-sidenav .collapsible-header::after {
     content: "expand_more";
     font-family: "Material Icons";
     position: absolute;
-    right: 12px;
+    right: 9px;
     top: 50%;
     transform: translateY(-50%);
     font-size: 17px;
-    color: rgba(148, 163, 184, 0.75);
+    line-height: 1;
+    color: rgba(148, 163, 184, 0.80);
+    pointer-events: none;
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
@@ -901,27 +930,48 @@ body {
 }
 
 .sidenav-main.cmi-sidenav .sidenav li > a {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
     color: #e2e8f0 !important;
-    font-size: 13px !important;
+    font-size: 12.6px !important;
     font-weight: 600 !important;
-    border-radius: 0 22px 22px 0 !important;
-    margin-right: 10px !important;
-    padding-left: 16px !important;
-    padding-right: 30px !important;
-    height: 40px !important;
-    line-height: 40px !important;
+    border-radius: 0 20px 20px 0 !important;
+    margin-right: 8px !important;
+    padding: 0 12px 0 14px !important;
+    height: 39px !important;
+    line-height: 1.25 !important;
+    box-sizing: border-box !important;
     transition: all 0.16s ease !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: hidden !important;
+}
+
+.sidenav-main.cmi-sidenav .sidenav li > a.collapsible-header {
+    padding-right: 28px !important;
 }
 
 .sidenav-main.cmi-sidenav .sidenav li > a > i.material-icons {
     color: rgba(148, 163, 184, 0.90) !important;
-    font-size: 19px !important;
-    margin-right: 12px !important;
-    line-height: 40px !important;
-    height: 40px !important;
+    font-size: 18px !important;
+    width: 20px !important;
+    min-width: 20px !important;
+    text-align: center !important;
+    float: none !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    height: auto !important;
+}
+
+.sidenav-main.cmi-sidenav .sidenav li > a > span.menu-title,
+.sidenav-main.cmi-sidenav .sidenav li > a > span:not(.cmi-nav-badge) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    line-height: 1.25 !important;
+    display: block !important;
 }
 
 .sidenav-main.cmi-sidenav .sidenav li > a:hover {
@@ -951,32 +1001,38 @@ body {
 }
 
 .sidenav-main.cmi-sidenav .sidenav .collapsible-body li a {
-    padding-left: 42px !important;
-    font-size: 12.5px !important;
+    padding: 0 12px 0 34px !important;
+    gap: 8px !important;
+    font-size: 12.1px !important;
     font-weight: 500 !important;
-    height: 36px !important;
-    line-height: 36px !important;
+    height: 35px !important;
+    line-height: 1.25 !important;
 }
 
 .sidenav-main.cmi-sidenav .sidenav .collapsible-body li a i.material-icons {
-    font-size: 16px !important;
-    line-height: 36px !important;
-    height: 36px !important;
-    margin-right: 10px !important;
+    font-size: 15px !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    line-height: 1 !important;
+    height: auto !important;
+    margin: 0 !important;
 }
 
 .cmi-nav-badge {
-    position: absolute;
-    right: 12px;
-    top: 11px;
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
+    margin-left: 2px !important;
     background: rgba(110, 176, 79, 0.28);
     color: #bbf7d0;
-    border: 1px solid rgba(134, 239, 172, 0.42);
-    font-size: 9.5px;
+    border: 1px solid rgba(134, 239, 172, 0.44);
+    font-size: 9px;
     font-weight: 800;
-    padding: 1px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
-    line-height: 16px;
+    line-height: 15px;
+    white-space: nowrap;
 }
 
 .sidenav-main.nav-collapsed:not(.nav-expanded) .cmi-side-filter-wrap,
