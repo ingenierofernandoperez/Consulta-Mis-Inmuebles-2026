@@ -145,23 +145,68 @@ class AgencyController extends Controller
      * @param  \App\Models\Agency  $agency
      * @return \Illuminate\Http\Response
      */
-    public function show(Agency $agency)
+    public function show($agency)
     {
-        $this->authorize('view', $agency);
+        $record = ($agency instanceof Agency)
+            ? $agency
+            : Agency::withTrashed()->findOrFail((int) $agency);
+
+        $this->authorize('view', $record);
+
+        $record->loadMissing([
+            'country',
+            'state',
+            'city',
+            'bank',
+            'type_account_bank',
+            'type_direction',
+            'ceo',
+            'type_agency',
+            'contact_user',
+        ]);
+
+        $stats = [
+            'properties_active' => 0,
+            'properties_total' => 0,
+            'contracts_total' => 0,
+            'signatures_total' => 0,
+            'inventories_total' => 0,
+            'gateways_active' => 0,
+            'agents_active' => 0,
+        ];
+
+        try {
+            $stats['properties_total'] = \App\Models\Property::count();
+            $stats['properties_active'] = \App\Models\Property::where('active', 'Si')->count();
+        } catch (\Throwable $e) {}
+        try {
+            $stats['contracts_total'] = \App\Models\LegalContract::where(function ($q) use ($record) {
+                $q->where('agency_id', $record->id)->orWhereNull('agency_id');
+            })->count();
+        } catch (\Throwable $e) {}
+        try {
+            $stats['signatures_total'] = \App\Models\SignatureEnvelope::where(function ($q) use ($record) {
+                $q->where('agency_id', $record->id)->orWhereNull('agency_id');
+            })->count();
+        } catch (\Throwable $e) {}
+        try {
+            $stats['inventories_total'] = \App\Models\Inventory::where(function ($q) use ($record) {
+                $q->where('agency_id', $record->id)->orWhereNull('agency_id');
+            })->count();
+        } catch (\Throwable $e) {}
+        try {
+            $stats['gateways_active'] = \App\Models\PaymentGateway::where('active', 'Si')->count();
+        } catch (\Throwable $e) {}
+        try {
+            $stats['agents_active'] = User::where('active', 'Si')
+                ->whereHas('roles', function ($q) {
+                    $q->where('roles.slug', config('app.agente_role', 'agente'));
+                })->count();
+        } catch (\Throwable $e) {}
+
         return view('theme.backoffice.pages.agency.show', [
-            'agency' => $agency,
-            'ceos' => User::where('active', '=', 'Si')->get(),
-            'countries' => DB::table('countries')
-            ->select('country_name', 'country_code', 'flag')
-            ->where('country_code', '=', 'COL')
-            ->orWhere('active', '=', 'Si')
-            ->limit(1)
-            ->get(),
-            'states' => State::where('active', '=', 'Si')->get(),
-            'cities' => City::where('active', '=', 'Si')->get(),
-            'type_agencies' => TypeAgency::where('active', '=', 'Si')->get(),
-            'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
-            'contacts' => User::where('active', '=', 'Si')->get(),
+            'agency' => $record,
+            'stats' => $stats,
         ]);
     }
 
