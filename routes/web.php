@@ -1558,4 +1558,80 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('states/{country_id}', [PropertyController::class, 'states'])->name('property.states');
     Route::get('cities/{state_id}', [PropertyController::class, 'cities'])->name('property.cities');
     Route::get('neighborhoods/{city_id}', [PropertyController::class, 'neighborhoods'])->name('property.neighborhoods');
+
+// RECURSOS HUMANOS (CARTILLA DEL TRABAJO 2026 · LEY 2466 DE 2025)
+    Route::prefix('rrhh')->as('rrhh.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\HrModuleController::class, 'index'])->name('index');
+        Route::get('contratos', [\App\Http\Controllers\HrModuleController::class, 'contracts'])->name('contracts');
+        Route::post('contratos', [\App\Http\Controllers\HrModuleController::class, 'storeContract'])->name('contracts.store');
+        Route::post('contratos/{id}/estado', [\App\Http\Controllers\HrModuleController::class, 'updateContractStatus'])->name('contracts.status');
+        Route::delete('contratos/{id}', [\App\Http\Controllers\HrModuleController::class, 'destroyContract'])->name('contracts.destroy');
+        Route::get('contratos/{id}/imprimir', [\App\Http\Controllers\HrModuleController::class, 'printContract'])->name('contracts.print');
+
+        Route::get('nomina', [\App\Http\Controllers\HrModuleController::class, 'payrolls'])->name('payrolls');
+        Route::post('nomina', [\App\Http\Controllers\HrModuleController::class, 'storePayroll'])->name('payrolls.store');
+        Route::post('nomina/{id}/contabilizar', [\App\Http\Controllers\HrModuleController::class, 'postPayrollToAccounting'])->name('payrolls.post');
+        Route::get('nomina/{id}/imprimir', [\App\Http\Controllers\HrModuleController::class, 'printPayroll'])->name('payrolls.print');
+        Route::delete('nomina/{id}', [\App\Http\Controllers\HrModuleController::class, 'destroyPayroll'])->name('payrolls.destroy');
+
+        Route::get('licencias', [\App\Http\Controllers\HrModuleController::class, 'leaves'])->name('leaves');
+        Route::post('licencias', [\App\Http\Controllers\HrModuleController::class, 'storeLeave'])->name('leaves.store');
+        Route::post('licencias/{id}/estado', [\App\Http\Controllers\HrModuleController::class, 'updateLeaveStatus'])->name('leaves.status');
+        Route::delete('licencias/{id}', [\App\Http\Controllers\HrModuleController::class, 'destroyLeave'])->name('leaves.destroy');
+
+        Route::get('disciplinarios', [\App\Http\Controllers\HrModuleController::class, 'disciplinary'])->name('disciplinary');
+        Route::post('disciplinarios', [\App\Http\Controllers\HrModuleController::class, 'storeDisciplinary'])->name('disciplinary.store');
+        Route::post('disciplinarios/{id}', [\App\Http\Controllers\HrModuleController::class, 'updateDisciplinary'])->name('disciplinary.update');
+        Route::get('disciplinarios/{id}/imprimir', [\App\Http\Controllers\HrModuleController::class, 'printDisciplinary'])->name('disciplinary.print');
+
+        Route::get('reglamento', [\App\Http\Controllers\HrModuleController::class, 'regulations'])->name('regulations');
+        Route::post('reglamento', [\App\Http\Controllers\HrModuleController::class, 'storeRegulation'])->name('regulations.store');
+        Route::get('reglamento/{id}/imprimir', [\App\Http\Controllers\HrModuleController::class, 'printRegulation'])->name('regulations.print');
+
+        Route::get('simulador', [\App\Http\Controllers\HrModuleController::class, 'simulator'])->name('simulator');
+        Route::post('simulador/calcular', [\App\Http\Controllers\HrModuleController::class, 'simulateAjax'])->name('simulator.calc');
+    });
+
+// CONTABILIDAD (PUC COLOMBIA · NIIF PYMES · PARTIDA DOBLE)
+    Route::prefix('contabilidad')->as('contabilidad.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AccountingModuleController::class, 'index'])->name('index');
+        Route::post('sincronizar-tesoreria', [\App\Http\Controllers\AccountingModuleController::class, 'syncTreasury'])->name('sync_treasury');
+
+        Route::get('puc', [\App\Http\Controllers\AccountingModuleController::class, 'puc'])->name('puc');
+        Route::post('puc', [\App\Http\Controllers\AccountingModuleController::class, 'storeAccount'])->name('puc.store');
+        Route::post('puc/{id}/toggle', [\App\Http\Controllers\AccountingModuleController::class, 'toggleAccount'])->name('puc.toggle');
+
+        Route::get('asientos', [\App\Http\Controllers\AccountingModuleController::class, 'entries'])->name('entries');
+        Route::post('asientos', [\App\Http\Controllers\AccountingModuleController::class, 'storeEntry'])->name('entries.store');
+        Route::post('asientos/{id}/anular', [\App\Http\Controllers\AccountingModuleController::class, 'voidEntry'])->name('entries.void');
+        Route::get('asientos/{id}/imprimir', [\App\Http\Controllers\AccountingModuleController::class, 'printEntry'])->name('entries.print');
+
+        Route::get('documentos', [\App\Http\Controllers\AccountingModuleController::class, 'vouchers'])->name('vouchers');
+        Route::post('documentos', [\App\Http\Controllers\AccountingModuleController::class, 'storeVoucher'])->name('vouchers.store');
+        Route::post('documentos/{id}/pagar', [\App\Http\Controllers\AccountingModuleController::class, 'payVoucher'])->name('vouchers.pay');
+        Route::delete('documentos/{id}', [\App\Http\Controllers\AccountingModuleController::class, 'destroyVoucher'])->name('vouchers.destroy');
+
+        Route::get('reportes', [\App\Http\Controllers\AccountingModuleController::class, 'reports'])->name('reports');
+        Route::get('reportes/imprimir', [\App\Http\Controllers\AccountingModuleController::class, 'printReports'])->name('reports.print');
+    });
+
+// SISTEMAS, INFRAESTRUCTURA, AUDITORÍA Y PARÁMETROS TI
+    Route::prefix('sistemas')->as('sistemas.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\SystemModuleController::class, 'index'])->name('index');
+        Route::post('mantenimiento', [\App\Http\Controllers\SystemModuleController::class, 'maintenanceAction'])->name('maintenance');
+        Route::get('reporte-auditoria', [\App\Http\Controllers\SystemModuleController::class, 'printAuditReport'])->name('report.print');
+
+        Route::get('activos', [\App\Http\Controllers\SystemModuleController::class, 'assets'])->name('assets');
+        Route::post('activos', [\App\Http\Controllers\SystemModuleController::class, 'storeAsset'])->name('assets.store');
+        Route::delete('activos/{id}', [\App\Http\Controllers\SystemModuleController::class, 'destroyAsset'])->name('assets.destroy');
+
+        Route::get('tickets', [\App\Http\Controllers\SystemModuleController::class, 'tickets'])->name('tickets');
+        Route::post('tickets', [\App\Http\Controllers\SystemModuleController::class, 'storeTicket'])->name('tickets.store');
+        Route::post('tickets/{id}', [\App\Http\Controllers\SystemModuleController::class, 'updateTicket'])->name('tickets.update');
+
+        Route::get('auditoria', [\App\Http\Controllers\SystemModuleController::class, 'audit'])->name('audit');
+
+        Route::get('parametros', [\App\Http\Controllers\SystemModuleController::class, 'settings'])->name('settings');
+        Route::post('parametros', [\App\Http\Controllers\SystemModuleController::class, 'updateSettings'])->name('settings.update');
+    });
 });

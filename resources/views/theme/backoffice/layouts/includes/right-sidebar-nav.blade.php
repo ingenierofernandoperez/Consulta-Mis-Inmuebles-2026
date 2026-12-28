@@ -82,6 +82,20 @@
 
             <div class="cmi-rs-sec-lbl">Accesos por Área</div>
             <div class="cmi-rs-list">
+                <a href="{{ route('backoffice.contabilidad.index') }}" class="cmi-rs-link">
+                    <i class="material-icons" style="color:#15803d !important;">account_balance_wallet</i>
+                    <span>Contabilidad (PUC NIIF)</span>
+                </a>
+                <a href="{{ route('backoffice.rrhh.index') }}" class="cmi-rs-link">
+                    <i class="material-icons" style="color:#1d4ed8 !important;">badge</i>
+                    <span>Recursos Humanos 2026</span>
+                </a>
+                @if(auth()->check() && auth()->user()->has_role(config('app.administrador_role')))
+                    <a href="{{ route('backoffice.sistemas.index') }}" class="cmi-rs-link">
+                        <i class="material-icons" style="color:#7c3aed !important;">memory</i>
+                        <span>Sistemas y Auditoría TI</span>
+                    </a>
+                @endif
                 <a href="{{ route('backoffice.property.index') }}" class="cmi-rs-link">
                     <i class="material-icons" style="color:#15803d !important;">location_city</i>
                     <span>Portafolio de Inmuebles</span>
