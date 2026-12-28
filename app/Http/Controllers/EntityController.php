@@ -546,32 +546,68 @@ class EntityController extends Controller
 
     public function states($country_id)
     {
-        return State::where('country_code', $country_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        $raw = trim((string) $country_id);
+        if ($raw === '') {
+            return response()->json([]);
+        }
+        $country = is_numeric($raw) ? Country::find($raw) : null;
+        $code = $country ? $country->country_code : $raw;
+
+        return State::where('country_code', $code)
             ->orderBy('state_name', 'ASC')
             ->get();
     }
 
     public function cities($state_id)
     {
-        return City::where('state_code', $state_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        $raw = trim((string) $state_id);
+        if ($raw === '') {
+            return response()->json([]);
+        }
+
+        $cities = City::where('state_code', $raw)
             ->orderBy('city_name', 'ASC')
             ->get();
+
+        if ($cities->isEmpty() && ctype_digit($raw) && strlen($raw) === 1) {
+            $cities = City::where('state_code', str_pad($raw, 2, '0', STR_PAD_LEFT))
+                ->orderBy('city_name', 'ASC')
+                ->get();
+        }
+
+        if ($cities->isEmpty() && ctype_digit($raw)) {
+            $state = State::find($raw);
+            if ($state && !empty($state->state_code)) {
+                $cities = City::where('state_code', $state->state_code)
+                    ->orderBy('city_name', 'ASC')
+                    ->get();
+            }
+        }
+
+        return $cities;
     }
 
     public function neighborhoods($city_id)
     {
-        return Neighborhood::where('city_code', $city_id)
-            ->where(function ($q) {
-                $q->where('active', 'Si')->orWhereNull('active');
-            })
+        $raw = trim((string) $city_id);
+        if ($raw === '') {
+            return response()->json([]);
+        }
+
+        $neighborhoods = Neighborhood::where('city_code', $raw)
             ->orderBy('neighborhood_name', 'ASC')
             ->get();
+
+        if ($neighborhoods->isEmpty() && ctype_digit($raw)) {
+            $city = City::find($raw);
+            if ($city && !empty($city->city_code)) {
+                $neighborhoods = Neighborhood::where('city_code', $city->city_code)
+                    ->orderBy('neighborhood_name', 'ASC')
+                    ->get();
+            }
+        }
+
+        return $neighborhoods;
     }
 
     // =========================================================================

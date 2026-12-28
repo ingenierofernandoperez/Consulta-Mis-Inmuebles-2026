@@ -477,16 +477,25 @@ class IndexController extends Controller
      */
     private function cachedPublicLookups(): array
     {
-        return Cache::remember('cmi_public_lookups_v1', 300, function () {
+        return Cache::remember('cmi_public_lookups_v2', 300, function () {
+            $colStates = State::where('country_code', 'COL')
+                ->where(function ($q) {
+                    $q->where('active', 'Si')->orWhereNull('active');
+                })
+                ->orderBy('state_name', 'ASC')
+                ->get();
+            if ($colStates->isEmpty()) {
+                $colStates = State::where('active', 'Si')
+                    ->orderBy('state_name', 'ASC')
+                    ->get();
+            }
             return [
                 'cmi' => Agency::where('active', 'Si')->orWhere('id', '=', 1)->first(),
                 'banners' => Banner::where('active', 'Si')->get(),
                 'categories' => Category::where('active', 'Si')->orderBy('name', 'ASC')->get(),
                 'status' => Status::where('active', 'Si')->orderBy('name', 'ASC')->get(),
                 'stratums' => Stratum::where('active', 'Si')->orderBy('id', 'ASC')->get(),
-                'states' => State::whereIn('state_code', function ($query) {
-                    $query->select('state_code')->from('properties')->where('active', 'Si');
-                })->orderBy('state_name', 'ASC')->get(),
+                'states' => $colStates,
                 'cities' => City::whereIn('city_code', function ($query) {
                         $query->select('city_code')->from('properties')->where('active', 'Si');
                     })
@@ -561,11 +570,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -850,11 +863,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -932,11 +949,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1030,11 +1051,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1182,11 +1207,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1336,11 +1365,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1489,11 +1522,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1638,12 +1675,7 @@ class IndexController extends Controller
 
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::where('active', 'Si')
-            ->whereIn('city_code', function ($query) {
-                $query->select('city_code')->from('properties')->where('active', 'Si');
-            })
-            ->orderBy('city_name', 'ASC')
-            ->get();
+        $cities = collect();
         $categories = Category::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $status = Status::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $conditions = Condition::where('active', 'Si')->orderBy('name', 'ASC')->get();
@@ -1733,11 +1765,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1849,11 +1885,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1926,11 +1966,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -1991,11 +2035,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2083,11 +2131,15 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
 
         return view('theme.frontoffice.pages.encuestas.index', [
             'surveys' => $surveys,
@@ -2167,11 +2219,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2245,11 +2301,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2309,11 +2369,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2373,11 +2437,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2478,11 +2546,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2557,11 +2629,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -2633,11 +2709,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -3026,11 +3106,15 @@ class IndexController extends Controller
         $states = State::where('active', 'Si')
         ->orderBy('state_name', 'ASC')
         ->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
         $neighborhoods = Neighborhood::where('active', 'Si')
         ->orderBy('neighborhood_name', 'ASC')
         ->get();
@@ -3201,11 +3285,15 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
 
         return view('theme.frontoffice.pages.atencion-al-cliente.index', compact('cmi', 'categories', 'status', 'conditions', 'stratums', 'zones', 'countries', 'states', 'cities'));
     }
@@ -3399,11 +3487,15 @@ class IndexController extends Controller
         $zones = Zone::where('active', 'Si')->orderBy('name', 'ASC')->get();
         $countries = Country::where('active', 'Si')->orderBy('country_name', 'ASC')->get();
         $states = State::where('active', 'Si')->orderBy('state_name', 'ASC')->get();
-        $cities = City::whereIn('city_code', function($query) {
-            $query->select('city_code')->from('properties')->where('active', 'Si');
-        })
-        ->orderBy('city_name', 'ASC')
-        ->get();
+        $selectedStateCode = trim((string) request('state_id'));
+        $selectedCityCode = trim((string) request('city_id'));
+        if ($selectedStateCode !== '') {
+            $cities = City::where('state_code', $selectedStateCode)->orderBy('city_name', 'ASC')->get();
+        } elseif ($selectedCityCode !== '') {
+            $cities = City::where('city_code', $selectedCityCode)->orderBy('city_name', 'ASC')->get();
+        } else {
+            $cities = collect();
+        }
 
         $survey = Survey::where('slug', $slug)->where('active', 'Si')->firstOrFail();
         $questions = $survey->questions()->orderBy('order', 'asc')->get();

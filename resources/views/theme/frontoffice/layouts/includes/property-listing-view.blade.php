@@ -231,7 +231,9 @@
 
                             <div class="cmi-side-field cmi-select-wrap">
                                 <label for="side_state_id">Departamento</label>
-                                <select id="side_state_id" name="state_id" class="cmi-side-select cmi-native-select">
+                                <select id="side_state_id" name="state_id" class="cmi-side-select cmi-native-select"
+                                    data-placeholder="Todos los departamentos"
+                                    data-selected="{{ $selectedStateId }}">
                                     <option value="">Todos los departamentos</option>
                                     @foreach ($states ?? [] as $state)
                                         <option value="{{ $state->state_code }}" {{ (string) $selectedStateId === (string) $state->state_code ? 'selected' : '' }}>
@@ -243,13 +245,22 @@
 
                             <div class="cmi-side-field cmi-select-wrap">
                                 <label for="side_city_id">Ciudad</label>
-                                <select id="side_city_id" name="city_id" class="cmi-side-select cmi-native-select">
-                                    <option value="">Todas las ciudades</option>
-                                    @foreach ($cities ?? [] as $city)
-                                        <option value="{{ $city->city_code }}" {{ (string) $selectedCityId === (string) $city->city_code ? 'selected' : '' }}>
-                                            {{ $city->city_name }}
-                                        </option>
-                                    @endforeach
+                                <select id="side_city_id" name="city_id" class="cmi-side-select cmi-native-select"
+                                    data-placeholder-empty="Selecciona un departamento..."
+                                    data-placeholder-loaded="Todas las ciudades"
+                                    data-selected="{{ $selectedCityId }}">
+                                    @if(!empty($selectedStateId))
+                                        <option value="">Todas las ciudades</option>
+                                        @foreach ($cities ?? [] as $city)
+                                            @if((string) ($city->state_code ?? '') === (string) $selectedStateId)
+                                                <option value="{{ $city->city_code }}" {{ (string) $selectedCityId === (string) $city->city_code ? 'selected' : '' }}>
+                                                    {{ $city->city_name }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                    @else
+                                        <option value="">Selecciona un departamento...</option>
+                                    @endif
                                 </select>
                             </div>
 

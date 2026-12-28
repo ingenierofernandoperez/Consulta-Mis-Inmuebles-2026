@@ -349,8 +349,8 @@
 
         .cmi-search-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 1.35fr) auto;
-            gap: 12px;
+            grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.78fr) minmax(0, 1.2fr) auto;
+            gap: 10px;
             align-items: end;
         }
         .cmi-search-grid > *,
@@ -360,7 +360,7 @@
             max-width: 100%;
         }
 
-        @media (max-width: 1199px) {
+        @media (max-width: 1279px) {
             .cmi-search-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
@@ -1623,12 +1623,21 @@
                             </div>
 
                             <div class="cmi-field cmi-select-wrap">
-                                <label for="home_city_id">Ciudad</label>
-                                <select id="home_city_id" name="city_id" class="cmi-select cmi-native-select">
-                                    <option value="">Todas las ciudades</option>
-                                    @foreach ($cities ?? [] as $city)
-                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
+                                <label for="home_state_id">Departamento</label>
+                                <select id="home_state_id" name="state_id" class="cmi-select cmi-native-select" data-placeholder="Todos los departamentos">
+                                    <option value="">Todos los departamentos</option>
+                                    @foreach ($states ?? [] as $state)
+                                        <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
                                     @endforeach
+                                </select>
+                            </div>
+
+                            <div class="cmi-field cmi-select-wrap">
+                                <label for="home_city_id">Ciudad</label>
+                                <select id="home_city_id" name="city_id" class="cmi-select cmi-native-select"
+                                    data-placeholder-empty="Selecciona un departamento..."
+                                    data-placeholder-loaded="Todas las ciudades">
+                                    <option value="">Selecciona un departamento...</option>
                                 </select>
                             </div>
 

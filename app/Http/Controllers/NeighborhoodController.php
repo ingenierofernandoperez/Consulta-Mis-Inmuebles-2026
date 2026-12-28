@@ -82,8 +82,8 @@ class NeighborhoodController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => collect(),
         ]);
     }
 
@@ -134,8 +134,10 @@ class NeighborhoodController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => !empty($neighborhood->state_code)
+                ? City::where('state_code', $neighborhood->state_code)->orderBy('city_name', 'ASC')->get()
+                : collect(),
         ]);
     }
 

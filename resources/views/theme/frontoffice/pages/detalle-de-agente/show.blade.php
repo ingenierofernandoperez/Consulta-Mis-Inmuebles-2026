@@ -619,7 +619,7 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="country_id" name="country_id" class="form-control">
+                                    <select id="country_id" name="country_id" class="form-control" data-placeholder="País">
                                         <option value="">País</option>
                                         @foreach ($countries ?? [] as $country)
                                             <option value="{{ $country->country_code }}">{{ $country->country_name }}</option>
@@ -627,7 +627,7 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="state_id" name="state_id" class="form-control">
+                                    <select id="state_id" name="state_id" class="form-control" data-placeholder="Departamento">
                                         <option value="">Departamento</option>
                                         @foreach ($states ?? [] as $state)
                                             <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
@@ -635,11 +635,10 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="city_id" name="city_id" class="form-control">
-                                        <option value="">Ciudad</option>
-                                        @foreach ($cities ?? [] as $city)
-                                            <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                        @endforeach
+                                    <select id="city_id" name="city_id" class="form-control"
+                                        data-placeholder-empty="Selecciona un departamento..."
+                                        data-placeholder-loaded="Todas las ciudades">
+                                        <option value="">Selecciona un departamento...</option>
                                     </select>
                                 </div>
                                 <button type="submit" class="btn cmi-submit-btn">

@@ -4,7 +4,7 @@
             <div class="row">
                 <div class="col-md-3 col-md-offset-9 col-sm-4 col-sm-offset-8">
                     <div class="search-box map">
-                        <form role="form" id="form-map" class="form-map form-search">
+                        <form role="form" id="form-map" class="form-map form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
                             <h2><strong class="green-text" style="font-size: 20px;">Consultar Inmueble</strong></h2>
                             <div class="form-group">
                                 <input type="text" class="form-control" id="code" name="code" placeholder="Código">
@@ -42,11 +42,10 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <select name="city_id">
-                                    <option value="">Ciudad</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                    @endforeach
+                                <select name="city_id"
+                                    data-placeholder-empty="Selecciona un departamento..."
+                                    data-placeholder-loaded="Todas las ciudades">
+                                    <option value="">Selecciona un departamento...</option>
                                 </select>
                             </div>
                             <div class="form-group">

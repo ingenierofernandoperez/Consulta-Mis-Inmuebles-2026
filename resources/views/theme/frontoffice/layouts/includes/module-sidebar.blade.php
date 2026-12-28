@@ -31,17 +31,24 @@
                         @endforeach
                     </select>
                 </div>
-                @if(isset($cities) && count($cities) > 0)
-                    <div class="form-group cmi-select-wrap">
-                        <label for="side_city_id">Ciudad</label>
-                        <select id="side_city_id" name="city_id" class="form-control cmi-native-select">
-                            <option value="">Todas las ciudades</option>
-                            @foreach ($cities as $city)
-                                <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
+                <div class="form-group cmi-select-wrap">
+                    <label for="side_state_id">Departamento</label>
+                    <select id="side_state_id" name="state_id" class="form-control cmi-native-select"
+                        data-placeholder="Todos los departamentos">
+                        <option value="">Todos los departamentos</option>
+                        @foreach ($states ?? [] as $state)
+                            <option value="{{ $state->state_code }}">{{ $state->state_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group cmi-select-wrap">
+                    <label for="side_city_id">Ciudad</label>
+                    <select id="side_city_id" name="city_id" class="form-control cmi-native-select"
+                        data-placeholder-empty="Selecciona un departamento..."
+                        data-placeholder-loaded="Todas las ciudades">
+                        <option value="">Selecciona un departamento...</option>
+                    </select>
+                </div>
                 @if(isset($stratums) && count($stratums) > 0)
                     <div class="form-group cmi-select-wrap">
                         <label for="side_stratum_id">Estrato</label>

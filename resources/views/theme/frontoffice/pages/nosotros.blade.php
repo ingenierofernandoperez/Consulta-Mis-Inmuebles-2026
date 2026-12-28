@@ -597,7 +597,7 @@
                     <section id="sidebar">
                         <aside id="edit-search">
                             <header><h3 class="green-text">Consulta de Inmuebles</h3></header>
-                            <form role="form" id="form-sidebar" class="form-search" action="properties-listing.html">
+                            <form role="form" id="form-sidebar" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
                                 <div class="form-group">
                                     <select id="category_id" name="category_id">
                                         <option value="">Categoría</option>
@@ -655,11 +655,10 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <select id="city_id" name="city_id">
-                                        <option value="">Ciudad</option>
-                                        @foreach ($cities as $city)
-                                            <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                        @endforeach
+                                    <select id="city_id" name="city_id"
+                                        data-placeholder-empty="Selecciona un departamento..."
+                                        data-placeholder-loaded="Todas las ciudades">
+                                        <option value="">Selecciona un departamento...</option>
                                     </select>
                                 </div>
                                 {{--

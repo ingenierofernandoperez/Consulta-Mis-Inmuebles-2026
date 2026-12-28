@@ -71,16 +71,20 @@
                                         <select id="country_id" name="country_id" class="select2 browser-default" required>
                                             <option value="" disabled>Seleccione País</option>
                                             @foreach ($countries as $country)
-                                                <option value="{{ $country->id }}"
-                                                    {{ old('country_id', $banner->country_id) == $country->id ? 'selected' : '' }}>
+                                                <option value="{{ $country->country_code }}"
+                                                    {{ (string) old('country_id', $banner->country_id) === (string) $country->country_code || (isset($country->id) && (string) old('country_id', $banner->country_id) === (string) $country->id) ? 'selected' : '' }}>
                                                     {{ $country->country_name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="input-field col s12 m4">
                                         <select id="state_id" name="state_id" class="select2 browser-default" required>
-                                            <option value="{{ $banner->state_id }}">
-                                                {{ $banner->state->state_name ?? 'Seleccione Estado' }}</option>
+                                            <option value="">Seleccione Departamento</option>
+                                            @foreach ($states as $state)
+                                                <option value="{{ $state->state_code }}"
+                                                    {{ (string) old('state_id', $banner->state_id) === (string) $state->state_code || (string) old('state_id', $banner->state_id) === (string) $state->id ? 'selected' : '' }}>
+                                                    {{ $state->state_name }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                 </div>
@@ -88,8 +92,12 @@
                                 <div class="row">
                                     <div class="input-field col s12 m4">
                                         <select id="city_id" name="city_id" class="select2 browser-default" required>
-                                            <option value="{{ $banner->city_id }}">
-                                                {{ $banner->city->city_name ?? 'Seleccione Ciudad' }}</option>
+                                            <option value="">Seleccione Ciudad</option>
+                                            @foreach ($cities as $city)
+                                                <option value="{{ $city->city_code }}"
+                                                    {{ (string) old('city_id', $banner->city_id) === (string) $city->city_code || (string) old('city_id', $banner->city_id) === (string) $city->id ? 'selected' : '' }}>
+                                                    {{ $city->city_name }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div class="input-field col s12 m8">

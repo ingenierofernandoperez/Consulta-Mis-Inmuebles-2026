@@ -1,15 +1,47 @@
-$(function() {
-    $('#country_code').on('change', onSelectCountryChange);
-});
+(function ($) {
+    'use strict';
 
-function onSelectCountryChange(){
-    var country_code = $(this).val();
-    $.get('/states/'+country_code, function(data){
-        var html_select = '';
-        //console.log(data);
-        for (var i=0; i<data.length; ++i)
-            html_select += '<option value="'+data[i].state_code+'">'+data[i].state_name+'</option>';
-        $('#state_code').html(html_select);
-        $('select').formSelect();
+    function refreshGeoSelect($el) {
+        if (!$el || !$el.length) return;
+        try {
+            if ($el.hasClass('select2-hidden-accessible') || $el.data('select2')) {
+                $el.trigger('change.select2');
+            } else if ($.fn && typeof $.fn.formSelect === 'function' && !$el.hasClass('browser-default')) {
+                $el.formSelect();
+            }
+        } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    $(function () {
+        $(document).on('change', '#country_code', function () {
+            var code = $.trim($(this).val() || '');
+            var $state = $('#state_code');
+            var $city = $('#city_code');
+            if ($city.length) {
+                $city.html('<option value="">Selecciona un departamento primero</option>').val('');
+                refreshGeoSelect($city);
+            }
+            if (!$state.length) return;
+            if (!code) {
+                $state.html('<option value="">Selecciona un país primero</option>').val('');
+                refreshGeoSelect($state);
+                return;
+            }
+            $state.html('<option value="">Cargando departamentos...</option>').val('');
+            refreshGeoSelect($state);
+            $.get('/public-states/' + encodeURIComponent(code)).done(function (data) {
+                var html = '<option value="">Selecciona departamento...</option>';
+                (Array.isArray(data) ? data : []).forEach(function (item) {
+                    html += '<option value="' + escapeHtml(item.state_code) + '">' + escapeHtml(item.state_name) + '</option>';
+                });
+                $state.html(html).val('');
+                refreshGeoSelect($state);
+            });
+        });
     });
-}
+})(jQuery);

@@ -65,13 +65,13 @@ class BannerController extends Controller
         $this->authorize('create', User::class);
         return view('theme.backoffice.pages.banner.create', [
             'countries' => DB::table('countries')
-            ->select('country_name', 'country_code', 'flag')
+            ->select('id', 'country_name', 'country_code', 'flag')
             ->where('country_code', '=', 'COL')
             ->orWhere('active', '=', 'Si')
-            ->limit(1)
+            ->orderBy('country_name', 'ASC')
             ->get(),
-            'states' => State::where('active', '=', 'Si')->get(),
-            'cities' => City::where('active', '=', 'Si')->get(),
+            'states' => State::where('active', '=', 'Si')->orderBy('state_name', 'ASC')->get(),
+            'cities' => collect(),
             'type_banners' => TypeBanner::where('active', '=', 'Si')->get(),
         ]);
     }
@@ -155,13 +155,15 @@ class BannerController extends Controller
             'banner' => $banner,
             'ceos' => User::where('active', '=', 'Si')->get(),
             'countries' => DB::table('countries')
-            ->select('country_name', 'country_code', 'flag')
+            ->select('id', 'country_name', 'country_code', 'flag')
             ->where('country_code', '=', 'COL')
             ->orWhere('active', '=', 'Si')
-            ->limit(1)
+            ->orderBy('country_name', 'ASC')
             ->get(),
-            'states' => State::where('active', '=', 'Si')->get(),
-            'cities' => City::where('active', '=', 'Si')->get(),
+            'states' => State::where('active', '=', 'Si')->orderBy('state_name', 'ASC')->get(),
+            'cities' => !empty($banner->state_id)
+                ? City::where('state_code', $banner->state_id)->orderBy('city_name', 'ASC')->get()
+                : collect(),
             'type_banners' => TypeBanner::where('active', '=', 'Si')->get(),
             'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
             'contacts' => User::where('active', '=', 'Si')->get(),

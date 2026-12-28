@@ -1,15 +1,42 @@
-$(function() {
-    $('#state_code').on('change', onSelectStateChange);
-});
+(function ($) {
+    'use strict';
 
-function onSelectStateChange(){
-    var state_code = $(this).val();
-    $.get('/cities_inspection/'+state_code, function(data){
-        var html_select = '';
-        //console.log(data);
-        for (var i=0; i<data.length; ++i)
-            html_select += '<option value="'+data[i].city_code+'">'+data[i].city_name+'</option>';
-        $('#city_code').html(html_select);
-        $('select').formSelect();
+    function refreshGeoSelect($el) {
+        if (!$el || !$el.length) return;
+        try {
+            if ($el.hasClass('select2-hidden-accessible') || $el.data('select2')) {
+                $el.trigger('change.select2');
+            } else if ($.fn && typeof $.fn.formSelect === 'function' && !$el.hasClass('browser-default')) {
+                $el.formSelect();
+            }
+        } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    $(function () {
+        $(document).on('change', '#state_code', function () {
+            var code = $.trim($(this).val() || '');
+            var $city = $('#city_code');
+            if (!$city.length) return;
+            if (!code) {
+                $city.html('<option value="">Selecciona un departamento primero</option>').val('');
+                refreshGeoSelect($city);
+                return;
+            }
+            $city.html('<option value="">Cargando ciudades...</option>').val('');
+            refreshGeoSelect($city);
+            $.get('/public-cities/' + encodeURIComponent(code)).done(function (data) {
+                var html = '<option value="">Selecciona ciudad...</option>';
+                (Array.isArray(data) ? data : []).forEach(function (item) {
+                    html += '<option value="' + escapeHtml(item.city_code) + '">' + escapeHtml(item.city_name) + '</option>';
+                });
+                $city.html(html).val('');
+                refreshGeoSelect($city);
+            });
+        });
     });
-}
+})(jQuery);

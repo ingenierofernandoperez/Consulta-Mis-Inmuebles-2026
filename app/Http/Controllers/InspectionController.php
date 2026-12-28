@@ -79,8 +79,8 @@ class InspectionController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => collect(),
             'inspections' => Inspection::all(),
         ]);
     }
@@ -132,8 +132,10 @@ class InspectionController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => !empty($inspection->state_code)
+                ? City::where('state_code', $inspection->state_code)->orderBy('city_name', 'ASC')->get()
+                : collect(),
         ]);
     }
 

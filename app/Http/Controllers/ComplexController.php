@@ -85,8 +85,8 @@ class ComplexController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => collect(),
             'neighborhoods' => Neighborhood::select('neighborhood_name','neighborhood_code','id')->orderBy('neighborhood_name', 'ASC')->get(),
             'type_complexes' => TypeComplex::select('name', 'id')->orderBy('name', 'ASC')->get(),
         ]);
@@ -141,8 +141,10 @@ class ComplexController extends Controller
             ->where('country_code', '=', 'COL')
             ->limit(1)
             ->get(),
-            'states' => State::all(),
-            'cities' => City::all(),
+            'states' => State::orderBy('state_name', 'ASC')->get(),
+            'cities' => !empty($complex->state_code)
+                ? City::where('state_code', $complex->state_code)->orderBy('city_name', 'ASC')->get()
+                : collect(),
             'neighborhoods' => Neighborhood::select('neighborhood_name','neighborhood_code','id')->orderBy('neighborhood_name', 'ASC')->get(),
             'type_complexes' => TypeComplex::select('name', 'id')->orderBy('name', 'ASC')->get(),
         ]);

@@ -101,4 +101,280 @@
     @if(auth()->check() && session()->get('show_login_notifications_modal', false))
         @include('theme.backoffice.layouts.includes.notifications-modal')
     @endif
+    <script type="text/javascript">
+        (function () {
+            var statesCache = {};
+            var citiesCache = {};
+            var reqCounter = 0;
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function refreshSelectUI(el) {
+                if (!el) return;
+                try {
+                    if (window.jQuery && jQuery.fn && typeof jQuery.fn.selectpicker === 'function') {
+                        var $el = jQuery(el);
+                        if ($el.data('selectpicker') || $el.next('.bootstrap-select').length) {
+                            $el.selectpicker('refresh');
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function fetchJsonCached(cache, url, onSuccess, onError) {
+                if (Object.prototype.hasOwnProperty.call(cache, url)) {
+                    onSuccess(cache[url]);
+                    return;
+                }
+                if (window.jQuery && typeof jQuery.getJSON === 'function') {
+                    jQuery.getJSON(url)
+                        .done(function (data) {
+                            var list = Array.isArray(data) ? data : [];
+                            cache[url] = list;
+                            onSuccess(list);
+                        })
+                        .fail(function () {
+                            if (typeof onError === 'function') onError();
+                        });
+                } else if (typeof window.fetch === 'function') {
+                    window.fetch(url, { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.ok ? r.json() : []; })
+                        .then(function (data) {
+                            var list = Array.isArray(data) ? data : [];
+                            cache[url] = list;
+                            onSuccess(list);
+                        })
+                        .catch(function () {
+                            if (typeof onError === 'function') onError();
+                        });
+                }
+            }
+
+            function getPlaceholderText(selectEl, fallback) {
+                if (!selectEl) return fallback;
+                var explicit = selectEl.getAttribute('data-placeholder');
+                if (explicit) return explicit;
+                if (selectEl.options && selectEl.options.length > 0 && selectEl.options[0].value === '') {
+                    return selectEl.options[0].text || fallback;
+                }
+                return fallback;
+            }
+
+            function resetCitySelect(cityEl, message) {
+                if (!cityEl) return;
+                var label = message || cityEl.getAttribute('data-placeholder-empty') || 'Selecciona un departamento...';
+                cityEl.innerHTML = '<option value="">' + escapeHtml(label) + '</option>';
+                cityEl.value = '';
+                refreshSelectUI(cityEl);
+            }
+
+            function loadCitiesForSelect(cityEl, stateCode, preselectCity) {
+                if (!cityEl) return;
+                var cleanState = String(stateCode || '').trim();
+                var myReq = ++reqCounter;
+                cityEl._cmiCityReq = myReq;
+
+                if (!cleanState) {
+                    resetCitySelect(cityEl);
+                    return;
+                }
+
+                cityEl.innerHTML = '<option value="">Cargando ciudades...</option>';
+                cityEl.value = '';
+                refreshSelectUI(cityEl);
+
+                var url = '{{ url("public-cities") }}/' + encodeURIComponent(cleanState);
+                fetchJsonCached(
+                    citiesCache,
+                    url,
+                    function (rows) {
+                        if (cityEl._cmiCityReq !== myReq) return;
+                        var activePlaceholder = cityEl.getAttribute('data-placeholder-loaded') || 'Todas las ciudades';
+                        var html = '';
+                        if (rows.length > 0) {
+                            html = '<option value="">' + escapeHtml(activePlaceholder) + '</option>';
+                            for (var i = 0; i < rows.length; i++) {
+                                html += '<option value="' + escapeHtml(rows[i].city_code) + '">' + escapeHtml(rows[i].city_name) + '</option>';
+                            }
+                        } else {
+                            html = '<option value="">Sin ciudades registradas</option>';
+                        }
+                        cityEl.innerHTML = html;
+                        if (preselectCity) {
+                            cityEl.value = String(preselectCity);
+                            if (cityEl.value !== String(preselectCity)) {
+                                cityEl.value = '';
+                            }
+                        } else {
+                            cityEl.value = '';
+                        }
+                        refreshSelectUI(cityEl);
+                    },
+                    function () {
+                        if (cityEl._cmiCityReq !== myReq) return;
+                        resetCitySelect(cityEl, 'No se pudieron cargar las ciudades');
+                    }
+                );
+            }
+
+            function loadStatesForSelect(stateEl, cityEl, countryCode, preselectState, preselectCity, fallbackHtml) {
+                if (!stateEl) return;
+                var cleanCountry = String(countryCode || '').trim();
+                var statePlaceholder = stateEl._cmiStatePlaceholder || getPlaceholderText(stateEl, 'Departamento');
+                var myReq = ++reqCounter;
+                stateEl._cmiStateReq = myReq;
+
+                if (!cleanCountry) {
+                    if (fallbackHtml) {
+                        stateEl.innerHTML = fallbackHtml;
+                        stateEl.value = '';
+                        refreshSelectUI(stateEl);
+                        if (cityEl) resetCitySelect(cityEl);
+                        return;
+                    }
+                    cleanCountry = 'COL';
+                }
+
+                stateEl.innerHTML = '<option value="">Cargando departamentos...</option>';
+                stateEl.value = '';
+                refreshSelectUI(stateEl);
+                if (cityEl) resetCitySelect(cityEl);
+
+                var url = '{{ url("public-states") }}/' + encodeURIComponent(cleanCountry);
+                fetchJsonCached(
+                    statesCache,
+                    url,
+                    function (rows) {
+                        if (stateEl._cmiStateReq !== myReq) return;
+                        var html = '<option value="">' + escapeHtml(statePlaceholder) + '</option>';
+                        if (rows.length > 0) {
+                            for (var i = 0; i < rows.length; i++) {
+                                html += '<option value="' + escapeHtml(rows[i].state_code) + '">' + escapeHtml(rows[i].state_name) + '</option>';
+                            }
+                        } else {
+                            html = '<option value="">Sin departamentos registrados</option>';
+                        }
+                        stateEl.innerHTML = html;
+                        if (preselectState) {
+                            stateEl.value = String(preselectState);
+                        } else {
+                            stateEl.value = '';
+                        }
+                        refreshSelectUI(stateEl);
+
+                        if (cityEl) {
+                            if (stateEl.value) {
+                                loadCitiesForSelect(cityEl, stateEl.value, preselectCity || '');
+                            } else {
+                                resetCitySelect(cityEl);
+                            }
+                        }
+                    },
+                    function () {
+                        if (stateEl._cmiStateReq !== myReq) return;
+                        stateEl.innerHTML = '<option value="">' + escapeHtml(statePlaceholder) + '</option>';
+                        stateEl.value = '';
+                        refreshSelectUI(stateEl);
+                        if (cityEl) resetCitySelect(cityEl);
+                    }
+                );
+            }
+
+            function bindGeoScope(scopeEl) {
+                if (!scopeEl || scopeEl.getAttribute('data-cmi-geo-manual') === '1') return;
+
+                var countryEl = scopeEl.querySelector('select[name="country_id"], select[name="country_code"]');
+                var stateEl = scopeEl.querySelector('select[name="state_id"], select[name="state_code"]');
+                var cityEl = scopeEl.querySelector('select[name="city_id"], select[name="city_code"]');
+
+                if (!stateEl || (!cityEl && !countryEl)) return;
+
+                if (!scopeEl._cmiGeoBound) {
+                    scopeEl._cmiGeoBound = true;
+                    stateEl._cmiStatePlaceholder = getPlaceholderText(stateEl, 'Departamento');
+                    var initialStatesHtml = stateEl.options.length > 1 ? stateEl.innerHTML : null;
+
+                    var onCountryChange = function () {
+                        var cVal = String(countryEl.value || '').trim();
+                        loadStatesForSelect(stateEl, cityEl, cVal, '', '', initialStatesHtml);
+                    };
+
+                    var onStateChange = function () {
+                        var sVal = String(stateEl.value || '').trim();
+                        loadCitiesForSelect(cityEl, sVal, '');
+                    };
+
+                    if (countryEl) {
+                        if (window.jQuery) {
+                            jQuery(countryEl).on('change.cmigeo', onCountryChange);
+                        } else {
+                            countryEl.addEventListener('change', onCountryChange);
+                        }
+                    }
+
+                    if (cityEl) {
+                        if (window.jQuery) {
+                            jQuery(stateEl).on('change.cmigeo', onStateChange);
+                        } else {
+                            stateEl.addEventListener('change', onStateChange);
+                        }
+                    }
+
+                    scopeEl._cmiInitialStatesHtml = initialStatesHtml;
+                }
+
+                // Sincronizar estado inicial (carga normal o BFcache del navegador)
+                var preCountry = countryEl ? String(countryEl.value || countryEl.getAttribute('data-selected') || '').trim() : '';
+                var preState = String(stateEl.value || stateEl.getAttribute('data-selected') || '').trim();
+                var preCity = cityEl ? String(cityEl.getAttribute('data-selected') || '').trim() : '';
+
+                if (stateEl.options.length <= 1) {
+                    loadStatesForSelect(stateEl, cityEl, preCountry || 'COL', preState, preCity, null);
+                } else if (cityEl) {
+                    if (preState) {
+                        if (stateEl.value !== preState) {
+                            stateEl.value = preState;
+                            refreshSelectUI(stateEl);
+                        }
+                        loadCitiesForSelect(cityEl, preState, preCity);
+                    } else {
+                        resetCitySelect(cityEl);
+                    }
+                }
+            }
+
+            function initAllCmiGeoCascades() {
+                var forms = document.querySelectorAll('form, [data-cmi-geo-scope]');
+                for (var i = 0; i < forms.length; i++) {
+                    bindGeoScope(forms[i]);
+                }
+            }
+
+            if (window.jQuery) {
+                jQuery(function () {
+                    initAllCmiGeoCascades();
+                    setTimeout(function () {
+                        var selects = document.querySelectorAll('select[name="country_id"], select[name="country_code"], select[name="state_id"], select[name="state_code"], select[name="city_id"], select[name="city_code"]');
+                        for (var i = 0; i < selects.length; i++) {
+                            refreshSelectUI(selects[i]);
+                        }
+                    }, 180);
+                });
+            } else {
+                document.addEventListener('DOMContentLoaded', initAllCmiGeoCascades);
+            }
+
+            window.addEventListener('pageshow', function (evt) {
+                if (evt && evt.persisted) {
+                    initAllCmiGeoCascades();
+                }
+            });
+        })();
+    </script>
     @yield('foot')

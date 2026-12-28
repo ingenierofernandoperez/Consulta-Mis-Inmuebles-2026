@@ -85,7 +85,7 @@
             <section id="sidebar">
                 <aside id="edit-search">
                     <header><h3 class="green-text">Consultar Enseres</h3></header>
-                        <form role="form" id="form-sidebar" class="form-search" action="">
+                        <form role="form" id="form-sidebar" class="form-search" action="{{ route('frontoffice.consulta-de-inmuebles.search') }}" method="GET">
                             <div class="form-group">
                                 <input type="text" class="form-control" id="code" name="code" placeholder="Código">
                             </div>
@@ -122,11 +122,10 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <select name="city_id">
-                                    <option value="">Ciudad</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->city_code }}">{{ $city->city_name }}</option>
-                                    @endforeach
+                                <select name="city_id"
+                                    data-placeholder-empty="Selecciona un departamento..."
+                                    data-placeholder-loaded="Todas las ciudades">
+                                    <option value="">Selecciona un departamento...</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -135,7 +134,7 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <button type="submit" class="btn btn-default" disabled>Consultar Inmueble</button>
+                                <button type="submit" class="btn btn-default">Consultar Inmueble</button>
                             </div>
                         </form>
                 </aside>
