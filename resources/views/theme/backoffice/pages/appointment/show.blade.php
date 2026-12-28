@@ -59,8 +59,24 @@
                         @endif
                     </div>
                     <div>
-                        <small style="color:#64748b;font-weight:700;display:block;">ASESOR RESPONSABLE</small>
-                        <strong style="font-size:14.5px;color:#0f172a;">{{ optional($appointment->agent)->fullname ?: optional($appointment->agent)->name ?: 'Sin asignar' }}</strong>
+                        <small style="color:#64748b;font-weight:700;display:block;">AGENTE(S) ASOCIADOS AL INMUEBLE / CITA</small>
+                        @php $__agCol = $resolvedAgents ?? $appointment->resolvedAgents(); @endphp
+                        @if($__agCol->isNotEmpty())
+                            @foreach($__agCol as $__agItem)
+                                <div style="margin-top:3px;">
+                                    <strong style="font-size:13.8px;color:#0f172a;">{{ $__agItem->fullname ?: $__agItem->name }}</strong>
+                                    @if(!empty($__agItem->phone))
+                                        <span style="font-size:11.8px;color:#15803d;font-weight:700;">· {{ $__agItem->phone }}</span>
+                                    @endif
+                                    @if(!empty($__agItem->email))
+                                        <div style="font-size:11.5px;color:#475569;">{{ $__agItem->email }}</div>
+                                    @endif
+                                </div>
+                            @endforeach
+                            <div style="font-size:11px;color:#15803d;font-weight:700;margin-top:4px;">✓ Pre-invitados automáticamente en Google Calendar</div>
+                        @else
+                            <strong style="font-size:14.5px;color:#0f172a;">{{ optional($appointment->agent)->fullname ?: optional($appointment->agent)->name ?: 'Sin asignar' }}</strong>
+                        @endif
                     </div>
                 </div>
 

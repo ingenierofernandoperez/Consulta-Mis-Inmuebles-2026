@@ -164,6 +164,36 @@ class GoogleCalendarConfig
     }
 
     /**
+     * Construye la URL embebible de Google Calendar para el calendario personal/corporativo de un agente específico.
+     */
+    public static function buildEmbedUrlForEmail(string $email, ?string $mode = null): string
+    {
+        $cfg = self::load();
+        $cleanEmail = trim($email);
+        if ($cleanEmail === '' || !filter_var($cleanEmail, FILTER_VALIDATE_EMAIL)) {
+            return self::buildEmbedUrl($mode, 'agency');
+        }
+        $useMode = strtoupper(trim((string) ($mode ?: $cfg['default_mode'])));
+        if (!in_array($useMode, ['MONTH', 'WEEK', 'AGENDA'], true)) {
+            $useMode = 'MONTH';
+        }
+        $parts = [
+            'src=' . rawurlencode($cleanEmail),
+            'color=' . rawurlencode('#0369a1'),
+            'ctz=' . rawurlencode($cfg['timezone'] ?: 'America/Bogota'),
+            'hl=es',
+            'wkst=2',
+            'bgcolor=' . rawurlencode('#ffffff'),
+            'showTitle=0',
+            'showPrint=0',
+            'showCalendars=1',
+            'showTz=0',
+            'mode=' . $useMode,
+        ];
+        return 'https://calendar.google.com/calendar/embed?' . implode('&', $parts);
+    }
+
+    /**
      * Devuelve la URL de feed ICS configurada (Dashboard o .env) para validación en vivo de cruces.
      */
     public static function getIcsUrl(): string

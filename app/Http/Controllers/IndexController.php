@@ -2861,15 +2861,39 @@ class IndexController extends Controller
 
         $request->merge(['address_ip' => $request->ip()]);
 
+        // Resolver TODOS los agentes asociados al inmueble (agente principal + co-agentes en `agents_ids`)
+        $propAgentsIds = \App\Models\AgendaAppointment::resolvePropertyAgentIds($targetProperty);
+        $propAgentsUsers = \App\Models\AgendaAppointment::resolvePropertyAgents($targetProperty);
+        if (empty($request->input('agent_id')) && !empty($propAgentsIds)) {
+            $request->merge(['agent_id' => $propAgentsIds[0]]);
+        }
+
         $index = $index->store($request);
-        $agentEmail = optional($index->agent)->email;
-        $recipient = (!empty($agentEmail) && filter_var($agentEmail, FILTER_VALIDATE_EMAIL))
-            ? $agentEmail
-            : 'consultamisinmuebles@gmail.com';
-        Mail::to($recipient)->queue(new MensajeParaAgente($index));
+
+        // Enviar correo a TODOS los agentes relacionados con el inmueble (principal en To, co-agentes en CC)
+        $agentEmails = [];
+        foreach ($propAgentsUsers as $agUser) {
+            $em = trim((string) ($agUser->email ?? ''));
+            if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                $agentEmails[] = strtolower($em);
+            }
+        }
+        $fallbackEmail = trim((string) (optional($index->agent)->email ?? ''));
+        if ($fallbackEmail !== '' && filter_var($fallbackEmail, FILTER_VALIDATE_EMAIL)) {
+            $agentEmails[] = strtolower($fallbackEmail);
+        }
+        $agentEmails = array_values(array_unique($agentEmails));
+
+        $recipient = $agentEmails[0] ?? 'consultamisinmuebles@gmail.com';
+        $ccRecipients = array_slice($agentEmails, 1);
+        $mailPending = Mail::to($recipient);
+        if (!empty($ccRecipients)) {
+            $mailPending->cc($ccRecipients);
+        }
+        $mailPending->queue(new MensajeParaAgente($index));
         $index->save();
 
-        // Registrar también en el Calendario Backend (`appointments`) y disparar notificación interna
+        // Registrar también en el Calendario Backend (`cmi_appointments`) asociando TODOS los agentes del inmueble
         try {
             $propObjSync = $targetProperty ?: $index->property;
             if ($index->date && $index->time) {
@@ -2879,7 +2903,18 @@ class IndexController extends Controller
                 $apTitle = $propObjSync
                     ? ('Visita Cód. ' . $propObjSync->code . ' — ' . ucwords(strtolower((string) $index->name)))
                     : ('Visita Inmueble — ' . ucwords(strtolower((string) $index->name)));
-                $appointment = \App\Models\AgendaAppointment::create([
+
+                $resolvedPropAgentIds = \App\Models\AgendaAppointment::resolvePropertyAgentIds($propObjSync);
+                $primaryAgentId = !empty($resolvedPropAgentIds)
+                    ? $resolvedPropAgentIds[0]
+                    : ($index->agent_id ?: ($propObjSync ? $propObjSync->agent_id : 1));
+                $allAssociatedAgents = array_values(array_unique(array_filter(array_merge(
+                    [(int) $primaryAgentId],
+                    $resolvedPropAgentIds,
+                    $index->agent_id ? [(int) $index->agent_id] : []
+                ))));
+
+                $apPayload = [
                     'code' => \App\Models\AgendaAppointment::generateCode(),
                     'title' => \Illuminate\Support\Str::limit($apTitle, 210),
                     'appointment_type' => 'visita_inmueble',
@@ -2892,7 +2927,8 @@ class IndexController extends Controller
                     'status' => 'pendiente',
                     'priority' => 'alta',
                     'property_id' => $propObjSync ? $propObjSync->id : null,
-                    'agent_id' => $index->agent_id ?: ($propObjSync ? $propObjSync->agent_id : 1),
+                    'agent_id' => $primaryAgentId,
+                    'attendees_ids' => $allAssociatedAgents,
                     'client_name' => ucwords(strtolower((string) $index->name)),
                     'client_phone' => (string) $index->phone,
                     'client_email' => (string) $index->email,
@@ -2901,7 +2937,11 @@ class IndexController extends Controller
                     'notes' => (string) $index->message,
                     'created_by' => auth()->id() ?: 1,
                     'active' => 'Si',
-                ]);
+                ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+                    $apPayload['agent_ids'] = $allAssociatedAgents;
+                }
+                $appointment = \App\Models\AgendaAppointment::create($apPayload);
                 $appointment->load(['property', 'agent']);
                 $appointment->dispatchInternalNotification('created', auth()->id() ?: 1);
             }
@@ -2916,7 +2956,7 @@ class IndexController extends Controller
             ? $propObj->resolvedNeighborhood()
             : optional($propObj)->neighborhood)->neighborhood_name ?? '';
         $gcalLink = ($propObj && $index->date && $index->time)
-            ? \App\Services\VisitScheduleService::buildGoogleCalendarUrl($propObj, (string) $index->date, (string) $index->time)
+            ? \App\Services\VisitScheduleService::buildGoogleCalendarUrl($propObj, (string) $index->date, (string) $index->time, (string) $index->email)
             : null;
 
         $html = '<div style="text-align:left; font-size:14px; margin-top:15px;">

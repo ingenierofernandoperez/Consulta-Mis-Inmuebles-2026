@@ -332,16 +332,25 @@ class RoleDashboardService
                 }
             }
 
-            // 2. Visitas y citas (cmi_appointments)
+            // 2. Visitas y citas (cmi_appointments) — acredita a TODOS los agentes asociados al inmueble/cita
             if (self::hasTable('cmi_appointments')) {
                 $q = DB::table('cmi_appointments');
                 if (self::hasColumn('cmi_appointments', 'deleted_at')) {
                     $q->whereNull('deleted_at');
                 }
                 self::applyPeriod($q, 'cmi_appointments', $period, self::hasColumn('cmi_appointments', 'appointment_date') ? 'appointment_date' : 'created_at');
-                foreach ($q->get(['agent_id', 'created_by']) as $row) {
-                    $uid = (int) ($row->agent_id ?: $row->created_by ?: 0);
-                    $bump($uid, 'appointments');
+                $apptCols = array_values(array_filter(
+                    ['agent_id', 'agent_ids', 'created_by'],
+                    fn($c) => self::hasColumn('cmi_appointments', $c)
+                ));
+                foreach ($q->get($apptCols) as $row) {
+                    $agIds = self::extractIdList($row->agent_id ?? null, $row->agent_ids ?? null);
+                    if (empty($agIds) && !empty($row->created_by)) {
+                        $agIds = [(int) $row->created_by];
+                    }
+                    foreach (array_unique($agIds) as $uid) {
+                        $bump($uid, 'appointments');
+                    }
                 }
             }
 
@@ -529,10 +538,20 @@ class RoleDashboardService
             } catch (\Throwable $e) {}
         }
 
-        // Mis gestiones privadas en el período
-        $myAppointmentsCount = self::safeCount('cmi_appointments', function ($q) use ($uid, $period) {
-            $q->where(function ($w) use ($uid) {
+        // Mis gestiones privadas en el período (incluye citas como principal, co-agente en `agent_ids` o sobre mis inmuebles)
+        $myAppointmentsCount = self::safeCount('cmi_appointments', function ($q) use ($uid, $myPropIds, $period) {
+            $q->where(function ($w) use ($uid, $myPropIds) {
                 $w->where('agent_id', $uid)->orWhere('created_by', $uid);
+                if (self::hasColumn('cmi_appointments', 'agent_ids')) {
+                    $w->orWhere('agent_ids', 'LIKE', '[' . $uid . ']')
+                      ->orWhere('agent_ids', 'LIKE', '[' . $uid . ',%')
+                      ->orWhere('agent_ids', 'LIKE', '%,' . $uid . ',%')
+                      ->orWhere('agent_ids', 'LIKE', '%,' . $uid . ']')
+                      ->orWhere('agent_ids', 'LIKE', '%"' . $uid . '"%');
+                }
+                if (!empty($myPropIds)) {
+                    $w->orWhereIn('property_id', $myPropIds);
+                }
             });
             self::applyPeriod($q, 'cmi_appointments', $period, self::hasColumn('cmi_appointments', 'appointment_date') ? 'appointment_date' : 'created_at');
         });

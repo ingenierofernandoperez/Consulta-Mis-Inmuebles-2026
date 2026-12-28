@@ -486,7 +486,7 @@
                             @if($ap->resolvedClientPhone())
                                 <small style="color:#15803d;">Tel: {{ $ap->resolvedClientPhone() }}</small><br>
                             @endif
-                            <small style="color:#64748b;">Asesor: {{ optional($ap->agent)->fullname ?: optional($ap->agent)->name ?: 'Sin asignar' }}</small>
+                            <small style="color:#1e40af;font-weight:700;">Agente(s): {{ $ap->resolvedAgentNames() }}</small>
                         </td>
                         <td>
                             <span class="cmi-badge-pill" style="background:{{ $sm['bg'] }};color:{{ $sm['color'] }};">{{ $sm['label'] }}</span>
@@ -593,6 +593,12 @@
                                 @endforeach
                             </select>
                         </div>
+                    </div>
+
+                    <div id="apPropAgentsBanner" style="display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;color:#14532d;font-size:12.5px;line-height:1.45;">
+                        <strong><i class="material-icons" style="font-size:15px;vertical-align:middle;">group</i> Agente(s) asociados al inmueble:</strong>
+                        <span id="apPropAgentsNames" style="font-weight:800;"></span>
+                        <div style="font-size:11.5px;color:#166534;margin-top:2px;">Se asociarán automáticamente a esta cita en la plataforma, recibirán notificación interna y quedarán invitados en Google Calendar.</div>
                     </div>
 
                     <div id="apAppraisalBox" class="cmi-ag-appraisal-box">
@@ -717,6 +723,7 @@
     (function () {
         var CSRF = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : @json(csrf_token());
         var OFFICE_ADDR = @json($officeAddress);
+        var PROP_AGENTS_MAP = @json($propertyAgentsMap ?? []);
         var EVENTS_URL = @json(route('backoffice.agenda.events'));
         var AVAIL_URL = @json(route('backoffice.agenda.availability'));
         var STORE_URL = @json(route('backoffice.agenda.store'));
@@ -886,6 +893,32 @@
             }
         });
 
+        function syncPropertyAgentsUI(propId, autoSelectFields) {
+            var banner = document.getElementById('apPropAgentsBanner');
+            var namesEl = document.getElementById('apPropAgentsNames');
+            if (!banner || !namesEl) return;
+            var meta = propId && PROP_AGENTS_MAP ? PROP_AGENTS_MAP[String(propId)] : null;
+            if (meta && Array.isArray(meta.agent_ids) && meta.agent_ids.length > 0) {
+                namesEl.textContent = meta.agents_label || '';
+                banner.style.display = 'block';
+                if (autoSelectFields) {
+                    if (meta.primary_agent_id) {
+                        document.getElementById('ap_agent_id').value = String(meta.primary_agent_id);
+                    }
+                    var attSel = document.getElementById('ap_attendees');
+                    if (attSel) {
+                        var agStrs = meta.agent_ids.map(String);
+                        Array.prototype.forEach.call(attSel.options, function (o) {
+                            if (agStrs.indexOf(o.value) !== -1) o.selected = true;
+                        });
+                    }
+                }
+            } else {
+                banner.style.display = 'none';
+                namesEl.textContent = '';
+            }
+        }
+
         document.getElementById('ap_property_id').addEventListener('change', function () {
             var opt = this.options[this.selectedIndex];
             if (opt && opt.value) {
@@ -899,6 +932,7 @@
                     document.getElementById('ap_title').value = 'Visita Inmueble Cód. ' + (opt.getAttribute('data-code') || '');
                 }
             }
+            syncPropertyAgentsUI(this.value, true);
             checkModalAvailability();
         });
 
@@ -977,6 +1011,7 @@
             document.getElementById('ap_status').value = 'confirmada';
             document.getElementById('ap_send_notif').checked = true;
             syncAppraisalBanner();
+            syncPropertyAgentsUI('', false);
             openModal('cmiFormModal');
             checkModalAvailability();
         };
@@ -1016,6 +1051,7 @@
             var ids = Array.isArray(ep.attendees_ids) ? ep.attendees_ids.map(String) : [];
             Array.prototype.forEach.call(attSel.options, function (o) { o.selected = ids.indexOf(o.value) !== -1; });
             syncAppraisalBanner();
+            syncPropertyAgentsUI(ep.property_id ? String(ep.property_id) : '', false);
             openModal('cmiFormModal');
             checkModalAvailability();
         }
@@ -1070,7 +1106,9 @@
                 + '</div>'
                 + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13.5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:14px;margin-bottom:12px;">'
                 + '<div><small style="color:#64748b;display:block;font-weight:700;">FECHA Y HORA</small><strong>' + esc(ep.date) + ' · ' + esc(ep.start_time) + ' – ' + esc(ep.end_time) + '</strong></div>'
-                + '<div><small style="color:#64748b;display:block;font-weight:700;">ASESOR RESPONSABLE</small><strong>' + esc(ep.agent_name || 'Sin asignar') + '</strong></div>'
+                + '<div><small style="color:#64748b;display:block;font-weight:700;">AGENTE(S) A CARGO</small><strong>' + esc(ep.agent_name || 'Sin asignar') + '</strong>'
+                + (Array.isArray(ep.agents_list) && ep.agents_list.length > 0 ? '<div style="font-size:11px;color:#15803d;margin-top:2px;">✓ Invitados automáticamente en Google Calendar</div>' : '')
+                + '</div>'
                 + '<div style="grid-column:1 / -1;"><small style="color:#64748b;display:block;font-weight:700;">LUGAR (' + esc(ep.location_label) + ')</small><strong>' + esc(ep.location_address) + '</strong></div>'
                 + '<div><small style="color:#64748b;display:block;font-weight:700;">CONTACTO / CLIENTE</small><strong>' + esc(ep.client_name) + '</strong>' + (ep.client_phone ? '<br>' + esc(ep.client_phone) : '') + (ep.client_email ? '<br>' + esc(ep.client_email) : '') + '</div>'
                 + '<div><small style="color:#64748b;display:block;font-weight:700;">VINCULADO A</small>'

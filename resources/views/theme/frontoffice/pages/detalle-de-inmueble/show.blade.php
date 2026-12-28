@@ -2284,6 +2284,26 @@
             });
         }
 
+        @php
+            $__propCalAgents = \App\Models\AgendaAppointment::resolvePropertyAgents($inmueble);
+            $__propCalAgentLabels = [];
+            $__propCalAgentEmails = [];
+            foreach ($__propCalAgents as $__pca) {
+                $__pcName = trim((string) ($__pca->fullname ?: $__pca->name));
+                $__pcPhone = trim((string) ($__pca->phone ?? ''));
+                if ($__pcName !== '') {
+                    $__propCalAgentLabels[] = $__pcName . ($__pcPhone !== '' ? (' (' . $__pcPhone . ')') : '');
+                }
+                $__pcMail = trim((string) ($__pca->email ?? ''));
+                if ($__pcMail !== '' && filter_var($__pcMail, FILTER_VALIDATE_EMAIL)) {
+                    $__propCalAgentEmails[] = strtolower($__pcMail);
+                }
+            }
+            $__propCalAgentsStr = !empty($__propCalAgentLabels) ? implode(' · ', $__propCalAgentLabels) : $agentFullname;
+            $__propCalAgentEmails = array_values(array_unique($__propCalAgentEmails));
+        @endphp
+        var cmiPropAgentEmails = @json($__propCalAgentEmails);
+
         function buildGoogleCalendarUrl(form) {
             if (cmiVisitState.calendarUrl) return cmiVisitState.calendarUrl;
             if (!form) return null;
@@ -2299,10 +2319,17 @@
             var endStr = dateInput.replace(/-/g, '') + 'T' + endTimeStr.replace(/:/g, '') + '00';
 
             var title = encodeURIComponent(@json('Visita a Inmueble Cód. ' . $inmueble->code . ': ' . $inmueble->title));
-            var details = encodeURIComponent(@json("Inmueble Código: {$inmueble->code}\nAgente: {$agentFullname}\nWhatsApp: +57 320 305 2255\nEnlace: {$propertyUrl}"));
+            var details = encodeURIComponent(@json("Inmueble Código: {$inmueble->code}\nAgente(s) a cargo: {$__propCalAgentsStr}\nWhatsApp: +57 320 305 2255\nEnlace: {$propertyUrl}"));
             var location = encodeURIComponent(@json(trim($locationSummary ?: ($cityName . ($stateName ? ', ' . $stateName : '')))));
 
-            return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + startStr + "/" + endStr + "&ctz=America%2FBogota&details=" + details + "&location=" + location;
+            var guests = Array.isArray(cmiPropAgentEmails) ? cmiPropAgentEmails.slice() : [];
+            var visitorMail = ((form.querySelector('input[name="email"]') || {}).value || '').trim().toLowerCase();
+            if (visitorMail && visitorMail.indexOf('@') > 0 && guests.indexOf(visitorMail) === -1) {
+                guests.push(visitorMail);
+            }
+            var addPart = guests.length > 0 ? ('&add=' + encodeURIComponent(guests.join(','))) : '';
+
+            return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + startStr + "/" + endStr + "&ctz=America%2FBogota&details=" + details + "&location=" + location + addPart;
         }
 
         function cmiUpdateSubmitUi() {

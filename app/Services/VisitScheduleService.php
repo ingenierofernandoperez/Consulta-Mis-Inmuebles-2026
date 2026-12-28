@@ -386,9 +386,10 @@ class VisitScheduleService
     }
 
     /**
-     * Construye el enlace oficial de Google Calendar para una visita a inmueble.
+     * Construye el enlace oficial de Google Calendar para una visita a inmueble,
+     * asociando automáticamente como invitados (`add`) a TODOS los agentes relacionados al inmueble.
      */
-    public static function buildGoogleCalendarUrl(Property $property, string $date, string $time): ?string
+    public static function buildGoogleCalendarUrl(Property $property, string $date, string $time, ?string $clientEmail = null): ?string
     {
         $timeNorm = self::normalizeTime($time);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $timeNorm === null) {
@@ -402,9 +403,37 @@ class VisitScheduleService
         }
 
         $propUrl = preg_replace('/^http:\/\//i', 'https://', url('detalle-de-inmueble', $property));
-        $agentName = optional($property->agent)->fullname ?? 'Asesor Consulta Mis Inmuebles';
+
+        $propAgents = AgendaAppointment::resolvePropertyAgents($property);
+        $agentLabels = [];
+        $guestEmails = [];
+        foreach ($propAgents as $ag) {
+            $aName = trim((string) ($ag->fullname ?: $ag->name));
+            $aPhone = trim((string) ($ag->phone ?? ''));
+            if ($aName !== '') {
+                $agentLabels[] = $aName . ($aPhone !== '' ? (' (' . $aPhone . ')') : '');
+            }
+            $aEmail = trim((string) ($ag->email ?? ''));
+            if ($aEmail !== '' && filter_var($aEmail, FILTER_VALIDATE_EMAIL)) {
+                $guestEmails[] = strtolower($aEmail);
+            }
+        }
+        if (empty($agentLabels)) {
+            $agentLabels[] = optional($property->agent)->fullname ?? 'Asesor Consulta Mis Inmuebles';
+            $agEm = trim((string) (optional($property->agent)->email ?? ''));
+            if ($agEm !== '' && filter_var($agEm, FILTER_VALIDATE_EMAIL)) {
+                $guestEmails[] = strtolower($agEm);
+            }
+        }
+        $clientEmail = trim((string) ($clientEmail ?? ''));
+        if ($clientEmail !== '' && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
+            $guestEmails[] = strtolower($clientEmail);
+        }
+        $guestEmails = array_values(array_unique($guestEmails));
+
         $nb = method_exists($property, 'resolvedNeighborhood') ? $property->resolvedNeighborhood() : $property->neighborhood;
         $loc = implode(', ', array_filter([
+            $property->address,
             optional($nb)->neighborhood_name,
             optional($property->city)->city_name,
             optional($property->state)->state_name,
@@ -415,9 +444,12 @@ class VisitScheduleService
             'text' => 'Visita a Inmueble Cód. ' . $property->code . ': ' . $property->title,
             'dates' => $start->format('Ymd\THis') . '/' . $end->format('Ymd\THis'),
             'ctz' => 'America/Bogota',
-            'details' => "Inmueble Código: {$property->code}\nAgente: {$agentName}\nWhatsApp: +57 320 305 2255\nEnlace: {$propUrl}",
+            'details' => "Inmueble Código: {$property->code}\nAgente(s) a cargo: " . implode(' · ', $agentLabels) . "\nWhatsApp Inmobiliaria: +57 320 305 2255\nEnlace: {$propUrl}",
             'location' => $loc ?: 'Ibagué, Tolima',
         ];
+        if (!empty($guestEmails)) {
+            $params['add'] = implode(',', $guestEmails);
+        }
 
         return 'https://calendar.google.com/calendar/render?' . http_build_query($params);
     }

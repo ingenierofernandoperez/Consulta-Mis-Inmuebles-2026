@@ -31,6 +31,7 @@ class AgendaAppointment extends Model
         'property_id',
         'service_id',
         'agent_id',
+        'agent_ids',
         'client_user_id',
         'attendees_ids',
         'client_name',
@@ -45,6 +46,7 @@ class AgendaAppointment extends Model
     ];
 
     protected $casts = [
+        'agent_ids' => 'array',
         'attendees_ids' => 'array',
         'appointment_date' => 'date',
         'duration_minutes' => 'integer',
@@ -79,6 +81,7 @@ class AgendaAppointment extends Model
                     $table->unsignedBigInteger('property_id')->nullable()->index();
                     $table->unsignedBigInteger('service_id')->nullable()->index();
                     $table->unsignedBigInteger('agent_id')->nullable()->index();
+                    $table->json('agent_ids')->nullable();
                     $table->unsignedBigInteger('client_user_id')->nullable()->index();
                     $table->json('attendees_ids')->nullable();
                     $table->string('client_name', 180)->nullable();
@@ -94,6 +97,10 @@ class AgendaAppointment extends Model
                     $table->softDeletes();
                     $table->index(['appointment_date', 'status']);
                     $table->index(['appointment_date', 'property_id']);
+                });
+            } elseif (!Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+                Schema::table('cmi_appointments', function (Blueprint $table) {
+                    $table->json('agent_ids')->nullable()->after('agent_id');
                 });
             }
         } catch (\Throwable $e) {
@@ -247,6 +254,271 @@ class AgendaAppointment extends Model
         return User::whereIn('id', $ids)->get();
     }
 
+    /**
+     * Extrae TODOS los IDs de agentes asociados a un inmueble (`agent_id` + `agents_ids` JSON + fallback `creator_id`).
+     */
+    public static function resolvePropertyAgentIds(?Property $property): array
+    {
+        if (!$property) {
+            return [];
+        }
+        $ids = [];
+        if (is_numeric($property->agent_id ?? null) && (int) $property->agent_id > 0) {
+            $ids[] = (int) $property->agent_id;
+        }
+        $raw = $property->agents_ids ?? null;
+        if (is_array($raw)) {
+            foreach ($raw as $v) {
+                if (is_numeric($v) && (int) $v > 0) {
+                    $ids[] = (int) $v;
+                }
+            }
+        } elseif (is_string($raw) && trim($raw) !== '') {
+            $dec = json_decode($raw, true);
+            if (is_array($dec)) {
+                foreach ($dec as $v) {
+                    if (is_numeric($v) && (int) $v > 0) {
+                        $ids[] = (int) $v;
+                    }
+                }
+            } elseif (preg_match_all('/\d+/', $raw, $m)) {
+                foreach ($m[0] as $v) {
+                    if ((int) $v > 0) {
+                        $ids[] = (int) $v;
+                    }
+                }
+            }
+        }
+        if (empty($ids) && is_numeric($property->creator_id ?? null) && (int) $property->creator_id > 0) {
+            $ids[] = (int) $property->creator_id;
+        }
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Retorna la colección de modelos User de todos los agentes relacionados a un inmueble.
+     */
+    public static function resolvePropertyAgents(?Property $property)
+    {
+        $ids = self::resolvePropertyAgentIds($property);
+        if (empty($ids)) {
+            return collect();
+        }
+        try {
+            $users = User::whereIn('id', $ids)->get(['id', 'name', 'last_name', 'fullname', 'email', 'phone']);
+            // Mantener el orden (agente principal primero)
+            $byId = $users->keyBy('id');
+            $ordered = collect();
+            foreach ($ids as $id) {
+                if ($byId->has($id)) {
+                    $ordered->push($byId->get($id));
+                }
+            }
+            return $ordered;
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    }
+
+    /**
+     * Retorna todos los IDs de agentes asociados a esta cita (agente principal + agent_ids + agentes del inmueble).
+     */
+    public function resolvedAgentIds(): array
+    {
+        $ids = [];
+        if (is_numeric($this->agent_id) && (int) $this->agent_id > 0) {
+            $ids[] = (int) $this->agent_id;
+        }
+        if (is_array($this->agent_ids)) {
+            foreach ($this->agent_ids as $v) {
+                if (is_numeric($v) && (int) $v > 0) {
+                    $ids[] = (int) $v;
+                }
+            }
+        }
+        if ($this->property_id) {
+            $prop = $this->relationLoaded('property') ? $this->property : Property::find($this->property_id);
+            foreach (self::resolvePropertyAgentIds($prop) as $pid) {
+                $ids[] = $pid;
+            }
+        }
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Retorna la colección ordenada de todos los agentes vinculados a esta cita / inmueble.
+     */
+    public function resolvedAgents()
+    {
+        $ids = $this->resolvedAgentIds();
+        if (empty($ids)) {
+            return collect();
+        }
+        try {
+            $users = User::whereIn('id', $ids)->get(['id', 'name', 'last_name', 'fullname', 'email', 'phone']);
+            $byId = $users->keyBy('id');
+            $ordered = collect();
+            foreach ($ids as $id) {
+                if ($byId->has($id)) {
+                    $ordered->push($byId->get($id));
+                }
+            }
+            return $ordered;
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    }
+
+    public function resolvedAgentNames(): string
+    {
+        $agents = $this->resolvedAgents();
+        if ($agents->isEmpty()) {
+            return optional($this->agent)->fullname ?: optional($this->agent)->name ?: 'Sin asignar';
+        }
+        return $agents->map(fn($u) => trim((string) ($u->fullname ?: $u->name)))->filter()->implode(', ');
+    }
+
+    /**
+     * Scope: citas asociadas a un agente concreto (como principal, co-agente en `agent_ids`, asistente o agente del inmueble).
+     */
+    public function scopeForSpecificAgent($query, int $agentId)
+    {
+        $propIds = self::propertyIdsForAgent($agentId);
+        return $query->where(function ($w) use ($agentId, $propIds) {
+            $w->where('agent_id', $agentId);
+            if (Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+                $w->orWhere('agent_ids', 'LIKE', '[' . $agentId . ']')
+                  ->orWhere('agent_ids', 'LIKE', '[' . $agentId . ',%')
+                  ->orWhere('agent_ids', 'LIKE', '%,' . $agentId . ',%')
+                  ->orWhere('agent_ids', 'LIKE', '%,' . $agentId . ']')
+                  ->orWhere('agent_ids', 'LIKE', '%"' . $agentId . '"%');
+            }
+            $w->orWhere('attendees_ids', 'LIKE', '[' . $agentId . ']')
+              ->orWhere('attendees_ids', 'LIKE', '[' . $agentId . ',%')
+              ->orWhere('attendees_ids', 'LIKE', '%,' . $agentId . ',%')
+              ->orWhere('attendees_ids', 'LIKE', '%,' . $agentId . ']')
+              ->orWhere('attendees_ids', 'LIKE', '%"' . $agentId . '"%');
+            if (!empty($propIds)) {
+                $w->orWhereIn('property_id', $propIds);
+            }
+        });
+    }
+
+    /**
+     * Scope de privacidad: retorna citas visibles para un usuario específico (agente/co-agente del inmueble, creador o cliente).
+     */
+    public function scopeVisibleForUser($query, User $user)
+    {
+        $uid = (int) $user->id;
+        $email = trim((string) ($user->email ?? ''));
+        $propIds = self::propertyIdsForAgent($uid);
+
+        return $query->where(function ($w) use ($uid, $email, $propIds) {
+            $w->where('agent_id', $uid)
+              ->orWhere('created_by', $uid)
+              ->orWhere('client_user_id', $uid);
+            if (Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+                $w->orWhere('agent_ids', 'LIKE', '[' . $uid . ']')
+                  ->orWhere('agent_ids', 'LIKE', '[' . $uid . ',%')
+                  ->orWhere('agent_ids', 'LIKE', '%,' . $uid . ',%')
+                  ->orWhere('agent_ids', 'LIKE', '%,' . $uid . ']')
+                  ->orWhere('agent_ids', 'LIKE', '%"' . $uid . '"%');
+            }
+            $w->orWhere('attendees_ids', 'LIKE', '[' . $uid . ']')
+              ->orWhere('attendees_ids', 'LIKE', '[' . $uid . ',%')
+              ->orWhere('attendees_ids', 'LIKE', '%,' . $uid . ',%')
+              ->orWhere('attendees_ids', 'LIKE', '%,' . $uid . ']')
+              ->orWhere('attendees_ids', 'LIKE', '%"' . $uid . '"%');
+            if ($email !== '') {
+                $w->orWhere('client_email', $email);
+            }
+            if (!empty($propIds)) {
+                $w->orWhereIn('property_id', $propIds);
+            }
+        });
+    }
+
+    /**
+     * Retorna los IDs de inmuebles donde el usuario figura como agente asociado (`agent_id` o `agents_ids`).
+     */
+    public static function propertyIdsForAgent(int $agentId): array
+    {
+        try {
+            if (!Schema::hasTable('properties')) {
+                return [];
+            }
+            $q = \Illuminate\Support\Facades\DB::table('properties');
+            if (Schema::hasColumn('properties', 'deleted_at')) {
+                $q->whereNull('deleted_at');
+            }
+            $q->where(function ($w) use ($agentId) {
+                $w->where('agent_id', $agentId);
+                if (Schema::hasColumn('properties', 'agents_ids')) {
+                    $w->orWhere('agents_ids', 'LIKE', '[' . $agentId . ']')
+                      ->orWhere('agents_ids', 'LIKE', '[' . $agentId . ',%')
+                      ->orWhere('agents_ids', 'LIKE', '%,' . $agentId . ',%')
+                      ->orWhere('agents_ids', 'LIKE', '%,' . $agentId . ']')
+                      ->orWhere('agents_ids', 'LIKE', '%"' . $agentId . '"%');
+                }
+            });
+            return $q->pluck('id')->map(fn($v) => (int) $v)->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Sincroniza de forma idempotente las citas de inmuebles existentes para que todas incluyan
+     * a los agentes actualmente relacionados a cada inmueble en `agent_id`, `agent_ids` y `attendees_ids`.
+     */
+    public static function syncExistingPropertyAppointments(int $limit = 300): int
+    {
+        self::ensureSchemaReady();
+        $updated = 0;
+        try {
+            $hasAgentIdsCol = Schema::hasColumn('cmi_appointments', 'agent_ids');
+            $apps = self::with('property')
+                ->whereNotNull('property_id')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get();
+
+            foreach ($apps as $ap) {
+                if (!$ap->property) continue;
+                $propAgents = self::resolvePropertyAgentIds($ap->property);
+                if (empty($propAgents)) continue;
+
+                $currentIds = is_array($ap->agent_ids) ? array_map('intval', $ap->agent_ids) : [];
+                $mergedAgents = array_values(array_unique(array_merge($propAgents, $currentIds)));
+                $primaryAgent = $propAgents[0];
+
+                $currentAtt = is_array($ap->attendees_ids) ? array_map('intval', $ap->attendees_ids) : [];
+                $mergedAtt = array_values(array_unique(array_merge($currentAtt, $mergedAgents)));
+
+                $dirty = false;
+                if (empty($ap->agent_id) || !in_array((int) $ap->agent_id, $mergedAgents, true)) {
+                    $ap->agent_id = $primaryAgent;
+                    $dirty = true;
+                }
+                if ($hasAgentIdsCol && $currentIds !== $mergedAgents) {
+                    $ap->agent_ids = $mergedAgents;
+                    $dirty = true;
+                }
+                if ($currentAtt !== $mergedAtt) {
+                    $ap->attendees_ids = $mergedAtt;
+                    $dirty = true;
+                }
+                if ($dirty) {
+                    $ap->save();
+                    $updated++;
+                }
+            }
+        } catch (\Throwable $e) {
+            // no-op
+        }
+        return $updated;
+    }
+
     // ==================== HELPERS DE PRESENTACIÓN ====================
 
     public function typeMeta(): array
@@ -381,9 +653,34 @@ class AgendaAppointment extends Model
             $lines[] = 'Servicio: ' . $this->service->name;
         }
         $lines[] = 'Cliente / Contacto: ' . $this->resolvedClientDisplay() . ($this->resolvedClientPhone() ? (' (' . $this->resolvedClientPhone() . ')') : '');
-        if ($this->agent) {
+
+        $allAgents = $this->resolvedAgents();
+        $guestEmails = [];
+        if ($allAgents->isNotEmpty()) {
+            $agentDetails = [];
+            foreach ($allAgents as $ag) {
+                $aName = trim((string) ($ag->fullname ?: $ag->name));
+                $aPhone = trim((string) ($ag->phone ?? ''));
+                $agentDetails[] = $aName . ($aPhone !== '' ? (' (' . $aPhone . ')') : '');
+                $aEmail = trim((string) ($ag->email ?? ''));
+                if ($aEmail !== '' && filter_var($aEmail, FILTER_VALIDATE_EMAIL)) {
+                    $guestEmails[] = strtolower($aEmail);
+                }
+            }
+            $lines[] = 'Agente(s) a cargo: ' . implode(' · ', $agentDetails);
+        } elseif ($this->agent) {
             $lines[] = 'Asesor responsable: ' . ($this->agent->fullname ?: $this->agent->name);
+            if (!empty($this->agent->email) && filter_var($this->agent->email, FILTER_VALIDATE_EMAIL)) {
+                $guestEmails[] = strtolower($this->agent->email);
+            }
         }
+
+        $clientEmail = trim($this->resolvedClientEmail());
+        if ($clientEmail !== '' && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
+            $guestEmails[] = strtolower($clientEmail);
+        }
+        $guestEmails = array_values(array_unique($guestEmails));
+
         $lines[] = 'WhatsApp: ' . $ch['whatsapp_display'];
         $lines[] = 'Correo: ' . $ch['email'];
         $lines[] = 'Web: ' . $ch['website_url'];
@@ -399,6 +696,9 @@ class AgendaAppointment extends Model
             'details' => implode("\n", $lines),
             'location' => $this->resolvedLocationAddress(),
         ];
+        if (!empty($guestEmails)) {
+            $params['add'] = implode(',', $guestEmails);
+        }
 
         return 'https://calendar.google.com/calendar/render?' . http_build_query($params);
     }
@@ -442,6 +742,10 @@ class AgendaAppointment extends Model
             if ($this->property) {
                 $lines[] = 'Inmueble: Cód. ' . $this->property->code . ' — ' . $this->property->title;
             }
+            $allAgentNames = $this->resolvedAgentNames();
+            if ($allAgentNames !== '' && $allAgentNames !== 'Sin asignar') {
+                $lines[] = 'Agente(s) a cargo: ' . $allAgentNames;
+            }
             if ($this->service) {
                 $lines[] = 'Servicio: ' . $this->service->name;
             }
@@ -462,10 +766,7 @@ class AgendaAppointment extends Model
             ];
             $prioMap = ['normal' => 'normal', 'alta' => 'high', 'urgente' => 'urgent'];
 
-            $targetUserIds = [];
-            if ($this->agent_id) {
-                $targetUserIds[] = (int) $this->agent_id;
-            }
+            $targetUserIds = $this->resolvedAgentIds();
             if ($this->client_user_id) {
                 $targetUserIds[] = (int) $this->client_user_id;
             }
@@ -477,12 +778,17 @@ class AgendaAppointment extends Model
                 }
             }
 
-            $adminRoleSlug = config('app.administrador_role');
-            if ($adminRoleSlug) {
+            $execRoleSlugs = array_unique(array_filter([
+                config('app.administrador_role', 'administrador'),
+                config('app.gerente_role', 'gerente'),
+                'administrador',
+                'gerente',
+            ]));
+            if (!empty($execRoleSlugs)) {
                 $adminIds = User::where(function ($q) {
                     $q->where('active', 'Si')->orWhereNull('active');
-                })->whereHas('roles', function ($q) use ($adminRoleSlug) {
-                    $q->where('slug', $adminRoleSlug);
+                })->whereHas('roles', function ($q) use ($execRoleSlugs) {
+                    $q->whereIn('slug', $execRoleSlugs);
                 })->pluck('id')->toArray();
                 $targetUserIds = array_merge($targetUserIds, $adminIds);
             }
@@ -562,8 +868,11 @@ class AgendaAppointment extends Model
                     : (($row->service ? ($row->service->name . ' — ') : 'Cita Oficina — ') . ucwords(strtolower((string) ($row->name ?: 'Cliente'))));
 
                 $endTime = Carbon::createFromFormat('H:i', $timeNorm)->addMinutes(60)->format('H:i');
+                $propAgentIds = $row->property ? self::resolvePropertyAgentIds($row->property) : [];
+                $primaryAg = !empty($propAgentIds) ? $propAgentIds[0] : ($row->agent_id ?: 1);
+                $allAgIds = array_values(array_unique(array_filter(array_merge([$primaryAg], $propAgentIds, [$row->agent_id ? (int) $row->agent_id : 0]))));
 
-                self::create([
+                $payload = [
                     'code' => self::generateCode(),
                     'title' => \Illuminate\Support\Str::limit($title, 210),
                     'appointment_type' => $appType,
@@ -577,7 +886,8 @@ class AgendaAppointment extends Model
                     'priority' => $isAppraisal ? 'alta' : 'normal',
                     'property_id' => $row->property_id,
                     'service_id' => $row->service_id,
-                    'agent_id' => $row->agent_id ?: 1,
+                    'agent_id' => $primaryAg,
+                    'attendees_ids' => $allAgIds,
                     'client_name' => ucwords(strtolower((string) $row->name)),
                     'client_phone' => (string) $row->phone,
                     'client_email' => (string) $row->email,
@@ -586,7 +896,11 @@ class AgendaAppointment extends Model
                     'notes' => (string) $row->message,
                     'created_by' => 1,
                     'active' => 'Si',
-                ]);
+                ];
+                if (Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+                    $payload['agent_ids'] = $allAgIds;
+                }
+                self::create($payload);
                 $created++;
             }
         } catch (\Throwable $e) {
@@ -606,6 +920,17 @@ class AgendaAppointment extends Model
         $date = $this->dateString();
         $startNorm = \App\Services\VisitScheduleService::normalizeTime($this->start_time) ?: '10:00';
         $endNorm = $this->resolvedEndTime();
+
+        $resolvedAgents = $this->resolvedAgents();
+        $agentsList = $resolvedAgents->map(fn($u) => [
+            'id' => (int) $u->id,
+            'name' => trim((string) ($u->fullname ?: $u->name)),
+            'email' => (string) ($u->email ?? ''),
+            'phone' => (string) ($u->phone ?? ''),
+        ])->values()->all();
+        $agentsNamesStr = !empty($agentsList)
+            ? implode(', ', array_column($agentsList, 'name'))
+            : (optional($this->agent)->fullname ?: optional($this->agent)->name);
 
         return [
             'id' => (string) $this->id,
@@ -638,7 +963,9 @@ class AgendaAppointment extends Model
                 'service_id' => $this->service_id,
                 'service_name' => optional($this->service)->name,
                 'agent_id' => $this->agent_id,
-                'agent_name' => optional($this->agent)->fullname ?: optional($this->agent)->name,
+                'agent_ids' => $this->resolvedAgentIds(),
+                'agent_name' => $agentsNamesStr,
+                'agents_list' => $agentsList,
                 'client_user_id' => $this->client_user_id,
                 'attendees_ids' => $this->attendees_ids ?: [],
                 'client_name' => $this->resolvedClientDisplay(),

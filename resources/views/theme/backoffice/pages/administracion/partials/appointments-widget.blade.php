@@ -11,14 +11,7 @@
             ->whereNotIn('status', ['cancelada', 'realizada']);
 
         if ($__apptPrivate && $__apptUser) {
-            $__auId = (int) $__apptUser->id;
-            $__auEmail = trim((string) ($__apptUser->email ?? ''));
-            $apptQuery->where(function ($w) use ($__auId, $__auEmail) {
-                $w->where('agent_id', $__auId)->orWhere('created_by', $__auId);
-                if ($__auEmail !== '') {
-                    $w->orWhere('client_email', $__auEmail);
-                }
-            });
+            $apptQuery->visibleForUser($__apptUser);
         }
 
         $dashAppointments = $apptQuery
@@ -33,33 +26,61 @@
 
     $gcalCfg = \App\Support\GoogleCalendarConfig::load();
     $gcalMode = $gcalCfg['default_mode'] ?? 'MONTH';
-    $gcalUrls = [
-        'all' => [
-            'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'all'),
-            'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'all'),
-            'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'all'),
-        ],
-        'agency' => [
-            'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'agency'),
-            'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'agency'),
-            'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'agency'),
-        ],
-        'appraisal' => [
-            'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'appraisal'),
-            'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'appraisal'),
-            'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'appraisal'),
-        ],
-    ];
+    $__userCalEmail = ($__apptPrivate && $__apptUser && !empty($__apptUser->email) && filter_var($__apptUser->email, FILTER_VALIDATE_EMAIL))
+        ? trim((string) $__apptUser->email)
+        : '';
+
+    if ($__userCalEmail !== '') {
+        $gcalUrls = [
+            'all' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'MONTH'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'WEEK'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'AGENDA'),
+            ],
+            'agency' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'MONTH'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'WEEK'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrlForEmail($__userCalEmail, 'AGENDA'),
+            ],
+            'appraisal' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'appraisal'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'appraisal'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'appraisal'),
+            ],
+        ];
+    } else {
+        $gcalUrls = [
+            'all' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'all'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'all'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'all'),
+            ],
+            'agency' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'agency'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'agency'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'agency'),
+            ],
+            'appraisal' => [
+                'MONTH' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('MONTH', 'appraisal'),
+                'WEEK' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('WEEK', 'appraisal'),
+                'AGENDA' => \App\Support\GoogleCalendarConfig::buildEmbedUrl('AGENDA', 'appraisal'),
+            ],
+        ];
+    }
     $gcalInitialUrl = $gcalUrls['all'][$gcalMode] ?? $gcalUrls['all']['MONTH'];
     $hasIcsConnected = \App\Support\GoogleCalendarConfig::getIcsUrl() !== '';
     $canConfigGcal = auth()->check() && \App\Services\AccessMatrixService::canPerformAction(auth()->user(), 'agenda', 'manage');
-    $quickGcalEventUrl = 'https://calendar.google.com/calendar/render?' . http_build_query([
+    $quickGcalParams = [
         'action' => 'TEMPLATE',
         'text' => 'Visita / Cita — Consulta Mis Inmuebles S.A.S.',
         'ctz' => 'America/Bogota',
         'location' => \App\Models\AgendaAppointment::defaultOfficeAddress(),
         'details' => "Consulta Mis Inmuebles S.A.S.\nWhatsApp Inmobiliaria: +57 320 305 2255\nWhatsApp Avalúos R.A.A.: +57 310 867 7862 · www.avaluadorfernandoperez.com",
-    ]);
+    ];
+    if ($__userCalEmail !== '') {
+        $quickGcalParams['add'] = $__userCalEmail;
+    }
+    $quickGcalEventUrl = 'https://calendar.google.com/calendar/render?' . http_build_query($quickGcalParams);
 @endphp
 
 <style>

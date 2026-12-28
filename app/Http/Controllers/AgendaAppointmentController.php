@@ -18,12 +18,27 @@ class AgendaAppointmentController extends Controller
         $this->middleware('auth');
     }
 
+    protected function seesGlobalAgenda(): bool
+    {
+        $u = auth()->user();
+        if (!$u) return false;
+        $slug = \App\Services\AccessMatrixService::primaryRoleSlug($u);
+        return in_array($slug, ['administrador', 'gerente', 'ceo', 'director', 'secretario'], true);
+    }
+
     public function index(Request $request)
     {
         AgendaAppointment::ensureSchemaReady();
         AgendaAppointment::syncLegacyIndexVisits(150);
+        AgendaAppointment::syncExistingPropertyAppointments(250);
 
-        $appointments = AgendaAppointment::with(['property', 'service', 'agent', 'clientUser', 'notification'])
+        $isGlobalAgenda = $this->seesGlobalAgenda();
+        $appQuery = AgendaAppointment::with(['property', 'service', 'agent', 'clientUser', 'notification']);
+        if (!$isGlobalAgenda && auth()->check()) {
+            $appQuery->visibleForUser(auth()->user());
+        }
+
+        $appointments = $appQuery
             ->orderBy('appointment_date', 'DESC')
             ->orderBy('start_time', 'DESC')
             ->get();
@@ -36,13 +51,20 @@ class AgendaAppointmentController extends Controller
             'upcoming' => $appointments->filter(fn($a) => $a->dateString() >= $today && $a->dateString() <= $in7Days && !in_array($a->status, ['cancelada', 'realizada'], true))->count(),
             'pending' => $appointments->where('status', 'pendiente')->count(),
             'confirmed' => $appointments->whereIn('status', ['confirmada', 'realizada'])->count(),
-            'trashed' => AgendaAppointment::onlyTrashed()->count(),
+            'trashed' => $isGlobalAgenda ? AgendaAppointment::onlyTrashed()->count() : 0,
         ];
 
+        $propCols = ['id', 'code', 'title', 'slug', 'address', 'city_code', 'status_id', 'category_id', 'agent_id'];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('properties', 'agents_ids')) {
+            $propCols[] = 'agents_ids';
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('properties', 'creator_id')) {
+            $propCols[] = 'creator_id';
+        }
         $properties = Property::with(['status', 'category', 'city'])
             ->where('active', 'Si')
             ->orderBy('id', 'DESC')
-            ->get(['id', 'code', 'title', 'slug', 'address', 'city_code', 'status_id', 'category_id', 'agent_id']);
+            ->get($propCols);
 
         $services = Service::where('active', 'Si')
             ->orderBy('name', 'ASC')
@@ -55,12 +77,32 @@ class AgendaAppointmentController extends Controller
             ->orderBy('name', 'ASC')
             ->get(['id', 'name', 'last_name', 'fullname', 'document', 'phone', 'email', 'photo']);
 
+        $usersById = $users->keyBy('id');
+        $propertyAgentsMap = [];
+        foreach ($properties as $pr) {
+            $agIds = AgendaAppointment::resolvePropertyAgentIds($pr);
+            $names = [];
+            foreach ($agIds as $aid) {
+                if ($usersById->has($aid)) {
+                    $uRow = $usersById->get($aid);
+                    $names[] = trim((string) ($uRow->fullname ?: $uRow->name));
+                }
+            }
+            $propertyAgentsMap[(int) $pr->id] = [
+                'primary_agent_id' => !empty($agIds) ? (int) $agIds[0] : null,
+                'agent_ids' => $agIds,
+                'agents_label' => !empty($names) ? implode(', ', $names) : 'Sin agente asignado',
+            ];
+        }
+
         $officeAddress = AgendaAppointment::defaultOfficeAddress();
 
         return view('theme.backoffice.pages.appointment.index', [
             'appointments' => $appointments,
             'kpis' => $kpis,
             'properties' => $properties,
+            'propertyAgentsMap' => $propertyAgentsMap,
+            'isGlobalAgenda' => $isGlobalAgenda,
             'services' => $services,
             'users' => $users,
             'typeOptions' => AgendaAppointment::typeOptions(),
@@ -76,6 +118,9 @@ class AgendaAppointmentController extends Controller
         AgendaAppointment::ensureSchemaReady();
 
         $query = AgendaAppointment::with(['property', 'service', 'agent', 'clientUser']);
+        if (!$this->seesGlobalAgenda() && auth()->check()) {
+            $query->visibleForUser(auth()->user());
+        }
 
         if ($request->filled('start')) {
             $query->whereDate('appointment_date', '>=', substr((string) $request->query('start'), 0, 10));
@@ -90,7 +135,7 @@ class AgendaAppointmentController extends Controller
             $query->where('appointment_type', (string) $request->query('appointment_type'));
         }
         if ($request->filled('agent_id') && (int) $request->query('agent_id') > 0) {
-            $query->where('agent_id', (int) $request->query('agent_id'));
+            $query->forSpecificAgent((int) $request->query('agent_id'));
         }
         if ($request->filled('property_id') && (int) $request->query('property_id') > 0) {
             $query->where('property_id', (int) $request->query('property_id'));
@@ -200,9 +245,19 @@ class AgendaAppointmentController extends Controller
         }
 
         $endTime = Carbon::createFromFormat('H:i', $startNorm)->addMinutes($duration)->format('H:i');
-        $attendees = array_values(array_unique(array_filter(array_map('intval', $request->input('attendees_ids', [])))));
+        $propAgentIds = AgendaAppointment::resolvePropertyAgentIds($property);
+        $explicitAgentId = !empty($validated['agent_id']) ? (int) $validated['agent_id'] : 0;
+        $primaryAgentId = $explicitAgentId > 0
+            ? $explicitAgentId
+            : (!empty($propAgentIds) ? (int) $propAgentIds[0] : (auth()->id() ?: 1));
+        $extraAgentIds = array_values(array_unique(array_filter(array_map('intval', $request->input('agent_ids', [])))));
+        $allAgentIds = array_values(array_unique(array_filter(array_merge([$primaryAgentId], $propAgentIds, $extraAgentIds))));
+        $attendees = array_values(array_unique(array_filter(array_merge(
+            array_map('intval', $request->input('attendees_ids', [])),
+            $propAgentIds
+        ))));
 
-        $appointment = AgendaAppointment::create([
+        $createPayload = [
             'code' => AgendaAppointment::generateCode(),
             'title' => $validated['title'],
             'appointment_type' => $appType,
@@ -216,7 +271,7 @@ class AgendaAppointmentController extends Controller
             'priority' => $validated['priority'] ?? 'normal',
             'property_id' => $property ? $property->id : null,
             'service_id' => $service ? $service->id : null,
-            'agent_id' => !empty($validated['agent_id']) ? (int) $validated['agent_id'] : (auth()->id() ?: 1),
+            'agent_id' => $primaryAgentId,
             'client_user_id' => $clientUser ? $clientUser->id : null,
             'attendees_ids' => $attendees,
             'client_name' => $clientName,
@@ -226,7 +281,11 @@ class AgendaAppointmentController extends Controller
             'notes' => $validated['notes'] ?? null,
             'created_by' => auth()->id() ?: 1,
             'active' => 'Si',
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+            $createPayload['agent_ids'] = $allAgentIds;
+        }
+        $appointment = AgendaAppointment::create($createPayload);
 
         $appointment->load(['property', 'service', 'agent', 'clientUser']);
 
@@ -263,6 +322,7 @@ class AgendaAppointmentController extends Controller
 
         return view('theme.backoffice.pages.appointment.show', [
             'appointment' => $appointment,
+            'resolvedAgents' => $appointment->resolvedAgents(),
             'attendees' => $appointment->attendees(),
             'channels' => $appointment->contactChannels(),
             'statusOptions' => AgendaAppointment::statusOptions(),
@@ -370,9 +430,18 @@ class AgendaAppointmentController extends Controller
         }
 
         $endTime = Carbon::createFromFormat('H:i', $startNorm)->addMinutes($duration)->format('H:i');
-        $attendees = array_values(array_unique(array_filter(array_map('intval', $request->input('attendees_ids', [])))));
+        $propAgentIds = AgendaAppointment::resolvePropertyAgentIds($property);
+        $primaryAgentId = !empty($validated['agent_id'])
+            ? (int) $validated['agent_id']
+            : (!empty($propAgentIds) ? (int) $propAgentIds[0] : $appointment->agent_id);
+        $extraAgentIds = array_values(array_unique(array_filter(array_map('intval', $request->input('agent_ids', [])))));
+        $allAgentIds = array_values(array_unique(array_filter(array_merge([$primaryAgentId], $propAgentIds, $extraAgentIds))));
+        $attendees = array_values(array_unique(array_filter(array_merge(
+            array_map('intval', $request->input('attendees_ids', [])),
+            $propAgentIds
+        ))));
 
-        $appointment->update([
+        $updatePayload = [
             'title' => $validated['title'],
             'appointment_type' => $validated['appointment_type'],
             'location_type' => $validated['location_type'],
@@ -385,14 +454,18 @@ class AgendaAppointmentController extends Controller
             'priority' => $validated['priority'] ?? 'normal',
             'property_id' => $property ? $property->id : null,
             'service_id' => $service ? $service->id : null,
-            'agent_id' => !empty($validated['agent_id']) ? (int) $validated['agent_id'] : $appointment->agent_id,
+            'agent_id' => $primaryAgentId,
             'client_user_id' => $clientUser ? $clientUser->id : null,
             'attendees_ids' => $attendees,
             'client_name' => $clientName,
             'client_phone' => $clientPhone,
             'client_email' => $clientEmail,
             'notes' => $validated['notes'] ?? null,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('cmi_appointments', 'agent_ids')) {
+            $updatePayload['agent_ids'] = $allAgentIds;
+        }
+        $appointment->update($updatePayload);
 
         $appointment->load(['property', 'service', 'agent', 'clientUser']);
 
