@@ -7,394 +7,231 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/datatables.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('libs/DataTables/buttons.dataTables.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('vendors/data-tables/extensions/responsive/css/responsive.dataTables.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('backoffice/css/custom/custom.css') }}">
 @endsection
 
 @section('breadcrumbs-inline')
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:black;">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.agency.index') }}" style="color:black;">Agencias</a></li>
-    <li class="breadcrumb-item active">Listar</li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:#0f172a;">Administración</a></li>
+    <li class="breadcrumb-item active">Agencias</li>
 @endsection
 
 @section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.create') }}">Ingresar</a></li>
-    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.print') }}">Imprimir</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.generate') }}">Pdf</a></li>
+    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.create') }}">Nueva Agencia</a></li>
+    <li tabindex="2"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.import') }}">Importar Excel</a></li>
+    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.export') }}">Exportar Excel</a></li>
+    <li tabindex="4"><a class="grey-text text-darken-2" href="javascript:window.print()">Imprimir</a></li>
     <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.restore') }}">Restaurar</a></li>
+    <li tabindex="5"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.restore') }}">Papelera / Restaurar</a></li>
 @endsection
 
 @section('content')
-<div class="cmi-bo-wrap">
+@php
+    $actCnt = (int) ($activeCount ?? 0);
+    $inaCnt = (int) ($inactiveCount ?? 0);
+    $trCnt  = (int) ($trashedCount ?? 0);
+    $curStatus = $initialStatus ?? 'active';
+@endphp
+<div class="section cmi-bo-wrap">
     @include('theme.backoffice.layouts.includes.module-hero', [
         'icon' => 'business',
         'title' => 'Agencias e Información Institucional (Nosotros)',
-        'subtitle' => 'Administra los datos corporativos, sedes, logotipos, mapas y perfil institucional visible en el sitio web.',
+        'subtitle' => 'Administra datos corporativos, sedes, cuentas bancarias, logotipos, RUT y mapas.',
         'actions' => [
             ['label' => 'Nueva Agencia', 'url' => route('backoffice.agency.create'), 'icon' => 'add_circle_outline', 'primary' => true],
+            ['label' => 'Exportar Excel', 'url' => route('backoffice.agency.export'), 'icon' => 'file_download'],
+            ['label' => 'Importar', 'url' => route('backoffice.agency.import'), 'icon' => 'file_upload'],
             ['label' => 'Ver Nosotros', 'url' => route('frontoffice.nosotros.index'), 'icon' => 'public', 'blank' => true],
-            ['label' => 'Restaurar', 'url' => route('backoffice.agency.restore'), 'icon' => 'restore'],
         ],
     ])
-<section class="users-list-wrapper section">
-    <div class="users-list-table">
-        <div class="card">
-            <div class="card-content">
-                <div class="responsive-table">
-                    <table id="agencies" class="display black-text" role="grid" aria-describedby="agencies_info" style="width:100%">
-                        <thead>
-                            <tr class="green-text">
-                                <th class="centraTh">Id</th>
-                                <th class="centraTh">Código</th>
-                                <th class="centraTh">Agencia</th>
-                                <th class="centraTh">Nit</th>
-                                <th class="centraTh">Celular</th>
-                                <th class="centraTh">Teléfono</th>
-                                <th class="centraTh">Email</th>
-                                <th class="centraTh">Web</th>
-                                <th class="centraTh">Logo</th>
-                                <th class="centraTh">Rut</th>
-                                <th class="centraTh">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
+
+    <div class="cmi-kpi-grid">
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-green"><i class="material-icons">verified</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $actCnt }}</div>
+                <div class="cmi-kpi-lbl">Agencias Activas</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-amber"><i class="material-icons">pause_circle_outline</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $inaCnt }}</div>
+                <div class="cmi-kpi-lbl">Inactivas</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-red"><i class="material-icons">delete_outline</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $trCnt }}</div>
+                <div class="cmi-kpi-lbl">En Papelera</div>
+            </div>
+        </div>
+        <div class="cmi-kpi-box">
+            <div class="cmi-kpi-ico is-blue"><i class="material-icons">apartment</i></div>
+            <div>
+                <div class="cmi-kpi-val">{{ $actCnt + $inaCnt }}</div>
+                <div class="cmi-kpi-lbl">Total Registradas</div>
             </div>
         </div>
     </div>
-</section>
 
+    <div class="card">
+        <div class="card-content">
+            <div class="cmi-filter-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+                <button type="button" class="cmi-pill-btn {{ $curStatus === 'active' ? 'is-active' : '' }}" data-ag-status="active">Activas ({{ $actCnt }})</button>
+                <button type="button" class="cmi-pill-btn {{ $curStatus === 'inactive' ? 'is-active' : '' }}" data-ag-status="inactive">Inactivas ({{ $inaCnt }})</button>
+                <button type="button" class="cmi-pill-btn {{ $curStatus === 'trashed' ? 'is-active' : '' }}" data-ag-status="trashed">Papelera ({{ $trCnt }})</button>
+                <button type="button" class="cmi-pill-btn {{ $curStatus === 'all' ? 'is-active' : '' }}" data-ag-status="all">Todas</button>
+            </div>
+
+            <div class="responsive-table" style="overflow-x:auto;">
+                <table id="agencies" class="display black-text" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Logo</th>
+                            <th>Agencia / Sede</th>
+                            <th>NIT</th>
+                            <th>Contacto / Correo</th>
+                            <th>RUT</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
 @section('foot')
-    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
-    <script type="text/javascript" charset="utf8">
-    $('body').on('click', '.botonEliminar', function(e) {
-        e.preventDefault();
-        var id = $(this).data('id');
-        var agency = $(this).data('agency');
-        var name = $(this).data('name');
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-        Swal.fire({
-            text: "¿Está seguro de eliminar la agencia con nombre: "+ name +"?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: 'green',
-            cancelButtonColor: 'red',
-            confirmButtonText: 'Si, eliminar',
-            cancelButtonText: 'Cancelar',
-            width: 400,
-            allowOutsideClick: false,
-            reverseButtons: true
-        }).then(function(result) {
-            if (result.isConfirmed || result.value) {
-                $.ajax({
-                    url: '/agency/' + id + '/destroy',
-                    method: 'DELETE',
-                    dataType:'json',
-                    success: function(resp) {
-                        if (resp.success) {
-                            Swal.fire({
-                                text: resp.message,
-                                icon: 'success',
-                                confirmButtonColor: 'green',
-                                confirmButtonText: 'Aceptar',
-                                width: 400,
-                                allowOutsideClick: false,
-                                reverseButtons: true
-                            }).then(function(result) {
-                                if (result.isConfirmed || result.value) {
-                                    $("#fila"+id).remove();
-                                    window.location.reload();
-                                }
-                            });
-                        } else {
-                            toastr.error(resp.message);
-                        }
-                    },
-                    error: function(response, status, xhr) {
-                        Swal.fire({
-                            text: response.responseJSON.message,
-                            icon: 'warning',
-                            confirmButtonText: 'Aceptar',
-                        }).then(() => {
-                            $("#fila"+id).remove();
-                            //window.location.reload();
-                        });
-                    }
-                });
-            }
-        });
-    });
-    $(function () {
+    <script type="text/javascript" src="{{ asset('libs/DataTables/datatables.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('libs/DataTables/dataTables.buttons.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('libs/DataTables/buttons.colVis.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('vendors/data-tables/extensions/responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/jszip.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/pdfmake.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/vfs_fonts.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.print.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/buttons.html5.min.js') }}"></script>
+    <script>
+    $(function() {
+        var currentStatus = @json($curStatus);
+
         var table = $('#agencies').DataTable({
             responsive: true,
-            destroy: true,
-            dom: 'Bfrtip',
-            rowId: 'id',
             processing: true,
             serverSide: true,
-            stateSave: false,
-            altEditor: true,
-            ordering: true,
-            paging: true,
-            info: true,
-            fixedColumns: true,
-            searching: true,
-            info: true,
-            type: 'POST',
-            renderer: 'bootstrap',
-            autoWidth: true,
-            lengthMenu: [
-                [ 10, 25, 50, -1 ],
-                [ '10', '25', '50', 'Todos' ],
-            ],
-            pageLength: 10,
-            select: true,
-            pagingType: 'full_numbers',
-            ajax: "{{ route('backoffice.agency.index') }}",
+            pageLength: 15,
+            order: [[0, 'desc']],
+            dom: 'Bfrtip',
+            ajax: {
+                url: "{{ route('backoffice.agency.index') }}",
+                data: function(d) {
+                    d.status = currentStatus;
+                }
+            },
             columns: [
-                {data: 'id', name: 'id'},
-                {data: 'code', name: 'code'},
-                {data: 'name', name: 'name'},
-                {data: 'nit', name: 'nit'},
-                {data: 'movil', name: 'movil'},
-                {data: 'phone', name: 'phone'},
-                {data: 'email', name: 'email'},
-                {data: 'url', name: 'url'},
-                {data: 'short_logo', name: 'short_logo',
-                    render: function (short_logo, type, row, meta) {
-                        var imgsrc2 = short_logo;
-                        if(imgsrc2 == null)
-                        {
-                            return '<img class="img-responsive" src="images/agencies/image_default.png" alt="" height="60px" width="60px">';
-                        }
-                        else
-                        {
-                            return '<img class="img-responsive" src="images/agencies/short_logo/' + imgsrc2 +'" alt="" height="60px" width="60px">';
-                        }
-                    }
-                },
-                {data: 'rut', name: 'rut',
-                    render: function (rut, type, row, meta) {
-                        var pdfrut = rut;
-                        if(pdfrut == null)
-                        {
-                            return '<a href="archives/agencies/image_default.png" alt="" target="_blank">' + pdfrut +'</a>';
-                        }
-                        else
-                        {
-                            return '<a href="archives/agencies/rut/' + pdfrut +'" alt="" target="_blank">' + pdfrut +'</a>';
-                        }
-                    }
-                },
-                {data: 'action', name: 'action'},
+                { data: 'id', name: 'id', className: 'dt-center' },
+                { data: 'logo_html', name: 'short_logo', orderable: false, searchable: false, className: 'dt-center' },
+                { data: 'agency_info', name: 'name' },
+                { data: 'nit', name: 'nit' },
+                { data: 'contact_html', name: 'email' },
+                { data: 'rut_html', name: 'rut', orderable: false, searchable: false, className: 'dt-center' },
+                { data: 'status_badge', name: 'active', orderable: false, searchable: false, className: 'dt-center' },
+                { data: 'action', name: 'action', orderable: false, searchable: false, className: 'dt-center' }
             ],
-            targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
             buttons: [
                 {
-                    text: '<i class="material-icons" style="font-size:10px;">add</i>',
-                    className: 'dt-button',
-                    key: {
-                        key: 'i',
-                        altKey: true
-                    },
-                    action: function ( e, dt, node, config )
-                    {
-                        window.location = "{{ route('backoffice.agency.create') }}";
-                    }
+                    text: '<i class="material-icons">add_circle_outline</i> Nueva Agencia',
+                    className: 'cmi-dt-btn-create',
+                    action: function() { window.location = "{{ route('backoffice.agency.create') }}"; }
                 },
-                {
-                    extend: 'pdfHtml5',
-                    className: 'dt-button',
-                    text: 'Pd<u>f</u>',
-                    key: {
-                        key: 'f',
-                        altKey: true
-                    }
-                },
-                {
-                    extend: 'csvHtml5',
-                    className: 'dt-button',
-                    text: 'Cs<u>v</u>',
-                    key: {
-                        key: 'v',
-                        altKey: true
-                    }
-                },
-                {
-                    text: 'E<u>x</u>portar',
-                    className: 'dt-button',
-                    key: {
-                        key: 'x',
-                        altKey: true
-                    },
-                    action: function ( e, dt, node, config )
-                    {
-                        window.location = "{{ route('backoffice.agency.export') }}";
-                    }
-                },
-                {
-                    text: 'Impo<u>r</u>tar',
-                    className: 'dt-button',
-                    key: {
-                        key: 'r',
-                        altKey: true
-                    },
-                    action: function ( e, dt, node, config )
-                    {
-                        window.location = "{{ route('backoffice.agency.import') }}";
-                    }
-                },
-                {
-                    extend: 'print',
-                    className: 'dt-button',
-                    text: 'Im<u>p</u>rimir',
-                    exportOptions: {
-                        "columns": ':visible'
-                    },
-                    autoPrint: true,
-                    key: {
-                        key: 'p',
-                        altKey: true
-                    },
-                    customize: function ( win ) {
-                    $(win.document.body)
-                        .css( 'font-size', '10pt' )
-                        .prepend(
-                            '<img src="https://consultamisinmuebles.com/assets/frontoffice/img/logo.png" style="position:absolute; top:0; left:0;" /><br />'
-                        );
-
-                    $(win.document.body).find( 'table' )
-                        .addClass( 'compact' )
-                        .css( 'font-size', 'inherit' );
-                    }
-                },
-                {
-                    extend: 'copyHtml5',
-                    text: 'C<u>o</u>piar',
-                    className: "dt-button copyButton",
-                    key: {
-                        key: 'o',
-                        altKey: true
-                    }
-                },
-                {
-                    extend: 'excelHtml5',
-                    className: 'dt-button',
-                    text: '<u>E</u>xcel',
-                    key: {
-                        key: 'E',
-                        altKey: true
-                    }
-                },
+                { extend: 'pdfHtml5', text: 'PDF', exportOptions: { columns: [0, 2, 3, 4, 6] } },
+                { extend: 'excelHtml5', text: 'Excel', exportOptions: { columns: [0, 2, 3, 4, 6] } },
+                { extend: 'csvHtml5', text: 'CSV', exportOptions: { columns: [0, 2, 3, 4, 6] } },
+                { extend: 'print', text: 'Imprimir', exportOptions: { columns: [0, 2, 3, 4, 6] } },
+                { extend: 'copyHtml5', text: 'Copiar', exportOptions: { columns: [0, 2, 3, 4, 6] } },
                 'colvis',
-                'pageLength',
-        ],
-        language: {
-            url: "{{ asset('assets/backoffice/js/scripts/es_es.json') }}",
-            decimal: ",",
-            thousands: "."
-        },
-        order: [
-            [0, 'desc']
-        ],
-        columnDefs: [
-            {
-                targets: [ 0 ],
-                className: 'dt-center text-green cursorManito',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 1 ],
-                className: 'dt-center',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 2 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 3 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 4 ],
-                className: 'dt-center',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 5 ],
-                className: 'dt-center',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 6 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: true,
-                searchable: false
-            },
-            {
-                targets: [ 7 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: false,
-                searchable: true
-            },
-            {
-                targets: [ 8 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: true,
-                searchable: true
-            },
-            {
-                targets: [ 9 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: false,
-                searchable: true
-            },
-            {
-                targets: [ 10 ],
-                className: 'dt-left',
-                autoWidth: true,
-                visible: true,
-                searchable: true
+                'pageLength'
+            ],
+            language: {
+                url: "{{ asset('assets/backoffice/js/scripts/es_es.json') }}"
             }
-        ]
+        });
+
+        $('[data-ag-status]').on('click', function() {
+            currentStatus = $(this).data('ag-status');
+            $('[data-ag-status]').removeClass('is-active');
+            $(this).addClass('is-active');
+            table.ajax.reload();
+        });
+
+        $('body').on('click', '.botonEliminar', function(e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var name = $(this).data('name') || ('#' + id);
+            Swal.fire({
+                title: '¿Eliminar agencia?',
+                text: 'Se enviará a la papelera: ' + name,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b91c1c',
+                cancelButtonColor: '#475569',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.isConfirmed || result.value) {
+                    $.ajax({
+                        url: '{{ url("agency") }}/' + id + '/destroy',
+                        method: 'DELETE',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        success: function(resp) {
+                            Swal.fire({ text: (resp && resp.message) || 'Agencia eliminada.', icon: 'success', confirmButtonColor: '#15803d' });
+                            table.ajax.reload(null, false);
+                        },
+                        error: function(xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'No se pudo eliminar la agencia.';
+                            Swal.fire({ text: msg, icon: 'error', confirmButtonColor: '#b91c1c' });
+                        }
+                    });
+                }
+            });
+        });
+
+        $('body').on('click', '.botonRestaurar', function(e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var name = $(this).data('name') || ('#' + id);
+            Swal.fire({
+                title: '¿Restaurar agencia?',
+                text: 'Se reactivará: ' + name,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#15803d',
+                cancelButtonColor: '#475569',
+                confirmButtonText: 'Sí, restaurar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.isConfirmed || result.value) {
+                    $.ajax({
+                        url: '{{ url("agency_make_restore") }}',
+                        method: 'POST',
+                        data: { id: id },
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        success: function(resp) {
+                            Swal.fire({ text: (resp && resp.message) || 'Agencia restaurada.', icon: 'success', confirmButtonColor: '#15803d' });
+                            table.ajax.reload(null, false);
+                        },
+                        error: function() {
+                            window.location = '{{ route("backoffice.agency.restore") }}';
+                        }
+                    });
+                }
+            });
         });
     });
     </script>

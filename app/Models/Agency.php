@@ -46,6 +46,7 @@ class Agency extends Model
         'longitude',
         'map_link',
         'map_code',
+        'movil',
         'phone',
         'email',
         'url',
@@ -118,22 +119,36 @@ class Agency extends Model
 
     // ALMACENAMIENTO
 
+    public function buildSafeAttributes($request): array
+    {
+        $payload = $request->except(['_token', '_method', 'long_logo', 'short_logo', 'rut']);
+        $rawSlug = trim((string) ($payload['slug'] ?? ''));
+        $payload['slug'] = $rawSlug !== '' ? Str::slug($rawSlug, '-') : Str::slug((string) ($payload['name'] ?? 'agencia'), '-');
+        if (empty($payload['active'])) {
+            $payload['active'] = 'Si';
+        }
+        // Filtrar contra columnas reales en BD para evitar errores por columnas opcionales
+        try {
+            $cols = \Illuminate\Support\Facades\Schema::getColumnListing($this->getTable());
+            if (!empty($cols)) {
+                $payload = array_intersect_key($payload, array_flip($cols));
+            }
+        } catch (\Throwable $e) {}
+        return $payload;
+    }
+
     public function store($request)
     {
-        $slug = Str::slug($request->name, '-');
-        alert()->success('Éxito','La agencia se ha creado.');
-        return self::create($request->all() + [
-            'slug' => $slug,
-        ]);
+        $agency = self::create($this->buildSafeAttributes($request));
+        alert()->success('Éxito', 'La agencia se ha registrado correctamente.');
+        return $agency;
     }
 
     public function my_update($request)
     {
-        $slug = Str::slug($request->name, '-');
-        self::update($request->all() + [
-            'slug' => $slug,
-        ]);
-        alert()->success('Éxito','La agencia se ha actualizado.');
+        $this->update($this->buildSafeAttributes($request));
+        alert()->success('Éxito', 'La información de la agencia se ha actualizado correctamente.');
+        return $this;
     }
 
     // VISTAS

@@ -1,23 +1,24 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\City;
-use App\Models\Agency;
-use App\Models\Country;
-use App\Models\State;
-use App\Models\TypeDirection;
-use App\Models\User;
+
 use App\Exports\AgencyExport;
-use App\Imports\AgencyImport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Agency\StoreRequest;
 use App\Http\Requests\Agency\UpdateRequest;
+use App\Imports\AgencyImport;
+use App\Models\Agency;
 use App\Models\Bank;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Models\TypeAgency;
-use Illuminate\Support\Facades\File;
-use Illuminate\Http\Request;
+use App\Models\TypeDirection;
+use App\Models\User;
 use DataTables;
-use Intervention\Image\Facades\Image;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AgencyController extends Controller
 {
@@ -28,123 +29,218 @@ class AgencyController extends Controller
 
     public function viewAny()
     {
-        //
+        return redirect()->route('backoffice.agency.index');
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request, Agency $agency)
+    protected function formLookups(?Agency $agency = null): array
+    {
+        Bank::seedColombiaBanks(false);
+
+        $countries = Country::where(function ($q) {
+            $q->where('active', 'Si')->orWhereNull('active');
+        })->orderBy('country_name', 'ASC')->get(['country_code', 'country_name']);
+
+        $selectedCountry = old('country_id', optional($agency)->country_id)
+            ?: optional($countries->firstWhere('country_code', 'COL'))->country_code
+            ?: optional($countries->first())->country_code;
+
+        $selectedState = old('state_id', optional($agency)->state_id);
+
+        $states = $selectedCountry
+            ? State::where('country_code', $selectedCountry)->orderBy('state_name', 'ASC')->get(['state_code', 'state_name'])
+            : State::orderBy('state_name', 'ASC')->get(['state_code', 'state_name']);
+
+        $cities = $selectedState
+            ? City::where('state_code', $selectedState)->orderBy('city_name', 'ASC')->get(['city_code', 'city_name'])
+            : collect();
+
+        $users = User::where(function ($q) {
+            $q->where('active', 'Si')->orWhereNull('active');
+        })->orderBy('fullname', 'ASC')->get(['id', 'fullname', 'name', 'last_name', 'email']);
+
+        $typeAccountsBanks = collect();
+        try {
+            $typeAccountsBanks = DB::table('type_accounts_banks')
+                ->where(function ($q) {
+                    $q->where('active', 'Si')->orWhereNull('active');
+                })
+                ->orderBy('name', 'ASC')
+                ->get();
+        } catch (\Throwable $e) {}
+
+        return [
+            'ceos' => $users,
+            'contacts' => $users,
+            'countries' => $countries,
+            'selectedCountry' => $selectedCountry,
+            'selectedState' => $selectedState,
+            'states' => $states,
+            'cities' => $cities,
+            'banks' => Bank::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_agencies' => TypeAgency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
+            'type_accounts_banks' => $typeAccountsBanks,
+        ];
+    }
+
+    protected function handleAgencyUploads(Request $request, Agency $agency): void
+    {
+        $slugBase = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($agency->nit ?: ($agency->slug ?: 'agencia_' . $agency->id)));
+        if ($slugBase === '') {
+            $slugBase = 'agencia_' . $agency->id;
+        }
+
+        if ($request->hasFile('long_logo')) {
+            $dir = public_path('images/agencies/long_logo');
+            if (!File::isDirectory($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            $agency->long_logo = \App\Support\ImageUploadHelper::moveAndProcess(
+                $request->file('long_logo'),
+                $dir,
+                $slugBase . '_long_' . time(),
+                ['max_width' => 900, 'max_height' => null, 'quality' => 90]
+            );
+        }
+
+        if ($request->hasFile('short_logo')) {
+            $dir = public_path('images/agencies/short_logo');
+            if (!File::isDirectory($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            $agency->short_logo = \App\Support\ImageUploadHelper::moveAndProcess(
+                $request->file('short_logo'),
+                $dir,
+                $slugBase . '_short_' . time(),
+                ['max_width' => 600, 'max_height' => null, 'quality' => 90]
+            );
+        }
+
+        if ($request->hasFile('rut')) {
+            $dir = public_path('archives/agencies/rut');
+            if (!File::isDirectory($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+            $file = $request->file('rut');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+            if ($ext === 'pdf') {
+                $rutName = $slugBase . '_rut_' . time() . '.pdf';
+                $file->move($dir, $rutName);
+                $agency->rut = $rutName;
+            } else {
+                $agency->rut = \App\Support\ImageUploadHelper::moveAndProcess(
+                    $file,
+                    $dir,
+                    $slugBase . '_rut_' . time(),
+                    ['max_width' => 1800, 'max_height' => null, 'quality' => 90]
+                );
+            }
+        }
+    }
+
+    public function index(Request $request)
     {
         $this->authorize('index', User::class);
+
         if ($request->ajax()) {
-            $agencies = Agency::select(
-                'agencies.id',
-                'agencies.code',
-                'agencies.name',
-                'agencies.nit',
-                'agencies.movil',
-                'agencies.phone',
-                'agencies.email',
-                'agencies.url',
-                'agencies.long_logo',
-                'agencies.short_logo',
-                'agencies.rut',
-                'agencies.deleted_at'
-            )
-            ->get();
-            return Datatables::of($agencies)->addIndexColumn()
-                ->addColumn('action', function($agency){
-                    $actions = '<div class="divAcciones">';
-                    $actions .= '<a href="'.route("backoffice.agency.show", $agency).'" data-agency="'.$agency.'" data-code="'.$agency->code.'" data-id="'.$agency->id.'" class="dt-button text-black"><i class="material-icons" style="font-size: 15px;">remove_red_eye</i></a>';
-                    $actions .= '<a href="'.route("backoffice.agency.edit", $agency).'" data-agency="'.$agency.'" data-code="'.$agency->code.'" data-id="'.$agency->id.'" class="dt-button text-black"><i class="material-icons" style="font-size: 15px;">edit</i></a>';
-                    $actions .= '<a '.(($agency->deleted_at != null) ? 'href="'.route("backoffice.agency.restore", $agency).'"' : 'javascript:void(0)').' data-agency="'.$agency.'" data-code="'.$agency->code.'" data-slug="'.$agency->slug.'" data-id="'.$agency->id.'" data="'.$agency.'" data-agent="'.$agency->agent.'" data-main_photo="'.$agency->main_photo.'"
-                '.(($agency->deleted_at == NULL) ? 'class="dt-button text-black" disabled readonly' : 'class="dt-button text-black botonRestaurar"').' data-slug="'.$agency->slug.'" data-agent="'.$agency->agent.'" data-main_photo="'.$agency->main_photo.'">'.(($agency->deleted_at != NULL) ? '<i class="material-icons" style="font-size: 15px;" title="Restaurar">restore</i>' : '<i class="material-icons" style="font-size: 15px;" title="Activo">check</i>').'</a>';
-                $actions .= '<a href="javascript:void(0)" data-code="'.$agency->code.'" data-agency="'.$agency.'" data-id="'.$agency->id.'" data-slug="'.$agency->slug.'" data-agent="'.$agency->agent.'" data-main_photo="'.$agency->main_photo.'" title="Eliminar" class="dt-button text-black botonEliminar"><i class="material-icons" style="font-size: 15px;">delete</i></a>';
-                $actions .= '</div>';
+            $status = $request->input('status', 'active');
+            $query = Agency::with(['city', 'state', 'type_agency', 'ceo']);
+
+            if ($status === 'trashed') {
+                $query->onlyTrashed();
+            } elseif ($status === 'inactive') {
+                $query->where('active', '!=', 'Si');
+            } elseif ($status === 'all') {
+                $query->withTrashed();
+            } else {
+                $query->where(function ($q) {
+                    $q->where('active', 'Si')->orWhereNull('active');
+                });
+            }
+
+            $agencies = $query->orderBy('id', 'DESC')->get();
+            $fallbackLogo = url('assets/frontoffice/img/logo.png');
+
+            return DataTables::of($agencies)
+                ->addIndexColumn()
+                ->addColumn('logo_html', function ($ag) use ($fallbackLogo) {
+                    $src = !empty($ag->short_logo)
+                        ? url('images/agencies/short_logo/' . $ag->short_logo)
+                        : (!empty($ag->long_logo) ? url('images/agencies/long_logo/' . $ag->long_logo) : $fallbackLogo);
+                    return '<img src="' . e($src) . '" onerror="this.onerror=null;this.src=\'' . e($fallbackLogo) . '\';" alt="' . e($ag->name) . '" style="width:52px;height:40px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;background:#fff;padding:3px;">';
+                })
+                ->addColumn('agency_info', function ($ag) {
+                    $code = $ag->code ? '<span class="cmi-code-mini">' . e($ag->code) . '</span> ' : '';
+                    $hq = $ag->headquarters ? ' · ' . e($ag->headquarters) : '';
+                    $city = optional($ag->city)->city_name;
+                    $sub = trim(implode(' · ', array_filter([optional($ag->type_agency)->name, $city]))) . $hq;
+                    return '<div class="cmi-user-cell"><strong>' . $code . e($ag->name) . '</strong><small>' . ($sub ?: e((string) $ag->email)) . '</small></div>';
+                })
+                ->addColumn('contact_html', function ($ag) {
+                    $phone = e((string) ($ag->phone ?: ($ag->movil ?? '')));
+                    $email = e((string) ($ag->email ?? ''));
+                    return '<div class="cmi-user-cell"><strong>' . ($phone ?: '—') . '</strong><small>' . ($email ?: 'Sin correo') . '</small></div>';
+                })
+                ->addColumn('rut_html', function ($ag) {
+                    if (!empty($ag->rut)) {
+                        $url = url('archives/agencies/rut/' . $ag->rut);
+                        return '<a href="' . e($url) . '" target="_blank" rel="noopener" class="cmi-badge-green" style="text-decoration:none;">Ver RUT ↗</a>';
+                    }
+                    return '<span class="cmi-badge-slate">Sin RUT</span>';
+                })
+                ->addColumn('status_badge', function ($ag) {
+                    if ($ag->deleted_at) {
+                        return '<span class="cmi-badge-red">Papelera</span>';
+                    }
+                    return ($ag->active ?? 'Si') === 'Si'
+                        ? '<span class="cmi-badge-green">Activa</span>'
+                        : '<span class="cmi-badge-amber">Inactiva</span>';
+                })
+                ->addColumn('action', function ($ag) {
+                    $nameEsc = e((string) $ag->name);
+                    $actions = '<div class="cmi-tbl-actions">';
+                    $actions .= '<a href="' . route('backoffice.agency.show', $ag->id) . '" class="cmi-act-btn cmi-act-view" title="Ver ficha"><i class="material-icons">visibility</i></a>';
+                    $actions .= '<a href="' . route('backoffice.agency.edit', $ag->id) . '" class="cmi-act-btn cmi-act-edit" title="Editar"><i class="material-icons">edit</i></a>';
+                    if ($ag->deleted_at) {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $ag->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar"><i class="material-icons">restore</i></a>';
+                    } else {
+                        $actions .= '<a href="javascript:void(0)" data-id="' . $ag->id . '" data-name="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';
+                    }
+                    $actions .= '</div>';
                     return $actions;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['logo_html', 'agency_info', 'contact_html', 'rut_html', 'status_badge', 'action'])
                 ->make(true);
         }
-        return view('theme.backoffice.pages.agency.index');
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        $this->authorize('create', Agency::class);
-        Bank::seedColombiaBanks(false);
-        return view('theme.backoffice.pages.agency.create', [
-            'ceos' => User::where('active', '=', 'Si')->get(),
-            'countries' => DB::table('countries')
-            ->select('country_name', 'country_code', 'flag')
-            ->where('country_code', '=', 'COL')
-            ->orWhere('active', '=', 'Si')
-            ->limit(1)
-            ->get(),
-            'states' => State::where('active', '=', 'Si')->get(),
-            'cities' => City::where('active', '=', 'Si')->get(),
-            'banks' => Bank::where('active', '=', 'Si')->orderBy('name', 'ASC')->get(),
-            'type_agencies' => TypeAgency::where('active', '=', 'Si')->get(),
-            'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
-            'type_accounts_banks' => DB::table('type_accounts_banks')->where('active', '=', 'Si')->get(),
-            'contacts' => User::where('active', '=', 'Si')->get(),
+        return view('theme.backoffice.pages.agency.index', [
+            'activeCount' => Agency::where(function ($q) { $q->where('active', 'Si')->orWhereNull('active'); })->count(),
+            'inactiveCount' => Agency::where('active', '!=', 'Si')->count(),
+            'trashedCount' => Agency::onlyTrashed()->count(),
+            'initialStatus' => $request->input('status', 'active'),
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreRequest $request, Agency $agency)
+    public function create()
     {
-        $agency = $agency->store($request);
-        if ($request->hasFile('long_logo'))
-        {
-            $mainLong_Logo = $request->file('long_logo');
-            $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
-            $routeImageLong_Logo = 'images/agencies/long_logo/';
-            $agencyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            \App\Support\BackofficeCrudHelper::safeResize($agencyLong_Logo, 300, null);
-            $agency->long_logo = $nameLong_Logo;
-        }
-        if ($request->hasFile('short_logo'))
-        {
-            $mainShort_Logo = $request->file('short_logo');
-            $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
-            $routeImageShort_Logo = 'images/agencies/short_logo/';
-            $agencyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            \App\Support\BackofficeCrudHelper::safeResize($agencyShort_Logo, 300, null);
-            $agency->short_logo = $nameShort_Logo;
-        }
-        if ($request->hasFile('rut'))
-        {
-            $mainRut = $request->file('rut');
-            $nameRut = $request->nit.'.'.$mainRut->getClientOriginalExtension();
-            $routeImageRut = 'archives/agencies/rut/';
-            $agencyRut = $mainRut->move($routeImageRut, $nameRut);
-            $agency->rut = $nameRut;
-        }
-        $agency->save();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        return redirect()->route('backoffice.agency.show', $agency);
+        $this->authorize('create', Agency::class);
+        $nextSeq = ((int) Agency::withTrashed()->max('id')) + 1;
+        $suggestedCode = 'AG-' . str_pad((string) $nextSeq, 2, '0', STR_PAD_LEFT);
+
+        return view('theme.backoffice.pages.agency.create', array_merge([
+            'agency' => new Agency(['active' => 'Si', 'code' => $suggestedCode]),
+        ], $this->formLookups()));
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Agency  $agency
-     * @return \Illuminate\Http\Response
-     */
+    public function store(StoreRequest $request, Agency $agency)
+    {
+        $created = $agency->store($request);
+        $this->handleAgencyUploads($request, $created);
+        $created->save();
+
+        return redirect()->route('backoffice.agency.show', $created);
+    }
+
     public function show($agency)
     {
         $record = ($agency instanceof Agency)
@@ -210,128 +306,79 @@ class AgencyController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Agency  $agency
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Agency $agency)
+    public function edit($agency)
     {
-        $this->authorize('update', $agency);
-        Bank::seedColombiaBanks(false);
-        return view('theme.backoffice.pages.agency.edit', [
-            'agency' => $agency,
-            'ceos' => User::where('active', '=', 'Si')->get(),
-            'countries' => DB::table('countries')
-            ->select('country_name', 'country_code', 'flag')
-            ->where('country_code', '=', 'COL')
-            ->orWhere('active', '=', 'Si')
-            ->limit(1)
-            ->get(),
-            'states' => State::where('active', '=', 'Si')->get(),
-            'cities' => City::where('active', '=', 'Si')->get(),
-            'banks' => Bank::where('active', '=', 'Si')->orderBy('name', 'ASC')->get(),
-            'type_agencies' => TypeAgency::where('active', '=', 'Si')->get(),
-            'type_directions' => TypeDirection::where('active', '=', 'Si')->get(),
-            'type_accounts_banks' => DB::table('type_accounts_banks')->where('active', '=', 'Si')->get(),
-            'contacts' => User::where('active', '=', 'Si')->get(),
-        ]);
+        $record = ($agency instanceof Agency)
+            ? $agency
+            : Agency::withTrashed()->findOrFail((int) $agency);
+
+        $this->authorize('update', $record);
+
+        return view('theme.backoffice.pages.agency.edit', array_merge([
+            'agency' => $record,
+        ], $this->formLookups($record)));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Agency  $agency
-     * @return \Illuminate\Http\Response
-     */
     public function update(UpdateRequest $request, Agency $agency)
     {
         $agency->my_update($request);
-        if ($request->hasFile('long_logo'))
-        {
-            $mainLong_Logo = $request->file('long_logo');
-            $nameLong_Logo = $request->nit.'.'.$mainLong_Logo->getClientOriginalExtension();
-            $routeImageLong_Logo = 'images/agencies/long_logo/';
-            $agencyLong_Logo = $mainLong_Logo->move($routeImageLong_Logo, $nameLong_Logo);
-            \App\Support\BackofficeCrudHelper::safeResize($agencyLong_Logo, 300, null);
-            $agency->long_logo = $nameLong_Logo;
-        }
-        if ($request->hasFile('short_logo'))
-        {
-            $mainShort_Logo = $request->file('short_logo');
-            $nameShort_Logo = $request->nit.'.'.$mainShort_Logo->getClientOriginalExtension();
-            $routeImageShort_Logo = 'images/agencies/short_logo/';
-            $agencyShort_Logo = $mainShort_Logo->move($routeImageShort_Logo, $nameShort_Logo);
-            \App\Support\BackofficeCrudHelper::safeResize($agencyShort_Logo, 300, null);
-            $agency->short_logo = $nameShort_Logo;
-        }
-        if ($request->hasFile('rut'))
-        {
-            $mainRut = $request->file('rut');
-            $nameRut = $request->nit.'.'.$mainRut->getClientOriginalExtension();
-            $routeImageRut = 'archives/agencies/rut/';
-            $agencyRut = $mainRut->move($routeImageRut, $nameRut);
-            $agency->rut = $nameRut;
-        }
-        $agency->update();
-        $view = (isset($_GET['view'])) ? $_GET['view'] : null;
-        return redirect()->route('backoffice.agency.show',$agency);
+        $this->handleAgencyUploads($request, $agency);
+        $agency->save();
+
+        return redirect()->route('backoffice.agency.show', $agency);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Agency  $agency
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Agency $agency)
+    public function destroy(Request $request, $agency)
     {
-        $this->authorize('delete', $agency);
-        $agency->delete();
-        return response()->json(['success' => true, 'message' => "Agencia eliminada exitosamente."], 200);
+        $record = ($agency instanceof Agency)
+            ? $agency
+            : Agency::withTrashed()->findOrFail((int) $agency);
+
+        $this->authorize('delete', $record);
+        $record->delete();
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Agencia enviada a la papelera correctamente.'], 200);
+        }
+        alert('Éxito', 'Agencia enviada a la papelera correctamente.', 'success');
+        return redirect()->route('backoffice.agency.index');
     }
 
     public function restore(Request $request)
     {
-        return \App\Support\BackofficeCrudHelper::renderRestoreView(\App\Models\Agency::class, 'Agencias', 'backoffice.agency.index', 'backoffice.agency.make_restore');
+        return \App\Support\BackofficeCrudHelper::renderRestoreView(Agency::class, 'Agencias', 'backoffice.agency.index', 'backoffice.agency.make_restore');
     }
 
     public function make_restore(Request $request, $id = null)
     {
-        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, \App\Models\Agency::class, 'backoffice.agency.index', 'Agencias', $id);
+        return \App\Support\BackofficeCrudHelper::handleMakeRestore($request, Agency::class, 'backoffice.agency.index', 'Agencias', $id);
     }
 
     public function forcedelete(Agency $agency)
     {
         $this->authorize('forcedelete', $agency);
-        $long_logo = $agency->long_logo;
-        $long_logo_path = 'images/agencies/long_logo/'.$long_logo;
-        if(File::exists($long_logo_path))
-        {
-            File::delete($long_logo_path);
+        foreach ([
+            public_path('images/agencies/long_logo/' . $agency->long_logo),
+            public_path('images/agencies/short_logo/' . $agency->short_logo),
+            public_path('archives/agencies/rut/' . $agency->rut),
+        ] as $path) {
+            if ($path && File::isFile($path)) {
+                File::delete($path);
+            }
         }
-        $short_logo = $agency->short_logo;
-        $short_logo_path = 'images/agencies/short_logo/'.$short_logo;
-        if(File::exists($short_logo_path))
-        {
-            File::delete($short_logo_path);
-        }
-        $rut = $agency->rut;
-        $rut_path = 'archives/agencies/rut/'.$rut;
-        if(File::exists($rut_path))
-        {
-            File::delete($rut_path);
-        }
-        $agency->delete();
-        alert('Éxito','Agencia eliminada', 'success')->showConfirmButton();
+        $agency->forceDelete();
+        alert('Éxito', 'Agencia eliminada permanentemente.', 'success')->showConfirmButton();
         return redirect()->route('backoffice.agency.index');
     }
 
     public function print()
     {
         return redirect()->route('backoffice.agency.index', ['auto_print' => 1]);
+    }
+
+    public function generate()
+    {
+        return $this->export(request(), auth()->user());
     }
 
     public function import(Request $request, User $user)
@@ -343,28 +390,40 @@ class AgencyController extends Controller
     public function make_import(Request $request, User $user)
     {
         $this->authorize('import', $user);
-        Excel::import(new AgencyImport, $request->file('excel'));
+        $request->validate([
+            'excel' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ], [
+            'excel.required' => 'Debes seleccionar un archivo Excel (.xlsx, .xls o .csv).',
+            'excel.mimes' => 'Formato no permitido. Usa archivos .xlsx, .xls o .csv.',
+        ]);
+
+        try {
+            Excel::import(new AgencyImport, $request->file('excel'));
+            alert('Éxito', 'Agencias importadas correctamente.', 'success');
+        } catch (\Throwable $e) {
+            alert('Error', 'No se pudo importar el archivo: ' . $e->getMessage(), 'error');
+            return back();
+        }
         return redirect()->route('backoffice.agency.index');
-        alert('Éxito','Agencias importadas','success');
     }
 
     public function export(Request $request, User $user)
     {
         $this->authorize('export', $user);
-        return Excel::download(new AgencyExport, 'Agencias.xlsx');
-        return redirect()->route('backoffice.agency.index');
-        alert('Éxito','Agencias exportadas','success');
+        return Excel::download(new AgencyExport, 'Agencias-' . date('Y-m-d') . '.xlsx');
     }
 
     public function states($country_id)
     {
-      $country_id = State::where('country_code', $country_id)->orderBy("state_name")->get();
-      return $country_id;
+        return State::where('country_code', trim((string) $country_id))
+            ->orderBy('state_name', 'ASC')
+            ->get();
     }
 
     public function cities($state_id)
     {
-      $state_id = City::where('state_code', $state_id)->orderBy("city_name")->get();
-      return $state_id;
+        return City::where('state_code', trim((string) $state_id))
+            ->orderBy('city_name', 'ASC')
+            ->get();
     }
 }

@@ -1,65 +1,64 @@
 @extends('theme.backoffice.layouts.admin')
 
-@section('title', 'Módulo: Agencias')
+@section('title', 'Importar Agencias')
 
 @section('head')
+    @include('theme.backoffice.layouts.includes.module-modern-styles')
 @endsection
 
 @section('breadcrumbs-inline')
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" class="black-text">Administración</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('backoffice.agency.index') }}" class="black-text">Agencias</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.administracion.show') }}" style="color:#0f172a;">Administración</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('backoffice.agency.index') }}" style="color:#0f172a;">Agencias</a></li>
     <li class="breadcrumb-item active">Importar</li>
 @endsection
 
-@section('dropdowns')
-    <li tabindex="1"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.create') }}">Ingresar</a></li>
-    <li tabindex="3"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.import') }}">Importar</a></li>
-    <li tabindex="4"><a class="grey-text text-darken-2" href="{{ route('backoffice.agency.export') }}">Exportar</a></li>
-    <li tabindex="5"><a class="grey-text text-darken-2" href="#!">Pdf</a></li>
-    <li class="divider" tabindex="-1"></li>
-    <li tabindex="6"><a class="grey-text text-darken-2" href="#!">Restaurar</a></li>
-@endsection
-
 @section('content')
-<div class="section users-view">
-    <div class="card">
-        <div class="card-content">
-            <div class="row">
-                <div class="col s12">
-                    <h6 class="mb-2 mt-2 green-text"><i class="material-icons">error_outline</i> Importar Agencias</h6>
-                    <form class="row" method="post" action="{{ route('backoffice.agency.make_import') }}" enctype="multipart/form-data">
-                        {{ csrf_field() }}
-                        <div class="row">
-                            <div class="file-field input-field col s12 m10 l4">
-                                <div class="btn">
-                                    <span>{{ __('Excel') }}</span>
-                                    <input type="file" id="excel" name="excel" value="{{ old('excel') }}" accept="xlsx, xls" data-default-file=".jpeg, .png, .jpg, .gif, .svg, .bmp" />
-                                    <label for="excel">{{ __('Buscar') }}</label>
-                                  </div>
-                                  <div class="file-path-wrapper">
-                                    <input class="file-path validate" type="text">
-                                  </div>
-                                @if ($errors->has('excel'))
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong style="color:red;">{{ $errors->first('excel') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
+<div class="section cmi-bo-wrap">
+    @include('theme.backoffice.layouts.includes.module-hero', [
+        'icon' => 'file_upload',
+        'title' => 'Importación Masiva de Agencias',
+        'subtitle' => 'Carga múltiples agencias o sedes desde un archivo Excel (.xlsx, .xls) o CSV.',
+        'actions' => [
+            ['label' => 'Exportar Plantilla Actual', 'url' => route('backoffice.agency.export'), 'icon' => 'file_download', 'primary' => true],
+            ['label' => 'Volver al Listado', 'url' => route('backoffice.agency.index'), 'icon' => 'arrow_back'],
+        ],
+    ])
 
-                            <div class="input-field col s12 m10 l8">
-                                <input type="hidden" id="online" name="online" value="0" />
-                                <button class="btn waves-effect waves-light right" type="submit">Importar
-                                    <i class="material-icons right">send</i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+    <div class="card" style="border-radius:16px;border:1px solid #e2e8f0;">
+        <div class="card-content">
+            @if(isset($errors) && $errors->any())
+                <div style="padding:12px 16px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;margin-bottom:16px;">
+                    @foreach($errors->all() as $err)
+                        <div>{{ $err }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="cmi-form-section-head">
+                <i class="material-icons">table_chart</i>
+                <div>
+                    <h6>Seleccionar Archivo Excel / CSV</h6>
+                    <p>Recomendamos exportar primero el archivo actual para usar exactamente las columnas soportadas.</p>
                 </div>
             </div>
+
+            <form method="POST" action="{{ route('backoffice.agency.make_import') }}" enctype="multipart/form-data">
+                @csrf
+                <div style="padding:26px;border:2px dashed #cbd5e1;border-radius:14px;background:#f8fafc;text-align:center;margin-bottom:18px;">
+                    <i class="material-icons" style="font-size:44px;color:#15803d;display:block;margin-bottom:8px;">cloud_upload</i>
+                    <strong style="display:block;color:#0f172a;font-size:0.95rem;margin-bottom:6px;">Adjunta tu archivo de agencias</strong>
+                    <p class="cmi-muted" style="margin:0 0 14px;font-size:0.82rem;">Formatos permitidos: <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> (máx. 10 MB)</p>
+                    <input type="file" id="excel" name="excel" required accept=".xlsx,.xls,.csv" style="max-width:340px;margin:0 auto;display:block;">
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+                    <a href="{{ route('backoffice.agency.index') }}" class="btn grey lighten-3 black-text" style="border-radius:10px;">Cancelar</a>
+                    <button type="submit" class="btn green darken-2" style="color:#ffffff !important;border-radius:10px;">
+                        <i class="material-icons left">file_upload</i>Importar Agencias
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-@endsection
-
-@section('foot')
 @endsection
