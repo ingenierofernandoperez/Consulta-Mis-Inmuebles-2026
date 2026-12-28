@@ -70,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
         ], function ($view) {
             if (!app()->bound('cmi.nav_shared')) {
                 try {
+                    Service::ensureSchemaReady();
+                    \App\Services\ServiceLegalCatalogService::ensureBuiltinServicesExist();
                     $navServices = Service::with('type_service')
                         ->where('active', 'Si')
                         ->orderBy('name', 'ASC')

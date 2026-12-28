@@ -51,6 +51,9 @@ class Service extends Model
         'image_caption',
         'accepted',
         'active',
+        'creator_id',
+        'editor_id',
+        'deleter_id',
     ];
 
     protected $dates = [
@@ -126,6 +129,8 @@ class Service extends Model
                     }
                 });
             }
+
+            ServiceLegalCatalogService::ensureBuiltinServicesExist();
         } catch (\Throwable $e) {
             // Silently ignore if DB user lacks ALTER privilege
         }
@@ -361,6 +366,7 @@ class Service extends Model
     }
     public function resolveRouteBinding($value, $field = null)
     {
+        self::ensureSchemaReady();
         if ($field) {
             return $this->where($field, $value)->firstOrFail();
         }

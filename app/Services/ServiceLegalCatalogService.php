@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Models\Service;
+use App\Models\TypePeriod;
+use App\Models\TypeService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ServiceLegalCatalogService
 {
+    protected static bool $builtinsChecked = false;
     public const IMAGE_STYLES = [
         'editorial-emerald' => [
             'label' => 'Editorial Esmeralda & Oro',
@@ -1017,6 +1022,88 @@ class ServiceLegalCatalogService
                     ['q' => '¿Puedo publicar un inmueble en Venta y Arriendo al mismo tiempo?', 'a' => 'Sí. Nuestra plataforma cuenta con modalidad dual "Vendo y Arriendo" para mostrar ambos precios y condiciones sin duplicar anuncios.'],
                 ],
             ],
+
+            'pintor-profesional' => [
+                'badge' => 'Acabados Certificados · SG-SST & Alturas',
+                'subtitle' => 'Pintura arquitectónica interior y exterior, estuco plástico, resane de fisuras, tratamiento antihumedad, fachadas en alturas y alistamiento de inmuebles para venta o entrega de arriendo.',
+                'image_style' => 'editorial-emerald',
+                'image_caption' => 'Acabados impecables con protección total de pisos y mobiliario, pinturas certificadas bajo VOC y cumplimiento de trabajo seguro en alturas (Res. 4272/2021).',
+                'coverage' => 'Ibagué, Espinal, Melgar, Tolima y proyectos corporativos en Colombia',
+                'estimated_time' => 'Visita técnica y cotización en 24 horas · Apartamentos estándar en 2 a 4 días hábiles',
+                'target_audience' => 'Propietarios, arrendatarios en entrega/restitución, administradores de Propiedad Horizontal, locales comerciales y constructoras',
+                'price_note' => 'Cotización discriminada por m² o llave en mano (solo mano de obra o todo incluido con pinturas certificadas)',
+                'cta_text' => 'Cotizar Pintor Profesional',
+                'legal_updated_at' => '2026-12-28',
+                'description' => '<p>Renueva, protege y valoriza tu propiedad con nuestro servicio de <strong>Pintor Profesional para Inmuebles Residenciales, Comerciales y Propiedad Horizontal</strong>. Una pintura ejecutada con preparación técnica real, materiales certificados y acabados limpios incrementa el valor percibido de un inmueble hasta en un <strong>8% a 15%</strong>, acelera el cierre de ventas o arriendos y evita descuentos por reparaciones locativas al restituir una propiedad.</p>'
+                    . '<p>Nuestro equipo especializado trabaja con protocolo de <strong>obra limpia y cero salpicaduras</strong>, cubriendo integralmente pisos, zócalos, marcos, interruptores y mobiliario antes de iniciar, y cumpliendo estrictamente las normas colombianas de <strong>Propiedad Horizontal (Ley 675 de 2001)</strong>, <strong>arrendamientos (Ley 820 de 2003)</strong> y <strong>Trabajo Seguro en Alturas con ARL vigente (Resolución 4272 de 2021)</strong>.</p>'
+                    . '<ul>'
+                    . '<li><strong>Pintura arquitectónica interior (Vinilos Tipo 1 lavable y Tipo 2):</strong> Renovación de muros, cielorrasos en placa o drywall, alcobas, salas, pasillos, oficinas y locales con pinturas de alto cubrimiento, bajo olor y bajo VOC (Pintuco Viniltex, Koraza, Sapolin, Sherwin-Williams o marca elegida por el cliente).</li>'
+                    . '<li><strong>Preparación profesional, estuco plástico y resanes:</strong> Corrección técnica de fisuras, grietas superficiales, perforaciones de chazos, uniones de drywall, descascaramiento, lijado fino con aspiración controlada y aplicación de imprimante/sellador antialcalino.</li>'
+                    . '<li><strong>Tratamiento correctivo de humedades, salitre y moho:</strong> Diagnóstico de origen (capilaridad, filtración o condensación), raspado profundo, neutralización fungicida, barrera impermeabilizante (cementicia o acrílica) y pintura antihongos lavable para baños, cocinas y zonas de ropas.</li>'
+                    . '<li><strong>Fachadas, culatas y trabajo seguro en alturas:</strong> Lavado a presión, sellado elástico de juntas y aplicación de revestimientos elastoméricos resistentes a lluvia intensa y rayos UV, ejecutado por personal certificado en alturas con seguridad social y ARL activa.</li>'
+                    . '<li><strong>Carpintería en madera, estructuras metálicas y pisos epóxicos:</strong> Lacado y barniz poliuretano para puertas, clósets, pérgolas y escaleras; anticorrosivo y esmalte para rejas, barandas y portones; pintura epóxica y demarcación vial para parqueaderos, cuartos técnicos y bodegas.</li>'
+                    . '<li><strong>Alistamiento exprés para entrega de arriendo y Home Staging de venta:</strong> Devolución del inmueble en el tono original exigido en el acta de inventario inicial (Art. 9 Ley 820 de 2003) o actualización en paleta neutra luminosa para potenciar fotografía comercial y acelerar la venta.</li>'
+                    . '</ul>',
+                'legal_framework' => [
+                    [
+                        'law' => 'Resolución 4272 de 2021 (MinTrabajo) y Decreto 1072 de 2015',
+                        'title' => 'Trabajo Seguro en Alturas y SG-SST',
+                        'summary' => 'Obliga a que todo trabajo de pintura en fachadas, cubiertas, vacíos o doble altura desde 2,0 metros cuente con personal certificado, equipos de protección contra caídas, permiso de trabajo y planilla PILA/ARL vigente.',
+                    ],
+                    [
+                        'law' => 'Ley 820 de 2003 (Arts. 9 y 15) y Código Civil (Arts. 1997–2005)',
+                        'title' => 'Reparaciones Locativas y Restitución de Inmuebles Arrendados',
+                        'summary' => 'Regula la obligación del arrendatario de restituir el inmueble en el mismo estado de conservación recibido salvo deterioro natural, facilitando la entrega a satisfacción frente al acta de inventario inicial.',
+                    ],
+                    [
+                        'law' => 'Ley 675 de 2001 (Régimen de Propiedad Horizontal)',
+                        'title' => 'Cumplimiento de Horarios, Permisos y Estética de Fachadas',
+                        'summary' => 'Garantiza el respeto de los horarios de mantenimiento fijados por cada copropiedad, autorización de ingreso ante administración, protección de ascensores/pasillos y preservación de colores reglamentarios de fachada.',
+                    ],
+                    [
+                        'law' => 'Ley 1480 de 2011 (Estatuto del Consumidor) y Art. 2060 C.C.',
+                        'title' => 'Presupuesto Transparente y Garantía Escrita de Acabados',
+                        'summary' => 'Asegura cotización clara discriminando m², capas, marcas y alcance real, respaldo de garantía escrita sobre mano de obra y cumplimiento de fichas técnicas del fabricante.',
+                    ],
+                    [
+                        'law' => 'Resolución 0472 de 2017 y Res. 1257 de 2021 (MinAmbiente)',
+                        'title' => 'Gestión Limpia de Residuos (RCD) y Pinturas Bajo VOC',
+                        'summary' => 'Promueve el manejo ambientalmente responsable de envases, escombros de resane y residuos de lijado, priorizando recubrimientos ecológicos base agua con bajo contenido de compuestos orgánicos volátiles.',
+                    ],
+                ],
+                'deliverables' => [
+                    'Visita técnica de diagnóstico en sitio (o estimación preliminar por video/planos) con medición exacta por m².',
+                    'Cotización formal discriminada en dos opciones: solo mano de obra o llave en mano (incluyendo pinturas e insumos certificados).',
+                    'Asesoría de carta de colores, acabados (mate, satinado, semibrillante o elastomérico) y cálculo exacto de rendimiento sin desperdicios.',
+                    'Alistamiento y protección integral de pisos, muebles, zócalos, puertas, marcos y tomas con plástico protector, papel kraft y cinta de enmascarar.',
+                    'Preparación técnica de superficies: raspado, resane de fisuras y perforaciones, estuco plástico/acrílico, lijado uniforme e imprimante.',
+                    'Aplicación profesional de 2 a 3 manos de pintura con rodillo antigoteo, brocha de corte preciso o equipo airless según especificación.',
+                    'Retiro de cintas y plásticos, limpieza fina de obra y disposición ordenada de residuos.',
+                    'Acta de entrega verificada con luz natural y artificial + garantía escrita sobre la mano de obra aplicada.',
+                ],
+                'requirements' => [
+                    'Ubicación del inmueble, área aproximada (m²) y espacios a intervenir (interiores, techos, fachada, madera o metal).',
+                    'Fotos o breve descripción del estado actual de las paredes (fisuras, humedades, cambios de color oscuro a claro o entrega de arriendo).',
+                    'Confirmación de modalidad deseada: servicio todo incluido (materiales + mano de obra) o únicamente mano de obra calificada.',
+                    'En conjuntos cerrados o edificios: autorización de ingreso ante administración y confirmación de horarios permitidos para mantenimiento.',
+                    'Acceso a punto de agua y energía eléctrica en el inmueble durante los días de ejecución.',
+                ],
+                'process_steps' => [
+                    ['step' => '1', 'title' => 'Diagnóstico y medición técnica', 'detail' => 'Evaluamos el área en m², estado de muros, humedades, alturas y tipo de pintura ideal para cada ambiente.'],
+                    ['step' => '2', 'title' => 'Cotización transparente y carta de colores', 'detail' => 'Presentamos presupuesto claro con alcance, marcas recomendadas, cronograma exacto y garantía sin costos ocultos.'],
+                    ['step' => '3', 'title' => 'Protección total y preparación de muros', 'detail' => 'Cubrimos pisos y mobiliario, retiramos tapas eléctricas, tratamos humedades, resanamos grietas, estucamos y lijamos.'],
+                    ['step' => '4', 'title' => 'Aplicación profesional multicapa', 'detail' => 'Aplicamos sellador y las manos necesarias respetando tiempos de secado para lograr color homogéneo y bordes perfectos.'],
+                    ['step' => '5', 'title' => 'Inspección final, aseo y garantía', 'detail' => 'Revisamos cada muro junto al cliente, dejamos el inmueble impecable y firmamos el acta con garantía escrita.'],
+                ],
+                'faqs' => [
+                    ['q' => '¿El servicio puede contratarse todo incluido (pintura + mano de obra) o solo mano de obra?', 'a' => 'Ofrecemos ambas modalidades. Puedes contratarnos llave en mano (suministramos pinturas certificadas originales con factura, estucos, selladores y plásticos protectores) o únicamente mano de obra profesional si ya compraste los materiales.'],
+                    ['q' => '¿Pintan inmuebles para entrega de arrendamiento o para agilizar una venta?', 'a' => 'Sí. Es uno de nuestros servicios más solicitados: dejamos el apartamento, casa o local exactamente en las condiciones pactadas en el acta de inventario inicial (Ley 820 de 2003), o aplicamos tonos neutros luminosos que potencian las fotos y aceleran la venta o el nuevo arriendo.'],
+                    ['q' => '¿Qué hacen si las paredes tienen humedad, salitre, moho o grietas antes de pintar?', 'a' => 'Nunca pintamos encima de la humedad porque la pintura volvería a soplarse. Primero diagnosticamos el origen (filtración, fachada, tubería o condensación), aplicamos tratamiento antihongos, impermeabilizante y estuco acrílico/resane antes de dar el acabado final.'],
+                    ['q' => '¿Realizan pintura de fachadas y zonas comunes de edificios en alturas con seguridad social?', 'a' => 'Sí. Para trabajos en fachadas, vacíos o alturas superiores a 2 metros operamos con técnicos certificados bajo la Resolución 4272 de 2021, equipos de anclaje certificados y planilla PILA/ARL al día para presentar ante la administración de la copropiedad.'],
+                    ['q' => '¿Cuánto tiempo tarda pintar un apartamento o casa estándar?', 'a' => 'Un apartamento de 50 a 80 m² en buen estado de muros toma normalmente entre 2 y 3 días hábiles incluyendo protección, resanes, pintura a 2 manos y aseo final. Casas grandes, tratamientos de humedad o fachadas se programan con cronograma exacto previo al inicio.'],
+                    ['q' => '¿Ofrecen garantía sobre el trabajo realizado?', 'a' => 'Sí. Entregamos garantía escrita sobre nuestra mano de obra frente a desprendimientos, bombeo por mala preparación o defectos de aplicación, siempre que se utilicen materiales certificados y no existan filtraciones estructurales activas sin corregir.'],
+                ],
+            ],
         ];
     }
 
@@ -1042,6 +1129,9 @@ class ServiceLegalCatalogService
             'polizas' => 'polizas-de-seguro',
             'seguros' => 'polizas-de-seguro',
             'fotografia' => 'estudio-fotografico',
+            'pintura-profesional' => 'pintor-profesional',
+            'pintura-de-inmuebles' => 'pintor-profesional',
+            'pintor' => 'pintor-profesional',
         ];
         if (isset($aliases[$slug]) && isset($catalog[$aliases[$slug]])) {
             return $catalog[$aliases[$slug]];
@@ -1049,6 +1139,7 @@ class ServiceLegalCatalogService
 
         // Búsqueda inteligente por palabras clave del nombre/slug
         $haystack = Str::slug((string) ($service->name . ' ' . $service->slug));
+        if (str_contains($haystack, 'pintor') || str_contains($haystack, 'pintura')) return $catalog['pintor-profesional'];
         if (str_contains($haystack, 'horizontal')) return $catalog['administracion-en-propiedad-horizontal'];
         if (str_contains($haystack, 'corretaje')) return $catalog['administracion-por-corretaje'];
         if (str_contains($haystack, 'administracion')) return $catalog['administracion-inmobiliaria'];
@@ -1208,11 +1299,199 @@ class ServiceLegalCatalogService
     }
 
     /**
+     * Garantiza de forma idempotente que los servicios incorporados del catálogo existan en `services`.
+     * Respeta eliminaciones manuales (withTrashed): si el slug ya existe en BD (activo o en papelera), no lo recrea.
+     */
+    public static function ensureBuiltinServicesExist(): void
+    {
+        if (self::$builtinsChecked) {
+            return;
+        }
+        self::$builtinsChecked = true;
+
+        try {
+            if (!Schema::hasTable('services')) {
+                return;
+            }
+
+            $builtins = [
+                [
+                    'slug' => 'pintor-profesional',
+                    'name' => 'Pintor Profesional',
+                    'image' => 'pintor-profesional.jpg',
+                    'type_service_name' => 'Mantenimiento y Adecuación',
+                ],
+            ];
+
+            $serviceCols = Schema::getColumnListing('services');
+            if (empty($serviceCols)) {
+                return;
+            }
+            $serviceColMap = array_flip($serviceCols);
+
+            // Detectar columnas legacy NOT NULL sin valor por defecto en `services`
+            $requiredLegacy = [];
+            try {
+                $dbName = DB::getDatabaseName();
+                if ($dbName) {
+                    $metaRows = DB::select(
+                        'SELECT COLUMN_NAME, COLUMN_TYPE, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT, COLUMN_KEY, EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?',
+                        [$dbName, 'services']
+                    );
+                    foreach ($metaRows as $mr) {
+                        $cn = (string) ($mr->COLUMN_NAME ?? '');
+                        if (
+                            $cn !== '' &&
+                            !in_array($cn, ['id', 'created_at', 'updated_at', 'deleted_at'], true) &&
+                            strtoupper((string) ($mr->COLUMN_KEY ?? '')) !== 'PRI' &&
+                            stripos((string) ($mr->EXTRA ?? ''), 'auto_increment') === false &&
+                            strtoupper((string) ($mr->IS_NULLABLE ?? '')) === 'NO' &&
+                            $mr->COLUMN_DEFAULT === null
+                        ) {
+                            $requiredLegacy[$cn] = $mr;
+                        }
+                    }
+                }
+            } catch (\Throwable $ignore) {}
+
+            foreach ($builtins as $spec) {
+                $existing = Service::withTrashed()->where('slug', $spec['slug'])->first();
+                if ($existing) {
+                    if (
+                        !$existing->trashed() &&
+                        (empty($existing->image) || $existing->image === 'image_default.png') &&
+                        file_exists(public_path('images/services/image/' . $spec['image']))
+                    ) {
+                        $existing->image = $spec['image'];
+                        $existing->save();
+                    }
+                    continue;
+                }
+
+                // Resolver categoría de servicio (crea o reutiliza una válida)
+                $typeServiceId = null;
+                if (isset($serviceColMap['type_service_id']) && Schema::hasTable('type_services')) {
+                    $ts = TypeService::withTrashed()
+                        ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($spec['type_service_name'], 'UTF-8')])
+                        ->first();
+                    if (!$ts) {
+                        try {
+                            $tsCols = array_flip(Schema::getColumnListing('type_services'));
+                            $tsData = array_intersect_key([
+                                'name' => $spec['type_service_name'],
+                                'slug' => Str::slug($spec['type_service_name'], '-'),
+                                'description' => 'Servicios técnicos de pintura profesional, mantenimiento locativo, acabados y adecuación de inmuebles.',
+                                'icon' => 'format_paint',
+                                'active' => 'Si',
+                                'creator_id' => (int) (DB::table('users')->orderBy('id', 'ASC')->value('id') ?: 1),
+                            ], $tsCols);
+                            $ts = new TypeService();
+                            foreach ($tsData as $tk => $tv) {
+                                $ts->setAttribute($tk, $tv);
+                            }
+                            $ts->save();
+                        } catch (\Throwable $ignore) {
+                            $ts = TypeService::where('active', 'Si')->orderBy('id', 'ASC')->first()
+                                ?: TypeService::orderBy('id', 'ASC')->first();
+                        }
+                    } elseif ($ts->trashed()) {
+                        $ts->restore();
+                    }
+                    $typeServiceId = $ts ? (int) $ts->id : null;
+                }
+
+                // Resolver período si existe
+                $typePeriodId = null;
+                if (isset($serviceColMap['type_period_id']) && Schema::hasTable('type_periods')) {
+                    $tp = TypePeriod::where('active', 'Si')->orderBy('id', 'ASC')->first()
+                        ?: TypePeriod::orderBy('id', 'ASC')->first();
+                    $typePeriodId = $tp ? (int) $tp->id : null;
+                }
+
+                $actorId = null;
+                try {
+                    $actorId = auth()->id() ?: DB::table('users')->orderBy('id', 'ASC')->value('id');
+                } catch (\Throwable $e) {}
+                $actorId = $actorId ? (int) $actorId : 1;
+
+                $tpl = self::catalog()[$spec['slug']] ?? [];
+                $payload = [
+                    'name' => $spec['name'],
+                    'slug' => $spec['slug'],
+                    'code' => 'CMI-SRV-PINT',
+                    'sale_price' => 0,
+                    'stock' => 1,
+                    'type_service_id' => $typeServiceId,
+                    'type_period_id' => $typePeriodId,
+                    'image' => $spec['image'],
+                    'description' => $tpl['description'] ?? '',
+                    'subtitle' => $tpl['subtitle'] ?? null,
+                    'badge' => $tpl['badge'] ?? null,
+                    'legal_framework' => !empty($tpl['legal_framework']) ? json_encode($tpl['legal_framework'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'deliverables' => !empty($tpl['deliverables']) ? json_encode($tpl['deliverables'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'requirements' => !empty($tpl['requirements']) ? json_encode($tpl['requirements'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'process_steps' => !empty($tpl['process_steps']) ? json_encode($tpl['process_steps'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'faqs' => !empty($tpl['faqs']) ? json_encode($tpl['faqs'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'coverage' => $tpl['coverage'] ?? null,
+                    'estimated_time' => $tpl['estimated_time'] ?? null,
+                    'target_audience' => $tpl['target_audience'] ?? null,
+                    'price_note' => $tpl['price_note'] ?? null,
+                    'cta_text' => $tpl['cta_text'] ?? null,
+                    'legal_updated_at' => $tpl['legal_updated_at'] ?? date('Y-m-d'),
+                    'image_style' => $tpl['image_style'] ?? 'editorial-emerald',
+                    'image_caption' => $tpl['image_caption'] ?? null,
+                    'accepted' => 'Si',
+                    'active' => 'Si',
+                    'views' => 0,
+                    'creator_id' => $actorId,
+                ];
+
+                $payload = array_intersect_key($payload, $serviceColMap);
+
+                // Completar cualquier otra columna legacy NOT NULL sin valor por defecto
+                foreach ($requiredLegacy as $colName => $colMeta) {
+                    if (array_key_exists($colName, $payload) && $payload[$colName] !== null) {
+                        continue;
+                    }
+                    $dt = strtolower((string) ($colMeta->DATA_TYPE ?? ''));
+                    if (in_array($colName, ['creator_id', 'editor_id', 'deleter_id', 'user_id'], true)) {
+                        $payload[$colName] = $actorId;
+                    } elseif (in_array($dt, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'decimal', 'numeric', 'float', 'double'], true)) {
+                        $payload[$colName] = 0;
+                    } elseif ($dt === 'date') {
+                        $payload[$colName] = date('Y-m-d');
+                    } elseif (in_array($dt, ['datetime', 'timestamp'], true)) {
+                        $payload[$colName] = date('Y-m-d H:i:s');
+                    } else {
+                        $payload[$colName] = '';
+                    }
+                }
+
+                $created = new Service();
+                foreach ($payload as $colKey => $colVal) {
+                    $created->setAttribute($colKey, $colVal);
+                }
+                $created->save();
+                if (isset($serviceColMap['code'])) {
+                    $created->code = 'CMI-SRV-' . str_pad((string) $created->id, 4, '0', STR_PAD_LEFT);
+                }
+                try {
+                    \App\Support\BarcodeService::generateForService($created, false);
+                } catch (\Throwable $ignore) {}
+                $created->save();
+            }
+        } catch (\Throwable $e) {
+            // Silencioso en entornos sin BD activa
+        }
+    }
+
+    /**
      * Enriquece masivamente todos los servicios de la BD (idempotente).
      */
     public static function enrichAll(bool $overwrite = false): array
     {
         Service::ensureSchemaReady();
+        self::ensureBuiltinServicesExist();
         $services = Service::withTrashed()->get();
         $updated = 0;
         foreach ($services as $srv) {
