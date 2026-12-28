@@ -27,8 +27,8 @@ $(document).ready(function($) {
 
     $('.tool-tip').tooltip();
 
-    var select = $('select');
-    if (select.length > 0 ){
+    var select = $('select').not('.cmi-native-select, .cmi-select, .cmi-side-select, .cmi-dir-select, .goog-te-combo, .cmi-sidebar-card select, .cmi-search-card select, .cmi-mod-sidebar select, .cmi-list-sidebar select, .cmi-form-modern select, .cmi-dir-filters select, select.form-control');
+    if (select.length > 0 && $.fn && typeof $.fn.selectpicker === 'function'){
         select.selectpicker();
     }
 
@@ -499,9 +499,18 @@ function setMapHeight(){
 function setNavigationPosition(){
     $('.nav > li').each(function () {
         if($(this).hasClass('has-child')){
-            var fullNavigationWidth = $(this).children('.child-navigation').width() + $(this).children('.child-navigation').children('li').children('.child-navigation').width();
-            if(($(this).children('.child-navigation').offset().left + fullNavigationWidth) > $(window).width()){
-                $(this).children('.child-navigation').addClass('navigation-to-left');
+            var $child = $(this).children('.child-navigation');
+            if (!$child.length) {
+                return;
+            }
+            var offset = $child.offset();
+            if (!offset) {
+                return;
+            }
+            var subWidth = $child.children('li').children('.child-navigation').width() || 0;
+            var fullNavigationWidth = ($child.width() || 0) + subWidth;
+            if((offset.left + fullNavigationWidth) > $(window).width()){
+                $child.addClass('navigation-to-left');
             }
         }
     });

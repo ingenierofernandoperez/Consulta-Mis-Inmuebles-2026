@@ -18,7 +18,7 @@
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/jquery.dependClass-0.1.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/draggable-0.1.js') }}"></script>
     <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/jquery.slider.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/custom.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('assets/frontoffice/assets/js/custom.js') }}?v=20261228"></script>
     <script type="text/javascript" src="{{ asset('assets/backoffice/js/scripts/sweetalert2@11.js') }}"></script>
     @include('sweetalert::alert')
     <!--[if gt IE 8]>
@@ -103,9 +103,14 @@
     @endif
     <script type="text/javascript">
         (function () {
+            if (window.__cmiGeoCascadeInitialized) return;
+            window.__cmiGeoCascadeInitialized = true;
+
             var statesCache = {};
             var citiesCache = {};
             var reqCounter = 0;
+            var STATES_BASE = '{{ url("public-states") }}/';
+            var CITIES_BASE = '{{ url("public-cities") }}/';
 
             function escapeHtml(str) {
                 return String(str == null ? '' : str)
@@ -132,19 +137,16 @@
                     onSuccess(cache[url]);
                     return;
                 }
-                if (window.jQuery && typeof jQuery.getJSON === 'function') {
-                    jQuery.getJSON(url)
-                        .done(function (data) {
-                            var list = Array.isArray(data) ? data : [];
-                            cache[url] = list;
-                            onSuccess(list);
+                if (typeof window.fetch === 'function') {
+                    window.fetch(url, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    })
+                        .then(function (r) {
+                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                            return r.json();
                         })
-                        .fail(function () {
-                            if (typeof onError === 'function') onError();
-                        });
-                } else if (typeof window.fetch === 'function') {
-                    window.fetch(url, { headers: { 'Accept': 'application/json' } })
-                        .then(function (r) { return r.ok ? r.json() : []; })
                         .then(function (data) {
                             var list = Array.isArray(data) ? data : [];
                             cache[url] = list;
@@ -153,6 +155,30 @@
                         .catch(function () {
                             if (typeof onError === 'function') onError();
                         });
+                    return;
+                }
+                try {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.setRequestHeader('Accept', 'application/json');
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState !== 4) return;
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                var parsed = JSON.parse(xhr.responseText || '[]');
+                                var list = Array.isArray(parsed) ? parsed : [];
+                                cache[url] = list;
+                                onSuccess(list);
+                            } catch (e) {
+                                if (typeof onError === 'function') onError();
+                            }
+                        } else if (typeof onError === 'function') {
+                            onError();
+                        }
+                    };
+                    xhr.send();
+                } catch (e) {
+                    if (typeof onError === 'function') onError();
                 }
             }
 
@@ -189,7 +215,7 @@
                 cityEl.value = '';
                 refreshSelectUI(cityEl);
 
-                var url = '{{ url("public-cities") }}/' + encodeURIComponent(cleanState);
+                var url = CITIES_BASE + encodeURIComponent(cleanState);
                 fetchJsonCached(
                     citiesCache,
                     url,
@@ -246,7 +272,7 @@
                 refreshSelectUI(stateEl);
                 if (cityEl) resetCitySelect(cityEl);
 
-                var url = '{{ url("public-states") }}/' + encodeURIComponent(cleanCountry);
+                var url = STATES_BASE + encodeURIComponent(cleanCountry);
                 fetchJsonCached(
                     statesCache,
                     url,
@@ -286,88 +312,105 @@
                 );
             }
 
-            function bindGeoScope(scopeEl) {
+            function findGeoScope(el) {
+                if (!el) return null;
+                if (typeof el.closest === 'function') {
+                    return el.closest('form, [data-cmi-geo-scope]');
+                }
+                var p = el.parentNode;
+                while (p && p.nodeType === 1) {
+                    if (p.tagName === 'FORM' || p.hasAttribute('data-cmi-geo-scope')) return p;
+                    p = p.parentNode;
+                }
+                return null;
+            }
+
+            function getScopeSelects(scopeEl) {
+                return {
+                    countryEl: scopeEl.querySelector('select[name="country_id"], select[name="country_code"]'),
+                    stateEl: scopeEl.querySelector('select[name="state_id"], select[name="state_code"]'),
+                    cityEl: scopeEl.querySelector('select[name="city_id"], select[name="city_code"]')
+                };
+            }
+
+            function handleGeoSelectChange(target) {
+                if (!target || target.tagName !== 'SELECT') return;
+                var name = target.getAttribute('name') || '';
+                var isCountry = (name === 'country_id' || name === 'country_code');
+                var isState = (name === 'state_id' || name === 'state_code');
+                if (!isCountry && !isState) return;
+
+                var scopeEl = findGeoScope(target);
                 if (!scopeEl || scopeEl.getAttribute('data-cmi-geo-manual') === '1') return;
 
-                var countryEl = scopeEl.querySelector('select[name="country_id"], select[name="country_code"]');
-                var stateEl = scopeEl.querySelector('select[name="state_id"], select[name="state_code"]');
-                var cityEl = scopeEl.querySelector('select[name="city_id"], select[name="city_code"]');
+                var parts = getScopeSelects(scopeEl);
+                if (isCountry && parts.stateEl) {
+                    if (!parts.stateEl._cmiStatePlaceholder) {
+                        parts.stateEl._cmiStatePlaceholder = getPlaceholderText(parts.stateEl, 'Departamento');
+                    }
+                    loadStatesForSelect(parts.stateEl, parts.cityEl, target.value, '', '', scopeEl._cmiInitialStatesHtml || null);
+                } else if (isState && parts.cityEl) {
+                    loadCitiesForSelect(parts.cityEl, target.value, '');
+                }
+            }
 
-                if (!stateEl || (!cityEl && !countryEl)) return;
+            function hydrateGeoScope(scopeEl) {
+                if (!scopeEl || scopeEl.getAttribute('data-cmi-geo-manual') === '1') return;
+                var parts = getScopeSelects(scopeEl);
+                if (!parts.stateEl || (!parts.cityEl && !parts.countryEl)) return;
 
                 if (!scopeEl._cmiGeoBound) {
                     scopeEl._cmiGeoBound = true;
-                    stateEl._cmiStatePlaceholder = getPlaceholderText(stateEl, 'Departamento');
-                    var initialStatesHtml = stateEl.options.length > 1 ? stateEl.innerHTML : null;
-
-                    var onCountryChange = function () {
-                        var cVal = String(countryEl.value || '').trim();
-                        loadStatesForSelect(stateEl, cityEl, cVal, '', '', initialStatesHtml);
-                    };
-
-                    var onStateChange = function () {
-                        var sVal = String(stateEl.value || '').trim();
-                        loadCitiesForSelect(cityEl, sVal, '');
-                    };
-
-                    if (countryEl) {
-                        if (window.jQuery) {
-                            jQuery(countryEl).on('change.cmigeo', onCountryChange);
-                        } else {
-                            countryEl.addEventListener('change', onCountryChange);
-                        }
-                    }
-
-                    if (cityEl) {
-                        if (window.jQuery) {
-                            jQuery(stateEl).on('change.cmigeo', onStateChange);
-                        } else {
-                            stateEl.addEventListener('change', onStateChange);
-                        }
-                    }
-
-                    scopeEl._cmiInitialStatesHtml = initialStatesHtml;
+                    parts.stateEl._cmiStatePlaceholder = getPlaceholderText(parts.stateEl, 'Departamento');
+                    scopeEl._cmiInitialStatesHtml = parts.stateEl.options.length > 1 ? parts.stateEl.innerHTML : null;
                 }
 
-                // Sincronizar estado inicial (carga normal o BFcache del navegador)
-                var preCountry = countryEl ? String(countryEl.value || countryEl.getAttribute('data-selected') || '').trim() : '';
-                var preState = String(stateEl.value || stateEl.getAttribute('data-selected') || '').trim();
-                var preCity = cityEl ? String(cityEl.getAttribute('data-selected') || '').trim() : '';
+                var preCountry = parts.countryEl ? String(parts.countryEl.value || parts.countryEl.getAttribute('data-selected') || '').trim() : '';
+                var preState = String(parts.stateEl.value || parts.stateEl.getAttribute('data-selected') || '').trim();
+                var preCity = parts.cityEl ? String(parts.cityEl.getAttribute('data-selected') || '').trim() : '';
 
-                if (stateEl.options.length <= 1) {
-                    loadStatesForSelect(stateEl, cityEl, preCountry || 'COL', preState, preCity, null);
-                } else if (cityEl) {
+                if (parts.stateEl.options.length <= 1) {
+                    loadStatesForSelect(parts.stateEl, parts.cityEl, preCountry || 'COL', preState, preCity, null);
+                } else if (parts.cityEl) {
                     if (preState) {
-                        if (stateEl.value !== preState) {
-                            stateEl.value = preState;
-                            refreshSelectUI(stateEl);
+                        if (parts.stateEl.value !== preState) {
+                            parts.stateEl.value = preState;
+                            refreshSelectUI(parts.stateEl);
                         }
-                        loadCitiesForSelect(cityEl, preState, preCity);
+                        loadCitiesForSelect(parts.cityEl, preState, preCity);
                     } else {
-                        resetCitySelect(cityEl);
+                        resetCitySelect(parts.cityEl);
                     }
                 }
             }
 
             function initAllCmiGeoCascades() {
-                var forms = document.querySelectorAll('form, [data-cmi-geo-scope]');
-                for (var i = 0; i < forms.length; i++) {
-                    bindGeoScope(forms[i]);
+                var scopes = document.querySelectorAll('form, [data-cmi-geo-scope]');
+                for (var i = 0; i < scopes.length; i++) {
+                    hydrateGeoScope(scopes[i]);
                 }
             }
 
+            // Delegación nativa global (100% inmune a errores de jQuery o plugins externos)
+            document.addEventListener('change', function (evt) {
+                if (evt && evt.target) {
+                    handleGeoSelectChange(evt.target);
+                }
+            }, false);
+
+            // Soporte adicional para Bootstrap-Select cuando esté activo en vistas legadas
             if (window.jQuery) {
-                jQuery(function () {
-                    initAllCmiGeoCascades();
-                    setTimeout(function () {
-                        var selects = document.querySelectorAll('select[name="country_id"], select[name="country_code"], select[name="state_id"], select[name="state_code"], select[name="city_id"], select[name="city_code"]');
-                        for (var i = 0; i < selects.length; i++) {
-                            refreshSelectUI(selects[i]);
-                        }
-                    }, 180);
-                });
-            } else {
+                try {
+                    jQuery(document).on('changed.bs.select.cmigeo', 'select[name="country_id"], select[name="country_code"], select[name="state_id"], select[name="state_code"]', function () {
+                        handleGeoSelectChange(this);
+                    });
+                } catch (e) {}
+            }
+
+            if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', initAllCmiGeoCascades);
+            } else {
+                initAllCmiGeoCascades();
             }
 
             window.addEventListener('pageshow', function (evt) {
