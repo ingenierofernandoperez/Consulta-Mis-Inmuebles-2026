@@ -1646,9 +1646,11 @@
                             <a href="{{ url('/detalle-de-inmueble/' . $inmueble->slug . '/inmueble') }}" target="_blank" class="cmi-act-btn cmi-act-btn-pdf">
                                 <i class="fa fa-file-pdf-o"></i> Ficha PDF
                             </a>
-                            <a href="{{ route('frontoffice.catalogo.inmueble', $inmueble->slug ?: $inmueble->id) }}#page/1" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-3d">
-                                <i class="fa fa-book"></i> Revista 3D
-                            </a>
+                            @if(!empty($inmueble->slug) || !empty($inmueble->id))
+                                <a href="{{ route('frontoffice.catalogo.inmueble', $inmueble->slug ?: $inmueble->id) }}#page/1" target="_blank" rel="noopener" class="cmi-act-btn cmi-act-btn-3d">
+                                    <i class="fa fa-book"></i> Revista 3D
+                                </a>
+                            @endif
                             <button type="button" onclick="if(window.cmiJumpToSimulator){window.cmiJumpToSimulator();}else{location.hash='#credit-simulators';}" class="cmi-act-btn cmi-act-btn-sim">
                                 <i class="fa fa-calculator"></i> Simuladores ({{ $simCountBadge }})
                             </button>

@@ -1,37 +1,14 @@
-@extends('theme.frontoffice.layouts.template')
+@extends('errors.layout', [
+    'errorCode' => 403,
+    'errorTone' => 'amber',
+    'errorTitle' => 'Acceso No Autorizado',
+    'errorDescription' => 'Tu cuenta no cuenta con los permisos necesarios para ver o gestionar esta sección. Si crees que es un error, solicita acceso al administrador.',
+])
 
-@section('title', 'Error 403 - Acceso no autorizado | ' . config('app.name'))
-@section('meta_robots', 'noindex, nofollow')
-@section('disable_adsense', '1')
-
-@section('head')
-@endsection
-
-@section('content')
-<div class="section">
-  <div class="container">
-        <div class="row">
-            <div class="col s12 m12">
-                <div class="card" style="text-align: center; padding: 50px; margin: 40px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
-                    <div class="card-content">
-                        <span class="card-title"></span>
-                        <h3><i class="material-icons">error</i> Error 403 - Acceso no autorizado</h3>
-                        <div class="row">
-                            <div class="col s6 m6">
-                                <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
-                            </div>
-
-                            <div class="col s6 m6">
-                                <p><a href="javascript:history.back(1)">Regresar a la página anterior</a></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('foot')
+@section('error_svg')
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    <line x1="9" y1="9" x2="15" y2="15"></line>
+    <line x1="15" y1="9" x2="9" y2="15"></line>
+</svg>
 @endsection

@@ -1,29 +1,14 @@
-@extends('theme.frontoffice.layouts.template')
+@extends('errors.layout', [
+    'errorCode' => 500,
+    'errorTone' => 'danger',
+    'errorTitle' => 'Error Interno del Servidor',
+    'errorDescription' => 'Ocurrió un problema inesperado al procesar tu solicitud. Los administradores de Consulta Mis Inmuebles ya fueron notificados automáticamente para solucionarlo.',
+])
 
-@section('title', 'Error 500 - Error interno | ' . config('app.name'))
-@section('meta_robots', 'noindex, nofollow')
-@section('disable_adsense', '1')
-
-@section('head')
-@endsection
-
-@section('content')
-<div class="section">
-  <div class="container">
-        <div class="row">
-            <div class="col s12 m12">
-                <div class="card" style="text-align: center; padding: 50px; margin: 40px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
-                    <div class="card-content">
-                        <span class="card-title"></span>
-                        <h3><i class="material-icons">error</i> Error 500 - Error en el servidor</h3>
-                        <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('foot')
+@section('error_svg')
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+    <line x1="12" y1="9" x2="12" y2="13"></line>
+    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+</svg>
 @endsection

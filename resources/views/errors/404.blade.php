@@ -1,29 +1,14 @@
-@extends('theme.frontoffice.layouts.template')
+@extends('errors.layout', [
+    'errorCode' => 404,
+    'errorTone' => 'emerald',
+    'errorTitle' => 'Página o Registro No Encontrado',
+    'errorDescription' => 'El enlace que buscas pudo haber cambiado, fue retirado del portafolio o no existe. Usa los accesos rápidos para continuar navegando.',
+])
 
-@section('title', 'Error 404 - Página no encontrada | ' . config('app.name'))
-@section('meta_robots', 'noindex, nofollow')
-@section('disable_adsense', '1')
-
-@section('head')
-@endsection
-
-@section('content')
-<div class="section">
-  <div class="container">
-        <div class="row">
-            <div class="col s12 m12">
-                <div class="card" style="text-align: center; padding: 50px; margin: 40px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
-                    <div class="card-content">
-                        <span class="card-title"></span>
-                        <h3><i class="material-icons">error</i> Error 404 - Página no encontrada</h3>
-                        <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('foot')
+@section('error_svg')
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"></circle>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <line x1="8" y1="11" x2="14" y2="11"></line>
+</svg>
 @endsection

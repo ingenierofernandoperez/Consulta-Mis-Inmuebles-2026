@@ -1,30 +1,12 @@
-@extends('theme.frontoffice.layouts.template')
+@extends('errors.layout', [
+    'errorCode' => 503,
+    'errorTone' => 'amber',
+    'errorTitle' => 'Sitio Web en Mantenimiento',
+    'errorDescription' => 'Estamos realizando mejoras en nuestra plataforma para ofrecerte un servicio más rápido y seguro. Estaremos de vuelta en unos minutos.',
+])
 
-@section('title', 'Mantenimiento Temporal | ' . config('app.name'))
-@section('meta_robots', 'noindex, nofollow')
-@section('disable_adsense', '1')
-
-@section('head')
-@endsection
-
-@section('content')
-<div class="section">
-  <div class="container">
-        <div class="row">
-            <div class="col s12 m12">
-                <div class="card" style="text-align: center; padding: 50px; margin: 40px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
-                    <div class="card-content">
-                        <span class="card-title"></span>
-                        <h3><i class="material-icons">warning</i> Estado 503 - Sitio Web en Manetenimiento</h3>
-                        <h4>Estamos mejorando nuestra plataforma, para prestarle un mejor servicio online. Gracias</h4>
-                        <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('foot')
+@section('error_svg')
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+</svg>
 @endsection

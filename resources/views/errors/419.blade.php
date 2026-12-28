@@ -1,29 +1,13 @@
-@extends('theme.frontoffice.layouts.template')
+@extends('errors.layout', [
+    'errorCode' => 419,
+    'errorTone' => 'amber',
+    'errorTitle' => 'Sesión o Formulario Expirado',
+    'errorDescription' => 'Por seguridad, el token de tu sesión venció por inactividad. Recarga la página y vuelve a intentar la operación.',
+])
 
-@section('title', 'Error 419 - Sesión expirada | ' . config('app.name'))
-@section('meta_robots', 'noindex, nofollow')
-@section('disable_adsense', '1')
-
-@section('head')
-@endsection
-
-@section('content')
-<div class="section">
-  <div class="container">
-        <div class="row">
-            <div class="col s12 m12">
-                <div class="card" style="text-align: center; padding: 50px; margin: 40px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
-                    <div class="card-content">
-                        <span class="card-title"></span>
-                        <h3><i class="material-icons">error</i> Error 419 - Página expirada</h3>
-                        <p><a href="{{ url('/') }}">Regresar a la página de inicio</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('foot')
+@section('error_svg')
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"></circle>
+    <polyline points="12 6 12 12 16 14"></polyline>
+</svg>
 @endsection
