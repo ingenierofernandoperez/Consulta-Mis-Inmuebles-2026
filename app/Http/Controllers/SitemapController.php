@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 
 class SitemapController extends Controller
 {
-    public const CACHE_KEY = 'cmi_sitemap_xml_v5';
+    public const CACHE_KEY = 'cmi_sitemap_xml_v6';
 
     public static function baseUrl(): string
     {
@@ -31,6 +31,7 @@ class SitemapController extends Controller
     public static function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget('cmi_sitemap_xml_v5');
         Cache::forget('cmi_sitemap_xml_v4');
     }
 
@@ -141,6 +142,7 @@ class SitemapController extends Controller
         try {
             if (class_exists(Course::class) && Schema::hasTable('courses')) {
                 Course::where('active', 'Si')
+                    ->whereIn('status', ['publicado', 'proximamente', 'en_curso'])
                     ->whereNotNull('slug')
                     ->where('slug', '!=', '')
                     ->orderByDesc('featured')
