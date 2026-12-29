@@ -87,22 +87,26 @@
     .ph-err { display: block; color: #dc2626; font-size: 11.5px; font-weight: 600; margin-top: 4px; }
     .ph-amenities-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 10px;
     }
     .ph-amenity-chk {
         display: flex !important;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 11px;
+        align-items: center !important;
+        gap: 10px;
+        min-height: 44px;
+        height: auto !important;
+        padding: 9px 12px !important;
         border: 1px solid #e2e8f0;
         border-radius: 9px;
         background: #f8fafc;
         cursor: pointer;
-        font-size: 12.5px;
+        font-size: 12.5px !important;
         font-weight: 600;
-        color: #1e293b;
+        color: #1e293b !important;
         margin: 0 !important;
+        line-height: 1.35 !important;
+        box-sizing: border-box !important;
     }
     .ph-amenity-chk input[type="checkbox"] {
         position: static !important;
@@ -110,8 +114,29 @@
         pointer-events: auto !important;
         width: 16px !important;
         height: 16px !important;
+        margin: 0 !important;
         accent-color: #1b5e20;
         flex-shrink: 0;
+        display: inline-block !important;
+    }
+    .ph-amenity-chk input[type="checkbox"] + span {
+        position: static !important;
+        display: block !important;
+        padding: 0 !important;
+        padding-left: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        line-height: 1.35 !important;
+        font-size: 12.5px !important;
+        color: #1e293b !important;
+        white-space: normal !important;
+        flex: 1;
+    }
+    .ph-amenity-chk input[type="checkbox"] + span::before,
+    .ph-amenity-chk input[type="checkbox"] + span::after {
+        display: none !important;
+        content: none !important;
     }
     .ph-amenity-chk:hover { border-color: #86efac; background: #f0fdf4; }
     .ph-actions-bar {
