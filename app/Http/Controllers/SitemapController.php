@@ -139,17 +139,17 @@ class SitemapController extends Controller
 
         // 4. Cursos y Capacitaciones (Academia Inmobiliaria CMI)
         try {
-            if (class_exists(Course::class) && Schema::hasTable('cmi_courses')) {
+            if (class_exists(Course::class) && Schema::hasTable('courses')) {
                 Course::where('active', 'Si')
                     ->whereNotNull('slug')
                     ->where('slug', '!=', '')
                     ->orderByDesc('featured')
                     ->orderByDesc('updated_at')
-                    ->get(['slug', 'title', 'cover_image', 'updated_at', 'created_at'])
+                    ->get(['slug', 'title', 'image', 'updated_at', 'created_at'])
                     ->each(function ($c) use ($push, $baseUrl, $today) {
                         $dt = $c->updated_at ?: $c->created_at;
-                        $img = !empty($c->cover_image)
-                            ? (preg_match('/^https?:\/\//i', (string) $c->cover_image) ? $c->cover_image : ($baseUrl . '/' . ltrim((string) $c->cover_image, '/')))
+                        $img = method_exists($c, 'imageUrl')
+                            ? preg_replace('/\?v=\d+$/', '', (string) $c->imageUrl())
                             : ($baseUrl . '/images/seo/og-home.jpg');
                         $push('cursos', $baseUrl . '/curso/' . rawurlencode($c->slug), $dt ? $dt->toAtomString() : $today, 'weekly', '0.88', $img, $c->title);
                     });
