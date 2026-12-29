@@ -328,7 +328,17 @@
     <meta name="twitter:creator" content="@InmueblesCMI" />
     <meta name="twitter:site" content="@InmueblesCMI" />
 
+    @php
+        $propGscVerify = class_exists(\App\Services\GoogleSearchConsoleService::class)
+            ? \App\Services\GoogleSearchConsoleService::getVerificationToken()
+            : '';
+    @endphp
+    @if($propGscVerify !== '')
+    <meta name="google-site-verification" content="{{ $propGscVerify }}" />
+    @endif
     <link rel="canonical" href="{{ $propertyUrl }}" />
+    <link rel="alternate" hreflang="es-CO" href="{{ $propertyUrl }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ $propertyUrl }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2525109382075091" crossorigin="anonymous"></script>
 

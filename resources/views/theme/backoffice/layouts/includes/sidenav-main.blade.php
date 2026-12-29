@@ -363,6 +363,7 @@
                 <div class="collapsible-body">
                     <ul class="collapsible collapsible-sub" data-collapsible="accordion">
                         <li class="{{ $__r('backoffice.review.*') ? 'active' : '' }}"><a href="{{ route('backoffice.review.index') }}"><i class="material-icons">star_rate</i><span>Reseñas y Testimonios</span></a></li>
+                        <li class="{{ $__r('backoffice.sistemas.seo*') ? 'active' : '' }}"><a href="{{ route('backoffice.sistemas.seo') }}"><i class="material-icons">travel_explore</i><span>SEO y Google Console</span></a></li>
                         <li class="{{ $__r('backoffice.popup_banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.popup_banner.index') }}"><i class="material-icons">announcement</i><span>Ventana Emergente (Popup)</span></a></li>
                         <li class="{{ $__r('backoffice.banner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.banner.index') }}"><i class="material-icons">panorama</i><span>Banners Principales</span></a></li>
                         <li class="{{ $__r('backoffice.typebanner.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typebanner.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Banner</span></a></li>
@@ -558,6 +559,12 @@
             @endif
 
             @if($__can('sistemas_parametros'))
+            <li class="bold {{ $__r('backoffice.sistemas.seo*') ? 'active' : '' }}">
+                <a class="waves-effect waves-green {{ $__r('backoffice.sistemas.seo*') ? 'active' : '' }}" href="{{ route('backoffice.sistemas.seo') }}">
+                    <i class="material-icons">travel_explore</i>
+                    <span class="menu-title">SEO y Google Console</span>
+                </a>
+            </li>
             <li class="bold">
                 <a class="waves-effect waves-green" href="{{ route('backoffice.barcodes.regenerate') }}">
                     <i class="material-icons">qr_code_scanner</i>

@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Verificar Constancia / Paz y Salvo QR | ' . config('app.name'))
+@section('meta_robots', 'noindex, nofollow')
 @section('meta_description', 'Sistema oficial de verificación en línea de Constancias, Certificados y Paz y Salvos inmobiliarios emitidos por Consulta Mis Inmuebles S.A.S.')
 @section('meta_keywords', 'verificar paz y salvo Consulta Mis Inmuebles, validar constancia arrendamiento QR, certificado buen arrendatario Colombia')
 @section('meta_image', 'https://consultamisinmuebles.com/images/seo/og-servicios.jpg')

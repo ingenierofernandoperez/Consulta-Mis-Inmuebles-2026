@@ -180,6 +180,7 @@ class AccessMatrixService
                 'backoffice.post.*', 'backoffice.categorypost.*', 'backoffice.attributepost.*', 'backoffice.tagpost.*',
                 'backoffice.commentpost.*', 'backoffice.glossary.*', 'backoffice.typeglossary.*',
                 'backoffice.faq.*', 'backoffice.socialnetwork.*', 'backoffice.watermark.*',
+                'backoffice.sistemas.seo*',
             ],
             'models' => [
                 'Banner', 'TypeBanner', 'Post', 'CategoryPost', 'AttributePost', 'TagPost', 'CommentPost',
@@ -249,11 +250,11 @@ class AccessMatrixService
             'models' => ['Module'],
         ],
         'sistemas_parametros' => [
-            'label' => 'Parámetros 2020–2026 y Variables',
+            'label' => 'Parámetros 2020–2026, Variables y SEO',
             'area' => '5 · Sistemas',
             'icon' => 'tune',
-            'desc' => 'Centro de parámetros legales Colombia (SMMLV, UVT, IPC), variables dinámicas y códigos de barras.',
-            'routes' => ['backoffice.sistemas.settings*', 'backoffice.sistemas.variables*', 'backoffice.barcodes.*'],
+            'desc' => 'Centro de parámetros legales Colombia (SMMLV, UVT, IPC), variables dinámicas, códigos de barras y Centro SEO / Google Search Console.',
+            'routes' => ['backoffice.sistemas.settings*', 'backoffice.sistemas.variables*', 'backoffice.barcodes.*', 'backoffice.sistemas.seo*'],
             'models' => ['DynamicVariable'],
         ],
         'seguridad_roles' => [

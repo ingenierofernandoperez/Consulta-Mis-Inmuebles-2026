@@ -221,6 +221,9 @@ Route::get('api', [ApiController::class, 'index']);
 // MAILS
 
 Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap.xml');
+Route::get('{indexnowKey}.txt', [\App\Http\Controllers\SeoConsoleController::class, 'serveIndexNowKey'])
+    ->where('indexnowKey', '[a-f0-9]{32}')
+    ->name('indexnow.key');
 
 // FRONTOFFICE
 Route::group(['as' => 'frontoffice.'], function () {
@@ -1721,6 +1724,15 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
         Route::post('variables/compilar', [\App\Http\Controllers\DynamicVariableController::class, 'compileUniversal'])->name('variables.compile');
         Route::post('variables/imprimir', [\App\Http\Controllers\DynamicVariableController::class, 'printCompiled'])->name('variables.print');
         Route::post('variables/word', [\App\Http\Controllers\DynamicVariableController::class, 'exportWordCompiled'])->name('variables.word');
+
+        // Centro SEO, robots.txt, Sitemap XML, IndexNow y Google Search Console
+        Route::get('seo', [\App\Http\Controllers\SeoConsoleController::class, 'index'])->name('seo');
+        Route::post('seo/config', [\App\Http\Controllers\SeoConsoleController::class, 'saveConfig'])->name('seo.save_config');
+        Route::post('seo/refresh-sitemap', [\App\Http\Controllers\SeoConsoleController::class, 'refreshSitemap'])->name('seo.refresh_sitemap');
+        Route::post('seo/sync-gsc-sitemap', [\App\Http\Controllers\SeoConsoleController::class, 'syncGoogleSitemap'])->name('seo.sync_gsc_sitemap');
+        Route::post('seo/submit-indexnow', [\App\Http\Controllers\SeoConsoleController::class, 'submitIndexNow'])->name('seo.submit_indexnow');
+        Route::post('seo/submit-gsc-indexing', [\App\Http\Controllers\SeoConsoleController::class, 'submitGoogleIndexing'])->name('seo.submit_gsc_indexing');
+        Route::post('seo/inspect-url', [\App\Http\Controllers\SeoConsoleController::class, 'inspectUrl'])->name('seo.inspect_url');
 
         // Centro Maestro RBAC: Matriz Roles × Módulos, Cargos/Especialidades y Simulador por Rol
         Route::get('matriz-acceso', [\App\Http\Controllers\AccessMatrixController::class, 'index'])->name('access_matrix');

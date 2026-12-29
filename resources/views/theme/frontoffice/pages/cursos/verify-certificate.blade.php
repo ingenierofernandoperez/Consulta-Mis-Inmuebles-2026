@@ -1,6 +1,7 @@
 @extends('theme.frontoffice.layouts.template')
 
 @section('title', 'Verificar Certificado Académico QR | ' . config('app.name'))
+@section('meta_robots', 'noindex, nofollow')
 @section('meta_description', 'Sistema oficial de verificación en línea de certificados académicos emitidos por Consulta Mis Inmuebles S.A.S. Valida autenticidad con el código único o QR.')
 @section('meta_keywords', 'verificar certificado Consulta Mis Inmuebles, validar diploma inmobiliario QR, autenticidad certificado academico Colombia')
 @section('meta_image', 'https://consultamisinmuebles.com/images/courses/academia-inmobiliaria-cmi.jpg')

@@ -16,6 +16,26 @@
     $fbPrimaryActionIcon = trim($__env->yieldContent('fb_primary_icon')) ?: 'fa-external-link';
     $fbThemeAccent = trim($__env->yieldContent('fb_accent')) ?: 'emerald';
 @endphp
+@php
+    $fbCanonicalClean = preg_replace('/\?.*$/', '', preg_replace('/^http:\/\//i', 'https://', $fbShareUrl));
+    $fbGscToken = class_exists(\App\Services\GoogleSearchConsoleService::class)
+        ? \App\Services\GoogleSearchConsoleService::getVerificationToken()
+        : '';
+    $fbLdJson = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CreativeWork',
+        'name' => $fbTitle,
+        'description' => $fbMetaDesc,
+        'url' => $fbCanonicalClean,
+        'image' => $fbOgImage,
+        'inLanguage' => 'es-CO',
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => $agencyName,
+            'url' => 'https://consultamisinmuebles.com/',
+        ],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -26,13 +46,18 @@
     <meta name="keywords" content="{{ $fbKeywords }}">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta name="google-adsense-account" content="ca-pub-2525109382075091">
-    <link rel="canonical" href="{{ preg_replace('/^http:\/\//i', 'https://', $fbShareUrl) }}">
+    @if($fbGscToken !== '')
+    <meta name="google-site-verification" content="{{ $fbGscToken }}">
+    @endif
+    <link rel="canonical" href="{{ $fbCanonicalClean }}">
+    <link rel="alternate" hreflang="es-CO" href="{{ $fbCanonicalClean }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $fbCanonicalClean }}">
     <meta property="og:locale" content="es_CO">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $agencyName }}">
     <meta property="og:title" content="{{ $fbTitle }}">
     <meta property="og:description" content="{{ $fbMetaDesc }}">
-    <meta property="og:url" content="{{ preg_replace('/^http:\/\//i', 'https://', $fbShareUrl) }}">
+    <meta property="og:url" content="{{ $fbCanonicalClean }}">
     <meta property="og:image" content="{{ $fbOgImage }}">
     <meta property="og:image:secure_url" content="{{ $fbOgImage }}">
     <meta property="og:image:alt" content="{{ $fbTitle }}">
@@ -45,6 +70,7 @@
     <meta name="twitter:image" content="{{ $fbOgImage }}">
     <meta name="twitter:image:alt" content="{{ $fbTitle }}">
     <meta name="theme-color" content="#1b5e20">
+    <script type="application/ld+json">{!! json_encode($fbLdJson, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     <link rel="shortcut icon" href="{{ asset('favicon.png') }}" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

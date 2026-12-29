@@ -1,8 +1,9 @@
 # ==============================================================================
 # robots.txt — Consulta Mis Inmuebles S.A.S. (Actualizado 2026)
+# https://consultamisinmuebles.com/robots.txt
 # ==============================================================================
 
-# Rastreadores de anuncios de Google AdSense y Google Ads (acceso completo a páginas públicas)
+# Rastreadores de Google AdSense y Google Ads (acceso completo a páginas públicas)
 User-agent: Mediapartners-Google
 Allow: /
 
@@ -12,10 +13,19 @@ Allow: /
 User-agent: AdsBot-Google-Mobile
 Allow: /
 
-# Rastreadores de buscadores principales (Google, Bing, DuckDuckGo, etc.)
+# Rastreador principal de Google Imágenes
+User-agent: Googlebot-Image
+Allow: /images/
+Allow: /properties/photos/
+Allow: /assets/
+Disallow: /storage/logs/
+
+# Rastreadores de buscadores principales (Google, Bing, DuckDuckGo, Yandex, etc.)
 User-agent: *
 Allow: /
+Allow: /sitemap.xml
 Allow: /images/seo/
+Allow: /properties/photos/
 Allow: /inmuebles
 Allow: /inmuebles-en-arriendo
 Allow: /inmuebles-en-venta
@@ -24,14 +34,50 @@ Allow: /servicios
 Allow: /detalle-de-servicio/
 Allow: /noticias
 Allow: /detalle-de-noticia/
+Allow: /detalle-de-agente/
+Allow: /cursos-y-capacitaciones
+Allow: /cursos
+Allow: /curso/
+Allow: /entidades
+Allow: /directorio-inmobiliario
+Allow: /enseres
+Allow: /enseres-nuevos
+Allow: /enseres-usados
+Allow: /enseres-en-permuta
+Allow: /detalle-de-enser/
 Allow: /simulador-
 Allow: /catalogo/
 Allow: /manual/
+Allow: /encuestas
+Allow: /preguntas-frecuentes
+Allow: /glosario
+Allow: /atencion-al-cliente
+Allow: /pqrsf
+Allow: /pagos
+Allow: /nosotros
+Allow: /contactanos
 
-# Bloquear panel administrativo, backoffice, APIs internas y flujos privados
+# Bloquear panel administrativo, backoffice, APIs internas, AJAX y flujos privados
 Disallow: /administracion
 Disallow: /admin/
 Disallow: /property/
+Disallow: /property-catalogs/
+Disallow: /property-locations/
+Disallow: /copropiedades
+Disallow: /complex/
+Disallow: /typecomplex/
+Disallow: /novedades/
+Disallow: /academico/
+Disallow: /contabilidad/
+Disallow: /rrhh/
+Disallow: /nomina/
+Disallow: /sistemas/
+Disallow: /agenda
+Disallow: /appointment/
+Disallow: /reviews/
+Disallow: /review/
+Disallow: /position/
+Disallow: /speciality/
 Disallow: /user/
 Disallow: /role/
 Disallow: /permission/
@@ -40,7 +86,6 @@ Disallow: /post/
 Disallow: /agency/
 Disallow: /juridica/
 Disallow: /inventory/
-Disallow: /pqrsf
 Disallow: /bank/
 Disallow: /survey/
 Disallow: /popup_banner/
@@ -51,18 +96,32 @@ Disallow: /notification/
 Disallow: /client/
 Disallow: /contact/
 Disallow: /payment/
+Disallow: /cashreceipt/
 Disallow: /pagos/checkout/
 Disallow: /pagos/respuesta/
 Disallow: /firmar/
+Disallow: /verificar-firma/
+Disallow: /verificar-constancia/
+Disallow: /verificar-certificado/
+Disallow: /verificar-carnet/
+Disallow: /entidades/data
+Disallow: /entidades/ciudades/
 Disallow: /unsubscribe/
 Disallow: /login
 Disallow: /iniciar-sesion
 Disallow: /register
 Disallow: /registrarme
 Disallow: /password/
+Disallow: /email/
 Disallow: /depurar
 Disallow: /vendor/
 Disallow: /storage/logs/
 
-# Mapa del sitio oficial
+# Evitar duplicidad por parámetros de rastreo/campaña
+Disallow: /*?shared=
+Disallow: /*?utm_
+Disallow: /*?fbclid=
+Disallow: /*?gclid=
+
+# Mapa del sitio oficial (incluye inmuebles, cursos, entidades, servicios, noticias y catálogos 3D)
 Sitemap: https://consultamisinmuebles.com/sitemap.xml
