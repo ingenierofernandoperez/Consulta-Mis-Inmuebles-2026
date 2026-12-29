@@ -94,10 +94,18 @@ class SeoConsoleController extends Controller
 
         $robotsSaved = false;
         if ($request->filled('robots_content') && trim((string) $validated['robots_content']) !== '') {
-            $robotsPath = public_path('robots.txt');
-            if (@file_put_contents($robotsPath, rtrim((string) $validated['robots_content']) . "\n") !== false) {
+            $robotsBody = rtrim((string) $validated['robots_content']) . "\n";
+            if (@file_put_contents(public_path('robots.txt'), $robotsBody) !== false) {
                 $robotsSaved = true;
             }
+            if (is_file(base_path('robots.txt'))) {
+                @file_put_contents(base_path('robots.txt'), $robotsBody);
+            }
+        }
+
+        // Eliminar cualquier sitemap.xml estático obsoleto que bloquee el SitemapController dinámico
+        if (is_file(public_path('sitemap.xml'))) {
+            @unlink(public_path('sitemap.xml'));
         }
 
         SitemapController::clearCache();
@@ -115,6 +123,9 @@ class SeoConsoleController extends Controller
      */
     public function refreshSitemap()
     {
+        if (is_file(public_path('sitemap.xml'))) {
+            @unlink(public_path('sitemap.xml'));
+        }
         SitemapController::clearCache();
         $bundle = SitemapController::collectAllUrls();
         return redirect()
