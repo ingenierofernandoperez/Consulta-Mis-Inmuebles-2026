@@ -177,22 +177,74 @@ class Complex extends Model
                 });
             }
 
-            // Permitir neighborhood_code y description nulos para copropiedades de cualquier municipio del país
-            try {
-                DB::statement("ALTER TABLE `complexes` MODIFY `neighborhood_code` VARCHAR(191) NULL");
-            } catch (\Throwable $e) {
-                // Ignorar si ya es nullable o motor no MySQL
-            }
-            try {
-                DB::statement("ALTER TABLE `complexes` MODIFY `description` LONGTEXT NULL");
-            } catch (\Throwable $e) {
-            }
-            try {
-                DB::statement("ALTER TABLE `complexes` MODIFY `complex_code` VARCHAR(100) NULL");
-            } catch (\Throwable $e) {
-            }
+            // Hacer `neighborhood_code`, `description` y `complex_code` nulables respetando su tipo/FK exacto en MySQL
+            self::makeColumnNullableSafe('complexes', 'neighborhood_code', true);
+            self::makeColumnNullableSafe('complexes', 'description', false);
+            self::makeColumnNullableSafe('complexes', 'complex_code', false);
         } catch (\Throwable $e) {
             Log::warning('Complex::ensureSchemaReady error: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Cambia una columna a NULL usando su COLUMN_TYPE / CHARACTER SET / COLLATION exactos de MySQL.
+     * Si una llave foránea bloquea el cambio, la elimina y reintenta de forma segura.
+     */
+    protected static function makeColumnNullableSafe(string $table, string $column, bool $allowDropFk = false): void
+    {
+        try {
+            $dbName = DB::getDatabaseName();
+            $colInfo = DB::selectOne(
+                'SELECT COLUMN_TYPE, IS_NULLABLE, CHARACTER_SET_NAME, COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1',
+                [$dbName, $table, $column]
+            );
+            if (!$colInfo || strtoupper((string) ($colInfo->IS_NULLABLE ?? '')) === 'YES') {
+                return;
+            }
+
+            $typeDef = (string) $colInfo->COLUMN_TYPE;
+            $charsetSql = !empty($colInfo->CHARACTER_SET_NAME) ? (' CHARACTER SET ' . $colInfo->CHARACTER_SET_NAME) : '';
+            $collateSql = !empty($colInfo->COLLATION_NAME) ? (' COLLATE ' . $colInfo->COLLATION_NAME) : '';
+            $alterSql = "ALTER TABLE `{$table}` MODIFY `{$column}` {$typeDef}{$charsetSql}{$collateSql} NULL DEFAULT NULL";
+
+            try {
+                DB::statement($alterSql);
+                return;
+            } catch (\Throwable $firstErr) {
+                if (!$allowDropFk) {
+                    return;
+                }
+                // Buscar y soltar FKs sobre esa columna para permitir NULL en copropiedades de cualquier municipio
+                $fks = DB::select(
+                    'SELECT DISTINCT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? AND REFERENCED_TABLE_NAME IS NOT NULL',
+                    [$dbName, $table, $column]
+                );
+                foreach ($fks as $fk) {
+                    if (!empty($fk->CONSTRAINT_NAME)) {
+                        try {
+                            DB::statement("ALTER TABLE `{$table}` DROP FOREIGN KEY `{$fk->CONSTRAINT_NAME}`");
+                        } catch (\Throwable $dropErr) {
+                        }
+                    }
+                }
+                DB::statement($alterSql);
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Complex::makeColumnNullableSafe({$table}.{$column}) error: " . $e->getMessage());
+        }
+    }
+
+    public static function isNeighborhoodCodeNullable(): bool
+    {
+        try {
+            $dbName = DB::getDatabaseName();
+            $colInfo = DB::selectOne(
+                'SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1',
+                [$dbName, 'complexes', 'neighborhood_code']
+            );
+            return !$colInfo || strtoupper((string) ($colInfo->IS_NULLABLE ?? '')) === 'YES';
+        } catch (\Throwable $e) {
+            return true;
         }
     }
 

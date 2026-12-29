@@ -417,36 +417,58 @@ class ComplexController extends Controller
      */
     public function syncCatalog(Request $request)
     {
-        $service = new ColombiaCopropiedadesCatalogService();
-        $mode = (string) $request->input('mode', 'base');
-        $sourceKey = (string) $request->input('source_key', 'all');
-        $limit = (int) $request->input('limit', 60);
+        @set_time_limit(180);
+        @ini_set('memory_limit', '512M');
 
-        $baseStats = $service->seedBaseCatalog();
-        $openStats = ['created' => 0, 'enriched' => 0, 'sources_synced' => [], 'errors' => []];
+        try {
+            $service = new ColombiaCopropiedadesCatalogService();
+            $mode = (string) $request->input('mode', 'base');
+            $sourceKey = (string) $request->input('source_key', 'all');
+            $limit = (int) $request->input('limit', 60);
 
-        if ($mode === 'opendata') {
-            $openStats = $service->syncFromOpenData($sourceKey, $limit);
+            $baseStats = $service->seedBaseCatalog();
+            $openStats = ['created' => 0, 'enriched' => 0, 'failed' => 0, 'sources_synced' => [], 'errors' => []];
+
+            if ($mode === 'opendata') {
+                $openStats = $service->syncFromOpenData($sourceKey, $limit);
+            }
+
+            $totalCreated = ($baseStats['created'] ?? 0) + ($openStats['created'] ?? 0);
+            $totalEnriched = ($baseStats['enriched'] ?? 0) + ($openStats['enriched'] ?? 0);
+            $totalFailed = ($baseStats['failed'] ?? 0) + ($openStats['failed'] ?? 0);
+            $allErrors = array_values(array_filter(array_merge(
+                (array) ($baseStats['errors'] ?? []),
+                (array) ($openStats['errors'] ?? [])
+            )));
+
+            $msg = "Sincronización completada: {$totalCreated} nuevas copropiedades incorporadas y {$totalEnriched} enriquecidas con datos oficiales (sin sobrescribir ediciones manuales).";
+            if (!empty($openStats['sources_synced'])) {
+                $msg .= ' Fuentes consultadas: ' . implode(', ', array_slice($openStats['sources_synced'], 0, 5)) . (count($openStats['sources_synced']) > 5 ? '...' : '') . '.';
+            }
+            if ($totalFailed > 0 && !empty($allErrors)) {
+                $msg .= " ({$totalFailed} omitidas por restricción: " . $allErrors[0] . ')';
+            }
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $msg,
+                    'base' => $baseStats,
+                    'opendata' => $openStats,
+                ]);
+            }
+
+            return redirect()->route('backoffice.complex.index')->with('success', $msg);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('ComplexController::syncCatalog error: ' . $e->getMessage());
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al sincronizar copropiedades: ' . $e->getMessage(),
+                ], 500);
+            }
+            return redirect()->route('backoffice.complex.index')->with('error', 'Error al sincronizar copropiedades: ' . $e->getMessage());
         }
-
-        $totalCreated = ($baseStats['created'] ?? 0) + ($openStats['created'] ?? 0);
-        $totalEnriched = ($baseStats['enriched'] ?? 0) + ($openStats['enriched'] ?? 0);
-
-        $msg = "Sincronización completada: {$totalCreated} nuevas copropiedades incorporadas y {$totalEnriched} enriquecidas con datos oficiales (sin sobrescribir ediciones manuales).";
-        if (!empty($openStats['sources_synced'])) {
-            $msg .= ' Fuentes consultadas: ' . implode(', ', array_slice($openStats['sources_synced'], 0, 5)) . (count($openStats['sources_synced']) > 5 ? '...' : '') . '.';
-        }
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => $msg,
-                'base' => $baseStats,
-                'opendata' => $openStats,
-            ]);
-        }
-
-        return redirect()->route('backoffice.complex.index')->with('success', $msg);
     }
 
     /**

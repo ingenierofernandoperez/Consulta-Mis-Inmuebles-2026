@@ -141,6 +141,19 @@ class ColombiaCopropiedadesCatalogService
     /** @var array<string, Complex> */
     protected array $existingByKey = [];
 
+    /** @var array<string, array<string, string>> city_code => [norm_nb_name => neighborhood_code] */
+    protected array $neighborhoodsByCity = [];
+
+    /** @var array<string, string> city_code => first neighborhood_code */
+    protected array $firstNbByCity = [];
+
+    protected ?string $anyFallbackNbCode = null;
+
+    protected bool $nbIsNullable = true;
+
+    /** @var array<int, string> */
+    protected array $rowErrors = [];
+
     /**
      * Garantiza el esquema y siembra el catálogo base verificado si aún no se ha cargado.
      */
@@ -181,8 +194,12 @@ class ColombiaCopropiedadesCatalogService
             'created' => 0,
             'enriched' => 0,
             'skipped' => 0,
+            'failed' => 0,
+            'errors' => [],
         ];
 
+        $this->rowErrors = [];
+        $this->nbIsNullable = Complex::isNeighborhoodCodeNullable();
         $this->loadGeoAndTypes($stats);
         $this->loadExistingComplexes();
 
@@ -200,9 +217,17 @@ class ColombiaCopropiedadesCatalogService
             if (!is_array($item)) {
                 continue;
             }
-            $res = $this->upsertCopropiedad($item);
-            $stats[$res] = ($stats[$res] ?? 0) + 1;
+            try {
+                $res = $this->upsertCopropiedad($item);
+                $stats[$res] = ($stats[$res] ?? 0) + 1;
+            } catch (\Throwable $e) {
+                $stats['failed']++;
+                if (count($this->rowErrors) < 5) {
+                    $this->rowErrors[] = ($item['name'] ?? 'Copropiedad') . ': ' . $e->getMessage();
+                }
+            }
         }
+        $stats['errors'] = $this->rowErrors;
 
         return $stats;
     }
@@ -224,6 +249,8 @@ class ColombiaCopropiedadesCatalogService
             'errors' => [],
         ];
 
+        $this->rowErrors = [];
+        $this->nbIsNullable = Complex::isNeighborhoodCodeNullable();
         $this->loadGeoAndTypes($stats);
         $this->loadExistingComplexes();
 
@@ -237,8 +264,15 @@ class ColombiaCopropiedadesCatalogService
             try {
                 $rows = $this->fetchOpenDataRows($key, $limit);
                 foreach ($rows as $item) {
-                    $res = $this->upsertCopropiedad($item);
-                    $stats[$res] = ($stats[$res] ?? 0) + 1;
+                    try {
+                        $res = $this->upsertCopropiedad($item);
+                        $stats[$res] = ($stats[$res] ?? 0) + 1;
+                    } catch (\Throwable $rowEx) {
+                        $stats['failed'] = ($stats['failed'] ?? 0) + 1;
+                        if (count($stats['errors']) < 5) {
+                            $stats['errors'][] = ($item['name'] ?? $key) . ': ' . $rowEx->getMessage();
+                        }
+                    }
                 }
                 $stats['sources_synced'][] = self::OPEN_DATA_SOURCES[$key]['label'] . ' (' . count($rows) . ')';
             } catch (\Throwable $e) {
@@ -479,6 +513,8 @@ class ColombiaCopropiedadesCatalogService
             return 'skipped';
         }
 
+        $nbCode = $this->resolveNeighborhoodCode($cityCode, $this->cleanVal($item['neighborhood'] ?? ''));
+
         $code = Complex::generateCode($cityCode);
         $slug = Str::slug($name, '-') . '-' . strtolower(substr(md5($key), 0, 5));
         $created = Complex::create([
@@ -492,7 +528,7 @@ class ColombiaCopropiedadesCatalogService
             'country_code'            => $this->colombiaCode,
             'state_code'              => $stateCode,
             'city_code'               => $cityCode,
-            'neighborhood_code'       => null,
+            'neighborhood_code'       => $nbCode,
             'neighborhood_name_text'  => $this->cleanVal($item['neighborhood'] ?? '') ?: null,
             'address'                 => $this->cleanVal($item['address'] ?? '') ?: null,
             'stratum'                 => $this->cleanVal($item['stratum'] ?? '') ?: null,
@@ -543,6 +579,33 @@ class ColombiaCopropiedadesCatalogService
             }
         }
 
+        // Precargar barrios existentes por ciudad para enlazar automáticamente cuando coincidan
+        $this->neighborhoodsByCity = [];
+        $this->firstNbByCity = [];
+        $this->anyFallbackNbCode = null;
+        try {
+            if (Schema::hasTable('neighborhoods')) {
+                foreach (DB::table('neighborhoods')->select('city_code', 'neighborhood_code', 'neighborhood_name')->get() as $nb) {
+                    $cc = (string) ($nb->city_code ?? '');
+                    $nc = (string) ($nb->neighborhood_code ?? '');
+                    if ($nc === '') continue;
+                    if ($this->anyFallbackNbCode === null) {
+                        $this->anyFallbackNbCode = $nc;
+                    }
+                    if ($cc !== '') {
+                        if (!isset($this->firstNbByCity[$cc])) {
+                            $this->firstNbByCity[$cc] = $nc;
+                        }
+                        $nn = $this->normKey((string) ($nb->neighborhood_name ?? ''));
+                        if ($nn !== '') {
+                            $this->neighborhoodsByCity[$cc][$nn] = $nc;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
         // Asegurar los tipos base de Propiedad Horizontal
         $defaultTypes = [
             'Conjunto Residencial',
@@ -579,6 +642,27 @@ class ColombiaCopropiedadesCatalogService
             $k = $this->normKey((string) $c->complex_name) . '|' . (string) $c->city_code;
             $this->existingByKey[$k] = $c;
         }
+    }
+
+    protected function resolveNeighborhoodCode(string $cityCode, string $neighborhoodText): ?string
+    {
+        if ($cityCode !== '' && $neighborhoodText !== '' && !empty($this->neighborhoodsByCity[$cityCode])) {
+            $norm = $this->normKey($neighborhoodText);
+            if ($norm !== '') {
+                if (isset($this->neighborhoodsByCity[$cityCode][$norm])) {
+                    return $this->neighborhoodsByCity[$cityCode][$norm];
+                }
+                foreach ($this->neighborhoodsByCity[$cityCode] as $nk => $nc) {
+                    if (strlen($nk) >= 4 && (strpos($nk, $norm) !== false || strpos($norm, $nk) !== false)) {
+                        return $nc;
+                    }
+                }
+            }
+        }
+        if ($this->nbIsNullable) {
+            return null;
+        }
+        return $this->firstNbByCity[$cityCode] ?? $this->anyFallbackNbCode;
     }
 
     protected function resolveTypeComplex(string $name): ?TypeComplex
