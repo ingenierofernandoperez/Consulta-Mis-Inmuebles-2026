@@ -824,7 +824,16 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('states/{country_id}', [NeighborhoodController::class, 'states'])->name('inspection.states');
     Route::get('cities/{state_id}', [NeighborhoodController::class, 'cities'])->name('inspection.cities');
     Route::get('inspections/{city_id}', [NeighborhoodController::class, 'inspections'])->name('neighborhood.inspections');
-// COMPLEX
+// COMPLEX / COPROPIEDADES (PROPIEDAD HORIZONTAL LEY 675/2001)
+    Route::get('copropiedades', [ComplexController::class, 'index'])->name('copropiedades.index');
+    Route::get('copropiedades/crear', [ComplexController::class, 'create'])->name('copropiedades.create');
+    Route::post('complex/sync-catalog', [ComplexController::class, 'syncCatalog'])->name('complex.sync_catalog');
+    Route::get('complex/lookup', [ComplexController::class, 'lookup'])->name('complex.lookup');
+    Route::post('complex/quick-store', [ComplexController::class, 'quickStore'])->name('complex.quick_store');
+    Route::post('complex/{id}/restore-ajax', [ComplexController::class, 'restoreAjax'])->name('complex.restore_ajax');
+    Route::get('complex/geo/states/{country_code}', [ComplexController::class, 'states'])->name('complex.geo.states');
+    Route::get('complex/geo/cities/{state_code}', [ComplexController::class, 'cities'])->name('complex.geo.cities');
+    Route::get('complex/geo/neighborhoods/{city_code}', [ComplexController::class, 'neighborhoods'])->name('complex.geo.neighborhoods');
     Route::get('complex/restore', [ComplexController::class, 'restore'])->name('complex.restore');
     Route::post('complex_make_restore', [ComplexController::class, 'make_restore'])->name('complex.make_restore');
     Route::get('complex_export', [ComplexController::class, 'export'])->name('complex.export');

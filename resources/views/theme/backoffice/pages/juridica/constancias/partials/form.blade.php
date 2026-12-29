@@ -190,9 +190,32 @@
 
     {{-- BLOQUE PROPIEDAD HORIZONTAL (VISIBLE CUANDO has_ph == Si) --}}
     <div id="cnsPhBox" class="cns-box" style="background:#f0f9ff;border-color:#bae6fd;margin-bottom:0;{{ $currentPh === 'Si' ? '' : 'display:none;' }}">
-        <div style="font-size:12.5px;font-weight:800;color:#0369a1;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-            <i class="material-icons" style="font-size:17px;">domain</i> Datos de la Copropiedad / Propiedad Horizontal (Ley 675 de 2001)
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="font-size:12.5px;font-weight:800;color:#0369a1;display:flex;align-items:center;gap:6px;">
+                <i class="material-icons" style="font-size:17px;">domain</i> Datos de la Copropiedad / Propiedad Horizontal (Ley 675 de 2001)
+            </div>
+            <a href="{{ route('backoffice.copropiedades.index') }}" target="_blank" style="font-size:11.5px;font-weight:700;color:#1b5e20;text-decoration:none;">
+                <i class="material-icons" style="font-size:14px;vertical-align:middle;">open_in_new</i> Directorio Copropiedades P.H.
+            </a>
         </div>
+        @if(!empty($copropiedades) && $copropiedades->count() > 0)
+            <div class="cns-f" style="margin-bottom:10px;">
+                <label for="cns_copropiedad_id">Auto-rellenar desde Copropiedad P.H. Registrada (Tolima / Colombia)</label>
+                <select id="cns_copropiedad_id" name="property[copropiedad_id]" class="browser-default">
+                    <option value="">-- Seleccionar copropiedad registrada o diligenciar manualmente --</option>
+                    @foreach($copropiedades as $copOpt)
+                        @php
+                            $cCity = optional($copOpt->city)->city_name;
+                            $cNit  = $copOpt->nit ? (' · NIT ' . $copOpt->nit) : '';
+                            $cAdm  = $copOpt->admin_name ? (' · Adm: ' . \Illuminate\Support\Str::limit($copOpt->admin_name, 26)) : '';
+                        @endphp
+                        <option value="{{ $copOpt->id }}" {{ (int) ($prop['copropiedad_id'] ?? 0) === (int) $copOpt->id ? 'selected' : '' }}>
+                            {{ $copOpt->complex_name }}{{ $cCity ? ' (' . $cCity . ')' : '' }}{{ $cNit }}{{ $cAdm }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
         <div class="cns-g3">
             <div class="cns-f"><label>Nombre del Conjunto / Edificio P.H.</label><input type="text" id="prop_ph_name" name="property[ph_name]" value="{{ $prop['ph_name'] ?? '' }}" placeholder="Ej: Conjunto Residencial Bio Santa Cruz P.H."></div>
             <div class="cns-f"><label>NIT de la Propiedad Horizontal</label><input type="text" id="prop_ph_nit" name="property[ph_nit]" value="{{ $prop['ph_nit'] ?? '' }}" placeholder="Ej: 901.234.567-8"></div>
@@ -400,8 +423,30 @@
 (function () {
     var typesMap = @json($types);
     var propertiesMap = @json($propertiesPayload);
+    var copropiedadesMap = @json($copropiedadesPayload ?? []);
     var usersMap = @json($usersPayload);
     var contractsMap = @json($contractsPayload);
+
+    function applyCopropiedad(cid) {
+        var c = copropiedadesMap[cid];
+        if (!c) return;
+        var setVal = function (id, val) { var el = document.getElementById(id); if (el) el.value = val || ''; };
+        setVal('prop_ph_name', c.name);
+        setVal('prop_ph_nit', c.nit);
+        setVal('prop_ph_admin', c.admin_name);
+        if (c.city && !document.getElementById('prop_city').value.trim()) setVal('prop_city', c.city);
+        if (c.state && !document.getElementById('prop_state').value.trim()) setVal('prop_state', c.state);
+        var phSel = document.getElementById('cns_has_ph');
+        if (phSel && phSel.value !== 'Si') {
+            phSel.value = 'Si';
+            phSel.dispatchEvent(new Event('change'));
+        }
+    }
+
+    var copSelectEl = document.getElementById('cns_copropiedad_id');
+    if (copSelectEl) {
+        copSelectEl.addEventListener('change', function () { applyCopropiedad(this.value); });
+    }
 
     var visual = document.getElementById('cnsBodyVisual');
     var hiddenArea = document.getElementById('cnsBodyTextarea');
@@ -465,12 +510,18 @@
             var mc = document.getElementById('det_monthly_canon');
             if (mc && (!mc.value || parseFloat(mc.value) <= 0)) mc.value = p.rental_price;
         }
-        if (p.has_admin_fee) {
+        if (p.has_admin_fee || p.ph_name) {
             var phSel = document.getElementById('cns_has_ph');
             if (phSel && phSel.value === 'No') {
                 phSel.value = 'Si';
                 phSel.dispatchEvent(new Event('change'));
             }
+            if (p.copropiedad_id && copSelectEl) {
+                copSelectEl.value = p.copropiedad_id;
+            }
+            if (p.ph_name) setIf('prop_ph_name', p.ph_name);
+            if (p.ph_nit) setIf('prop_ph_nit', p.ph_nit);
+            if (p.ph_admin_name) setIf('prop_ph_admin', p.ph_admin_name);
         }
         if (p.tenant_id && !document.getElementById('sub_name').value.trim()) {
             document.getElementById('cns_subject_user').value = p.tenant_id;

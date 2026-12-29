@@ -88,6 +88,8 @@ class Property extends Model
       'neighborhood_code',
       'type_complex_id',
       'complex_code',
+      'copropiedad_id',
+      'is_ph',
       'type_direction_id',
       'complement',
       'numeral',
@@ -216,6 +218,93 @@ class Property extends Model
     public function complex()
     {
       return $this->belongsTo(Complex::class, 'complex_code', 'complex_code');
+    }
+
+    public function copropiedad()
+    {
+      return $this->belongsTo(Complex::class, 'copropiedad_id', 'id');
+    }
+
+    protected static bool $phSchemaChecked = false;
+
+    /**
+     * Garantiza idempotentemente las columnas `is_ph` y `copropiedad_id` en `properties`.
+     */
+    public static function ensurePhSchemaReady(): void
+    {
+      if (self::$phSchemaChecked) {
+        return;
+      }
+      self::$phSchemaChecked = true;
+
+      try {
+        if (!Schema::hasTable('properties')) {
+          return;
+        }
+        $needIsPh = !Schema::hasColumn('properties', 'is_ph');
+        $needCopId = !Schema::hasColumn('properties', 'copropiedad_id');
+        if ($needIsPh || $needCopId) {
+          Schema::table('properties', function (\Illuminate\Database\Schema\Blueprint $table) use ($needIsPh, $needCopId) {
+            if ($needIsPh) {
+              $table->string('is_ph', 5)->nullable()->after('complex_code');
+            }
+            if ($needCopId) {
+              $table->unsignedBigInteger('copropiedad_id')->nullable()->after('is_ph')->index();
+            }
+          });
+        }
+      } catch (\Throwable $e) {
+      }
+    }
+
+    /**
+     * Resuelve la Copropiedad / Propiedad Horizontal vinculada al inmueble (por `copropiedad_id` o `complex_code`).
+     */
+    public function resolvedCopropiedad(): ?Complex
+    {
+      try {
+        Complex::ensureSchemaReady();
+        if (!empty($this->copropiedad_id)) {
+          if ($this->relationLoaded('copropiedad') && $this->copropiedad) {
+            return $this->copropiedad;
+          }
+          $byId = Complex::withTrashed()->find((int) $this->copropiedad_id);
+          if ($byId) {
+            return $byId;
+          }
+        }
+        if (!empty($this->complex_code)) {
+          if ($this->relationLoaded('complex') && $this->complex) {
+            return $this->complex;
+          }
+          $byCode = Complex::withTrashed()->where('complex_code', $this->complex_code)->first();
+          if ($byCode) {
+            return $byCode;
+          }
+        }
+      } catch (\Throwable $e) {
+      }
+      return null;
+    }
+
+    /**
+     * Indica si el inmueble se encuentra bajo Régimen de Propiedad Horizontal (Ley 675/2001).
+     */
+    public function isPhProperty(): bool
+    {
+      if (($this->is_ph ?? '') === 'Si') {
+        return true;
+      }
+      if (($this->is_ph ?? '') === 'No') {
+        return false;
+      }
+      if (!empty($this->copropiedad_id) || !empty($this->complex_code)) {
+        return true;
+      }
+      if (is_numeric($this->administration_price) && (float) $this->administration_price > 0) {
+        return true;
+      }
+      return false;
     }
 
     public function stratum()

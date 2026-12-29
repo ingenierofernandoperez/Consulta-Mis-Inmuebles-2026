@@ -49,6 +49,11 @@ class LegalTemplateEngine
                 ['key' => 'inmueble.matricula', 'label' => 'Matrícula inmobiliaria'],
                 ['key' => 'inmueble.ficha_catastral', 'label' => 'Cédula / Ficha catastral'],
                 ['key' => 'inmueble.linderos', 'label' => 'Linderos / Tradición'],
+                ['key' => 'inmueble.copropiedad', 'label' => 'Copropiedad / P.H. (Ley 675)'],
+                ['key' => 'inmueble.ph_nit', 'label' => 'NIT Copropiedad P.H.'],
+                ['key' => 'inmueble.ph_administrador', 'label' => 'Administrador(a) P.H.'],
+                ['key' => 'inmueble.ph_telefono', 'label' => 'Teléfono Administración P.H.'],
+                ['key' => 'inmueble.ph_correo', 'label' => 'Correo Administración P.H.'],
             ],
             'Parte Principal (Propietario / Vendedor / Arrendador / Solicitante)' => [
                 ['key' => 'parte1.rol', 'label' => 'Rol contractual'],
@@ -252,6 +257,11 @@ class LegalTemplateEngine
             'inmueble.matricula' => ($fin['property_matricula'] ?? '') !== '' ? $fin['property_matricula'] : $safe(fn() => optional($property)->enrollment, ''),
             'inmueble.ficha_catastral' => $fin['property_cadastral'] ?? '',
             'inmueble.linderos' => $fin['property_boundaries'] ?? 'Los contenidos en la escritura pública de adquisición y el certificado de tradición y libertad anexo.',
+            'inmueble.copropiedad' => $safe(fn() => optional($property && method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null)->complex_name, $fin['ph_name'] ?? ''),
+            'inmueble.ph_nit' => $safe(fn() => optional($property && method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null)->nit, $fin['ph_nit'] ?? ''),
+            'inmueble.ph_administrador' => $safe(fn() => optional($property && method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null)->admin_name, $fin['ph_admin_name'] ?? ''),
+            'inmueble.ph_telefono' => $safe(fn() => optional($property && method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null)->admin_phone, ''),
+            'inmueble.ph_correo' => $safe(fn() => optional($property && method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null)->admin_email, ''),
 
             // Parte 1
             'parte1.rol' => $p1['role'] ?? 'PARTE PRINCIPAL',

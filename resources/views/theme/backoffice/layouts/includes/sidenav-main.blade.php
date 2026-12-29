@@ -180,6 +180,24 @@
             </li>
             @endif
 
+            @if($__canAny(['catalogos_inmuebles', 'inmuebles']))
+            @php $__phActive = $__r(['backoffice.complex.*', 'backoffice.copropiedades.*', 'backoffice.typecomplex.*']); @endphp
+            <li class="bold {{ $__phActive ? 'active' : '' }}">
+                <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
+                    <i class="material-icons">domain</i>
+                    <span class="menu-title">Copropiedades / P.H.</span>
+                    <span class="cmi-nav-badge">675</span>
+                </a>
+                <div class="collapsible-body">
+                    <ul class="collapsible collapsible-sub" data-collapsible="accordion">
+                        <li class="{{ $__r(['backoffice.complex.index', 'backoffice.copropiedades.index']) ? 'active' : '' }}"><a href="{{ route('backoffice.copropiedades.index') }}"><i class="material-icons">apartment</i><span>Directorio Copropiedades P.H.</span></a></li>
+                        <li class="{{ $__r(['backoffice.complex.create', 'backoffice.copropiedades.create']) ? 'active' : '' }}"><a href="{{ route('backoffice.copropiedades.create') }}"><i class="material-icons">add_business</i><span>Nueva Copropiedad P.H.</span></a></li>
+                        <li class="{{ $__r('backoffice.typecomplex.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typecomplex.index') }}"><i class="material-icons">category</i><span>Tipos de Copropiedad</span></a></li>
+                    </ul>
+                </div>
+            </li>
+            @endif
+
             @if($__can('novedades'))
             @php $__novActive = $__r('backoffice.novedades.*'); @endphp
             <li class="bold {{ $__novActive ? 'active' : '' }}">
@@ -219,7 +237,7 @@
                     </ul>
                 </div>
             </li>
-            @php $__attrEntActive = $__r(['backoffice.internalattribute.*', 'backoffice.externalattribute.*', 'backoffice.industryattribute.*', 'backoffice.entity.*', 'backoffice.typeentity.*', 'backoffice.complex.*', 'backoffice.typecomplex.*']); @endphp
+            @php $__attrEntActive = $__r(['backoffice.internalattribute.*', 'backoffice.externalattribute.*', 'backoffice.industryattribute.*', 'backoffice.entity.*', 'backoffice.typeentity.*']); @endphp
             <li class="bold {{ $__attrEntActive ? 'active' : '' }}">
                 <a class="collapsible-header waves-effect waves-green" href="javascript:void(0);">
                     <i class="material-icons">playlist_add_check</i>
@@ -232,8 +250,6 @@
                         <li class="{{ $__r('backoffice.industryattribute.*') ? 'active' : '' }}"><a href="{{ route('backoffice.industryattribute.index') }}"><i class="material-icons">business</i><span>Atributos del Sector</span></a></li>
                         <li class="{{ $__r('backoffice.entity.*') ? 'active' : '' }}"><a href="{{ route('backoffice.entity.index') }}"><i class="material-icons">place</i><span>Entidades Cercanas</span></a></li>
                         <li class="{{ $__r('backoffice.typeentity.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typeentity.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Entidades</span></a></li>
-                        <li class="{{ $__r('backoffice.complex.*') ? 'active' : '' }}"><a href="{{ route('backoffice.complex.index') }}"><i class="material-icons">domain</i><span>Conjuntos / Complejos</span></a></li>
-                        <li class="{{ $__r('backoffice.typecomplex.*') ? 'active' : '' }}"><a href="{{ route('backoffice.typecomplex.index') }}"><i class="material-icons">chevron_right</i><span>Tipos de Complejo</span></a></li>
                     </ul>
                 </div>
             </li>

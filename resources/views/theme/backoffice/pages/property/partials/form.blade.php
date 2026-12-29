@@ -13,6 +13,8 @@
     $valNeighborhood = old('neighborhood_code', $resolvedNeighborhoodCode ?? $property->neighborhood_code);
     $valTypeComplex = old('type_complex_id', $property->type_complex_id);
     $valComplex = old('complex_code', $property->complex_code);
+    $valCopropiedadId = old('copropiedad_id', $property->copropiedad_id);
+    $valIsPh = old('is_ph', $property->is_ph ?: ((!empty($valComplex) || !empty($valCopropiedadId) || (is_numeric($property->administration_price) && (float) $property->administration_price > 0)) ? 'Si' : 'No'));
     $valTypeDir = old('type_direction_id', $property->type_direction_id);
     $valCategory = old('category_id', $property->category_id);
     $valZone = old('zone_id', $property->zone_id);
@@ -388,7 +390,7 @@
 
                 <div class="prop-field">
                     <div class="prop-label-row">
-                        <label for="type_complex_id">Tipo de Complejo</label>
+                        <label for="type_complex_id">Tipo de Copropiedad / Complejo</label>
                         <button type="button" class="prop-mini-add" data-quick-catalog="type_complex" data-target-select="type_complex_id" title="Crear nuevo tipo de complejo">+ Nuevo</button>
                     </div>
                     <select id="type_complex_id" name="type_complex_id" class="select2 browser-default prop-select">
@@ -402,16 +404,64 @@
 
                 <div class="prop-field">
                     <div class="prop-label-row">
-                        <label for="complex_code">Nombre del Complejo</label>
-                        <button type="button" class="prop-mini-add" id="openQuickComplexModal" title="Crear nuevo complejo en el barrio seleccionado">+ Nuevo</button>
+                        <label for="is_ph">¿Régimen P.H. (Ley 675)?</label>
+                        <a href="{{ route('backoffice.copropiedades.index') }}" target="_blank" style="font-size:11px;font-weight:700;color:#1b5e20;text-decoration:none;" title="Abrir directorio completo de Copropiedades P.H.">Directorio P.H. ↗</a>
                     </div>
+                    <select id="is_ph" name="is_ph" class="browser-default prop-select" style="height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;color:#0f172a;">
+                        <option value="No" {{ $valIsPh !== 'Si' ? 'selected' : '' }}>No aplica (Casa / Lote independiente)</option>
+                        <option value="Si" {{ $valIsPh === 'Si' ? 'selected' : '' }}>Sí — Sometido a Propiedad Horizontal (Ley 675/2001)</option>
+                    </select>
+                </div>
+            </div>
+
+            {{-- PANEL DE VINCULACIÓN DE COPROPIEDAD / PROPIEDAD HORIZONTAL (LEY 675 DE 2001) --}}
+            <div id="propPhPanel" style="margin-top:12px;padding:14px 16px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;{{ $valIsPh === 'Si' || !empty($valComplex) ? '' : '' }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <div style="font-size:12.5px;font-weight:800;color:#0369a1;display:flex;align-items:center;gap:6px;">
+                        <i class="material-icons" style="font-size:18px;">domain</i>
+                        Copropiedad / Propiedad Horizontal Asociada (Apartamentos, Casas en Conjunto, Locales, Oficinas)
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" class="prop-mini-add" id="openQuickComplexModal" title="Registrar nueva copropiedad con NIT y Administrador">+ Nueva Copropiedad P.H.</button>
+                    </div>
+                </div>
+
+                <input type="hidden" id="copropiedad_id" name="copropiedad_id" value="{{ $valCopropiedadId }}">
+                <div class="prop-field" style="margin-bottom:8px;">
+                    <label for="complex_code" style="font-size:12px;color:#0f172a;">Buscar y Seleccionar Conjunto / Edificio / Condominio P.H. (Tolima / Ibagué y Colombia)</label>
                     <select id="complex_code" name="complex_code" class="select2 browser-default prop-select">
-                        <option value="">Opcional / Selecciona complejo...</option>
+                        <option value="">-- Ninguno / Selecciona una copropiedad P.H. --</option>
                         @foreach($complexes as $complex)
-                            <option value="{{ $complex->complex_code }}" {{ (string) $valComplex === (string) $complex->complex_code ? 'selected' : '' }}>{{ $complex->complex_name }}</option>
+                            @php
+                                $cmpCity = optional($complex->city)->city_name;
+                                $cmpNit  = $complex->nit ? (' · NIT ' . $complex->nit) : '';
+                                $cmpAdm  = $complex->admin_name ? (' · Adm: ' . \Illuminate\Support\Str::limit($complex->admin_name, 26)) : '';
+                                $cmpLbl  = $complex->complex_name . ($cmpCity ? ' (' . $cmpCity . ')' : '') . $cmpNit . $cmpAdm;
+                            @endphp
+                            <option value="{{ $complex->complex_code }}"
+                                data-cop-id="{{ $complex->id }}"
+                                data-city-code="{{ $complex->city_code }}"
+                                {{ ((string) $valComplex !== '' && (string) $valComplex === (string) $complex->complex_code) || ((string) $valCopropiedadId !== '' && (string) $valCopropiedadId === (string) $complex->id) ? 'selected' : '' }}>
+                                {{ $cmpLbl }}
+                            </option>
                         @endforeach
                     </select>
                     @error('complex_code') <span class="prop-err">{{ $message }}</span> @enderror
+                </div>
+
+                <div id="propPhPreviewCard" style="display:none;background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid #1b5e20;border-radius:10px;padding:10px 14px;margin-top:8px;font-size:12.5px;color:#0f172a;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                        <div>
+                            <strong id="phPrevName" style="font-size:13.5px;color:#0f291e;"></strong>
+                            <span id="phPrevNit" style="margin-left:6px;background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;"></span>
+                            <span id="phPrevRegime" style="margin-left:4px;background:#dcfce7;color:#166534;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;"></span>
+                            <div id="phPrevAddr" style="font-size:12px;color:#475569;margin-top:3px;"></div>
+                            <div id="phPrevAdmin" style="font-size:12px;color:#14532d;margin-top:3px;font-weight:600;"></div>
+                        </div>
+                        <a id="phPrevLink" href="#" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #86efac;color:#14532d;font-size:11.5px;font-weight:700;text-decoration:none;">
+                            <i class="material-icons" style="font-size:14px;">open_in_new</i> Ver / Editar P.H.
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -1403,16 +1453,48 @@
 {{-- ==================== MODALES DE CATÁLOGOS INLINE (ATRIBUTOS Y ENTIDADES) ==================== --}}
 @include('theme.backoffice.pages.property.partials.catalog-modals')
 <div id="quickComplexModal" class="prop-custom-modal" aria-hidden="true">
-    <div class="prop-custom-modal-dialog">
+    <div class="prop-custom-modal-dialog" style="max-width:560px;">
         <div class="prop-custom-modal-head">
-            <h6><i class="material-icons">domain</i> Crear Nuevo Conjunto / Complejo</h6>
+            <h6><i class="material-icons">domain</i> Nueva Copropiedad / Propiedad Horizontal (Ley 675/2001)</h6>
             <button type="button" class="prop-modal-close" data-close-modal="quickComplexModal">&times;</button>
         </div>
         <div class="prop-custom-modal-body">
-            <p class="prop-hint">El complejo quedará asociado al Barrio y Tipo de Complejo seleccionados.</p>
-            <div class="prop-field">
-                <label for="quick_complex_name">Nombre del Complejo / Edificio <span class="req">*</span></label>
-                <input type="text" id="quick_complex_name" class="prop-input" placeholder="Ej: Reserva del Vergel, Torres del Parque..." maxlength="120" />
+            <p class="prop-hint">La copropiedad quedará registrada en el Directorio Nacional P.H. con la ciudad seleccionada y disponible para Inmuebles y Constancias.</p>
+            <div class="prop-field" style="margin-bottom:10px;">
+                <label for="quick_complex_name">Nombre Oficial del Conjunto / Edificio P.H. <span class="req">*</span></label>
+                <input type="text" id="quick_complex_name" class="prop-input" placeholder="Ej: Conjunto Residencial Reserva del Vergel P.H." maxlength="180" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                <div class="prop-field">
+                    <label for="quick_complex_nit">NIT de la P.H. (opcional)</label>
+                    <input type="text" id="quick_complex_nit" class="prop-input" placeholder="Ej: 901.234.567-8" maxlength="45" />
+                </div>
+                <div class="prop-field">
+                    <label for="quick_complex_regime">Régimen / Uso P.H.</label>
+                    <select id="quick_complex_regime" class="browser-default prop-input">
+                        @foreach(($phRegimes ?? \App\Models\Complex::PH_REGIMES) as $rk => $rl)
+                            <option value="{{ $rk }}">{{ $rk }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="prop-field" style="margin-bottom:10px;">
+                <label for="quick_complex_address">Dirección Oficial / Portería</label>
+                <input type="text" id="quick_complex_address" class="prop-input" placeholder="Ej: Calle 60 No. 12-224" maxlength="250" />
+            </div>
+            <div class="prop-field" style="margin-bottom:10px;">
+                <label for="quick_complex_admin">Administrador(a) Actual / Representante Legal</label>
+                <input type="text" id="quick_complex_admin" class="prop-input" placeholder="Nombre del administrador o empresa P.H." maxlength="180" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="prop-field">
+                    <label for="quick_complex_phone">Teléfono / WhatsApp Admon.</label>
+                    <input type="text" id="quick_complex_phone" class="prop-input" placeholder="Ej: 315 000 0000" maxlength="70" />
+                </div>
+                <div class="prop-field">
+                    <label for="quick_complex_email">Correo Administración</label>
+                    <input type="email" id="quick_complex_email" class="prop-input" placeholder="admon@conjunto.com" maxlength="150" />
+                </div>
             </div>
             <div id="quickComplexFeedback" class="prop-modal-feedback"></div>
         </div>

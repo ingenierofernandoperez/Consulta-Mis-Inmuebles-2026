@@ -655,6 +655,67 @@
         </div>
     </div>
 
+    {{-- COPROPIEDAD / PROPIEDAD HORIZONTAL (LEY 675 DE 2001) --}}
+    @php
+        $linkedCop = method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null;
+    @endphp
+    @if($linkedCop)
+        @php $copWa = $linkedCop->adminWhatsappUrl('Hola, consulto sobre el inmueble Código ' . $property->code . ' ubicado en ' . $linkedCop->complex_name . '.'); @endphp
+        <div class="pshow-card" style="margin-bottom:20px;border-left:4px solid #0369a1;">
+            <div class="pshow-card-head" style="background:#f0f9ff;">
+                <h6 style="color:#0369a1 !important;"><i class="material-icons" style="color:#0369a1;">domain</i> Copropiedad / Propiedad Horizontal (Ley 675 de 2001)</h6>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a href="{{ route('backoffice.complex.show', $linkedCop->id) }}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:#ffffff;border:1px solid #bae6fd;color:#0369a1;font-size:0.76rem;font-weight:700;text-decoration:none;">
+                        <i class="material-icons" style="font-size:14px;">visibility</i> Ver Expediente P.H.
+                    </a>
+                    <a href="{{ route('backoffice.juridica.constancias.create', ['type' => 'paz_salvo_arriendo_con_ph', 'property_id' => $property->id, 'copropiedad_id' => $linkedCop->id]) }}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:#1b5e20;color:#ffffff;font-size:0.76rem;font-weight:700;text-decoration:none;">
+                        <i class="material-icons" style="font-size:14px;">verified_user</i> Emitir Paz y Salvo P.H.
+                    </a>
+                </div>
+            </div>
+            <div class="pshow-card-body">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+                    <div>
+                        <div style="font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Copropiedad</div>
+                        <div style="font-size:1rem;font-weight:800;color:#0f291e;margin:2px 0;">{{ $linkedCop->complex_name }}</div>
+                        <div style="font-size:0.8rem;color:#334155;">
+                            @if($linkedCop->nit)<span style="background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:999px;font-weight:700;margin-right:4px;">NIT {{ $linkedCop->nit }}</span>@endif
+                            <span style="background:#dcfce7;color:#166534;padding:1px 7px;border-radius:999px;font-weight:700;">{{ $linkedCop->ph_regime ?: 'Residencial' }}</span>
+                        </div>
+                        @if($linkedCop->address)
+                            <div style="font-size:0.8rem;color:#475569;margin-top:4px;">{{ $linkedCop->address }} · {{ $linkedCop->formattedLocation() }}</div>
+                        @endif
+                    </div>
+                    <div>
+                        <div style="font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Administrador(a) Actual P.H.</div>
+                        <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:2px 0;">{{ $linkedCop->admin_name ?: 'Pendiente por actualizar' }}</div>
+                        <div style="font-size:0.8rem;color:#334155;">
+                            @if($copWa)
+                                <a href="{{ $copWa }}" target="_blank" rel="noopener" style="color:#15803d;font-weight:700;text-decoration:none;margin-right:8px;">WhatsApp: {{ $linkedCop->admin_phone }}</a>
+                            @elseif($linkedCop->admin_phone)
+                                <span style="margin-right:8px;">Tel: {{ $linkedCop->admin_phone }}</span>
+                            @endif
+                            @if($linkedCop->admin_email)
+                                <a href="mailto:{{ $linkedCop->admin_email }}" style="color:#0369a1;text-decoration:none;">{{ $linkedCop->admin_email }}</a>
+                            @endif
+                        </div>
+                        @if($linkedCop->admin_office_hours)
+                            <div style="font-size:0.75rem;color:#64748b;margin-top:3px;">Horario: {{ $linkedCop->admin_office_hours }}</div>
+                        @endif
+                    </div>
+                    <div>
+                        <div style="font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Cuota y Gobierno P.H.</div>
+                        <div style="font-size:0.82rem;color:#0f172a;margin-top:2px;">
+                            <strong>Cuota Admon. ref.:</strong> {{ $linkedCop->admin_fee_approx ? '$ ' . number_format((float) $linkedCop->admin_fee_approx, 0, ',', '.') : 'N/D' }}<br>
+                            @if($linkedCop->pets_policy)<strong>Mascotas:</strong> {{ $linkedCop->pets_policy }}<br>@endif
+                            @if($linkedCop->bank_info)<strong>Cuenta Admon.:</strong> {{ $linkedCop->bank_info }}@endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- SERVICIOS PÚBLICOS DOMICILIARIOS --}}
     @php
         $psList = $propertyPublicServices ?? \App\Models\PropertyPublicService::forProperty((int) $property->id);

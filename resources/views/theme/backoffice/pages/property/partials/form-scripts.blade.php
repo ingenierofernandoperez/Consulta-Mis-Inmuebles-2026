@@ -638,17 +638,76 @@
         });
 
         $neighborhood.on('change', function () {
-            const code = jQuery(this).val();
             updateLivePreviews();
-            if (!code) return;
-
-            jQuery.getJSON(LOC_URLS.complexes + '/' + encodeURIComponent(code), function (data) {
-                if (Array.isArray(data) && data.length > 0) {
-                    populateSelect($complex, data, 'complex_code', 'complex_name', 'Opcional / Selecciona complejo...');
-                }
-                updateLivePreviews();
-            });
         });
+
+        // ==================== COPROPIEDAD / PROPIEDAD HORIZONTAL (LEY 675/2001) ====================
+        const COPROPIEDADES_MAP = @json($copropiedadesMap ?? []);
+
+        function renderPhPreview() {
+            const $cSel = jQuery('#complex_code');
+            const code = $cSel.val() || '';
+            const card = document.getElementById('propPhPreviewCard');
+            const hiddenId = document.getElementById('copropiedad_id');
+            const snap = code ? COPROPIEDADES_MAP[code] : null;
+
+            if (!card) return;
+            if (!snap) {
+                card.style.display = 'none';
+                if (hiddenId && !code) hiddenId.value = '';
+                return;
+            }
+            if (hiddenId) hiddenId.value = snap.id || '';
+            const isPhSel = document.getElementById('is_ph');
+            if (isPhSel && isPhSel.value !== 'Si') {
+                isPhSel.value = 'Si';
+            }
+            if (snap.type_complex_id && !jQuery('#type_complex_id').val()) {
+                jQuery('#type_complex_id').val(String(snap.type_complex_id)).trigger('change.select2');
+            }
+            document.getElementById('phPrevName').textContent = snap.name || '';
+            const nitEl = document.getElementById('phPrevNit');
+            nitEl.textContent = snap.nit ? ('NIT ' + snap.nit) : 'NIT pendiente';
+            document.getElementById('phPrevRegime').textContent = snap.ph_regime || 'Residencial';
+            const addrParts = [snap.address, snap.neighborhood, snap.city, snap.state].filter(Boolean);
+            document.getElementById('phPrevAddr').textContent = addrParts.length ? ('Ubicación: ' + addrParts.join(' · ')) : '';
+            const admParts = [];
+            if (snap.admin_name) admParts.push('Administrador(a): ' + snap.admin_name);
+            if (snap.admin_phone) admParts.push('Tel: ' + snap.admin_phone);
+            if (snap.admin_email) admParts.push(snap.admin_email);
+            document.getElementById('phPrevAdmin').textContent = admParts.length
+                ? admParts.join(' · ')
+                : 'Administrador(a) P.H.: Por actualizar en el expediente de la copropiedad';
+            const linkEl = document.getElementById('phPrevLink');
+            if (linkEl && snap.show_url) linkEl.href = snap.show_url;
+            card.style.display = 'block';
+        }
+
+        function syncPhCategoryHint() {
+            const catSel = document.getElementById('category_id');
+            const isPhSel = document.getElementById('is_ph');
+            if (!catSel || !isPhSel) return;
+            const txt = (catSel.options[catSel.selectedIndex]?.text || '').toLowerCase();
+            const isLikelyPh = /(apartamento|apartaestudio|penthouse|duplex|dúplex|condominio|conjunto|oficina|consultorio|local)/.test(txt);
+            if (isLikelyPh && !jQuery('#complex_code').val() && isPhSel.value === 'No') {
+                isPhSel.value = 'Si';
+            }
+        }
+
+        jQuery('#complex_code').on('change', function () {
+            renderPhPreview();
+            updateLivePreviews();
+        });
+        jQuery('#category_id').on('change', syncPhCategoryHint);
+        jQuery('#is_ph').on('change', function () {
+            if (this.value === 'No') {
+                jQuery('#complex_code').val('').trigger('change');
+            }
+        });
+
+        window.__cmiCopropiedadesMap = COPROPIEDADES_MAP;
+        window.__cmiRenderPhPreview = renderPhPreview;
+        renderPhPreview();
     }
 
     // ==================== 5. MODALES RÁPIDOS BARRIO Y COMPLEJO ====================
@@ -745,23 +804,25 @@
             });
         });
 
-        // Nuevo Complejo
+        // Nueva Copropiedad / Propiedad Horizontal
         document.getElementById('openQuickComplexModal')?.addEventListener('click', function () {
             const c = jQuery('#country_code').val();
             const s = jQuery('#state_code').val();
             const ci = jQuery('#city_code').val();
-            const nb = jQuery('#neighborhood_code').val();
-            if (!c || !s || !ci || !nb) {
+            if (!c || !s || !ci) {
                 if (window.Swal) {
-                    Swal.fire({ icon: 'info', title: 'Selecciona el barrio primero', text: 'Elige primero País, Departamento, Ciudad y Barrio antes de crear un complejo.' });
+                    Swal.fire({ icon: 'info', title: 'Selecciona la ciudad primero', text: 'Elige primero País, Departamento y Ciudad antes de registrar una nueva copropiedad P.H.' });
                 } else {
-                    alert('Elige primero País, Departamento, Ciudad y Barrio antes de crear un complejo.');
+                    alert('Elige primero País, Departamento y Ciudad antes de registrar una nueva copropiedad P.H.');
                 }
                 return;
             }
             const fb = document.getElementById('quickComplexFeedback');
             if (fb) { fb.textContent = ''; fb.className = 'prop-modal-feedback'; }
-            document.getElementById('quick_complex_name').value = '';
+            ['quick_complex_name', 'quick_complex_nit', 'quick_complex_address', 'quick_complex_admin', 'quick_complex_phone', 'quick_complex_email'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             openModal('quickComplexModal');
             setTimeout(function () { document.getElementById('quick_complex_name')?.focus(); }, 60);
         });
@@ -771,12 +832,12 @@
             const name = (document.getElementById('quick_complex_name')?.value || '').trim();
             const fb = document.getElementById('quickComplexFeedback');
             if (!name) {
-                fb.textContent = 'Escribe el nombre del complejo o conjunto.';
+                fb.textContent = 'Escribe el nombre oficial de la copropiedad o conjunto.';
                 fb.className = 'prop-modal-feedback is-error';
                 return;
             }
             btn.disabled = true;
-            fb.textContent = 'Guardando...';
+            fb.textContent = 'Guardando copropiedad...';
             fb.className = 'prop-modal-feedback';
 
             jQuery.ajax({
@@ -789,24 +850,40 @@
                     country_code: jQuery('#country_code').val(),
                     state_code: jQuery('#state_code').val(),
                     city_code: jQuery('#city_code').val(),
-                    neighborhood_code: jQuery('#neighborhood_code').val()
+                    neighborhood_code: jQuery('#neighborhood_code').val() || '',
+                    nit: (document.getElementById('quick_complex_nit')?.value || '').trim(),
+                    ph_regime: (document.getElementById('quick_complex_regime')?.value || 'Residencial'),
+                    address: (document.getElementById('quick_complex_address')?.value || '').trim(),
+                    admin_name: (document.getElementById('quick_complex_admin')?.value || '').trim(),
+                    admin_phone: (document.getElementById('quick_complex_phone')?.value || '').trim(),
+                    admin_email: (document.getElementById('quick_complex_email')?.value || '').trim()
                 },
                 success: function (resp) {
                     btn.disabled = false;
                     if (resp && resp.success && resp.complex) {
                         const cmp = resp.complex;
-                        const $sel = jQuery('#complex_code');
-                        if ($sel.find('option[value="' + cmp.complex_code + '"]').length === 0) {
-                            $sel.append(new Option(cmp.complex_name, cmp.complex_code, true, true));
+                        const snap = resp.snapshot || cmp;
+                        if (window.__cmiCopropiedadesMap && cmp.complex_code) {
+                            window.__cmiCopropiedadesMap[cmp.complex_code] = snap;
                         }
+                        const $sel = jQuery('#complex_code');
+                        const lbl = cmp.complex_name + (snap.city ? ' (' + snap.city + ')' : '') + (snap.nit ? ' · NIT ' + snap.nit : '');
+                        if ($sel.find('option[value="' + cmp.complex_code + '"]').length === 0) {
+                            $sel.append(new Option(lbl, cmp.complex_code, true, true));
+                        }
+                        const isPhEl = document.getElementById('is_ph');
+                        if (isPhEl) isPhEl.value = 'Si';
+                        const copIdEl = document.getElementById('copropiedad_id');
+                        if (copIdEl) copIdEl.value = cmp.id || '';
                         $sel.val(cmp.complex_code).trigger('change');
+                        if (typeof window.__cmiRenderPhPreview === 'function') window.__cmiRenderPhPreview();
                         closeModal('quickComplexModal');
                         updateLivePreviews();
                     }
                 },
                 error: function (xhr) {
                     btn.disabled = false;
-                    const msg = xhr.responseJSON?.message || 'No se pudo crear el complejo.';
+                    const msg = xhr.responseJSON?.message || 'No se pudo crear la copropiedad.';
                     fb.textContent = msg;
                     fb.className = 'prop-modal-feedback is-error';
                 }

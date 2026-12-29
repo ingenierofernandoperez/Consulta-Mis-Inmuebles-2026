@@ -124,7 +124,7 @@ class AccessMatrixService
                 'backoffice.category.*', 'backoffice.status.*', 'backoffice.condition.*', 'backoffice.stratum.*',
                 'backoffice.zone.*', 'backoffice.typearea.*', 'backoffice.tag.*',
                 'backoffice.internalattribute.*', 'backoffice.externalattribute.*', 'backoffice.industryattribute.*',
-                'backoffice.entity.*', 'backoffice.typeentity.*', 'backoffice.complex.*', 'backoffice.typecomplex.*',
+                'backoffice.entity.*', 'backoffice.typeentity.*', 'backoffice.complex.*', 'backoffice.copropiedades.*', 'backoffice.typecomplex.*',
             ],
             'models' => [
                 'Category', 'Status', 'Condition', 'Stratum', 'Zone', 'TypeArea', 'Tag',

@@ -166,6 +166,12 @@ class DynamicVariableService
             ['inmueble.gas_medidor', 'Número Medidor de Gas', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'meter_number', 'text', '', ['todos'], 'Número del contador de gas.', 62],
             ['inmueble.aseo_empresa', 'Empresa de Aseo / Basuras', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'provider_name', 'text', '', ['todos'], 'Prestador del servicio de aseo.', 63],
             ['inmueble.aseo_codigo', 'Código Suscriptor Aseo', 'inmueble', 'Inmueble (BD Propiedades)', 'property_public_services', 'account_code', 'text', '', ['todos'], 'Código o factura de aseo.', 64],
+            ['inmueble.copropiedad', 'Nombre Copropiedad / P.H.', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'complex_name', 'text', '', ['todos'], 'Nombre oficial del conjunto, edificio o condominio en Propiedad Horizontal (Ley 675/2001).', 65],
+            ['inmueble.ph_nit', 'NIT de la Copropiedad P.H.', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'nit', 'text', '', ['todos'], 'NIT oficial de la persona jurídica de Propiedad Horizontal.', 66],
+            ['inmueble.ph_administrador', 'Administrador(a) Actual P.H.', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'admin_name', 'text', '', ['todos'], 'Representante legal / administrador vigente de la copropiedad.', 67],
+            ['inmueble.ph_telefono', 'Teléfono Administración P.H.', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'admin_phone', 'text', '', ['todos'], 'Teléfono o WhatsApp de la administración de la copropiedad.', 68],
+            ['inmueble.ph_correo', 'Correo Administración P.H.', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'admin_email', 'text', '', ['todos'], 'Correo electrónico oficial de la administración P.H.', 69],
+            ['inmueble.ph_regimen', 'Régimen / Uso P.H. (Ley 675)', 'inmueble', 'Inmueble (BD Propiedades)', 'complexes', 'ph_regime', 'text', '', ['todos'], 'Uso de la copropiedad: Residencial, Comercial, Mixto o Campestre.', 70],
 
             // 3. USUARIOS, PARTES Y CODEUDOR
             ['usuario.nombre', 'Nombre completo usuario/agente', 'usuario', 'Usuario / Agente / Cliente (BD)', 'users', 'fullname', 'text', '', ['todos'], 'Nombre completo registrado en usuarios.', 60],
@@ -536,6 +542,17 @@ class DynamicVariableService
             $ctx['inmueble.administracion'] = $adminFee > 0 ? LegalTemplateEngine::formatCop($adminFee) : 'No aplica';
             $ctx['inmueble.matricula'] = (string) ($property->enrollment ?? '');
             $ctx['inmueble.url'] = $property->slug ? url('/detalle-de-inmueble/' . $property->slug) : url('/inmuebles');
+
+            // Copropiedad / Propiedad Horizontal vinculada al inmueble (Ley 675/2001)
+            $linkedCop = $safe(fn () => method_exists($property, 'resolvedCopropiedad') ? $property->resolvedCopropiedad() : null, null);
+            if ($linkedCop) {
+                $ctx['inmueble.copropiedad'] = (string) ($linkedCop->complex_name ?? '');
+                $ctx['inmueble.ph_nit'] = (string) ($linkedCop->nit ?? '');
+                $ctx['inmueble.ph_administrador'] = (string) ($linkedCop->admin_name ?? '');
+                $ctx['inmueble.ph_telefono'] = (string) ($linkedCop->admin_phone ?? '');
+                $ctx['inmueble.ph_correo'] = (string) ($linkedCop->admin_email ?? '');
+                $ctx['inmueble.ph_regimen'] = (string) ($linkedCop->ph_regime ?? 'Residencial');
+            }
 
             // Servicios públicos domiciliarios del inmueble
             $psList = $safe(fn () => \App\Models\PropertyPublicService::forProperty((int) $property->id), collect());

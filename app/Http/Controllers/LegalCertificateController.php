@@ -175,6 +175,7 @@ class LegalCertificateController extends Controller
         $hasPh = $meta['default_ph'] ?? 'No';
 
         $propertyId = $request->filled('property_id') ? (int) $request->get('property_id') : null;
+        $copropiedadId = $request->filled('copropiedad_id') ? (int) $request->get('copropiedad_id') : null;
         $contractId = $request->filled('contract_id') ? (int) $request->get('contract_id') : null;
         $inventoryId = $request->filled('inventory_id') ? (int) $request->get('inventory_id') : null;
         $subjectUserId = $request->filled('user_id') ? (int) $request->get('user_id') : null;
@@ -250,9 +251,11 @@ class LegalCertificateController extends Controller
             if ($prop) {
                 $propArr = $this->extractPropertySnapshot($prop);
                 $checklist['public_services'] = $this->loadPropertyPublicServices($prop->id);
-                if ((float) ($prop->administration_price ?? 0) > 0 && $type === 'paz_salvo_arriendo_sin_ph') {
-                    $type = 'paz_salvo_arriendo_con_ph';
-                    $meta = LegalCertificate::TYPES[$type];
+                if ((float) ($prop->administration_price ?? 0) > 0 || !empty($propArr['ph_name'])) {
+                    if ($type === 'paz_salvo_arriendo_sin_ph') {
+                        $type = 'paz_salvo_arriendo_con_ph';
+                        $meta = LegalCertificate::TYPES[$type];
+                    }
                     $hasPh = 'Si';
                     $checklist['ph_admin_ok'] = true;
                     $checklist['ph_fines_ok'] = true;
@@ -263,6 +266,27 @@ class LegalCertificateController extends Controller
                 if (empty($subject) && $prop->tenant_id) {
                     $subjectUserId = (int) $prop->tenant_id;
                 }
+            }
+        }
+
+        // Pre-llenado directo desde Copropiedad P.H. (?copropiedad_id=)
+        if ($copropiedadId) {
+            \App\Models\Complex::ensureSchemaReady();
+            $cop = \App\Models\Complex::with(['city', 'state'])->find($copropiedadId);
+            if ($cop) {
+                $propArr['copropiedad_id'] = $cop->id;
+                $propArr['ph_name'] = $cop->complex_name;
+                $propArr['ph_nit'] = (string) ($cop->nit ?? '');
+                $propArr['ph_admin_name'] = (string) ($cop->admin_name ?? '');
+                if (empty($propArr['city']) && optional($cop->city)->city_name) {
+                    $propArr['city'] = $cop->city->city_name;
+                }
+                if (empty($propArr['state']) && optional($cop->state)->state_name) {
+                    $propArr['state'] = $cop->state->state_name;
+                }
+                $hasPh = 'Si';
+                $checklist['ph_admin_ok'] = true;
+                $checklist['ph_fines_ok'] = true;
             }
         }
 
@@ -709,6 +733,8 @@ class LegalCertificateController extends Controller
             }
         }
 
+        $cop = method_exists($p, 'resolvedCopropiedad') ? $p->resolvedCopropiedad() : null;
+
         return [
             'code' => (string) ($p->code ?? ''),
             'category' => (string) (optional($p->category)->name ?? 'Inmueble'),
@@ -718,7 +744,11 @@ class LegalCertificateController extends Controller
             'state' => (string) (optional($p->state)->state_name ?? 'Tolima'),
             'enrollment' => (string) ($p->enrollment ?? ''),
             'stratum' => (string) (optional($p->stratum)->name ?? ''),
-            'has_admin_fee' => ((float) ($p->administration_price ?? 0) > 0),
+            'has_admin_fee' => ((float) ($p->administration_price ?? 0) > 0) || ($cop !== null),
+            'copropiedad_id' => $cop ? (int) $cop->id : null,
+            'ph_name' => $cop ? (string) $cop->complex_name : '',
+            'ph_nit' => $cop ? (string) ($cop->nit ?? '') : '',
+            'ph_admin_name' => $cop ? (string) ($cop->admin_name ?? '') : '',
         ];
     }
 
@@ -851,12 +881,33 @@ class LegalCertificateController extends Controller
             $groupedTypes[$meta['group']][$key] = $meta;
         }
 
+        $copropiedades = collect();
+        $copropiedadesPayload = [];
+        try {
+            (new \App\Services\ColombiaCopropiedadesCatalogService())->ensureCatalogBootstrapped();
+            $tolimaCode = optional(\App\Models\State::where('state_name', 'LIKE', '%Tolima%')->first(['state_code']))->state_code;
+            $copQ = \App\Models\Complex::with(['city', 'state', 'type_complex'])
+                ->where(function ($w) {
+                    $w->where('active', 'Si')->orWhereNull('active');
+                });
+            if ($tolimaCode) {
+                $copQ->orderByRaw('CASE WHEN state_code = ? THEN 0 ELSE 1 END ASC', [$tolimaCode]);
+            }
+            $copropiedades = $copQ->orderBy('complex_name', 'ASC')->get();
+            foreach ($copropiedades as $cItem) {
+                $copropiedadesPayload[$cItem->id] = $cItem->toPhSnapshot();
+            }
+        } catch (\Throwable $e) {
+        }
+
         return [
             'types' => LegalCertificate::TYPES,
             'groupedTypes' => $groupedTypes,
             'statusMeta' => LegalCertificate::STATUS_META,
             'properties' => $properties,
             'propertiesPayload' => $propertiesPayload,
+            'copropiedades' => $copropiedades,
+            'copropiedadesPayload' => $copropiedadesPayload,
             'users' => $users,
             'usersPayload' => $usersPayload,
             'contracts' => $contracts,

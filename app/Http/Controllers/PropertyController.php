@@ -549,22 +549,43 @@ class PropertyController extends Controller
             }
         }
 
-        $complexesQuery = Complex::orderBy('complex_name', 'ASC');
-        if (!empty($selectedNeighborhood)) {
-            $complexes = (clone $complexesQuery)->where('neighborhood_code', $selectedNeighborhood)->get();
-            if ($complexes->isEmpty()) {
-                $complexes = $complexesQuery->get();
-            }
-        } else {
-            $complexes = $complexesQuery->get();
+        (new \App\Services\ColombiaCopropiedadesCatalogService())->ensureCatalogBootstrapped();
+        Property::ensurePhSchemaReady();
+
+        $tolimaCode = optional(State::where('state_name', 'LIKE', '%Tolima%')->first(['state_code']))->state_code;
+        $complexesQuery = Complex::with(['city', 'state', 'type_complex'])
+            ->where(function ($w) {
+                $w->where('active', 'Si')->orWhereNull('active');
+            });
+        if ($tolimaCode) {
+            $complexesQuery->orderByRaw('CASE WHEN state_code = ? THEN 0 ELSE 1 END ASC', [$tolimaCode]);
         }
+        $complexes = $complexesQuery->orderBy('complex_name', 'ASC')->get();
 
         $selectedComplex = old('complex_code', optional($property)->complex_code);
+        $selectedCopId = old('copropiedad_id', optional($property)->copropiedad_id);
         if (!empty($selectedComplex) && !$complexes->contains('complex_code', $selectedComplex)) {
-            $currentComplex = Complex::withTrashed()->where('complex_code', $selectedComplex)->first();
+            $currentComplex = Complex::withTrashed()->with(['city', 'state', 'type_complex'])->where('complex_code', $selectedComplex)->first();
             if ($currentComplex) {
                 $complexes->push($currentComplex);
             }
+        }
+        if (!empty($selectedCopId) && !$complexes->contains('id', (int) $selectedCopId)) {
+            $currentComplexById = Complex::withTrashed()->with(['city', 'state', 'type_complex'])->find((int) $selectedCopId);
+            if ($currentComplexById) {
+                $complexes->push($currentComplexById);
+            }
+        }
+
+        $copropiedadesMap = [];
+        foreach ($complexes as $cmp) {
+            $snap = $cmp->toPhSnapshot();
+            $snap['show_url'] = route('backoffice.complex.show', $cmp->id);
+            $snap['edit_url'] = route('backoffice.complex.edit', $cmp->id);
+            if (!empty($cmp->complex_code)) {
+                $copropiedadesMap[$cmp->complex_code] = $snap;
+            }
+            $copropiedadesMap['id_' . $cmp->id] = $snap;
         }
 
         // Una sola consulta de usuarios con foto, documento y nombre completo
@@ -583,6 +604,8 @@ class PropertyController extends Controller
             'neighborhoods' => $neighborhoods,
             'type_complexes' => TypeComplex::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'complexes' => $complexes,
+            'copropiedadesMap' => $copropiedadesMap,
+            'phRegimes' => Complex::PH_REGIMES,
             'type_directions' => TypeDirection::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'currencies' => Currency::where('active', 'Si')->orderBy('name', 'ASC')->get(),
             'conditions' => Condition::where('active', 'Si')->orderBy('name', 'ASC')->get(),
@@ -610,12 +633,13 @@ class PropertyController extends Controller
         ];
     }
 
-    public function create(Property $property)
+    public function create(Request $request, Property $property)
     {
         Property::ensureExtendedCommercialColumnsExist();
+        Property::ensurePhSchemaReady();
         $this->authorize('create', $property);
 
-        $newProperty = new Property([
+        $prefill = [
             'title_flag' => 'No',
             'exclusive' => 'No',
             'featured' => 'No',
@@ -642,12 +666,43 @@ class PropertyController extends Controller
             'floors' => 1,
             'antiquity' => date('Y'),
             'agent_id' => Auth::id(),
-        ]);
+        ];
+
+        // Pre-llenado desde el módulo de Copropiedades P.H. (?copropiedad_id=)
+        if ($request->filled('copropiedad_id')) {
+            Complex::ensureSchemaReady();
+            $prefCop = Complex::find((int) $request->get('copropiedad_id'));
+            if ($prefCop) {
+                $prefill['is_ph'] = 'Si';
+                $prefill['copropiedad_id'] = $prefCop->id;
+                $prefill['complex_code'] = $prefCop->complex_code;
+                if ($prefCop->type_complex_id) {
+                    $prefill['type_complex_id'] = $prefCop->type_complex_id;
+                }
+                if ($prefCop->country_code) {
+                    $prefill['country_code'] = $prefCop->country_code;
+                }
+                if ($prefCop->state_code) {
+                    $prefill['state_code'] = $prefCop->state_code;
+                }
+                if ($prefCop->city_code) {
+                    $prefill['city_code'] = $prefCop->city_code;
+                }
+                if ($prefCop->neighborhood_code) {
+                    $prefill['neighborhood_code'] = $prefCop->neighborhood_code;
+                }
+                if ($prefCop->admin_fee_approx && (float) $prefCop->admin_fee_approx > 0) {
+                    $prefill['administration_price'] = (float) $prefCop->admin_fee_approx;
+                }
+            }
+        }
+
+        $newProperty = new Property($prefill);
 
         $codeUnico = Property::nextUniqueCode();
 
         return view('theme.backoffice.pages.property.create', array_merge(
-            $this->loadFormData(null),
+            $this->loadFormData($newProperty),
             [
                 'property' => $newProperty,
                 'photos' => [],
@@ -1258,64 +1313,85 @@ class PropertyController extends Controller
     }
 
     /**
-     * Creación rápida de un conjunto/complejo desde el formulario de inmuebles (AJAX).
+     * Creación rápida de una Copropiedad / Propiedad Horizontal (Ley 675/2001) desde el formulario de inmuebles (AJAX).
      */
     public function quickStoreComplex(Request $request)
     {
         $this->authorize('create', Property::class);
+        Complex::ensureSchemaReady();
 
         $validated = $request->validate([
-            'complex_name' => 'required|string|max:120',
-            'type_complex_id' => 'nullable|exists:type_complexes,id',
-            'country_code' => 'required|string|max:3|exists:countries,country_code',
-            'state_code' => 'required|string|max:3|exists:states,state_code',
-            'city_code' => 'required|string|max:6|exists:cities,city_code',
-            'neighborhood_code' => 'required|string|max:60|exists:neighborhoods,neighborhood_code',
+            'complex_name'      => 'required|string|max:180',
+            'type_complex_id'   => 'nullable|exists:type_complexes,id',
+            'country_code'      => 'required|string|max:10',
+            'state_code'        => 'required|string|max:15',
+            'city_code'         => 'required|string|max:15',
+            'neighborhood_code' => 'nullable|string|max:100',
+            'nit'               => 'nullable|string|max:45',
+            'ph_regime'         => 'nullable|string|max:40',
+            'address'           => 'nullable|string|max:255',
+            'admin_name'        => 'nullable|string|max:190',
+            'admin_phone'       => 'nullable|string|max:80',
+            'admin_email'       => 'nullable|email|max:160',
         ], [
-            'complex_name.required' => 'Escribe el nombre del conjunto o complejo.',
-            'neighborhood_code.required' => 'Selecciona primero el barrio.',
+            'complex_name.required' => 'Escribe el nombre de la copropiedad, conjunto o edificio.',
+            'city_code.required'    => 'Selecciona primero País, Departamento y Ciudad.',
         ]);
 
-        $name = ucwords(mb_strtolower(trim($validated['complex_name']), 'UTF-8'));
+        $name = trim($validated['complex_name']);
 
-        $existing = Complex::where('neighborhood_code', $validated['neighborhood_code'])
+        $existing = Complex::where('city_code', $validated['city_code'])
             ->whereRaw('LOWER(complex_name) = ?', [mb_strtolower($name, 'UTF-8')])
             ->first();
 
         if ($existing) {
+            $snap = $existing->toPhSnapshot();
+            $snap['show_url'] = route('backoffice.complex.show', $existing->id);
+            $snap['edit_url'] = route('backoffice.complex.edit', $existing->id);
             return response()->json([
                 'success' => true,
                 'existing' => true,
                 'complex' => $existing,
-                'message' => 'El complejo ya existía y fue seleccionado automáticamente.',
+                'snapshot' => $snap,
+                'message' => 'La copropiedad ya existía y fue seleccionada automáticamente.',
             ]);
         }
 
-        $baseCode = 'CMP-' . strtoupper(Str::slug(Str::limit($name, 20, ''), '')) . '-' . rand(100, 999);
-        $code = $baseCode;
-        $counter = 1;
-        while (Complex::withTrashed()->where('complex_code', $code)->exists()) {
-            $code = $baseCode . $counter;
-            $counter++;
-        }
+        $code = Complex::generateCode($validated['city_code']);
 
         $complex = Complex::create([
-            'type_complex_id' => $validated['type_complex_id'] ?? null,
-            'complex_name' => $name,
-            'complex_slug' => Str::slug($name, '-'),
-            'complex_code' => $code,
-            'neighborhood_code' => $validated['neighborhood_code'],
-            'city_code' => $validated['city_code'],
-            'state_code' => $validated['state_code'],
-            'country_code' => $validated['country_code'],
-            'active' => 'Si',
+            'type_complex_id'   => $validated['type_complex_id'] ?? optional(TypeComplex::orderBy('id')->first())->id,
+            'complex_name'      => $name,
+            'complex_slug'      => Str::slug($name, '-') . '-' . substr(md5(uniqid('', true)), 0, 5),
+            'complex_code'      => $code,
+            'nit'               => trim((string) ($validated['nit'] ?? '')) ?: null,
+            'ph_regime'         => $validated['ph_regime'] ?? 'Residencial',
+            'is_ph'             => 'Si',
+            'neighborhood_code' => !empty($validated['neighborhood_code']) ? $validated['neighborhood_code'] : null,
+            'city_code'         => $validated['city_code'],
+            'state_code'        => $validated['state_code'],
+            'country_code'      => $validated['country_code'],
+            'address'           => trim((string) ($validated['address'] ?? '')) ?: null,
+            'admin_name'        => trim((string) ($validated['admin_name'] ?? '')) ?: null,
+            'admin_type'        => 'Persona Natural',
+            'admin_phone'       => trim((string) ($validated['admin_phone'] ?? '')) ?: null,
+            'admin_email'       => strtolower(trim((string) ($validated['admin_email'] ?? ''))) ?: null,
+            'source_origin'     => 'Creación Rápida desde Inmuebles',
+            'verified_at'       => now(),
+            'active'            => 'Si',
         ]);
+
+        $complex->load(['city', 'state', 'type_complex']);
+        $snap = $complex->toPhSnapshot();
+        $snap['show_url'] = route('backoffice.complex.show', $complex->id);
+        $snap['edit_url'] = route('backoffice.complex.edit', $complex->id);
 
         return response()->json([
             'success' => true,
             'existing' => false,
             'complex' => $complex,
-            'message' => 'Complejo creado y seleccionado correctamente.',
+            'snapshot' => $snap,
+            'message' => 'Copropiedad P.H. creada y seleccionada correctamente.',
         ]);
     }
 
@@ -1337,6 +1413,40 @@ class PropertyController extends Controller
             $property->neighborhood_code = null;
             if ($hasNbIdCol) {
                 $property->neighborhood_id = null;
+            }
+        }
+
+        // Sincronizar Copropiedad / Propiedad Horizontal (Ley 675/2001): is_ph + copropiedad_id + complex_code
+        Property::ensurePhSchemaReady();
+        $hasCopIdCol = Schema::hasColumn('properties', 'copropiedad_id');
+        $hasIsPhCol  = Schema::hasColumn('properties', 'is_ph');
+        $reqIsPh     = $request->input('is_ph');
+        $reqCopId    = $request->filled('copropiedad_id') ? (int) $request->input('copropiedad_id') : null;
+        $reqCmpCode  = trim((string) $request->input('complex_code', ''));
+
+        $matchedCop = null;
+        if ($reqIsPh === 'No') {
+            $property->complex_code = null;
+            if ($hasCopIdCol) $property->copropiedad_id = null;
+            if ($hasIsPhCol) $property->is_ph = 'No';
+        } else {
+            if ($reqCmpCode !== '') {
+                $matchedCop = Complex::withTrashed()->where('complex_code', $reqCmpCode)->first();
+            } elseif ($reqCopId) {
+                $matchedCop = Complex::withTrashed()->find($reqCopId);
+            }
+            if ($matchedCop) {
+                $property->complex_code = $matchedCop->complex_code;
+                if ($hasCopIdCol) $property->copropiedad_id = $matchedCop->id;
+                if ($hasIsPhCol) $property->is_ph = 'Si';
+                if (empty($property->type_complex_id) && $matchedCop->type_complex_id) {
+                    $property->type_complex_id = $matchedCop->type_complex_id;
+                }
+            } else {
+                if ($hasCopIdCol) $property->copropiedad_id = $reqCopId ?: null;
+                if ($hasIsPhCol && in_array($reqIsPh, ['Si', 'No'], true)) {
+                    $property->is_ph = $reqIsPh;
+                }
             }
         }
 
