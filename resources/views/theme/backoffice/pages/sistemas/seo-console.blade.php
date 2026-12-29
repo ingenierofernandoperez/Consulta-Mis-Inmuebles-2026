@@ -54,6 +54,7 @@
             cursor: pointer;
             text-decoration: none;
         }
+        .seo-btn i.material-icons { user-select: none; }
         .seo-btn-green { background: #1b5e20; color: #ffffff !important; }
         .seo-btn-green:hover { background: #14532d; }
         .seo-btn-blue { background: #0369a1; color: #ffffff !important; }
@@ -132,8 +133,16 @@
         </div>
     @endif
     @if(session('error'))
-        <div style="background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:10px;padding:12px 16px;margin-bottom:14px;color:#991b1b;font-weight:600;font-size:13px;">
-            {{ session('error') }}
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:10px;padding:12px 16px;margin-bottom:14px;color:#991b1b;font-weight:600;font-size:13px;line-height:1.5;">
+            <div>{{ session('error') }}</div>
+            @if(session('error_action_url'))
+                <div style="margin-top:8px;">
+                    <a href="{{ session('error_action_url') }}" target="_blank" rel="noopener"
+                       style="display:inline-flex;align-items:center;gap:6px;background:#0369a1;color:#ffffff !important;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">
+                        {{ session('error_action_label', 'Abrir enlace de configuración') }} →
+                    </a>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -199,26 +208,43 @@
                 </div>
                 <div style="margin-top:6px;">
                     <strong>Search Console API:</strong>
-                    <span class="seo-badge {{ $gscConnected ? 'ok' : 'warn' }}">{{ $gscConnected ? 'Activa' : $diag['gsc_status'] }}</span>
+                    <span class="seo-badge {{ $gscConnected ? 'ok' : 'warn' }}">{{ $gscConnected ? 'Activa (' . ($diag['matched_site_url'] ?? '') . ')' : $diag['gsc_status'] }}</span>
+                    @if(!empty($diag['gsc_permission_level']))
+                        <span class="seo-badge {{ $diag['gsc_permission_level'] === 'siteOwner' ? 'ok' : 'info' }}" style="margin-left:4px;">
+                            Permiso: {{ $diag['gsc_permission_level'] === 'siteOwner' ? 'Propietario (siteOwner)' : 'Completo (' . $diag['gsc_permission_level'] . ')' }}
+                        </span>
+                    @endif
                 </div>
                 <div style="margin-top:4px;">
                     <strong>Web Search Indexing API:</strong>
-                    <span class="seo-badge {{ $idxConnected ? 'ok' : 'warn' }}">{{ $idxConnected ? 'Activa' : $diag['indexing_status'] }}</span>
+                    <span class="seo-badge {{ $idxConnected ? 'ok' : 'warn' }}">{{ $idxConnected ? 'Activa (Propietario verificado)' : ($diag['indexing_status'] === 'needs_owner' ? 'Requiere Propietario delegado' : $diag['indexing_status']) }}</span>
                 </div>
             </div>
 
             @if(!$gscConnected || !$idxConnected)
                 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;font-size:12px;color:#78350f;margin-bottom:12px;">
-                    <strong>Pasos únicos en tu cuenta de Google (2 minutos):</strong>
-                    <ol style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
-                        @if(!empty($diag['gsc_activation_url']))
-                            <li>Activa <strong>Google Search Console API</strong>: <a href="{{ $diag['gsc_activation_url'] }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Habilitar Search Console API →</a></li>
-                        @endif
-                        @if(!empty($diag['indexing_activation_url']))
-                            <li>Activa <strong>Web Search Indexing API</strong>: <a href="{{ $diag['indexing_activation_url'] }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Habilitar Indexing API →</a></li>
-                        @endif
-                        <li>En <a href="https://search.google.com/search-console/users" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Google Search Console → Configuración → Usuarios y permisos</a>, agrega el correo <code>{{ $diag['client_email'] }}</code> con permiso <strong>Propietario</strong> (o <strong>Completo</strong>).</li>
-                    </ol>
+                    @if($gscConnected && ($diag['indexing_status'] ?? '') === 'needs_owner')
+                        <strong>Último paso (30 segundos) para habilitar Google Web Search Indexing API:</strong>
+                        <p style="margin:5px 0 6px;line-height:1.5;">
+                            Google Search Console ya está <strong>conectado</strong> (el envío de Sitemap y la analítica funcionan al 100%), pero tu cuenta de servicio tiene permiso <code>{{ $diag['gsc_permission_level'] ?: 'siteFullUser' }}</code> (Completo) y <strong>Google Indexing API exige Propietario delegado (<code>siteOwner</code>)</strong>:
+                        </p>
+                        <ol style="margin:4px 0 0 18px;padding:0;line-height:1.55;">
+                            <li>Abre <a href="{{ $diag['owner_delegation_url'] ?? 'https://www.google.com/webmasters/verification/details?hl=es&domain=consultamisinmuebles.com' }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Google Webmaster Central → Propietarios verificados de consultamisinmuebles.com →</a></li>
+                            <li>Haz clic en <strong>"Añadir un propietario"</strong> y pega <code>{{ $diag['client_email'] }}</code>.</li>
+                            <li>Recarga esta página y pulsa <strong>"Notificar a Google Indexing API"</strong>.</li>
+                        </ol>
+                    @else
+                        <strong>Pasos únicos en tu cuenta de Google (2 minutos):</strong>
+                        <ol style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+                            @if(!empty($diag['gsc_activation_url']))
+                                <li>Activa <strong>Google Search Console API</strong>: <a href="{{ $diag['gsc_activation_url'] }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Habilitar Search Console API →</a></li>
+                            @endif
+                            @if(!empty($diag['indexing_activation_url']))
+                                <li>Activa <strong>Web Search Indexing API</strong>: <a href="{{ $diag['indexing_activation_url'] }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Habilitar Indexing API →</a></li>
+                            @endif
+                            <li>Agrega <code>{{ $diag['client_email'] }}</code> como <strong>Propietario delegado</strong> en <a href="{{ $diag['owner_delegation_url'] ?? 'https://www.google.com/webmasters/verification/details?hl=es&domain=consultamisinmuebles.com' }}" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;text-decoration:underline;">Google Webmaster Central → Propietarios verificados →</a></li>
+                        </ol>
+                    @endif
                 </div>
             @endif
 
@@ -334,11 +360,11 @@
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <button type="submit" class="seo-btn seo-btn-blue" onclick="document.getElementById('batchIndexForm').action='{{ route('backoffice.sistemas.seo.submit_indexnow') }}';">
-                    <i class="material-icons" style="font-size:16px;">bolt</i> Enviar Seleccionadas a IndexNow (Bing / Yandex)
+                <button type="submit" class="seo-btn seo-btn-blue" formaction="{{ route('backoffice.sistemas.seo.submit_indexnow') }}">
+                    <i class="material-icons" aria-hidden="true" style="font-size:16px;">bolt</i> Enviar Seleccionadas a IndexNow (Bing / Yandex)
                 </button>
-                <button type="submit" class="seo-btn seo-btn-green" onclick="document.getElementById('batchIndexForm').action='{{ route('backoffice.sistemas.seo.submit_gsc_indexing') }}';">
-                    <i class="material-icons" style="font-size:16px;">send</i> Notificar a Google Indexing API
+                <button type="submit" class="seo-btn seo-btn-green" formaction="{{ route('backoffice.sistemas.seo.submit_gsc_indexing') }}">
+                    <i class="material-icons" aria-hidden="true" style="font-size:16px;">send</i> Notificar a Google Indexing API
                 </button>
             </div>
         </form>

@@ -214,9 +214,11 @@ class GoogleSearchConsoleService
             'gsc_activation_url' => null,
             'gsc_sites'          => [],
             'matched_site_url'   => null,
+            'gsc_permission_level' => '',
             'indexing_status'    => 'not_configured',
             'indexing_message'   => 'Sin credenciales JSON configuradas.',
             'indexing_activation_url' => null,
+            'owner_delegation_url' => 'https://www.google.com/webmasters/verification/details?hl=es&domain=' . urlencode(self::DEFAULT_HOST),
         ];
 
         if (!$sa['exists']) {
@@ -240,6 +242,7 @@ class GoogleSearchConsoleService
                     $u = (string) ($s['siteUrl'] ?? '');
                     if (stripos($u, self::DEFAULT_HOST) !== false) {
                         $result['matched_site_url'] = $u;
+                        $result['gsc_permission_level'] = (string) ($s['permissionLevel'] ?? '');
                         break;
                     }
                 }
@@ -514,15 +517,25 @@ class GoogleSearchConsoleService
             return ['ok' => true, 'sent' => $okCount, 'failed' => $failCount, 'message' => $msg];
         }
 
-        $cfg['last_indexing_status'] = 'Pendiente: ' . $firstError;
-        $this->appendHistory($cfg, 'Google Indexing API', 'Error', $firstError);
+        $friendlyError = $firstError ?: 'No se pudo conectar con Google Indexing API.';
+        if (stripos($friendlyError, 'verify the URL ownership') !== false || stripos($friendlyError, 'Permission denied') !== false) {
+            $saInfo = $this->readServiceAccountInfo();
+            $email = $saInfo['client_email'] ?? 'la cuenta de servicio';
+            $friendlyError = 'Google Indexing API requiere que "' . $email . '" sea Propietario delegado (siteOwner) y no solo Usuario Completo (siteFullUser). '
+                . 'Abre Webmaster Central (Administrar propietarios de consultamisinmuebles.com) → "Añadir un propietario" → pega ese correo y vuelve a intentarlo. '
+                . '(Nota: Google Search Console Sitemap e IndexNow ya están funcionando al 100%.)';
+        }
+
+        $cfg['last_indexing_status'] = 'Pendiente: ' . $friendlyError;
+        $this->appendHistory($cfg, 'Google Indexing API', 'Error', $friendlyError);
         self::saveConfig($cfg);
         return [
-            'ok'             => false,
-            'sent'           => 0,
-            'failed'         => $failCount,
-            'message'        => $firstError ?: 'No se pudo conectar con Google Indexing API.',
-            'activation_url' => $activationUrl,
+            'ok'                   => false,
+            'sent'                 => 0,
+            'failed'               => $failCount,
+            'message'              => $friendlyError,
+            'activation_url'       => $activationUrl,
+            'owner_delegation_url' => 'https://www.google.com/webmasters/verification/details?hl=es&domain=' . urlencode(self::DEFAULT_HOST),
         ];
     }
 

@@ -145,9 +145,19 @@ class SeoConsoleController extends Controller
             return response()->json($res, $res['ok'] ? 200 : 422);
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('backoffice.sistemas.seo')
             ->with($res['ok'] ? 'success' : 'error', $res['message']);
+
+        if (!$res['ok'] && !empty($res['owner_delegation_url'])) {
+            $redirect->with('error_action_url', $res['owner_delegation_url'])
+                     ->with('error_action_label', 'Abrir Webmaster Central → Añadir Propietario Delegado');
+        } elseif (!$res['ok'] && !empty($res['activation_url'])) {
+            $redirect->with('error_action_url', $res['activation_url'])
+                     ->with('error_action_label', 'Habilitar API en Google Cloud');
+        }
+
+        return $redirect;
     }
 
     /**
@@ -157,6 +167,15 @@ class SeoConsoleController extends Controller
     {
         $service = new GoogleSearchConsoleService();
         $urls = (array) $request->input('urls', []);
+        $manual = trim((string) $request->input('manual_urls', ''));
+        if ($manual !== '') {
+            foreach (preg_split('/\r?\n/', $manual) as $line) {
+                $line = trim($line);
+                if (filter_var($line, FILTER_VALIDATE_URL)) {
+                    $urls[] = $line;
+                }
+            }
+        }
         if (empty($urls)) {
             $bundle = SitemapController::collectAllUrls();
             $urls = array_column($bundle['urls'], 'loc');
@@ -167,9 +186,19 @@ class SeoConsoleController extends Controller
             return response()->json($res, $res['ok'] ? 200 : 422);
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('backoffice.sistemas.seo')
             ->with($res['ok'] ? 'success' : 'error', $res['message']);
+
+        if (!$res['ok'] && !empty($res['owner_delegation_url'])) {
+            $redirect->with('error_action_url', $res['owner_delegation_url'])
+                     ->with('error_action_label', 'Abrir Webmaster Central → Añadir Propietario Delegado');
+        } elseif (!$res['ok'] && !empty($res['activation_url'])) {
+            $redirect->with('error_action_url', $res['activation_url'])
+                     ->with('error_action_label', 'Habilitar API en Google Cloud');
+        }
+
+        return $redirect;
     }
 
     /**
@@ -199,9 +228,19 @@ class SeoConsoleController extends Controller
             return response()->json($res, $res['ok'] ? 200 : 422);
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('backoffice.sistemas.seo')
             ->with($res['ok'] ? 'success' : 'error', $res['message']);
+
+        if (!$res['ok'] && !empty($res['owner_delegation_url'])) {
+            $redirect->with('error_action_url', $res['owner_delegation_url'])
+                     ->with('error_action_label', 'Abrir Webmaster Central → Añadir Propietario Delegado');
+        } elseif (!$res['ok'] && !empty($res['activation_url'])) {
+            $redirect->with('error_action_url', $res['activation_url'])
+                     ->with('error_action_label', 'Habilitar API en Google Cloud');
+        }
+
+        return $redirect;
     }
 
     /**
