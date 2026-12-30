@@ -1641,6 +1641,17 @@ class IndexController extends Controller
         }
 
         if (!$agente) {
+            // Si corresponde a un usuario eliminado/inactivo, delegar inteligentemente al usuario de autoridad principal (ID #1)
+            $deletedCandidate = User::withTrashed()
+                ->where('slug', $raw)
+                ->when(ctype_digit($raw), fn ($q) => $q->orWhere('id', (int) $raw))
+                ->first();
+            if ($deletedCandidate && ($deletedCandidate->trashed() || $deletedCandidate->active !== 'Si')) {
+                $primaryAuth = \App\Services\UserAuthorityTransferService::resolveDefaultAuthorityUser();
+                if ($primaryAuth) {
+                    return $primaryAuth;
+                }
+            }
             abort(404);
         }
 

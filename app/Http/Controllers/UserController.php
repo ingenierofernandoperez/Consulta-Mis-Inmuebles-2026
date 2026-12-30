@@ -27,6 +27,7 @@ use App\Models\TypeDocument;
 use App\Models\TypePeople;
 use App\Models\User;
 use App\Services\UserActivityService;
+use App\Services\UserAuthorityTransferService;
 use App\Services\UserCarnetService;
 use DataTables;
 use Illuminate\Http\Request;
@@ -153,6 +154,7 @@ class UserController extends Controller
 
                     if ($user->deleted_at) {
                         if ($isAdmin) {
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" data-deleted="1" class="cmi-act-btn cmi-act-role botonTransferirAutoria" title="Delegar / Transferir autoría de sus registros"><i class="material-icons">swap_horiz</i></a>';
                             $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-restore botonRestaurar" title="Restaurar usuario"><i class="material-icons">restore</i><span>Restaurar</span></a>';
                         }
                     } else {
@@ -161,9 +163,10 @@ class UserController extends Controller
                         $actions .= '<a href="' . route('backoffice.user.edit', $user) . '" class="cmi-act-btn cmi-act-edit" title="Editar"><i class="material-icons">edit</i></a>';
                         if ($isAdmin) {
                             $actions .= '<a href="' . route('backoffice.user.assign_role', $user) . '" class="cmi-act-btn cmi-act-role" title="Roles y Permisos"><i class="material-icons">security</i></a>';
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" data-deleted="0" class="cmi-act-btn cmi-act-card botonTransferirAutoria" title="Delegar / Transferir autoría de sus registros"><i class="material-icons">swap_horiz</i></a>';
                         }
-                        if ($isAdmin && (int) $user->id !== (int) $auth->id) {
-                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar"><i class="material-icons">delete</i></a>';
+                        if ($isAdmin && (int) $user->id !== (int) $auth->id && (int) $user->id !== UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID) {
+                            $actions .= '<a href="javascript:void(0)" data-id="' . $user->id . '" data-slug="' . $slugOrId . '" data-fullname="' . $nameEsc . '" class="cmi-act-btn cmi-act-del botonEliminar" title="Eliminar (con delegación de autoría)"><i class="material-icons">delete</i></a>';
                         }
                     }
 
@@ -176,6 +179,10 @@ class UserController extends Controller
         }
 
         Position::ensureSchemaReady();
+        $pendingDeletedAuthority = $isAdmin ? UserAuthorityTransferService::countPendingDeletedRecords() : ['trashed_total' => 0, 'pending_users' => 0, 'pending_records' => 0];
+        $eligibleDelegates = $isAdmin ? UserAuthorityTransferService::eligibleDelegates() : [];
+        $defaultAuthorityUser = UserAuthorityTransferService::resolveDefaultAuthorityUser();
+
         return view('theme.backoffice.pages.user.index', [
             'activeCount' => User::where('active', 'Si')->count(),
             'inactiveCount' => User::where('active', '!=', 'Si')->count(),
@@ -183,6 +190,9 @@ class UserController extends Controller
             'roles' => Role::orderBy('name', 'ASC')->get(),
             'positions' => Position::orderBy('name', 'ASC')->get(),
             'initialStatus' => $request->input('status', 'active'),
+            'pendingDeletedAuthority' => $pendingDeletedAuthority,
+            'eligibleDelegates' => $eligibleDelegates,
+            'defaultAuthorityUser' => $defaultAuthorityUser,
         ]);
     }
 
@@ -310,6 +320,8 @@ class UserController extends Controller
             'bankAccounts' => BankAccount::forOwner('user', (int) $loadedUser->id, $loadedUser),
             'roles' => Role::orderBy('name', 'ASC')->get(),
             'positions' => Auth::user()->visible_positions(),
+            'eligibleDelegates' => UserAuthorityTransferService::eligibleDelegates((int) $loadedUser->id),
+            'defaultAuthorityUser' => UserAuthorityTransferService::resolveDefaultAuthorityUser(),
         ]);
     }
 
@@ -480,6 +492,15 @@ class UserController extends Controller
     {
         $this->authorize('delete', $user);
 
+        if ((int) $user->id === UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID) {
+            $msg = 'El usuario principal de autoridad corporativa (ID #' . UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID . ') no puede ser eliminado.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            alert('Aviso', $msg, 'warning');
+            return redirect()->route('backoffice.user.index');
+        }
+
         if ((int) $user->id === (int) Auth::id()) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'No puedes eliminar tu propia cuenta activa.'], 422);
@@ -487,6 +508,17 @@ class UserController extends Controller
             alert('Aviso', 'No puedes eliminar tu propia cuenta activa.', 'warning');
             return redirect()->route('backoffice.user.index');
         }
+
+        // Delegación inteligente de autoridad ANTES de eliminar (por defecto a ID #1: Fernando Andrés Pérez Alarcón)
+        $delegateToId = (int) $request->input('delegate_to_user_id', UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID);
+        if ($delegateToId <= 0 || $delegateToId === (int) $user->id) {
+            $delegateToId = UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID;
+        }
+        $transferResult = UserAuthorityTransferService::transferUserAuthority((int) $user->id, $delegateToId, [
+            'reason'                   => 'before_delete',
+            'groups'                   => (array) $request->input('groups', []),
+            'include_property_parties' => $request->boolean('include_property_parties', false),
+        ]);
 
         $user->active = 'No';
         $user->deleter_id = Auth::id();
@@ -501,10 +533,111 @@ class UserController extends Controller
             Log::warning('No se pudo enviar AlertaUsuarioEliminado: ' . $e->getMessage());
         }
 
+        $transferredCnt = (int) ($transferResult['total_updated'] ?? 0);
+        $targetLabel = (string) ($transferResult['target_name'] ?? 'Fernando Andrés Pérez Alarcón');
+        $targetIdUsed = (int) ($transferResult['target_user_id'] ?? UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID);
+        $finalMsg = $transferredCnt > 0
+            ? "Usuario enviado a la papelera exitosamente. Se delegaron {$transferredCnt} registro(s) de autoridad a {$targetLabel} (ID #{$targetIdUsed})."
+            : "Usuario enviado a la papelera exitosamente. Autoridad delegada por defecto a {$targetLabel} (ID #{$targetIdUsed}).";
+
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Usuario enviado a la papelera exitosamente.'], 200);
+            return response()->json([
+                'success'  => true,
+                'message'  => $finalMsg,
+                'transfer' => $transferResult,
+            ], 200);
         }
-        alert('Éxito', 'Usuario eliminado exitosamente.', 'success');
+        alert('Éxito', $finalMsg, 'success');
+        return redirect()->route('backoffice.user.index');
+    }
+
+    /**
+     * Devuelve el resumen de registros de autoría de un usuario (activo o eliminado) y los delegatarios elegibles.
+     */
+    public function authoritySummary(Request $request, $user)
+    {
+        $this->authorize('index', User::class);
+
+        $target = User::withTrashed()
+            ->where('slug', $user)
+            ->orWhere('id', is_numeric($user) ? (int) $user : -1)
+            ->firstOrFail();
+
+        $summary = UserAuthorityTransferService::inspectUserAuthority(
+            (int) $target->id,
+            $request->boolean('include_property_parties', false)
+        );
+        $summary['delegates'] = UserAuthorityTransferService::eligibleDelegates((int) $target->id);
+        $summary['default_target_id'] = UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID;
+
+        return response()->json(['success' => true, 'data' => $summary]);
+    }
+
+    /**
+     * Transfiere/delega la autoridad de registros de un usuario (activo o eliminado) hacia otro usuario (defecto ID #1).
+     */
+    public function transferAuthority(Request $request, $user)
+    {
+        $source = User::withTrashed()
+            ->where('slug', $user)
+            ->orWhere('id', is_numeric($user) ? (int) $user : -1)
+            ->firstOrFail();
+
+        $this->authorize('update', $source);
+
+        $delegateToId = (int) $request->input('delegate_to_user_id', UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID);
+        if ($delegateToId <= 0) {
+            $delegateToId = UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID;
+        }
+        if ($delegateToId === (int) $source->id) {
+            $msg = 'Selecciona un usuario destino diferente al usuario origen.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            alert('Aviso', $msg, 'warning');
+            return redirect()->back();
+        }
+
+        $res = UserAuthorityTransferService::transferUserAuthority((int) $source->id, $delegateToId, [
+            'reason'                   => 'delegacion_manual_panel',
+            'groups'                   => (array) $request->input('groups', []),
+            'include_property_parties' => $request->boolean('include_property_parties', false),
+        ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => !empty($res['ok']),
+                'message' => $res['message'] ?? 'Transferencia procesada.',
+                'data'    => $res,
+            ], !empty($res['ok']) ? 200 : 422);
+        }
+
+        alert(!empty($res['ok']) ? 'Autoría Transferida' : 'Aviso', $res['message'] ?? '', !empty($res['ok']) ? 'success' : 'warning');
+        return redirect()->back();
+    }
+
+    /**
+     * Reasigna en lote TODOS los registros de usuarios eliminados y huérfanos hacia ID #1 (o el usuario indicado).
+     */
+    public function reassignAllDeletedAuthority(Request $request)
+    {
+        $this->authorize('index', User::class);
+        if (!Auth::user()->has_role(config('app.administrador_role')) && !Auth::user()->has_role('gerente')) {
+            abort(403, 'Solo Administrador o Gerente puede ejecutar la reasignación masiva de autoría.');
+        }
+
+        $delegateToId = (int) $request->input('delegate_to_user_id', UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID);
+        $res = UserAuthorityTransferService::transferAllDeletedAndOrphanedTo($delegateToId);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => !empty($res['ok']),
+                'message' => $res['message'] ?? 'Proceso finalizado.',
+                'data'    => $res,
+            ], !empty($res['ok']) ? 200 : 422);
+        }
+
+        alert('Autoría Sincronizada', $res['message'] ?? 'Proceso finalizado.', 'success');
         return redirect()->route('backoffice.user.index');
     }
 

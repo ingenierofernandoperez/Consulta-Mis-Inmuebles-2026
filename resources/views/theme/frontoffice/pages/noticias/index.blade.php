@@ -51,7 +51,8 @@
                                     $postImg = !empty($post->image)
                                         ? asset('posts/images/' . $post->id . '/main/' . $post->image)
                                         : url('properties/images/main_photo/image_default.png');
-                                    $authorName = optional($post->author)->fullname ?: config('app.name');
+                                    $authorObj = method_exists($post, 'resolvedAuthor') ? $post->resolvedAuthor() : $post->author;
+                                    $authorName = optional($authorObj)->fullname ?: config('app.name');
                                     $catName = optional($post->category_post)->name ?: 'Actualidad';
                                     $postDate = $post->created_at ? \Carbon\Carbon::parse($post->created_at)->format('d/m/Y') : '';
                                     $extractText = \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode((string) $post->extract))), 165);

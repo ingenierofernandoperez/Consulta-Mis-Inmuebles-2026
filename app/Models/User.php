@@ -252,6 +252,25 @@ class User extends Authenticatable implements MustVerifyEmail
                 \Illuminate\Support\Facades\Log::warning('No se pudo enviar correo de nuevo usuario: ' . $e->getMessage());
             }
         });
+
+        // Protección automática de autoridad: nunca eliminar ID #1 y delegar siempre registros a ID #1 si no se eligió otro delegatario
+        static::deleting(function ($user) {
+            $uid = (int) ($user->id ?? 0);
+            if ($uid === \App\Services\UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID) {
+                return false;
+            }
+            if ($uid > 0 && !\App\Services\UserAuthorityTransferService::wasTransferredInRequest($uid)) {
+                try {
+                    \App\Services\UserAuthorityTransferService::transferUserAuthority(
+                        $uid,
+                        \App\Services\UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID,
+                        ['reason' => 'auto_on_delete']
+                    );
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Auto authority transfer on delete user #' . $uid . ': ' . $e->getMessage());
+                }
+            }
+        });
     }
 
     // ALMACENAMIENTO

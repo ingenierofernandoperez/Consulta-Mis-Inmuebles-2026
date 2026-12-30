@@ -236,7 +236,7 @@ class AccessMatrixService
             'area' => '4 · Nómina',
             'icon' => 'group',
             'desc' => 'Gestión de usuarios, agentes, clientes, carnets corporativos QR, cargos y especialidades.',
-            'routes' => ['backoffice.user.index', 'backoffice.user.create', 'backoffice.user.store', 'backoffice.user.show', 'backoffice.user.edit', 'backoffice.user.update', 'backoffice.user.destroy', 'backoffice.user.restore', 'backoffice.user.carnet*', 'backoffice.user.assign_*', 'backoffice.position.*', 'backoffice.speciality.*', 'backoffice.gender.*'],
+            'routes' => ['backoffice.user.index', 'backoffice.user.create', 'backoffice.user.store', 'backoffice.user.show', 'backoffice.user.show_detail', 'backoffice.user.edit', 'backoffice.user.update', 'backoffice.user.destroy', 'backoffice.user.destroy_ajax', 'backoffice.user.restore', 'backoffice.user.authority*', 'backoffice.user.carnet*', 'backoffice.user.assign_*', 'backoffice.position.*', 'backoffice.speciality.*', 'backoffice.gender.*'],
             'models' => ['User', 'Position', 'Speciality', 'Gender', 'TypeDocument', 'TypePeople'],
         ],
 

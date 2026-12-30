@@ -504,11 +504,14 @@ Route::get('/epayco/response', [\App\Http\Controllers\PaymentWebhookController::
     Route::get('user/carnets', [UserController::class, 'carnetsStudio'])->name('user.carnets_studio');
     Route::post('user/carnets/config', [UserController::class, 'saveCarnetConfig'])->name('user.carnets_config');
     Route::get('user/carnets/carnets.pdf', [UserController::class, 'listPdfs'])->name('user.carnets');
+    Route::post('user/authority/reassign-deleted', [UserController::class, 'reassignAllDeletedAuthority'])->name('user.authority_reassign_deleted');
     Route::get('user_export', [UserController::class, 'export'])->name('user.export');
     Route::get('user_import', [UserController::class, 'import'])->name('user.import');
     Route::post('user_make_import', [UserController::class, 'make_import'])->name('user.make_import');
     Route::resource('user', UserController::class);
     Route::get('user/{user}/show', [UserController::class, 'show'])->name('user.show_detail');
+    Route::get('user/{user}/authority-summary', [UserController::class, 'authoritySummary'])->name('user.authority_summary');
+    Route::post('user/{user}/authority-transfer', [UserController::class, 'transferAuthority'])->name('user.authority_transfer');
     Route::delete('user/{user}/destroy', [UserController::class, 'destroy'])->name('user.destroy_ajax');
     Route::put('user/{user}/restore', [UserController::class, 'restore'])->name('user.restore');
     Route::get('user/{user}/carnet', [UserController::class, 'generatePdf'])->name('user.carnet');

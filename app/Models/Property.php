@@ -497,14 +497,19 @@ class Property extends Model
       $ids = $this->resolvedPersonIds($role);
       if (empty($ids)) {
         $fallback = collect();
-        if ($role === 'agent' && $this->relationLoaded('agent') && $this->agent) {
-          $fallback->push($this->agent);
+        if ($role === 'agent') {
+          $ag = ($this->relationLoaded('agent') && $this->agent && !$this->agent->trashed())
+            ? $this->agent
+            : \App\Services\UserAuthorityTransferService::resolveDefaultAuthorityUser();
+          if ($ag) {
+            $fallback->push($ag);
+          }
         }
         return $this->resolvedPeopleCache[$role] = $fallback;
       }
 
       try {
-        $cols = ['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo'];
+        $cols = ['id', 'name', 'last_name', 'fullname', 'document', 'email', 'phone', 'photo', 'active', 'deleted_at'];
         foreach (['slug', 'code', 'phone_two', 'email_two', 'description'] as $optCol) {
           if (Schema::hasColumn('users', $optCol)) {
             $cols[] = $optCol;
@@ -518,7 +523,18 @@ class Property extends Model
         $ordered = collect();
         foreach ($ids as $id) {
           if ($users->has($id)) {
-            $ordered->push($users->get($id));
+            $u = $users->get($id);
+            // Para agentes públicos: excluir usuarios eliminados (se respalda con ID #1 si no queda ninguno activo)
+            if ($role === 'agent' && $u->trashed()) {
+              continue;
+            }
+            $ordered->push($u);
+          }
+        }
+        if ($role === 'agent' && $ordered->isEmpty()) {
+          $defAuth = \App\Services\UserAuthorityTransferService::resolveDefaultAuthorityUser();
+          if ($defAuth) {
+            $ordered->push($defAuth);
           }
         }
         return $this->resolvedPeopleCache[$role] = $ordered;

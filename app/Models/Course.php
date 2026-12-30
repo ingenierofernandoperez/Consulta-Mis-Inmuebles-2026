@@ -120,6 +120,17 @@ class Course extends Model
         return $this->belongsTo(User::class, 'instructor_user_id', 'id');
     }
 
+    /**
+     * Devuelve el instructor activo o atribuye inteligentemente al usuario de autoridad ID #1.
+     */
+    public function resolvedInstructor(): ?User
+    {
+        return \App\Services\UserAuthorityTransferService::resolveActiveOrDefault(
+            $this->instructorUser,
+            (int) ($this->instructor_user_id ?? 0)
+        );
+    }
+
     public function enrollments()
     {
         return $this->hasMany(CourseEnrollment::class, 'course_id', 'id')->orderByDesc('id');

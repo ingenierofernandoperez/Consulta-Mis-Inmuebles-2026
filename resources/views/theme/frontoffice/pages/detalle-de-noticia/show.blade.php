@@ -1,8 +1,9 @@
 @php
-    $postAuthor = optional($noticia->author)->fullname ?: config('app.name');
+    $postAuthorModel = method_exists($noticia, 'resolvedAuthor') ? $noticia->resolvedAuthor() : $noticia->author;
+    $postAuthor = optional($postAuthorModel)->fullname ?: config('app.name');
     $postAuthorFirst = explode(' ', trim($postAuthor))[0] ?: 'Redacción';
-    $postAuthorPhoto = !empty(optional($noticia->author)->photo)
-        ? asset('images/users/photos/' . $noticia->author->photo)
+    $postAuthorPhoto = !empty(optional($postAuthorModel)->photo)
+        ? asset('images/users/photos/' . $postAuthorModel->photo)
         : asset('images/users/photos/photo_default.jpg');
     $postCat = optional($noticia->category_post)->name ?: 'Noticias';
     $postMetaDesc = \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode(trim(($noticia->subtitle ?? '') . ' ' . ($noticia->extract ?? ''))))), 160);
@@ -208,7 +209,7 @@
                             {{-- Autor --}}
                             <section class="cmi-surface">
                                 <div class="cmi-surface-head">
-                                    <h3><i class="fa fa-user-circle"></i> Acerca {{ optional($noticia->author)->gender == 1 ? 'del Autor' : 'de la Autora' }}</h3>
+                                    <h3><i class="fa fa-user-circle"></i> Acerca {{ (int) optional($postAuthorModel)->gender_id === 2 ? 'de la Autora' : 'del Autor' }}</h3>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
                                     <img src="{{ $postAuthorPhoto }}" alt="{{ $postAuthor }}"
@@ -217,7 +218,7 @@
                                     <div style="flex:1 1 240px;">
                                         <strong style="display:block;font-size:17px;color:#0f172a;margin-bottom:4px;">{{ $postAuthor }}</strong>
                                         <p style="margin:0;font-size:13.5px;color:#475569;line-height:1.55;">
-                                            {{ optional($noticia->author)->description ?: 'Equipo editorial e inmobiliario de Consulta Mis Inmuebles S.A.S.' }}
+                                            {{ optional($postAuthorModel)->description ?: 'Equipo editorial e inmobiliario de Consulta Mis Inmuebles S.A.S.' }}
                                         </p>
                                     </div>
                                 </div>

@@ -82,6 +82,17 @@ class Post extends Model
       return $this->belongsTo(User::class, 'author_id', 'id');
     }
 
+    /**
+     * Devuelve el autor activo de la noticia o atribuye inteligentemente al usuario de autoridad ID #1.
+     */
+    public function resolvedAuthor(): ?User
+    {
+      return \App\Services\UserAuthorityTransferService::resolveActiveOrDefault(
+        $this->author,
+        (int) ($this->author_id ?? 0)
+      );
+    }
+
     public function attribute_posts()
     {
         return $this->belongsToMany(

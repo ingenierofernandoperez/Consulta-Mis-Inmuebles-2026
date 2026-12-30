@@ -72,6 +72,28 @@
             </div>
         </div>
     </div>
+
+    @php
+        $pendAuth = $pendingDeletedAuthority ?? ['trashed_total' => 0, 'pending_users' => 0, 'pending_records' => 0];
+        $defAuthName = optional($defaultAuthorityUser ?? null)->fullname ?: 'Fernando Andrés Pérez Alarcón';
+        $hasPendingDel = ((int) ($pendAuth['pending_records'] ?? 0)) > 0;
+    @endphp
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;margin-bottom:16px;border-radius:13px;background:{{ $hasPendingDel ? '#fffbeb' : '#f0fdf4' }};border:1px solid {{ $hasPendingDel ? '#fde68a' : '#bbf7d0' }};border-left:4px solid {{ $hasPendingDel ? '#d97706' : '#15803d' }};">
+        <div style="display:flex;align-items:center;gap:10px;min-width:240px;flex:1;">
+            <i class="material-icons" style="color:{{ $hasPendingDel ? '#b45309' : '#15803d' }};font-size:24px;">verified_user</i>
+            <div style="font-size:12.5px;color:#0f172a;line-height:1.45;">
+                <strong>Delegación Inteligente de Autoría (Autoridad Principal: ID #1 — {{ $defAuthName }})</strong><br>
+                @if($hasPendingDel)
+                    <span style="color:#92400e;">Se detectaron <strong>{{ $pendAuth['pending_records'] }} registro(s)</strong> de <strong>{{ $pendAuth['pending_users'] }} usuario(s) eliminado(s)</strong> pendientes por transferir. También puedes delegar cualquier usuario activo o eliminado con el botón <i class="material-icons" style="font-size:14px;vertical-align:middle;">swap_horiz</i>.</span>
+                @else
+                    <span style="color:#166534;">Protección activa: al eliminar cualquier usuario podrás escoger quién asume la autoría (por defecto <strong>ID #1</strong>), o delegar en cualquier momento usando <i class="material-icons" style="font-size:14px;vertical-align:middle;">swap_horiz</i>.</span>
+                @endif
+            </div>
+        </div>
+        <button type="button" class="botonReasignarEliminados" style="display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;border:none;background:{{ $hasPendingDel ? '#d97706' : '#1b5e20' }};color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">
+            <i class="material-icons" style="font-size:17px;">auto_fix_high</i> Reasignar Eliminados / Huérfanos a ID #1
+        </button>
+    </div>
     @endif
 
     <div class="card">
@@ -208,40 +230,6 @@
             table.ajax.reload();
         });
 
-        $('body').on('click', '.botonEliminar', function (e) {
-            e.preventDefault();
-            var slug = $(this).data('slug');
-            var fullname = $(this).data('fullname');
-            Swal.fire({
-                title: 'Enviar a papelera',
-                text: '¿Deseas eliminar al usuario "' + fullname + '"? Podrás restaurarlo luego desde la Papelera.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#64748b',
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar',
-                reverseButtons: true
-            }).then(function (result) {
-                if (result.isConfirmed || result.value) {
-                    $.ajax({
-                        url: baseUserUrl + '/' + encodeURIComponent(slug) + '/destroy',
-                        method: 'DELETE',
-                        headers: { 'X-CSRF-TOKEN': csrfToken },
-                        dataType: 'json',
-                        success: function (resp) {
-                            Swal.fire({ text: resp.message || 'Usuario eliminado.', icon: 'success', confirmButtonColor: '#1b5e20' })
-                                .then(function () { window.location.reload(); });
-                        },
-                        error: function (xhr) {
-                            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'No se pudo eliminar el usuario.';
-                            Swal.fire({ text: msg, icon: 'error', confirmButtonColor: '#1b5e20' });
-                        }
-                    });
-                }
-            });
-        });
-
         $('body').on('click', '.botonRestaurar', function (e) {
             e.preventDefault();
             var slug = $(this).data('slug');
@@ -277,4 +265,7 @@
         });
     });
     </script>
+    @if(auth()->check() && auth()->user()->has_role(config('app.administrador_role')))
+        @include('theme.backoffice.pages.user.partials.authority-delegation-modal')
+    @endif
 @endsection

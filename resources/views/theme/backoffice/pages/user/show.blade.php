@@ -684,6 +684,31 @@
                     @endif
                 </div>
 
+                @if($isAdmin)
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                    <button type="button"
+                            class="botonTransferirAutoria"
+                            data-id="{{ $user->id }}"
+                            data-slug="{{ $user->slug ?: $user->id }}"
+                            data-fullname="{{ $user->fullname ?: trim($user->name . ' ' . $user->last_name) }}"
+                            data-deleted="{{ $user->deleted_at ? '1' : '0' }}"
+                            style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#14532d;font-size:12.5px;font-weight:700;cursor:pointer;">
+                        <i class="material-icons" style="font-size:17px;">swap_horiz</i> Delegar / Transferir Autoría
+                    </button>
+                    @if(!$user->deleted_at && (int) $user->id !== (int) auth()->id() && (int) $user->id !== \App\Services\UserAuthorityTransferService::DEFAULT_AUTHORITY_USER_ID)
+                        <button type="button"
+                                class="botonEliminar"
+                                data-id="{{ $user->id }}"
+                                data-slug="{{ $user->slug ?: $user->id }}"
+                                data-fullname="{{ $user->fullname ?: trim($user->name . ' ' . $user->last_name) }}"
+                                data-redirect="{{ route('backoffice.user.index') }}"
+                                style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:12.5px;font-weight:700;cursor:pointer;">
+                            <i class="material-icons" style="font-size:17px;">delete</i> Eliminar (Delegar Autoría)
+                        </button>
+                    @endif
+                </div>
+                @endif
+
                 <table class="cmi-kv-table" style="text-align:left;margin-top:12px;">
                     <tr><th>Registrado</th><td>{{ $user->createdData() }}</td></tr>
                     <tr><th>Actualizado</th><td>{{ $user->updatedData() }}</td></tr>
@@ -1301,4 +1326,7 @@
     };
 })();
 </script>
+@if(auth()->check() && auth()->user()->has_role(config('app.administrador_role')))
+    @include('theme.backoffice.pages.user.partials.authority-delegation-modal')
+@endif
 @endsection
